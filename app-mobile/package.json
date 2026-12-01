@@ -36,7 +36,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "export:web": "expo export -p web"
+    "export:web": "expo export -p web && python3 scripts-pwa.py dist/index.html"
   },
   "private": true
 }

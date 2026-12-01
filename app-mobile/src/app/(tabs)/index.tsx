@@ -25,7 +25,7 @@ export default function Radar() {
   const { soirees, charge, gps, erreur } = useBanzic();
   const ins = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const D = Math.min(width - 32, 420), R = D / 2;
+  const D = Math.min(Math.min(width, 430) - 32, 420), R = D / 2;
   const [mode, setMode] = useState<'soir' | 'demain' | 'weekend'>('soir');
   const maintenant = (() => { const h = new Date().getHours(); return h < 6 ? h + 24 : Math.max(18, h); })();
   const [heure, setHeure] = useState<number>(maintenant);
