@@ -2153,8 +2153,16 @@
         SPOTS = SPOTS.filter((s) => s.mien || s.demo).concat(ss.filter((r) => !sMiens.has(r.id)).map((r) => ({ id: r.id, dest: 'local', type: r.type || 'bar', nom: r.nom, dj: r.dj, lat: r.lat, lng: r.lng, t: ms(r.t), maj: ms(r.maj), conf: r.conf || 0, par: r.par, temp: r.temp, com: r.com, trace: [], distant: true })));
         SPOTS.forEach((s) => { const r = ss.find((y) => y.id === s.id); if (r && s.mien) { s.conf = Math.max(s.conf || 0, r.conf || 0); if (r.temp != null) s.temp = r.temp; if (r.com) s.com = r.com; } });
         // Soirées
-        soireesDistantes = so.map((r) => { const k = 'bdd-' + r.id; SUD.lieux[k] = { nom: r.lieu_nom || 'Lieu', ville: r.ville || '', dep: '', lat: r.lat, lng: r.lng };
-          return { type: r.type || 'club', date: r.date, heure: r.heure || '', nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', flyerUrl: r.flyer || '', src: 'bdd' }; });
+        // Horaires écrits en texte dans la base (« 00h – 5h », « dès 20h15 », « jusqu'à 5h », « 23h30 – 05h00 ») → heures lisibles par l'appli
+        const lireHeures = (t) => {
+          const txt = String(t || '').toLowerCase(), hs = [...txt.matchAll(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/g)].map((m) => String(Math.min(23, +m[1])).padStart(2, '0') + ':' + (m[2] || '00'));
+          if (!hs.length) return { heure: '', heureFin: '', lendemain: false };
+          if (/jusqu/.test(txt) && hs.length === 1) return { heure: '', heureFin: hs[0], lendemain: false };
+          const debut = hs[0], fin = hs[1] || '';
+          return { heure: debut, heureFin: fin, lendemain: +debut.slice(0, 2) < 8 }; // « 00h – 5h » annoncé pour vendredi = la nuit de vendredi, après minuit
+        };
+        soireesDistantes = so.map((r) => { const k = 'bdd-' + r.id, hr = lireHeures(r.heure); SUD.lieux[k] = { nom: r.lieu_nom || 'Lieu', ville: r.ville || '', dep: '', lat: r.lat, lng: r.lng };
+          return { id: 'bdd-' + r.id, type: r.type || 'club', date: r.date, heure: hr.heure, heureFin: hr.heureFin, debutLendemain: hr.lendemain, nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', flyerUrl: r.flyer || '', src: 'bdd' }; }); // id unique : sinon toutes ces soirées ouvraient la même fiche
         fusionnerSoirees([]);
         INDEX_DJ = null;
         actualiserLiveTestPierro();
@@ -3109,14 +3117,14 @@
     // Horaires de référence d'une discothèque uniquement quand l'établissement
     // n'a pas communiqué les siens ; ce sont des estimations, pas des heures officielles.
     const heureDebut = x.heure || (estClub ? '23:30' : '');
-    const heureFin = x.heureFin || (estClub ? '05:00' : '');
-    const debut = heureDebut ? new Date(x.date + 'T' + heureDebut).getTime() : null;
+    // Fin inconnue : la soirée reste dans le Check-in jusqu'à 8 h du matin (01/12/2026)
+    const heureFin = x.heureFin || '';
+    let debut = heureDebut ? new Date(x.date + 'T' + heureDebut).getTime() : null;
+    if (debut != null && x.debutLendemain) debut += 86400000; // soirée annoncée « 00h – 5h » : commence après minuit, la nuit de sa date
+    if (debut != null && !Number.isFinite(debut)) debut = null;
     let fin = heureFin ? new Date((x.dateFin || x.date) + 'T' + heureFin).getTime() : NaN;
     if (Number.isFinite(fin) && debut != null && fin <= debut && !x.dateFin) { const d = new Date(fin); d.setDate(d.getDate() + 1); fin = d.getTime(); }
-    if (!Number.isFinite(fin)) {
-      if (Number.isFinite(debut)) fin = debut + 6 * 3600000;
-      else { const d = new Date(x.date + 'T00:00:00'); d.setDate(d.getDate() + 1); fin = d.getTime(); }
-    }
+    if (!Number.isFinite(fin)) { const d = new Date(x.date + 'T08:00:00'); d.setDate(d.getDate() + 1); fin = d.getTime(); }
     return { debut, fin, heureDebut, heureFin, estime: estClub && (!x.heure || !x.heureFin) };
   }
   function soireeCheckinVisible(x, now = Date.now(), zoneCarte = false) {
@@ -3168,16 +3176,16 @@
     // Check-in : trois jours glissants ; carte : aujourd’hui uniquement, avec ou sans DJ.
     SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > r) return;
       const { debut: deb, fin } = horairesCheckin(x), avant = deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
-      const st = x.date > auj ? [nomJour(x.date), 'gris'] : avant == null ? ['Ce soir', 'bleu'] : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
+      const st = x.date > auj ? [nomJour(x.date), 'gris'] : avant == null ? (now > new Date(x.date + 'T23:59:00').getTime() ? ['En cours', 'vert'] : ['Ce soir', 'bleu']) : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
       if (st[0] === 'Terminé') return;
       const djB = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], lineup = djsDe(x.djs).concat(djB.filter((n) => !djsDe(x.djs).map(sansAccent).includes(sansAccent(n))));
-      CK_FICHES['s:' + x.id] = { auj: x.date === auj, djBanzic: djB, date: x.date, dateFin: x.dateFin || '', heureFin: x.heureFin || (x.type === 'club' ? '05:00' : ''), titre: x.nom, sous: [x.genres, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', st, heure: x.heure || '', quand: x.date > auj ? nomJour(x.date) + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'commence dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
+      CK_FICHES['s:' + x.id] = { auj: x.date === auj, djBanzic: djB, date: x.date, dateFin: x.dateFin || '', heureFin: x.heureFin || '08:00', titre: x.nom, sous: [x.genres, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', st, heure: x.heure || '', quand: x.date > auj ? nomJour(x.date) + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'commence dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
         lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: d, djs: lineup, url: radarUrl(x.ticketUrl || x.url), test: x.test, officiel: x.src === 'club', club: x.src === 'club', logo: x.src === 'club' && MON_CLUB ? MON_CLUB.logo : '' };
       ligne({ pub: pub && pubEnLive(x, now), pubToujours: pub, img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
         ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir'),
-        l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '05:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
-    // Discothèques ouvertes ce soir (toutes, automatiquement) : vrais horaires Google Maps quand on les a, sinon 23 h 30 - 4 h estimés.
+        l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '08:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
+    // Discothèques ouvertes ce soir (toutes, automatiquement) : vrais horaires Google Maps quand on les a, sinon 23 h 30 - 8 h estimés.
     // Une discothèque qui a déjà une soirée annoncée ce soir n'apparaît pas deux fois ; fermée ce soir d'après Google : pas affichée.
     if (!lignesSeules && !zoneCarte) (window.DISCOTHEQUES || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
       const d = km(la, lo); if (d > r) return;
@@ -3187,19 +3195,19 @@
       for (const date of [veilleCk, auj]) {
         const h = horaireOSM(oh, date); if (h === false) continue; // horaires OpenStreetMap (gratuits) ; fermé ce soir : pas affiché
         if (!h && !nuitDeSortie(date)) continue; // jours d'ouverture inconnus : seulement vendredi, samedi et veille de jour férié
-        const hd = h ? h.debut : '23:30', hf = h ? h.fin : '04:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
+        const hd = h ? h.debut : '23:30', hf = h ? h.fin : '08:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
         if (fin > now) { choix = { date, hd, hf, deb, fin, estime: !h }; break; }
       }
       if (!choix) return;
       const avant = (choix.deb - now) / 60000, st = avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['Ouvert', 'vert'];
       const plage = choix.hd + ' → ' + choix.hf + (choix.estime ? ' · estimé' : '');
       const off = clubOfficiel(la, lo);
-      CK_FICHES['c:' + id] = { officiel: !!off, logo: off ? off.logo : '', titre: nom, sous: off && !choix.estime ? 'Horaires du club : ' + choix.hd + ' → ' + choix.hf : choix.estime ? 'Horaires estimés : 23 h 30 → 4 h' : 'Horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf, tag: 'Discothèque', st, date: choix.date, heure: choix.hd, heureFin: choix.hf,
+      CK_FICHES['c:' + id] = { officiel: !!off, logo: off ? off.logo : '', titre: nom, sous: off && !choix.estime ? 'Horaires du club : ' + choix.hd + ' → ' + choix.hf : choix.estime ? 'Horaires estimés : 23 h 30 → 8 h' : 'Horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf, tag: 'Discothèque', st, date: choix.date, heure: choix.hd, heureFin: choix.hf,
         quand: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf, lieu: { nom, adresse: ville || '', lat: la, lng: lo, gid }, km: d, djs: [], url: site || '', club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' + '' };
       ligne({ ville: ville || villeProche(la, lo), ev: { id: 'c:' + id, type: 'club', nom, genres: '', l: { nom, lat: la, lng: lo, ville } }, gp: cle, img: off && off.logo ? off.logo : '', categorie: 'club', fin: choix.fin, fiche: 'c:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(auj, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Discothèque', attr: `data-ck-fiche="c:${id}"`, nom,
         l1: (off ? '<span class="ck-officiel">Club officiel</span> ' : '') + (avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf) + ' · ' + plage, l2: [[esc(ville || nom) + ' · ' + fK(d)]] });
     });
-    // Clubs libertins (OpenStreetMap, amenity=swingerclub) : réservés aux plus de 18 ans ; horaires OpenStreetMap, sinon 22 h → 4 h estimés
+    // Clubs libertins (OpenStreetMap, amenity=swingerclub) : réservés aux plus de 18 ans ; horaires OpenStreetMap, sinon 22 h → 8 h estimés
     if (!lignesSeules && !zoneCarte) (window.CLUBS_LIBERTINS || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
       const d = km(la, lo); if (d > r) return;
       if (SUD.soirees.some((ev) => (ev.date === auj || ev.date === veilleCk) && SUD.lieux[ev.lieu] && distKm([la, lo], [SUD.lieux[ev.lieu].lat, SUD.lieux[ev.lieu].lng]) < 0.15 && soireeCheckinVisible(ev, now, false))) return;
@@ -3207,7 +3215,7 @@
       for (const date of [veilleCk, auj]) {
         const h = horaireOSM(oh, date); if (h === false) continue;
         if (!h && !nuitDeSortie(date)) continue;
-        const hd = h ? h.debut : '22:00', hf = h ? h.fin : '04:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
+        const hd = h ? h.debut : '22:00', hf = h ? h.fin : '08:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
         if (fin > now) { choix = { date, hd, hf, deb, fin, estime: !h }; break; }
       }
       if (!choix) return;
@@ -4095,7 +4103,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const hh = (t) => t === '23:59' || t === '00:00' ? 'minuit' : t ? t.replace(/^(\d):/, '0$1:').replace(':', 'h') : '';
     const mNote = /à (\d{1,2}) ?h ?(\d{2})?/.exec(String(x.scheduleNote || '').replace(/^.*ouvert de/i, '')), osm = disco && disco[6] && typeof horaireOSM === 'function' ? horaireOSM(disco[6], new Date(x.date + 'T12:00:00')) : null;
     const mOuv = /ouvert de (\d{1,2}) ?h ?(\d{2})?/i.exec(String(x.scheduleNote || '')), debut = x.heure || (osm && osm.debut) || (mOuv ? String(mOuv[1]).padStart(2, '0') + ':' + (mOuv[2] || '00') : '') || '', finAnn = x.heureFin || (mNote ? String(mNote[1]).padStart(2, '0') + ':' + (mNote[2] || '00') : '') || (osm && osm.fin) || '';
-    const fin = finAnn || ((x.type || 'club') === 'club' ? '05:00' : ''), finEst = !finAnn && !!fin;
+    const fin = finAnn || '08:00', finEst = !finAnn;
     const horaire = debut ? hh(debut) + (fin ? ' → ' + hh(fin) + (finEst ? ' <small>(fin estimée)</small>' : '') : '') : fin ? 'jusqu’à ' + hh(fin) : '';
     const jour = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
     return `<div class="ag-carte agc-h" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
