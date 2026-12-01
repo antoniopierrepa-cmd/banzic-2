@@ -41,3 +41,12 @@
 
 /* Même police de titre partout : Agenda comme Check-in et l'accueil */
 #screen-agenda .ag-haut h2 { font: 800 24px/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; }
+
+/* Agenda : « À … km », « Calendrier » et « Filtres » sur la même ligne que le titre ; le nombre de soirées passe sous « Agenda » */
+#screen-agenda .ag-haut { flex-wrap: nowrap !important; gap: 8px !important; }
+#screen-agenda .ag-titre-bloc { display: flex; flex-direction: column; min-width: 0; }
+#screen-agenda .ag-titre-bloc h2 { margin: 0 !important; font-size: 22px !important; }
+#screen-agenda #ag-total { font-size: 12.5px; color: #C9C0D6; white-space: nowrap; }
+#screen-agenda .ag-outils { flex-wrap: nowrap !important; gap: 5px !important; flex: none; }
+#screen-agenda .ag-outils button { padding: 5px 9px !important; font-size: 14px !important; white-space: nowrap; }
+@media (max-width: 360px) { #screen-agenda .ag-outils button { padding: 5px 7px !important; font-size: 13px !important; } #screen-agenda .ag-titre-bloc h2 { font-size: 19px !important; } }

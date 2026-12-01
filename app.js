@@ -3756,9 +3756,10 @@
     radarPourAgenda();
     const r = RAYONS[state.rayonIdx];
     $('#screen-agenda').innerHTML = `<div class="fader-module ag-entete">
-        <div class="ag-haut"><h2>Agenda</h2><div class="ag-outils">
+        <div class="ag-haut"><div class="ag-titre-bloc"><h2>Agenda</h2><span id="ag-total" role="status"></span></div><div class="ag-outils">
           <button type="button" data-ag-panneau="zone" aria-controls="ag-zone" aria-expanded="${agendaPanneau === 'zone'}"><span id="ag-zone-rayon">${esc(kmTxt(r))}</span></button>
           <button type="button" data-ag-panneau="calendrier" aria-controls="ag-calendrier" aria-expanded="${agendaPanneau === 'calendrier'}">Calendrier</button>
+          <button type="button" data-ag-panneau="filtres" aria-controls="ag-filtres" aria-expanded="${agendaPanneau === 'filtres'}">Filtres</button>
         </div></div>
         <div id="ag-zone" class="ag-zone ag-panneau"${agendaPanneau === 'zone' ? '' : ' hidden'}>
         ${state.agVille || state.paysAgenda !== 'FR' ? '<button type="button" class="ag-retour-moi" data-ag-ville-reset="1">Autour de moi</button>' : ''}
@@ -3769,7 +3770,6 @@
         </div>
         <div id="ag-calendrier" class="ag-panneau"${agendaPanneau === 'calendrier' ? '' : ' hidden' }><label>Choisir une date <input type="date" id="ag-choisir-date" min="${auJour(0)}" value="${esc(state.agDate || '')}"></label></div>
         <div id="ag-cal-zone"></div>
-        <div class="ag-resultats"><span id="ag-total" role="status"></span><button type="button" data-ag-panneau="filtres" aria-controls="ag-filtres" aria-expanded="${agendaPanneau === 'filtres'}">Filtres</button></div>
         <div id="ag-filtres" class="ag-panneau"${agendaPanneau === 'filtres' ? '' : ' hidden'}></div>
       </div>
       <div id="agenda-liste"></div>
