@@ -77,11 +77,15 @@
 }
 #screen-agenda #ag-carrousel-jour .agc-visuel {
   width: 100%;
-  height: clamp(145px, 39dvh, 360px);
+  height: auto;
   aspect-ratio: auto;
   background: #100b1b;
 }
-#screen-agenda #ag-carrousel-jour .agc-visuel img { object-fit: contain; }
+#screen-agenda #ag-carrousel-jour .agc-visuel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 #screen-agenda #ag-carrousel-jour .agc-ville { text-transform: none; }
 #screen-agenda #ag-carrousel-jour .agc-txt {
   background: #fff;
