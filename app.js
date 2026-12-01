@@ -6038,7 +6038,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const top = TOP.djs.map(([nom, mv], i) => `<button class="top-carte${i < 3 ? ' podium p' + (i + 1) : ''}" data-dj-pro="${esc(nom)}" style="--g:${accGrad(nom)}">
         <span class="top-vinyle"><span class="top-tete">${avatarDj(nom, 'top-photo').replace(' src=', ' data-photo-accueil=')}</span><span class="top-rang">${i + 1}</span></span>
         <b class="top-nom">${esc(nom)}</b><small class="top-mv ${MOUV[mv][0]}">${MOUV[mv][1]}</small></button>`);
-      h += '@@TOP100@@'; secTop = `<section class="acc-rub"><div class="acc-tete"><div><h2>DJ Top 100 2026</h2></div></div><div class="acc-rang top-rangee">${top.join('')}</div></section>`;
+      h += '@@TOP100@@'; secTop = `<section class="acc-rub"><div class="acc-tete"><div><h2>DJ Bangers · Top 100 2026</h2></div></div><div class="acc-rang top-rangee">${top.join('')}</div></section>`;
     }
     // 5. La tendance du moment : les sets les mieux notés par les Bangers en ce moment et ce soir, puis les lives les plus écoutés
     const tAvis = (p) => { const r = { top: 0, bien: 0, bof: 0, ...(p.avis || {}) }; return { top: r.top, total: r.top + r.bien + r.bof }; };
