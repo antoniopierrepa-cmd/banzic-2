@@ -3908,3 +3908,15 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .lien-carte-monde { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 4px 0; color: #ffb27a; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; border: 0; background: none; padding: 0; cursor: pointer; }
 #carte-monde-etat { position: absolute; z-index: 590; top: 54px; left: 8px; max-width: calc(100% - 68px); padding: 6px 9px; border-radius: 8px; background: #14131c; color: #fff; font-size: 12px; }
 #carte-monde-etat[hidden], #screen-map.carte-monde .vue-carte { display: none; }
+
+#carte-monde-etat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#carte-monde-etat[hidden] { display: none; }
+#carte-monde-etat small { flex-basis: 100%; }
+#carte-monde-etat span { display: inline-flex; gap: 4px; align-items: center; }
+#carte-monde-etat i { width: 7px; height: 7px; border-radius: 50%; background: var(--carte-monde-couleur); }
+.carte-monde-vert { --carte-monde-couleur: #3dd6c6; }
+.carte-monde-demain { --carte-monde-couleur: #b58cff; }
+.carte-monde-apres { --carte-monde-couleur: #ffc274; }
+.carte-monde .bz-vinyle-marker[title].carte-monde-vert .bz-vinyle-disque,
+.carte-monde .bz-vinyle-marker[title].carte-monde-demain .bz-vinyle-disque,
+.carte-monde .bz-vinyle-marker[title].carte-monde-apres .bz-vinyle-disque { outline: 2px solid var(--carte-monde-couleur); }
