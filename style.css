@@ -3030,11 +3030,11 @@ button.fp-badge.b-enlive { font-size: 11px; font-weight: 800; letter-spacing: .0
 .cjb-info { display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex: none; }
 .cjb-info b { font-size: 13px; font-weight: 700; color: var(--jc); text-transform: capitalize; }
 .cjb-info small { font-size: 12px; color: #9AA3B8; }
-.ck-jour > summary.ck-jour-bandeau {
-  display: grid;
+#screen-checkin .ck-jour > summary.ck-jour-bandeau {
+  display: grid !important;
+  align-items: center !important;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 10px;
-  row-gap: 8px;
+  gap: 8px 10px;
   cursor: pointer;
   list-style: none;
 }
