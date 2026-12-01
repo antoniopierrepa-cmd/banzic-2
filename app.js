@@ -530,7 +530,7 @@
     // Seuls les vinyles des soirées portent le compteur de présences.
     marqueursDecls();
     marqueursRadar();
-    marqueursDiscotheques();
+    // Plus de petits repères bleus pour toutes les discothèques (01/12/2026) : la carte ne montre que les soirées et les DJ
   }
 
   // Actualiser les vinyles à chaque changement d'heure de début/fin, sans recharger la page.
@@ -2483,8 +2483,8 @@
     if (!DEST[id]) return;
     state.dest = id; store.set('dest', id);
     majModeUI();
-    if (map) { map.closePopup(); map.setView(DEST[id].centre, DEST[id].zoom); }
-    if (DEST[id].local && state.maPos && !state.villeChoisie) { DEST[id].centre = [state.maPos.lat, state.maPos.lng]; if (map) map.setView(DEST[id].centre, 14); }
+    if (map) { map.closePopup(); map.setView(DEST[id].centre, DEST[id].zoom, { animate: false }); }
+    if (DEST[id].local && state.maPos && !state.villeChoisie) { DEST[id].centre = [state.maPos.lat, state.maPos.lng]; if (map) map.setView(DEST[id].centre, 14, { animate: false }); } // sans animation : sinon le zoom « 50 km » de Ma position était écrasé
     dessinerMoi();
     if (!silencieux) render();
   }
@@ -3586,12 +3586,18 @@
   // Carte : seulement les soirées EN COURS (elles apparaissent à leur heure de début, disparaissent à leur fin ; les suivantes sont dans le Check-in).
   // Les vinyles qui se chevauchent sont réunis en un seul (pastille « N soirées ») ; le toucher zoome dessus.
   // De très près, ceux qui restent collés (même adresse) sont écartés, avec un petit trait vers leur vraie place.
+  // La carte montre les soirées du Check-in d'aujourd'hui (en cours et à venir), pas les simples discothèques (01/12/2026)
+  function lignesCarte() {
+    const now = Date.now();
+    return (state.ckTodayRows || []).filter((row) => { const k = String(row.fiche || ''); if (!k || k.startsWith('c:') || k.startsWith('l:')) return false;
+      const f = CK_FICHES[k] || {}; return horairesCheckin({ ...row.ev, date: f.date || row.ev.date, heure: f.heure || row.ev.heure, heureFin: f.heureFin || row.ev.heureFin }).fin > now; });
+  }
   function marqueursRadar() {
     const size = map.getSize(), proche = map.getZoom() >= 16;
-    const rows = (state.ckTodayRows || []).map(row => {
+    const rows = lignesCarte().map(row => {
       const f = CK_FICHES[row.fiche];
-      return { row, f, x: { ...row.ev, nom: row.nom, date: f.date, heure: f.heure, heureFin: f.heureFin, l: row.gp }, p: map.latLngToContainerPoint(row.point) };
-    }).filter(o => soireeEnCoursCarte(o.x));
+      return { row, f, x: { ...row.ev, nom: row.nom, date: f.date || row.ev.date, heure: f.heure || row.ev.heure, heureFin: f.heureFin || row.ev.heureFin, l: row.gp }, p: map.latLngToContainerPoint(row.point) };
+    });
     const groupes = [];
     rows.forEach(o => { const g = groupes.find(g => Math.abs(g[0].p.x - o.p.x) < 40 && Math.abs(g[0].p.y - o.p.y) < 40); if (g) g.push(o); else groupes.push([o]); });
     const occupied = [];
@@ -3614,9 +3620,9 @@
       if (g.length === 1 || proche) { g.forEach(o => poser(o, g.length > 1)); return; }
       const pts = g.map(o => o.row.point), lat = pts.reduce((s, q) => s + q[0], 0) / pts.length, lng = pts.reduce((s, q) => s + q[1], 0) / pts.length;
       const img = g.map(o => visuelVinyle(o.x)).find(Boolean) || '';
-      const icon = L.divIcon({ className: 'bz-vinyle-marker bz-vinyle-petit bz-vinyle-groupe bz-vinyle-en-cours' + (img ? ' bz-vinyle-avec-img' : ''), iconSize: [38, 38], iconAnchor: [19, 19],
+      const icon = L.divIcon({ className: 'bz-vinyle-marker bz-vinyle-petit bz-vinyle-groupe' + (g.some((o) => soireeEnCoursCarte(o.x)) ? ' bz-vinyle-en-cours' : '') + (img ? ' bz-vinyle-avec-img' : ''), iconSize: [38, 38], iconAnchor: [19, 19],
         html: `<span class="bz-vinyle-disque" aria-hidden="true">${img ? `<img class="bz-vinyle-img" src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="bz-vinyle-nb">${g.length}</span>` });
-      const m = L.marker([lat, lng], { icon, title: g.length + ' soirées en cours ici', alt: g.length + ' soirées en cours', zIndexOffset: 1100 });
+      const m = L.marker([lat, lng], { icon, title: g.length + ' soirées ici', alt: g.length + ' soirées', zIndexOffset: 1100 });
       m.on('click', () => { const b = L.latLngBounds(pts); if (b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(), Math.max(map.getZoom() + 3, 16)); else map.fitBounds(b, { padding: [60, 60], maxZoom: 17 }); });
       m.addTo(layer);
     });
@@ -4203,10 +4209,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       state.zoneGeo = zoneDe([lat, lng], false, villeProche(lat, lng));
       if (state.mode === 'geo') {
         changerDest(state.zoneGeo.dest);
-        if (map && DEST[state.zoneGeo.dest].local) map.setView([lat, lng], 14);
+        if (map && DEST[state.zoneGeo.dest].local) map.fitBounds(L.latLng(lat, lng).toBounds(100000), { animate: false }); // « Ma position » : 50 km autour de toi
       } else majModeUI();
       dessinerMoi();
-      if (map && state.tab === 'map') map.setView([lat, lng], Math.max(map.getZoom(), 14));
+      if (map && state.tab === 'map') { map.fitBounds(L.latLng(lat, lng).toBounds(100000), { animate: false }); renderMap(); } // 50 km autour de toi
       if (force) toast('📍 ' + (state.zoneGeo.dest === 'local' ? 'Te voilà : ' + state.zoneGeo.nom : 'Destination ' + DEST[state.zoneGeo.dest].nom));
     }, (err) => {
       if (!force) return;
@@ -6504,7 +6510,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           [iso(new Date(now - 86400000)), iso(new Date(now))])).catch(() => {}).then(() => {
           if (state.tab !== 'map') return;
           renderCheckin(false, false, true);
-          const points = (state.ckTodayRows || []).map(row => row.point);
+          const points = lignesCarte().map(row => row.point); // on cadre toutes les soirées du Check-in d'aujourd'hui
           if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [48, 64], maxZoom: 15, animate: false });
           else { map.setView(centreGeographique(), 10); toast('Aucune soirée à cadrer dans le rayon choisi'); }
           renderMap();
