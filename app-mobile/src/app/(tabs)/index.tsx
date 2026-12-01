@@ -46,7 +46,8 @@ export default function Radar() {
   const nbOn = blips.filter((b) => b.on).length;
 
   return (
-    <View style={[st.ecran, { paddingTop: ins.top + 14 }]}>
+    <View style={{ flex: 1, backgroundColor: C.nuit }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={[st.ecran, { paddingTop: ins.top + 14, paddingBottom: Math.max(ins.bottom, 12) + (sel ? 190 : 100) }]} showsVerticalScrollIndicator={false}>
       <View style={st.haut}>
         <Text style={st.marque}>banzic</Text>
         <Text style={st.pos}>{gps ? 'Ta position' : 'Autour d’Hyères'} · {PORTEE} km</Text>
@@ -94,6 +95,20 @@ export default function Radar() {
         </ScrollView>
       </View>
 
+      {visibles.length > 0 && <Text style={st.listeT}>{mode === 'soir' ? 'Ce soir près de toi' : mode === 'demain' ? 'Demain près de toi' : 'Ce week-end près de toi'}</Text>}
+      {[...visibles].sort((a, b) => (enCours(b) ? 1 : 0) - (enCours(a) ? 1 : 0) || a.km - b.km).map((x) => (
+        <Pressable key={x.id} onPress={() => router.push(`/soiree/${x.id}`)} style={st.ligne} accessibilityRole="button">
+          {flyerUrl(x) ? <Image source={{ uri: flyerUrl(x)! }} style={st.ligneImg} contentFit="cover" contentPosition="top" /> : <View style={[st.ligneImg, { backgroundColor: C.trait }]} />}
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={st.feuilleT} numberOfLines={2}>{x.nom}</Text>
+            <Text style={st.feuilleL} numberOfLines={1}>{x.lieu_nom} · {Math.round(x.km)} km</Text>
+            <Text style={st.feuilleH}>{jourTxt(x.date)}{x.heure ? ` · ${x.heure}` : ''}</Text>
+          </View>
+          <View style={[st.point, { backgroundColor: enCours(x) ? C.plasma : C.sodium, opacity: enCours(x) ? 1 : 0.6 }]} />
+        </Pressable>
+      ))}
+    </ScrollView>
+
       {sel && (
         <Pressable onPress={() => router.push(`/soiree/${sel.id}`)} style={[st.feuille, { bottom: Math.max(ins.bottom, 12) + 74 }]} accessibilityRole="button">
           {flyerUrl(sel) ? <Image source={{ uri: flyerUrl(sel)! }} style={st.feuilleImg} contentFit="cover" contentPosition="top" /> : null}
@@ -110,7 +125,11 @@ export default function Radar() {
 }
 
 const st = StyleSheet.create({
-  ecran: { flex: 1, backgroundColor: C.nuit, paddingHorizontal: 16, gap: 10 },
+  ecran: { paddingHorizontal: 16, gap: 10 },
+  listeT: { fontFamily: F.titreB, fontSize: 18, color: C.glace, marginTop: 10 },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.trait },
+  ligneImg: { width: 56, height: 70, borderRadius: 10 },
+  point: { width: 12, height: 12, borderRadius: 6 },
   haut: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   marque: { fontFamily: F.titre, fontSize: 24, color: C.glace },
   pos: { fontFamily: F.texteM, fontSize: 13, color: C.gris },
