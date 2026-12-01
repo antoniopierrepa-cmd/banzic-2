@@ -3,12 +3,15 @@ import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ecouteDispo, ecouter, type Ecoute } from '@/services/ecoute';
 import { iso } from '@/services/soirees';
 import { useBanzic } from '@/stores/banzic';
 import { C, F } from '@/theme';
 
 const vibre = () => { if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); };
 const ambiance = (bpm: number) => (bpm < 100 ? 'Ça se chauffe' : bpm < 124 ? 'Ça groove' : bpm < 140 ? 'Ça tape fort' : 'En feu');
+const verdict = (score: number) => (score < 30 ? 'Calme pour l’instant' : score < 55 ? 'Ça se chauffe' : score < 75 ? 'Ça bouge bien' : score < 90 ? 'Ça tape fort' : 'En feu');
+const DUREE = 10000;
 
 // Check-in « Bracelet » : on maintient pour enfiler son bracelet, puis on tape le rythme du son pour donner l'ambiance.
 export default function Bracelet() {
@@ -31,11 +34,32 @@ export default function Bracelet() {
 
   const taps = useRef<number[]>([]);
   const [bpm, setBpm] = useState<number | null>(null);
+  const [tapMode, setTapMode] = useState(!ecouteDispo());
   const tape = () => {
     const t = Date.now(); taps.current = [...taps.current.filter((x) => t - x < 4000), t].slice(-8); vibre();
     if (taps.current.length >= 4 && s) {
       const iv = taps.current.slice(1).map((x, i) => x - taps.current[i]), b = Math.round(60000 / (iv.reduce((a, c) => a + c, 0) / iv.length));
       setBpm(b); checkIn(s.id, { ...(checkins[s.id] as any), bpm: b });
+    }
+  };
+
+  // Écoute du son de la soirée : 10 secondes au micro, puis tempo, volume et note d'ambiance.
+  const [barres, setBarres] = useState<number[]>([]);
+  const [reste, setReste] = useState(0);
+  const [erreurMicro, setErreurMicro] = useState('');
+  const enCours = useRef<Ecoute | null>(null);
+  const lancerEcoute = async () => {
+    if (!s || enCours.current) return;
+    setErreurMicro('');
+    try {
+      const e = await ecouter(DUREE, setBarres); enCours.current = e;
+      const t0 = Date.now(); setReste(10);
+      const cpt = setInterval(() => setReste(Math.max(0, Math.ceil((DUREE - (Date.now() - t0)) / 1000))), 250);
+      const m = await e.fini; clearInterval(cpt); enCours.current = null; setReste(0); setBarres([]); vibre();
+      checkIn(s.id, { ...(checkins[s.id] as any), bpm: m.bpm ?? undefined, niveau: m.niveau, mouvement: m.mouvement, score: m.score });
+    } catch {
+      enCours.current = null; setReste(0);
+      setErreurMicro('Le micro n’est pas autorisé. Autorise-le dans ton navigateur, ou tape le rythme à la place.'); setTapMode(true);
     }
   };
 
@@ -65,12 +89,51 @@ export default function Bracelet() {
           {ci ? (
             <>
               <Text style={st.info}>Check-in à {ci.h}{ci.early ? ' · badge Early Banger' : ''}</Text>
-              <Text style={st.h2}>Tape le rythme</Text>
-              <Text style={st.sous}>Tape au tempo du son pendant quelques secondes : ta note donne l’ambiance en direct aux autres Bangers.</Text>
-              <Pressable onPress={tape} style={st.pad} accessibilityRole="button" accessibilityLabel="Taper le rythme">
-                <Text style={st.bpm}>{bpm ?? ci.bpm ?? '—'}</Text>
-                <Text style={st.bpmL}>{bpm || ci.bpm ? `BPM · ${ambiance(bpm ?? ci.bpm!)}` : 'Tape ici'}</Text>
-              </Pressable>
+              <Text style={st.h2}>Fais écouter l’ambiance</Text>
+              <Text style={st.sous}>Danse 10 secondes avec ton téléphone en main. Banzic mesure le tempo, le volume et si ça bouge, puis donne la note d’ambiance aux autres Bangers. Rien n’est enregistré.</Text>
+              {reste > 0 ? (
+                <View style={st.ecoute} accessibilityLiveRegion="polite">
+                  <View style={st.barres}>
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <View key={i} style={[st.barre, { height: 8 + (barres[i] ?? 0) * 110, backgroundColor: i % 3 === 0 ? C.sodium : C.plasma }]} />
+                    ))}
+                  </View>
+                  <Text style={st.bpmL}>Bouge ! Banzic écoute… {reste} s</Text>
+                  <Pressable onPress={() => enCours.current?.arreter()} style={st.lien}><Text style={st.lienTxt}>Arrêter</Text></Pressable>
+                </View>
+              ) : ci.score != null ? (
+                <View style={st.resultat}>
+                  <Text style={st.score}>{ci.score}</Text>
+                  <Text style={st.verdict}>{verdict(ci.score)}</Text>
+                  <View style={st.mesures}>
+                    <View style={st.mesure}><Text style={st.mesureV}>{ci.bpm ?? '—'}</Text><Text style={st.mesureL}>BPM</Text></View>
+                    <View style={st.mesure}>
+                      <View style={st.jauge}><View style={[st.jaugeIn, { width: `${Math.round((ci.niveau ?? 0) * 100)}%` }]} /></View>
+                      <Text style={st.mesureL}>Volume</Text>
+                    </View>
+                    <View style={st.mesure}>
+                      {ci.mouvement == null ? <Text style={st.mesureV}>—</Text> : <View style={st.jauge}><View style={[st.jaugeIn, { backgroundColor: C.sodium, width: `${Math.round(ci.mouvement * 100)}%` }]} /></View>}
+                      <Text style={st.mesureL}>Ça danse</Text>
+                    </View>
+                  </View>
+                  <Pressable onPress={lancerEcoute} style={st.relancer} accessibilityRole="button"><Text style={st.relancerTxt}>Réécouter</Text></Pressable>
+                </View>
+              ) : !tapMode ? (
+                <Pressable onPress={lancerEcoute} style={st.pad} accessibilityRole="button" accessibilityLabel="Écouter l’ambiance pendant 10 secondes">
+                  <Text style={st.micro}>Écouter</Text>
+                  <Text style={st.bpmL}>10 secondes : son + mouvement</Text>
+                </Pressable>
+              ) : null}
+              {!!erreurMicro && <Text style={st.erreur}>{erreurMicro}</Text>}
+              {tapMode && reste === 0 && (
+                <Pressable onPress={tape} style={[st.pad, { height: 140 }]} accessibilityRole="button" accessibilityLabel="Taper le rythme">
+                  <Text style={st.bpm}>{bpm ?? ci.bpm ?? '—'}</Text>
+                  <Text style={st.bpmL}>{bpm || ci.bpm ? `BPM · ${ambiance(bpm ?? ci.bpm!)}` : 'Tape au rythme du son'}</Text>
+                </Pressable>
+              )}
+              {reste === 0 && ecouteDispo() && (
+                <Pressable onPress={() => setTapMode((v) => !v)} style={st.lien}><Text style={st.lienTxt}>{tapMode ? 'Utiliser le micro' : 'Pas de micro ? Tape le rythme'}</Text></Pressable>
+              )}
             </>
           ) : <Text style={st.info}>Arrive avant 23 h pour gagner le badge Early Banger.</Text>}
         </>
@@ -97,5 +160,23 @@ const st = StyleSheet.create({
   pad: { height: 170, borderRadius: 24, backgroundColor: C.plasma, alignItems: 'center', justifyContent: 'center', gap: 4 },
   bpm: { fontFamily: F.titre, fontSize: 56, color: C.glace },
   bpmL: { fontFamily: F.texteB, fontSize: 15, color: C.glace },
+  micro: { fontFamily: F.titre, fontSize: 40, color: C.glace },
+  ecoute: { height: 200, borderRadius: 24, backgroundColor: C.surface, borderWidth: 1, borderColor: C.trait, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  barres: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 120 },
+  barre: { width: 7, borderRadius: 4 },
+  resultat: { borderRadius: 24, backgroundColor: C.surface, borderWidth: 1, borderColor: C.trait, padding: 18, alignItems: 'center', gap: 6 },
+  score: { fontFamily: F.titre, fontSize: 72, color: C.sodium, lineHeight: 80 },
+  verdict: { fontFamily: F.titreB, fontSize: 20, color: C.glace },
+  mesures: { flexDirection: 'row', gap: 8, alignSelf: 'stretch', marginTop: 8 },
+  mesure: { flex: 1, backgroundColor: C.nuit, borderRadius: 14, padding: 12, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 74 },
+  mesureV: { fontFamily: F.titre, fontSize: 26, color: C.glace },
+  mesureL: { fontFamily: F.texteM, fontSize: 13, color: C.gris },
+  jauge: { alignSelf: 'stretch', height: 10, borderRadius: 5, backgroundColor: C.trait, overflow: 'hidden' },
+  jaugeIn: { height: 10, borderRadius: 5, backgroundColor: C.plasma },
+  relancer: { minHeight: 44, paddingHorizontal: 20, borderRadius: 999, borderWidth: 1, borderColor: C.trait, justifyContent: 'center', marginTop: 6 },
+  relancerTxt: { fontFamily: F.texteB, fontSize: 14, color: C.glace },
+  lien: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  lienTxt: { fontFamily: F.texteB, fontSize: 14, color: C.gris, textDecorationLine: 'underline' },
+  erreur: { fontFamily: F.texteM, fontSize: 14, color: C.plasma, textAlign: 'center' },
   vide: { fontFamily: F.texte, fontSize: 16, color: C.gris, textAlign: 'center', marginTop: 40 },
 });
