@@ -3030,7 +3030,24 @@ button.fp-badge.b-enlive { font-size: 11px; font-weight: 800; letter-spacing: .0
 .cjb-info { display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex: none; }
 .cjb-info b { font-size: 13px; font-weight: 700; color: var(--jc); text-transform: capitalize; }
 .cjb-info small { font-size: 12px; color: #9AA3B8; }
-.ck-jour > summary.ck-jour-bandeau { cursor: pointer; list-style: none; }
+.ck-jour > summary.ck-jour-bandeau {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.ck-jour > summary .cjb-info {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  text-align: left;
+}
+.ck-jour > summary .cjb-chevron { grid-column: 2; grid-row: 1; }
 .ck-jour > summary::-webkit-details-marker { display: none; }
 .ck-jour > summary:focus-visible { outline: 2px solid var(--jc); outline-offset: -2px; }
 .cjb-apercu { display: grid; min-width: 0; gap: 4px; flex: 1; }
