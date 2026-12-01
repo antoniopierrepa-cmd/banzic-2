@@ -2134,28 +2134,36 @@
         const essai = DJS_ANNUAIRE.find(estFicheTestPierro);
         if (essai && !charger.pierroOuvert) { charger.pierroOuvert = true; ouvrirDj(essai.nom); }
       }).catch(() => {});
-      Promise.all([req('declarations?select=*'), req('spots?select=*'), req('soirees?select=*&order=date')]).then(([ds, ss, so]) => {
-        ds = ds || []; ss = ss || []; so = so || [];
-        ds = ds.filter((r) => !cacheTest(r.dj_nom)); ss = ss.filter((r) => !cacheTest(r.par));
-        // DJ en live
-        DJS_DISTANTS.length = 0;
-        const estLive = (r) => r.lat == null && r.liens_live && r.liens_live.youtube;
-        ds.filter(estLive).forEach((r) => { const id = 'r:' + sansAccent(r.dj_nom); if (DJS_DISTANTS.some((d) => d.id === id)) return;
-          DJS_DISTANTS.push({ id, nom: r.dj_nom, styles: r.style ? [r.style] : [], ville: '', formule: 'pro', liens: { youtube: r.liens_live.youtube }, annonces: [], photo: r.dj_photo || '', confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 },
-            stream: { url: r.liens_live.youtube, titre: r.liens_live.titre || 'Live de ' + r.dj_nom, depuis: ms(r.debut), vues: 0 } }); });
-        ds = ds.filter((r) => !estLive(r));
-        ds.forEach((r) => { const id = 'r:' + sansAccent(r.dj_nom); if (!DJS_DISTANTS.some((d) => d.id === id)) DJS_DISTANTS.push({ id, nom: r.dj_nom, styles: r.style ? [r.style] : [], ville: '', formule: 'live', liens: {}, annonces: [], photo: r.dj_photo || '', confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 } }); });
-        const miens = new Set(DECLS.filter((x) => x.mien).map((x) => x.id));
-        DECLS = DECLS.filter((x) => x.mien || x.demo).concat(ds.filter((r) => !miens.has(r.id)).map((r) => ({ id: r.id, dj: 'r:' + sansAccent(r.dj_nom), dest: 'local', lieu: null, nomLieu: r.lieu_nom, lat: r.lat, lng: r.lng, style: r.style, debut: ms(r.debut), fin: ms(r.fin), conf: r.conf || 0, contest: 0, temp: r.temp, com: r.com, liensLive: r.liens_live || {}, distant: true })));
-        DECLS.forEach((x) => { const r = ds.find((y) => y.id === x.id); if (r && x.mien) { x.conf = Math.max(x.conf || 0, r.conf || 0); if (r.temp != null) x.temp = r.temp; if (r.com) x.com = r.com; } });
+      const maintenant = Date.now();
+      Promise.all([req('declarations?select=*&fin=gt.' + encodeURIComponent(iso(maintenant)) + '&order=debut.desc').catch(() => null),
+        req('spots?select=*').catch(() => null), req('soirees?select=*&order=date').catch(() => null)]).then(([ds, ss, so]) => {
+        if (ds) {
+          ds = ds.filter((r) => !cacheTest(r.dj_nom));
+          // DJ en live
+          DJS_DISTANTS.length = 0;
+          const estLive = (r) => r.lat == null && r.liens_live && r.liens_live.youtube;
+          ds.filter(estLive).forEach((r) => { const id = 'r:' + sansAccent(r.dj_nom); if (DJS_DISTANTS.some((d) => d.id === id)) return;
+            DJS_DISTANTS.push({ id, nom: r.dj_nom, styles: r.style ? [r.style] : [], ville: '', formule: 'pro', liens: { youtube: r.liens_live.youtube }, annonces: [], photo: r.dj_photo || '', confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 },
+              stream: { url: r.liens_live.youtube, titre: r.liens_live.titre || 'Live de ' + r.dj_nom, depuis: ms(r.debut), vues: 0 } }); });
+          ds = ds.filter((r) => !estLive(r));
+          ds.forEach((r) => { const id = 'r:' + sansAccent(r.dj_nom); if (!DJS_DISTANTS.some((d) => d.id === id)) DJS_DISTANTS.push({ id, nom: r.dj_nom, styles: r.style ? [r.style] : [], ville: '', formule: 'live', liens: {}, annonces: [], photo: r.dj_photo || '', confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 } }); });
+          const miens = new Set(DECLS.filter((x) => x.mien).map((x) => x.id));
+          DECLS = DECLS.filter((x) => x.mien || x.demo).concat(ds.filter((r) => !miens.has(r.id)).map((r) => ({ id: r.id, dj: 'r:' + sansAccent(r.dj_nom), dest: 'local', lieu: null, nomLieu: r.lieu_nom, lat: r.lat, lng: r.lng, style: r.style, debut: ms(r.debut), fin: ms(r.fin), conf: r.conf || 0, contest: 0, temp: r.temp, com: r.com, liensLive: r.liens_live || {}, distant: true })));
+          DECLS.forEach((x) => { const r = ds.find((y) => y.id === x.id); if (r && x.mien) { x.conf = Math.max(x.conf || 0, r.conf || 0); if (r.temp != null) x.temp = r.temp; if (r.com) x.com = r.com; } });
+        }
         // Spots
-        const sMiens = new Set(SPOTS.filter((s) => s.mien).map((s) => s.id));
-        SPOTS = SPOTS.filter((s) => s.mien || s.demo).concat(ss.filter((r) => !sMiens.has(r.id)).map((r) => ({ id: r.id, dest: 'local', type: r.type || 'bar', nom: r.nom, dj: r.dj, lat: r.lat, lng: r.lng, t: ms(r.t), maj: ms(r.maj), conf: r.conf || 0, par: r.par, temp: r.temp, com: r.com, trace: [], distant: true })));
-        SPOTS.forEach((s) => { const r = ss.find((y) => y.id === s.id); if (r && s.mien) { s.conf = Math.max(s.conf || 0, r.conf || 0); if (r.temp != null) s.temp = r.temp; if (r.com) s.com = r.com; } });
+        if (ss) {
+          ss = ss.filter((r) => !cacheTest(r.par));
+          const sMiens = new Set(SPOTS.filter((s) => s.mien).map((s) => s.id));
+          SPOTS = SPOTS.filter((s) => s.mien || s.demo).concat(ss.filter((r) => !sMiens.has(r.id)).map((r) => ({ id: r.id, dest: 'local', type: r.type || 'bar', nom: r.nom, dj: r.dj, lat: r.lat, lng: r.lng, t: ms(r.t), maj: ms(r.maj), conf: r.conf || 0, par: r.par, temp: r.temp, com: r.com, trace: [], distant: true })));
+          SPOTS.forEach((s) => { const r = ss.find((y) => y.id === s.id); if (r && s.mien) { s.conf = Math.max(s.conf || 0, r.conf || 0); if (r.temp != null) s.temp = r.temp; if (r.com) s.com = r.com; } });
+        }
         // Soirées
-        soireesDistantes = so.map((r) => { const k = 'bdd-' + r.id; SUD.lieux[k] = { nom: r.lieu_nom || 'Lieu', ville: r.ville || '', dep: '', lat: r.lat, lng: r.lng };
-          return { type: r.type || 'club', date: r.date, heure: r.heure || '', nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', flyerUrl: r.flyer || '', src: 'bdd' }; });
-        fusionnerSoirees([]);
+        if (so) {
+          soireesDistantes = so.map((r) => { const k = 'bdd-' + r.id; SUD.lieux[k] = { nom: r.lieu_nom || 'Lieu', ville: r.ville || '', dep: '', lat: r.lat, lng: r.lng };
+            return { type: r.type || 'club', date: r.date, heure: r.heure || '', nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', flyerUrl: r.flyer || '', src: 'bdd' }; });
+          fusionnerSoirees([]);
+        }
         INDEX_DJ = null;
         actualiserLiveTestPierro();
         try { if (state.tab === 'agenda') listeAgendaSud(); else if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); else if (state.tab === 'live' || state.tab === 'accueil') render(); } catch (e) { /* */ }
@@ -3173,6 +3181,18 @@
         ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir'),
         l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '05:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
+    if (!zoneCarte) DECLS.filter(declDuJour).forEach((x) => {
+      const dj = djDe(x), l = lieuDe(x);
+      if (!dj || !l || !Number.isFinite(l.lat) || !Number.isFinite(l.lng)) return;
+      const d = km(l.lat, l.lng);
+      if (d > r) return;
+      const f = ficheDeclCarte([x]), cle = 'd:' + x.id;
+      ligne({ ville: villeProche(l.lat, l.lng), categorie: 'club', fin: x.fin, fiche: cle, djs: [dj.nom], conf: x.conf || 0, declarationDj: true,
+        km: d, t: x.debut, heure: hm(x.debut), porte: l.nom, st: f.st, k: 'decl', tag: f.tag,
+        attr: `data-ck-fiche="${esc(cle)}"`, nom: dj.nom, l1: esc(f.quand),
+        l2: [[esc(l.nom) + ' · ' + fK(d)]], vol: dj.nom,
+        ev: { id: cle, nom: dj.nom, type: 'club', genres: x.style, l } });
+    });
     // Discothèques ouvertes ce soir (toutes, automatiquement) : vrais horaires Google Maps quand on les a, sinon 23 h 30 - 4 h estimés.
     // Une discothèque qui a déjà une soirée annoncée ce soir n'apparaît pas deux fois ; fermée ce soir d'après Google : pas affichée.
     if (!lignesSeules && !zoneCarte) (window.DISCOTHEQUES || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
@@ -3221,8 +3241,9 @@
     // Ordre de commencement : ce qui commence (ou a commencé) le plus tôt en premier ; à heure égale, le plus proche
     L.sort((a, b) => (a.t || 0) - (b.t || 0) || a.km - b.km);
     const vis = (nom) => nom ? visFil(nom) : '';
-    const rangee = (o) => { const nbSoiree = o.fiche ? (store.get('bangSoirees', {})[o.fiche] || 0) : 0;
-      const statutBang = o.fiche ? `<span class="bz-ck-bang ${nbSoiree < 3 ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < 3 ? `${nbSoiree} BANGER${nbSoiree !== 1 ? 'S' : ''} À CONFIRMER` : `${nbSoiree} BANGERS CONFIRMÉS · VALIDÉ`}</span>` : '';
+    const rangee = (o) => { const nbSoiree = o.declarationDj ? o.conf : o.fiche ? (store.get('bangSoirees', {})[o.fiche] || 0) : 0;
+      const seuil = o.declarationDj ? 2 : 3;
+      const statutBang = o.fiche ? `<span class="bz-ck-bang ${nbSoiree < seuil ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < seuil ? `${nbSoiree} BANGER${nbSoiree !== 1 ? 'S' : ''} À CONFIRMER` : `${nbSoiree} BANGERS CONFIRMÉS · VALIDÉ`}</span>` : '';
       // Check-in : plus de pin animé à gauche (bandeau plus fin) ; on le garde dans le bandeau défilant de l'accueil
       const v = !lignesSeules ? '' : o.lieuPin ? `<span class="fil-vis fil-dj fil-pinbox"><img class="fil-pin fil-lieu" src="${o.lieuPin}" alt="">${casqueConf(nbSoiree || BANG_LIEU[o.lieuId] || 0)}</span>` : o.k === 'spot' ? (o.sp ? visSpotC(o.sp) : '') : o.vol ? visFil(o.vol, o.conf || 0, o.act || '') : '';
       // Tout ce qui est en live tourne : le DJ qui joue (son rond), le spot signalé (son épingle)
@@ -3231,7 +3252,7 @@
       const deb0 = o.t || 0, fin0 = finDe(o), prog = deb0 && now >= deb0 ? Math.min(100, Math.round((now - deb0) / Math.max(1, fin0 - deb0) * 100)) : 0;
       const ferme = prog && prog < 100 && fin0 - now <= 30 * 60000; // dernière demi-heure : « En cours de fermeture »
       const puces = !lignesSeules && o.djs && o.djs.length ? `<div class="ck-lineup"><small>Line-up</small>${o.djs.slice(0, 8).map((n) => `<button type="button" class="ck-dj" data-dj-pro="${esc(n)}">${esc(n)}</button>`).join('')}${o.djs.length > 8 ? `<span class="ck-dj plus">+${o.djs.length - 8}</span>` : ''}</div>` : '';
-      return `<div ${o.fiche ? `data-ck-fiche="${o.fiche}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
+      return `<div ${o.fiche ? `data-ck-fiche="${esc(o.fiche)}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
         <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1"><em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
@@ -4654,7 +4675,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   };
   let DECLS = store.get('decls', []).concat(DECL_DEMO());
   const sauverDecls = () => store.set('decls', DECLS.filter((x) => !x.demo));
-  const djDe = (x) => tousDjsPro().find((d) => d.id === x.dj);
+  const djDe = (x) => {
+    const profils = tousDjsPro();
+    const direct = profils.find(d => d.id === x.dj);
+    if (direct) return direct;
+    const distant = DJS_DISTANTS.find(d => d.id === x.dj);
+    return distant && (profils.find(d => sansAccent(d.nom) === sansAccent(distant.nom)) || distant);
+  };
   const lieuDe = (x) => x.lieu ? (lieux[x.lieu] || LIEUX_DEST[x.lieu]) : { nom: x.nomLieu || 'Spot', lat: x.lat, lng: x.lng, zone: '' };
   const declActive = (x) => Date.now() < x.fin && !(x.contest >= 2 && x.contest > x.conf);
   function declDuJour(x) {
