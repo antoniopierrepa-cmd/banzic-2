@@ -3911,7 +3911,11 @@
       boutonFiltres.textContent = actives ? 'Filtres · ' + actives : 'Filtres';
     }
     const rayonResume = $('#ag-zone-rayon');
-    if (rayonResume) rayonResume.textContent = state.radarDep ? 'Dépt. ' + state.radarDep : state.agVille ? state.agVille.nom : r >= FRANCE_KM ? paysAgenda.of(state.paysAgenda) : 'À ' + r + ' km';
+    if (rayonResume) {
+      const zone = state.radarDep ? 'Dépt. ' + state.radarDep : state.agVille?.nom;
+      const rayon = r >= FRANCE_KM ? paysAgenda.of(state.paysAgenda) : 'À ' + r + ' km';
+      rayonResume.textContent = zone ? zone + ' · ' + rayon : rayon;
+    }
     agendaSoireesDuJour = dateCarrousel ? liste : [];
     let h = '';
     if (liste.length && dateCarrousel) {
@@ -4087,7 +4091,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         ${estLibertin(x) ? '<span class="moins18 agc-18" title="Interdit aux moins de 18 ans">-18</span>' : ''}</div>
       <div class="agc-txt"><span class="agc-date">${esc(jour)}</span><b class="agc-nom">${esc(x.nom)}</b>
         <span class="agc-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc([x.l.nom, x.l.ville].filter((nom, idx, lieux) => nom && lieux.indexOf(nom) === idx).join(', '))}${pays ? ' · ' + pays : ''}</span>
-        <span class="agc-meta">${type}${horaire ? ' • ' + horaire : ''}</span>
+        <span class="agc-meta">${type}${horaire ? ' · ' + horaire : ''}${Number.isFinite(x.km) ? ' · ' + (x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km') : ''}</span>
         ${genres.length ? `<span class="agc-styles">${genres.slice(0, 3).map((g) => `<i>${esc(g)}</i>`).join('')}${genres.length > 3 ? `<i>+${genres.length - 3}</i>` : ''}</span>` : ''}
         ${x.djs ? `<span class="agc-lineup"><i>Line-up</i>${esc(x.djs)}</span>` : ''}</div></div>${avecInteret ? `<div class="ag-commandes ag-commandes-seules">${agendaInteresse(x)}</div>` : ''}`;
   }
