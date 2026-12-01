@@ -3750,9 +3750,7 @@
   }
   let chargementDossierAgenda;
   function renderAgendaSud() {
-    chargementDossierAgenda ||= chargerRessource('agenda-dossier-2026.js?v=1')
-      .then(() => chargerRessource('agenda-dossier-ui.js?v=2'))
-      .catch(() => { chargementDossierAgenda = null; });
+    // Petits textes retirés de l'Agenda (01/12/2026) : plus de liste « Soirées du dossier », ni « Sources et Radar », ni note « Sources : … »
     radarPourAgenda();
     const r = RAYONS[state.rayonIdx];
     $('#screen-agenda').innerHTML = `<div class="fader-module ag-entete">
@@ -3772,7 +3770,7 @@
         <div id="ag-filtres" class="ag-panneau"${agendaPanneau === 'filtres' ? '' : ' hidden'}></div>
       </div>
       <div id="agenda-liste"></div>
-      <details class="ag-sources"><summary>Sources et Radar</summary><p class="demo-note" id="agenda-etat-radar" data-maj="${esc(RADAR.maj || '')}">${RADAR.maj ? 'Radar actualisé le ' + esc(new Date(RADAR.maj).toLocaleString('fr-FR')) + ' · ' + Object.values(RADAR.coverage).filter(Boolean).length + '/101 départements français avec annonces' + (RADAR.countryCoverage && RADAR.countryCoverage.BE ? ' · Belgique : ' + RADAR.countryCoverage.BE + ' soirées' : '') + (RADAR.countryCoverage && RADAR.countryCoverage.ES ? ' · Espagne : ' + RADAR.countryCoverage.ES + ' soirées' : '') + ' · collecte partielle.' : 'Radar en attente de connexion aux sources. Aucune soirée importée pour le moment.'}</p></details>`;
+      <span hidden id="agenda-etat-radar" data-maj="${esc(RADAR.maj || '')}"></span>`;
     listeAgendaSud();
   }
   let agendaPanneau = '';
@@ -3937,7 +3935,6 @@
     } else {
       h = `<div class="empty">${state.agGardees ? 'Aucune soirée gardée avec ces filtres.' : 'Aucune soirée pour cette date et ces filtres.'}</div>`;
     }
-    h += `<p class="demo-note">Sources : déclarations des DJ et des Bangers, et le radar Banzic (agendas et billetteries autorisés). Vérifie toujours sur la page de la soirée avant de sortir.</p>`;
     $('#agenda-liste').innerHTML = h;
     photosAgenda();
 
