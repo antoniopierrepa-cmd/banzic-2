@@ -3174,10 +3174,7 @@
   }
   function renderCheckin(lignesSeules, zoneCarte = false, compteursSeuls = false) {
     const box = $('#screen-checkin'); if (!box && !lignesSeules) return;
-    // Position : le GPS du téléphone ; pour tester ailleurs, ?position=dubai (ou ibiza, miami, mykonos, tulum) dans l'adresse
-    const posTest = (location.search.match(/[?&]position=([a-z]+)/) || [])[1], destTest = posTest && DEST[posTest];
     const r = state.ckRayon || 100, c = centreGeographique(), now = Date.now();
-    const nomPos = destTest ? destTest.nom + ' (position de test)' : (state.zoneGeo && state.zoneGeo.nom) || 'toi';
     const km = (la, lo) => la == null ? 0 : distKm(c, [la, lo]), fK = (x) => x < 1 ? '< 1 km' : Math.round(x) + ' km';
     const dur = (m) => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
     const jours = joursCheckin(now), [auj, dem, apres] = jours, veilleCk = (() => { const d = new Date(auj + 'T12:00:00'); d.setDate(d.getDate() - 1); return iso(d); })();
@@ -3289,15 +3286,13 @@
     const joursOuverts = new Set([...box.querySelectorAll('details[data-ck-jour][open]')].map(jour => jour.dataset.ckJour));
     const resumeActif = document.activeElement?.closest('summary')?.parentElement?.dataset.ckJour;
     const barreFiltres = touchesFamilles('ck');
-    // Check-in allégé : filtres repliés comme dans l'Agenda (« À … km » ouvre la distance, « Filtres » ouvre les styles et Club)
-    const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), pan = state.ckPanneau || '';
+    const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), filtresOuverts = !!state.ckFiltresOuverts;
     box.innerHTML = `<div class="ck-entete"><div class="ck-tete"><div><h2>Check-in</h2></div><span class="ck-horloge">${flap(hm(now), 5)}</span></div>
-      <div class="ck-ligne-outils"><small class="ck-sous">${L.length} départ${L.length > 1 ? 's' : ''} autour de ${esc(nomPos)}</small>
-        <span class="ck-outils"><button type="button" class="ck-btn-zone" data-ck-panneau="zone" aria-controls="ck-pan-zone" aria-expanded="${pan === 'zone'}">À ${r} km</button><button type="button" class="ck-btn-filtres${nbFiltres ? ' actif' : ''}" data-ck-panneau="filtres" aria-controls="ck-pan-filtres" aria-expanded="${pan === 'filtres'}">Filtres${nbFiltres ? ' · ' + nbFiltres : ''}</button></span></div>
-      <div class="ck-panneau" id="ck-pan-zone"${pan === 'zone' ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
+      <div class="ck-ligne-outils"><small class="ck-sous">${visibles.length} départ${visibles.length === 1 ? '' : 's'}</small>
+        <span class="ck-outils"><button type="button" class="ck-btn-filtres${nbFiltres ? ' actif' : ''}" data-ck-panneau="filtres" aria-controls="ck-pan-filtres" aria-expanded="${filtresOuverts}">Filtres${nbFiltres ? ' · ' + nbFiltres : ''}</button></span></div>
+      <div class="ck-panneau" id="ck-pan-filtres"${filtresOuverts ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
         <input type="range" id="fader-ck" min="0" max="${CK_RAYONS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_RAYONS.length - 1) * 100}%" aria-label="Distance autour de toi : ${r} km">
-        <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div></div>
-      <div class="ck-panneau" id="ck-pan-filtres"${pan === 'filtres' ? '' : ' hidden'}>${barreFiltres}</div></div>
+        <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div>${barreFiltres}</div></div>
       <div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>moins de 15 min</span></div>
       ${jours.map((date) => {
         const lignes = visibles.filter((o) => {
@@ -3328,7 +3323,13 @@
     state.ckRayon = 20;
     renderCheckin();
   });
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-ck-panneau]'); if (!b) return; const v = b.dataset.ckPanneau; state.ckPanneau = state.ckPanneau === v ? '' : v; renderCheckin(); });
+  document.addEventListener('click', (e) => {
+    const bouton = e.target.closest('[data-ck-panneau="filtres"]');
+    if (!bouton) return;
+    state.ckFiltresOuverts = !state.ckFiltresOuverts;
+    bouton.setAttribute('aria-expanded', String(state.ckFiltresOuverts));
+    $('#ck-pan-filtres').hidden = !state.ckFiltresOuverts;
+  });
   const reglerCk = (j) => { state.ckRayon = CK_RAYONS[Math.max(0, Math.min(CK_RAYONS.length - 1, j))]; store.set('ckRayon', state.ckRayon); renderCheckin(); };
   document.addEventListener('change', (e) => { if (e.target.id === 'fader-ck') reglerCk(+e.target.value); });
   document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; state.ckRayon = CK_RAYONS[j]; store.set('ckRayon', state.ckRayon); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
