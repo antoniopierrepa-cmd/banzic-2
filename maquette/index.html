@@ -6,227 +6,445 @@
 <meta name="theme-color" content="#070B18">
 <title>Banzic – maquette appli</title>
 <link rel="stylesheet" href="../leaflet.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#070B18;--ink:#F4F1EA;--muted:#A3ADC4;--line:#24304A;--card:rgba(30,40,68,.6);--rose:#FF3DA0;--turq:#3DD6C6;--ambre:#F2B53A}
+:root{--bg:#070B18;--ink:#F4F1EA;--muted:#A3ADC4;--line:#24304A;--card:rgba(30,40,68,.6);--rose:#FF3DA0;--turq:#3DD6C6;--ambre:#F2B53A;--violet:#7C4DFF}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',system-ui,sans-serif;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
 a{color:var(--turq);text-decoration:none}
 .app{position:relative;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 .halo{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
-.ecran{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 18px;position:relative;display:none}
-.ecran.on{display:flex;flex-direction:column;gap:16px}
-h1,h2{font-family:'Syne',sans-serif;font-weight:800;margin:0;line-height:1.05}
-h1{font-size:30px}h2{font-size:20px}
-.haut{display:flex;justify-content:space-between;align-items:center}
+main{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+.ecran{padding:calc(env(safe-area-inset-top) + 18px) 18px 26px;display:flex;flex-direction:column;gap:16px;min-height:100%}
+h1,h2,h3{font-family:'Syne',sans-serif;font-weight:800;margin:0;line-height:1.05}
+h1{font-size:30px}h2{font-size:20px}h3{font-size:17px}
+p{margin:0}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .marque{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;letter-spacing:.04em}
 .langues{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .langues button{border:0;border-radius:999px;padding:6px 9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
 .langues button.on{background:var(--ink);color:var(--bg)}
+.retour{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);padding:8px 0;font-size:14px;align-self:flex-start;min-height:44px}
 .pos{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
-.sous{color:var(--muted);font-size:14px;margin:4px 0 0}.sous b{color:var(--rose)}
-.hero{position:relative;display:flex;flex-direction:column;height:auto;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111a30;color:var(--ink);text-align:left;padding:0;width:100%}
-.mini img{width:100%;height:100%;object-fit:cover;display:block}.hero img{width:100%;height:260px;object-fit:cover;object-position:top;display:block}.story img{width:100%;flex:1;min-height:0;object-fit:cover;object-position:top;display:block}
-.voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,24,0) 40%,rgba(7,11,24,.95))}
-.hero .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px}
-.hero .t{font-family:'Syne',sans-serif;font-weight:800;font-size:23px;line-height:1.1}
+.sous{color:var(--muted);font-size:14px;margin-top:4px}.sous b{color:var(--rose)}
+.muted{color:var(--muted);font-size:14px}
+.carte-s{display:flex;flex-direction:column;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#0E1528;color:var(--ink);text-align:left;padding:0}
+.carte-s img{width:100%;height:260px;object-fit:cover;object-position:top;display:block;background:#111a30}
+.carte-s .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px}
+.carte-s .t{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1.1}
 .l1{font-size:14px;color:#D6DBEA}.l2{font-size:13px;color:var(--turq);font-weight:700}
-.badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:var(--rose);color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
-.badge.plus-tard{background:var(--ambre);color:#1b1300}
+.badge{position:absolute;top:12px;left:12px;background:var(--rose);color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.badge.jaune{background:var(--ambre);color:#1b1300}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mini{position:relative;height:110px;border-radius:16px;overflow:hidden;border:0;padding:0;background:#111a30;color:var(--ink);text-align:left}
+.mini{position:relative;height:120px;border-radius:16px;overflow:hidden;border:0;padding:0;background:#111a30;color:var(--ink);text-align:left}
+.mini img{width:100%;height:100%;object-fit:cover;object-position:top}
+.voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,24,0) 35%,rgba(7,11,24,.95))}
 .mini span{position:absolute;left:8px;right:6px;bottom:6px;font-size:12px;font-weight:700;line-height:1.2}
 .mini small{display:block;color:var(--muted);font-weight:500}
-.ibiza{display:flex;align-items:center;justify-content:space-between;border-radius:18px;padding:14px 16px;background:linear-gradient(90deg,#FF3DA0,#7C4DFF 55%,#3DD6C6);color:#fff;border:0;width:100%;text-align:left}
-.ibiza b{font-family:'Syne',sans-serif;font-size:18px;display:block}.ibiza span{font-size:12px;opacity:.9}
 .vide{border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--muted);text-align:center}
+.rub{display:flex;flex-direction:column;gap:10px}
+.rub-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rub-t small,.rub-t button{color:var(--muted);font-size:12px;background:none;border:0;padding:0}
+.rang{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.rang>*{scroll-snap-align:start;flex:none}
+.bann{position:relative;display:block;width:100%;height:132px;border:0;border-radius:20px;overflow:hidden;padding:0;background:#111a30;color:#fff;text-align:left}
+.bann img{width:100%;height:100%;object-fit:cover;display:block}
+.bann span{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;max-width:62%}
+.bann b{font-family:'Syne',sans-serif;font-size:24px;line-height:1.02}.bann b i{font-style:normal;color:var(--rose)}
+.bann small{font-size:13px;color:#E4E8F4}
+.ligne{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:12px 14px;width:100%;text-align:left;color:var(--ink)}
+.ligne>div{flex:1;display:flex;flex-direction:column;gap:2px}.ligne b{font-size:15px}.ligne small{color:var(--muted);font-size:12px}
+.ligne img.f{width:56px;height:70px;border-radius:10px;object-fit:cover;object-position:top}
+.vg{display:flex}.vg img{width:30px;height:38px;border-radius:6px;object-fit:cover;margin-left:-8px;border:2px solid var(--bg)}
+.dest{width:150px;height:190px;border-radius:18px;overflow:hidden;position:relative;border:0;padding:0;background:#111a30;color:#fff;text-align:left}
+.dest img{width:100%;height:100%;object-fit:cover}
+.dest span{position:absolute;left:10px;right:10px;bottom:9px;display:flex;flex-direction:column;gap:2px}
+.dest b{font-family:'Syne',sans-serif;font-size:17px}.dest small{font-size:11px;color:#D6DBEA}
+.dest em{position:absolute;top:9px;left:9px;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;background:var(--turq);color:var(--bg)}
+.dest em.hors{background:rgba(7,11,24,.8);color:var(--muted)}
+.dj{width:86px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;padding:0;color:var(--ink)}
+.ph{position:relative;width:78px;height:78px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,var(--violet),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;flex:none}
+.ph img{width:100%;height:100%;object-fit:cover}
+.rg{position:absolute;bottom:0;right:0;background:var(--bg);color:var(--ambre);font-family:'Syne',sans-serif;font-weight:800;font-size:13px;border-radius:999px;padding:2px 7px}
+.dj b{font-size:12px;text-align:center;line-height:1.15}
+.ibiza-b{display:flex;align-items:center;justify-content:space-between;border-radius:18px;padding:14px 16px;background:linear-gradient(90deg,#FF3DA0,#7C4DFF 55%,#3DD6C6);color:#fff;border:0;width:100%;text-align:left}
+.ibiza-b b{font-family:'Syne',sans-serif;font-size:18px;display:block}.ibiza-b span{font-size:12px;opacity:.9}
 .jours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
 .jours button{flex:none;width:58px;min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .jours button b{font-family:'Syne',sans-serif;font-size:20px;color:var(--ink)}
 .jours button.on{background:var(--rose);border-color:var(--rose);color:#fff}.jours button.on b{color:#fff}
-.puces{display:flex;gap:8px;flex-wrap:wrap;flex:none}
-.puces button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:transparent;color:#D6DBEA;font-size:13px}
+.puces{display:flex;gap:8px;flex-wrap:wrap}
+.puces button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:transparent;color:#D6DBEA;font-size:13px;min-height:38px}
 .puces button.on{background:var(--turq);border-color:var(--turq);color:var(--bg);font-weight:700}
-.stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:380px}
-.story{flex:0 0 100%;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#111a30}
-.story .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px;background:#0E1528}
-.story .t{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1.1}
-.actions{display:flex;justify-content:center;align-items:center;gap:14px;flex:none}
-.rond{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center}
-.inter{height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--rose);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px}
-.inter.oui{background:var(--turq);color:var(--bg)}
-.compte{color:var(--muted);font-size:13px;text-align:center;flex:none}
-#ecran-carte{padding:0}
+.stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:min(62dvh,560px);flex:none}
+.story{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#0E1528;color:var(--ink);text-align:left;padding:0}
+.story img{width:100%;flex:1;min-height:0;object-fit:cover;object-position:top;display:block}
+.story .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px}
+.story .t{font-family:'Syne',sans-serif;font-weight:800;font-size:21px;line-height:1.1}
+.actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.rond{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.btn{height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--rose);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn.turq{background:var(--turq);color:var(--bg)}
+.btn.plein{width:100%}
+.btn:disabled{opacity:.5}
+.compte{color:var(--muted);font-size:13px;text-align:center}
+.grille2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.champ{display:flex;flex-direction:column;gap:6px}.champ label{font-size:13px;color:var(--muted)}
+.champ input,.champ select{height:48px;border-radius:12px;border:1px solid var(--line);background:#0E1528;padding:0 12px;font-size:16px}
+.choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choix button{min-height:84px;border-radius:16px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;padding:8px}
+.choix button small{font-weight:400;color:var(--muted);font-size:11px;text-align:center}
+.choix button.on{border-color:var(--rose);background:rgba(255,61,160,.18)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-family:'Syne',sans-serif;font-size:22px}.stat small{color:var(--muted);font-size:11px}
+.onglets{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:4px}
+.onglets button{flex:1;border:0;border-radius:10px;padding:10px 6px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
+.onglets button.on{background:var(--ink);color:var(--bg)}
+.tableau{background:#05070F;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.tab-l{display:grid;grid-template-columns:52px 1fr 70px;gap:8px;align-items:center;min-height:44px;border:0;background:transparent;color:var(--ink);text-align:left;padding:0}
+.tab-h{font-family:'Syne',sans-serif;font-weight:800;color:var(--ambre);font-size:16px}
+.volets{display:flex;gap:2px;flex-wrap:wrap}
+.volets i{font-style:normal;width:14px;height:21px;border-radius:3px;background:#1A2238;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background-image:linear-gradient(180deg,transparent 48%,#05070F 48%,#05070F 54%,transparent 54%)}
+.statut{font-size:11px;font-weight:700;border-radius:6px;padding:4px 6px;text-align:center}
+.statut.on{background:var(--rose);color:#fff}.statut.off{border:1px solid var(--line);color:var(--muted)}
 #carte{position:absolute;inset:0;background:#0B1124}
 .carte-haut{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;right:14px;z-index:500;display:flex;align-items:center;gap:10px;background:rgba(7,11,24,.92);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .carte-haut div{flex:1;display:flex;flex-direction:column}.carte-haut b{font-family:'Syne',sans-serif;font-size:17px}.carte-haut small{color:var(--muted);font-size:12px}
 .carte-haut button{height:44px;padding:0 12px;border-radius:12px;border:0;background:var(--rose);color:#fff;font-size:12px;font-weight:700}
-.fiche{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:none;gap:12px;align-items:center;background:rgba(7,11,24,.96);border:1px solid var(--line);border-radius:20px;padding:10px}
-.fiche.on{display:flex}.fiche img{width:78px;height:98px;border-radius:12px;object-fit:cover}
-.fiche div{flex:1;display:flex;flex-direction:column;gap:3px}.fiche .t{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;line-height:1.15}
+.fiche{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:flex;gap:12px;align-items:center;background:rgba(7,11,24,.96);border:1px solid var(--line);border-radius:20px;padding:10px}
+.fiche img{width:78px;height:98px;border-radius:12px;object-fit:cover;object-position:top}
+.fiche>div{flex:1;display:flex;flex-direction:column;gap:3px}.fiche .t{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;line-height:1.15}
 .pin{width:40px;height:40px;border-radius:50%;border:3px solid rgba(7,11,24,.85);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
 .moi{width:18px;height:18px;border-radius:50%;background:var(--turq);border:3px solid var(--ink);box-shadow:0 0 18px var(--turq)}
-.bientot{margin:auto;text-align:center;color:var(--muted);max-width:280px}
+.leaflet-container{background:#0B1124;font:inherit}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:900;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;max-width:90%;text-align:center;display:none}
+.toast.on{display:block}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--turq)}
+.ibz{background:radial-gradient(120% 60% at 20% 0%,rgba(255,61,160,.35),transparent 60%),radial-gradient(120% 60% at 90% 30%,rgba(64,140,255,.3),transparent 60%),#0A0614}
+.ibz h1{font-size:40px;background:linear-gradient(90deg,#FF7AC6,#FFD27A,#7AB8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.logo{position:relative;height:96px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,122,198,.35);background:#140A24;padding:0;color:#fff}
+.logo img{width:100%;height:100%;object-fit:cover}
+.logo span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;font-size:11px;font-weight:700;background:linear-gradient(180deg,transparent,rgba(10,6,20,.95))}
+.logo.ini{display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#FF7AC6}
 nav{display:flex;justify-content:space-around;padding:8px 4px calc(env(safe-area-inset-bottom) + 10px);background:rgba(10,14,30,.97);border-top:1px solid var(--line);flex:none;position:relative;z-index:600}
 nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;min-width:58px;min-height:46px}
 nav button.on{color:var(--rose);font-weight:700}
 .note{font-size:12px;color:#6E7891;text-align:center}
-.leaflet-container{background:#0B1124;font:inherit}
-@media (prefers-reduced-motion:no-preference){.stories{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:no-preference){.stories,main{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="halo" style="top:-120px;left:-80px;width:320px;height:320px;background:#FF3DA0;opacity:.2"></div>
-  <div class="halo" style="top:160px;right:-120px;width:300px;height:300px;background:#3DD6C6;opacity:.14"></div>
-
-  <section class="ecran on" id="ecran-accueil" aria-label="Accueil">
-    <div class="haut">
-      <div class="marque">BANZIC</div>
-      <div class="langues" role="group" aria-label="Langue"><button class="on">FR</button><button>EN</button><button>ES</button><button>DE</button></div>
-    </div>
-    <div class="pos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DD6C6" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="lieu-moi">Recherche de ta position…</span></div>
-    <div><h1 id="titre-accueil">Ce soir près de toi</h1><p class="sous" id="sous-accueil">Chargement des soirées…</p></div>
-    <div id="hero"></div>
-    <div class="minis" id="minis"></div>
-    <button class="ibiza" type="button" data-aller="bientot"><span><b>BANZIC IBIZA</b><span>Clubs, beach clubs et DJ de l’île</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <p class="note">Maquette de test : vraies soirées de la base Banzic, ta position réelle.</p>
-  </section>
-
-  <section class="ecran" id="ecran-agenda" aria-label="Agenda">
-    <h1>Agenda</h1>
-    <div class="jours" id="jours"></div>
-    <div class="puces" id="puces"></div>
-    <div class="stories" id="stories" tabindex="0" aria-label="Soirées, fais glisser"></div>
-    <div class="actions">
-      <button class="rond" type="button" id="prec" aria-label="Soirée précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button class="inter" type="button" id="inter">Intéressé</button>
-      <button class="rond" type="button" id="suiv" aria-label="Soirée suivante"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
-    <div class="compte" id="compte"></div>
-  </section>
-
-  <section class="ecran" id="ecran-carte" aria-label="Carte autour de moi">
-    <div id="carte"></div>
-    <div class="carte-haut"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3DD6C6" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Autour de moi</b><small id="carte-info">Ce soir</small></div><button type="button" data-aller="bientot">Un DJ joue ici</button></div>
-    <div class="fiche" id="fiche"></div>
-  </section>
-
-  <section class="ecran" id="ecran-bientot" aria-label="Bientôt">
-    <div class="bientot"><h2>Bientôt dans la maquette</h2><p>Le check-in, le profil et Banzic Ibiza arrivent à l’étape suivante.</p></div>
-  </section>
-
-  <nav aria-label="Navigation principale">
-    <button type="button" class="on" data-aller="accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
-    <button type="button" data-aller="carte"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
-    <button type="button" data-aller="agenda"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
-    <button type="button" data-aller="bientot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Check-in</button>
-    <button type="button" data-aller="bientot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
-  </nav>
+  <div class="halo" style="top:-120px;left:-80px;width:320px;height:320px;background:#FF3DA0;opacity:.18"></div>
+  <div class="halo" style="top:160px;right:-120px;width:300px;height:300px;background:#3DD6C6;opacity:.12"></div>
+  <main id="main"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav aria-label="Navigation principale" id="nav"></nav>
 </div>
 <script src="../supabase-config.js"></script>
 <script src="../leaflet.js"></script>
+<script src="../djmag2026.js"></script>
+<script src="../photos-dj.js"></script>
+<script src="../ibiza-lieux.js"></script>
+<script src="../photos-lieux-ibiza.js"></script>
 <script>
 {
 const DB = window.BANZIC_DB, HYERES = [43.1204, 6.1286];
+const I18N = {
+  fr: { accueil: 'Accueil', carte: 'Carte', agenda: 'Agenda', checkin: 'Check-in', profil: 'Profil', ceSoir: 'Ce soir près de toi', inter: 'Intéressé', interOui: 'Je suis intéressé', jySuis: 'Je suis là', djIci: 'Un DJ joue ici' },
+  en: { accueil: 'Home', carte: 'Map', agenda: 'Agenda', checkin: 'Check-in', profil: 'Profile', ceSoir: 'Tonight near you', inter: 'Interested', interOui: 'I’m interested', jySuis: 'I’m here', djIci: 'A DJ is playing here' },
+  es: { accueil: 'Inicio', carte: 'Mapa', agenda: 'Agenda', checkin: 'Check-in', profil: 'Perfil', ceSoir: 'Esta noche cerca de ti', inter: 'Me interesa', interOui: 'Guardada', jySuis: 'Estoy aquí', djIci: 'Aquí pincha un DJ' },
+  de: { accueil: 'Start', carte: 'Karte', agenda: 'Agenda', checkin: 'Check-in', profil: 'Profil', ceSoir: 'Heute Abend in deiner Nähe', inter: 'Interessiert', interOui: 'Gemerkt', jySuis: 'Ich bin da', djIci: 'Hier legt ein DJ auf' }
+};
 const JOURS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'], MOIS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+const STYLES = ['Techno', 'House', 'Électro', 'Hard techno', 'Trance', 'Rap', 'Shatta', 'Afro', 'Reggaeton', 'Latino', 'Années 80-2000', 'Zouk'];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
-const flyer = (s) => s.flyer ? (/^https?:/.test(s.flyer) ? s.flyer : '../' + s.flyer) : '';
+const kmDe = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const flyer = (s) => s && s.flyer ? (/^https?:/.test(s.flyer) ? s.flyer : '../' + s.flyer) : '';
 const jourTxt = (d) => { const x = new Date(d + 'T12:00:00'); return JOURS[x.getDay()] + '. ' + x.getDate() + ' ' + MOIS[x.getMonth()]; };
-let moi = HYERES, soirees = [], jour = iso(new Date()), rayon = 30, idx = 0, carte = null, couche = null;
-let interesse = {}; try { interesse = JSON.parse(localStorage.getItem('bz-interesse') || '{}'); } catch (e) {}
+const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const cleX = (n) => 'x-' + n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const auj = iso(new Date());
-
-function aller(nom) {
-  document.querySelectorAll('.ecran').forEach((e) => e.classList.toggle('on', e.id === 'ecran-' + nom));
-  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.aller === nom));
-  if (nom === 'carte') ouvrirCarte();
-}
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-aller]'); if (b) aller(b.dataset.aller); const s = e.target.closest('[data-voir]'); if (s) { const x = soirees.find((y) => y.id === s.dataset.voir); if (x) { jour = x.date; dessinerJours(); dessinerAgenda(x.id); aller('agenda'); } } });
-document.querySelectorAll('.langues button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.langues button').forEach((x) => x.classList.toggle('on', x === b)); }));
-
+let S = { lang: 'fr', interesse: {}, checkins: {}, signal: [], likes: {}, profil: null };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem('bz-maquette') || '{}')); } catch (e) {}
+const sauver = () => { try { localStorage.setItem('bz-maquette', JSON.stringify(S)); } catch (e) {} };
+const T = (k) => (I18N[S.lang] || I18N.fr)[k] || I18N.fr[k];
+let moi = HYERES, posOk = false, soirees = [], charge = false, jour = auj, rayon = 30, idx = 0, carte = null, ibzCat = '';
+const $m = document.getElementById('main');
+const toast = (t) => { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); };
+const ico = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', ok: '<path d="M5 13l4 4L19 7"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', casque: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>' };
+const svg = (k, s = 22, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" aria-hidden="true">${ico[k]}</svg>`;
+const retour = (to, txt) => `<button class="retour" type="button" data-go="${to}">${svg('back', 18)} ${esc(txt || 'Retour')}</button>`;
 const proches = (d) => soirees.filter((s) => s.date === d && s.km <= rayon).sort((a, b) => a.km - b.km);
+const parId = (id) => soirees.find((s) => String(s.id) === String(id));
+const djsDe = (s) => String(s.djs || '').split(/,| et | b2b | x /i).map((x) => x.replace(/\(.*?\)/g, '').trim()).filter((x) => x.length > 1);
+const compteBangers = (s) => 3 + hash(s.id) % 40 + (S.checkins[s.id] ? 1 : 0);
+const djPhoto = (n) => { const p = (window.PHOTOS_DJ || {})[n]; return p ? `<img src="../${esc(p.f)}" alt="" loading="lazy">` : esc(n.replace(/^dj\s+/i, '')[0] || '?'); };
 
-function carteMini(s) { return `<button class="mini" type="button" data-voir="${esc(s.id)}"><img src="${esc(flyer(s))}" alt="" loading="lazy"><div class="voile"></div><span>${esc(s.nom)}<small>${esc(s.lieu_nom)}</small></span></button>`; }
+function dessinerNav(base) {
+  const items = [['accueil', 'home'], ['carte', 'map'], ['agenda', 'cal'], ['checkin', 'ok'], ['profil', 'user']];
+  const actif = { mes: 'accueil', live: 'accueil', top: 'accueil', djs: 'accueil', dj: 'accueil', ibiza: 'accueil', lieu: 'accueil', saison: 'accueil', soiree: 'agenda', signaler: 'carte' }[base] || base;
+  document.getElementById('nav').innerHTML = items.map(([k, i]) => `<button type="button" data-go="${k}" class="${actif === k ? 'on' : ''}">${svg(i, 24)}${T(k)}</button>`).join('');
+}
+function aller(r) { if (location.hash !== '#' + r) location.hash = r; else rendre(); }
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { aller(g.dataset.go); return; }
+  const v = e.target.closest('[data-voir]'); if (v) aller('soiree-' + v.dataset.voir);
+});
+window.addEventListener('hashchange', rendre);
 
-function dessinerAccueil() {
-  const ce = proches(auj).filter((s) => s.flyer);
-  let liste = ce, quand = 'Ce soir près de toi';
-  if (!ce.length) { const prochain = soirees.filter((s) => s.date > auj && s.km <= rayon && s.flyer).sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km); if (prochain.length) { liste = prochain.filter((s) => s.date === prochain[0].date); quand = 'Prochaine soirée : ' + jourTxt(prochain[0].date); } }
-  document.getElementById('titre-accueil').textContent = quand;
-  document.getElementById('sous-accueil').innerHTML = liste.length ? `${esc(jourTxt(liste[0].date))} · <b>${liste.length} soirée${liste.length > 1 ? 's' : ''}</b> dans un rayon de ${rayon} km` : 'Aucune soirée annoncée autour de toi pour le moment.';
-  const h = liste[0];
-  document.getElementById('hero').innerHTML = h ? `<button class="hero" type="button" data-voir="${esc(h.id)}"><img src="${esc(flyer(h))}" alt="Flyer ${esc(h.nom)}"><span class="badge${h.date === auj ? '' : ' plus-tard'}">${h.date === auj ? 'CE SOIR' : 'À VENIR'}</span><span class="txt"><span class="t">${esc(h.nom)}</span><span class="l1">${esc(h.lieu_nom)} · ${esc(h.ville)} · ${Math.round(h.km)} km</span><span class="l2">${esc([h.heure, h.djs].filter(Boolean).join(' · '))}</span></span></button>` : '<div class="vide">Pas encore de soirée près de toi. Regarde l’agenda des prochains jours.</div>';
-  document.getElementById('minis').innerHTML = liste.slice(1, 4).map(carteMini).join('');
+const carteMini = (s) => `<button class="mini" type="button" data-voir="${esc(s.id)}"><img src="${esc(flyer(s))}" alt="" loading="lazy"><div class="voile"></div><span>${esc(s.nom)}<small>${esc(s.lieu_nom)}</small></span></button>`;
+const infos = (s) => `<span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)}${s.km < 9000 ? ' · ' + Math.round(s.km) + ' km' : ''}</span><span class="l2">${esc([s.heure, s.djs].filter(Boolean).join(' · '))}</span>`;
+const ligneSoiree = (s, extra) => `<button class="ligne" type="button" data-voir="${esc(s.id)}">${s.flyer ? `<img class="f" src="${esc(flyer(s))}" alt="">` : ''}<div><b>${esc(s.nom)}</b><small>${esc(jourTxt(s.date))} · ${esc(s.lieu_nom)}, ${esc(s.ville)}</small></div>${extra || svg('next', 18)}</button>`;
+
+function ecranAccueil() {
+  let liste = proches(auj).filter((s) => s.flyer), titre = T('ceSoir');
+  if (!liste.length) { const p = soirees.filter((s) => s.date > auj && s.km <= rayon && s.flyer).sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km); if (p.length) { liste = p.filter((s) => s.date === p[0].date); titre = 'Prochaine soirée : ' + jourTxt(p[0].date); } }
+  const h = liste[0], mes = soirees.filter((s) => S.interesse[s.id]);
+  const DEST = [['miami', 'Miami', 'novembre à mai', 1], ['dubai', 'Dubaï', 'octobre à avril', 1], ['phuket', 'Phuket', 'novembre à avril', 1], ['tulum', 'Tulum', 'mi-décembre à avril', 1], ['santa-catarina', 'Santa Catarina', 'décembre à mars', 1], ['ibiza', 'Ibiza', 'fin avril à mi-octobre', 0], ['mykonos', 'Mykonos', 'fin mai à début octobre', 0]];
+  const TOP = (window.DJMAG2026 && DJMAG2026.djs) || [];
+  return `<section class="ecran">
+    <div class="haut"><div class="marque">BANZIC</div><div class="langues" role="group" aria-label="Langue">${['fr', 'en', 'es', 'de'].map((l) => `<button type="button" data-lang="${l}" class="${S.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div></div>
+    <div class="pos">${svg('pin', 16)}<span>${posOk ? 'Ta position' : 'Autour d’Hyères'} · rayon ${rayon} km</span></div>
+    <div><h1>${esc(titre)}</h1><p class="sous">${!charge ? 'Chargement des soirées…' : liste.length ? `${esc(jourTxt(liste[0].date))} · <b>${liste.length} soirée${liste.length > 1 ? 's' : ''}</b>` : 'Aucune soirée annoncée autour de toi pour le moment.'}</p></div>
+    ${h ? `<button class="carte-s" type="button" data-voir="${esc(h.id)}" style="position:relative"><img src="${esc(flyer(h))}" alt="Flyer ${esc(h.nom)}"><span class="badge${h.date === auj ? '' : ' jaune'}">${h.date === auj ? 'CE SOIR' : 'À VENIR'}</span><span class="txt"><span class="t">${esc(h.nom)}</span>${infos(h)}</span></button>` : charge ? '<div class="vide">Pas encore de soirée près de toi. Regarde l’agenda des prochains jours.</div>' : ''}
+    ${liste.length > 1 ? `<div class="minis">${liste.slice(1, 4).map(carteMini).join('')}</div>` : ''}
+    <button class="ligne" type="button" data-go="mes"><div><b>Mes soirées</b><small>${mes.length ? mes.length + ' soirée' + (mes.length > 1 ? 's' : '') + ' gardée' + (mes.length > 1 ? 's' : '') + ' · rappel le jour J' : 'Touche « Intéressé » sur un flyer pour la garder ici'}</small></div>${mes.length ? `<span class="vg">${mes.slice(0, 4).map((s) => `<img src="${esc(flyer(s))}" alt="">`).join('')}</span>` : ''}${svg('next', 18)}</button>
+    <button class="bann" type="button" data-go="agenda"><img src="../agenda-banniere.webp" alt="" loading="lazy"><span><b>Les prochaines <i>soirées</i></b><small>Clubs, concerts et festivals autour de toi</small></span></button>
+    <button class="bann" type="button" data-go="live"><img src="../live-banniere.webp" alt="" loading="lazy"><span><b>Les DJ <i>en live</i></b><small>Qui joue où en ce moment</small></span></button>
+    <div class="rub"><div class="rub-t"><h2>Les saisons</h2><small>En saison d’abord</small></div><div class="rang">${DEST.map((d) => `<button class="dest" type="button" data-go="${d[0] === 'ibiza' ? 'ibiza' : 'saison-' + d[0]}"><img src="../${d[0]}-carte.webp" alt="" loading="lazy"><em class="${d[3] ? '' : 'hors'}">${d[3] ? 'En saison' : 'Hors saison'}</em><span><b>${d[1]}</b><small>${d[2]}</small></span></button>`).join('')}</div></div>
+    <button class="ibiza-b" type="button" data-go="ibiza"><span><b>BANZIC IBIZA</b><span>Clubs, beach clubs et DJ de l’île</span></span>${svg('next', 22)}</button>
+    <button class="bann" type="button" data-go="djs"><img src="../mesdj-banniere.webp" alt="" loading="lazy"><span><b>Chercher <i>un DJ</i></b><small>Pour un cours, une résidence ou une soirée privée</small></span></button>
+    <button class="bann" type="button" data-go="top"><img src="../montent-banniere.webp" alt="" loading="lazy"><span><b>Les DJ <i>qui montent</i></b><small>Le Top 100 2026 et la nouvelle vague</small></span></button>
+    <div class="rub"><div class="rub-t"><h2>DJ Top 100 2026</h2><button type="button" data-go="top">Tout voir</button></div><div class="rang">${TOP.slice(0, 20).map((x, i) => `<button class="dj" type="button" data-go="dj-${encodeURIComponent(x[0])}"><span class="ph">${djPhoto(x[0])}<span class="rg">${i + 1}</span></span><b>${esc(x[0])}</b></button>`).join('')}</div></div>
+    <p class="note">Maquette de test : vraies soirées de la base Banzic. Tes check-in, signalements et profil restent sur ton téléphone.</p>
+  </section>`;
 }
 
-function dessinerJours() {
-  const t = new Date(); let html = '';
+function ecranAgenda() {
+  const t = new Date(); let jrs = '';
   for (let i = 0; i < 14; i++) { const d = new Date(t); d.setDate(t.getDate() + i); const k = iso(d), n = proches(k).length;
-    html += `<button type="button" data-jour="${k}" class="${k === jour ? 'on' : ''}" aria-pressed="${k === jour}"><span style="font-size:11px;font-weight:700">${i === 0 ? 'auj.' : JOURS[d.getDay()]}</span><b>${d.getDate()}</b><span style="font-size:10px">${n || '–'}</span></button>`; }
-  const j = document.getElementById('jours'); j.innerHTML = html;
-  j.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { jour = b.dataset.jour; dessinerJours(); dessinerAgenda(); }));
-  const p = document.getElementById('puces');
-  p.innerHTML = [10, 30, 100].map((r) => `<button type="button" data-r="${r}" class="${r === rayon ? 'on' : ''}">${r} km</button>`).join('');
-  p.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { rayon = +b.dataset.r; dessinerJours(); dessinerAgenda(); dessinerAccueil(); }));
+    jrs += `<button type="button" data-jour="${k}" class="${k === jour ? 'on' : ''}" aria-pressed="${k === jour}"><span style="font-size:11px;font-weight:700">${i === 0 ? 'auj.' : JOURS[d.getDay()]}</span><b>${d.getDate()}</b><span style="font-size:10px">${n || '–'}</span></button>`; }
+  const l = proches(jour);
+  return `<section class="ecran"><h1>${T('agenda')}</h1><div class="jours">${jrs}</div>
+    <div class="puces">${[10, 30, 100, 1000].map((r) => `<button type="button" data-rayon="${r}" class="${r === rayon ? 'on' : ''}">${r === 1000 ? 'Toute la France' : r + ' km'}</button>`).join('')}</div>
+    ${l.length ? `<div class="stories" id="stories" tabindex="0" aria-label="Soirées, fais glisser">${l.map((s) => `<button class="story" type="button" data-voir="${esc(s.id)}">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" loading="lazy">` : '<span style="flex:1"></span>'}<span class="txt"><span class="t">${esc(s.nom)}</span>${infos(s)}</span></button>`).join('')}</div>
+    <div class="actions"><button class="rond" type="button" id="prec" aria-label="Soirée précédente">${svg('back', 20)}</button><button class="btn" type="button" id="inter"></button><button class="rond" type="button" id="suiv" aria-label="Soirée suivante">${svg('next', 20)}</button></div><div class="compte" id="compte"></div>`
+    : `<div class="vide">${charge ? 'Aucune soirée ce jour-là dans ce rayon. Élargis la distance.' : 'Chargement…'}</div>`}</section>`;
+}
+function brancherAgenda() {
+  document.querySelectorAll('[data-jour]').forEach((b) => b.onclick = () => { jour = b.dataset.jour; idx = 0; rendre(); });
+  document.querySelectorAll('[data-rayon]').forEach((b) => b.onclick = () => { rayon = +b.dataset.rayon; idx = 0; rendre(); });
+  const st = document.getElementById('stories'); if (!st) return;
+  const l = proches(jour); idx = Math.min(idx, l.length - 1);
+  const maj = () => { const c = l[idx], b = document.getElementById('inter'); document.getElementById('compte').textContent = `${idx + 1} sur ${l.length} · ${jourTxt(jour)}`; b.className = 'btn' + (c && S.interesse[c.id] ? ' turq' : ''); b.textContent = c && S.interesse[c.id] ? T('interOui') : T('inter'); };
+  st.addEventListener('scroll', () => { const i = Math.round(st.scrollLeft / (st.clientWidth + 12)); if (i !== idx) { idx = i; maj(); } }, { passive: true });
+  const bouger = (d) => { idx = Math.max(0, Math.min(l.length - 1, idx + d)); st.children[idx].scrollIntoView({ inline: 'center', block: 'nearest' }); maj(); };
+  document.getElementById('prec').onclick = () => bouger(-1); document.getElementById('suiv').onclick = () => bouger(1);
+  st.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') bouger(-1); if (e.key === 'ArrowRight') bouger(1); });
+  document.getElementById('inter').onclick = () => { const c = l[idx]; if (c) { basculerInteret(c); maj(); } };
+  if (idx > 0) requestAnimationFrame(() => st.children[idx].scrollIntoView({ inline: 'center', block: 'nearest' }));
+  maj();
+}
+function basculerInteret(s) { if (S.interesse[s.id]) { delete S.interesse[s.id]; toast('Retirée de tes soirées'); } else { S.interesse[s.id] = 1; toast('Gardée : rappel le ' + jourTxt(s.date)); } sauver(); }
+
+function ecranSoiree(id) {
+  const s = parId(id); if (!s) return `<section class="ecran">${retour('agenda', 'Agenda')}<div class="vide">${charge ? 'Soirée introuvable.' : 'Chargement…'}</div></section>`;
+  const ci = S.checkins[s.id], djs = djsDe(s);
+  return `<section class="ecran">${retour('agenda', 'Agenda')}
+    <div class="carte-s">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" style="height:auto;max-height:520px;object-fit:contain;background:#05070F">` : ''}<div class="txt"><span class="t">${esc(s.nom)}</span><span class="l1">${esc(jourTxt(s.date))}${s.heure ? ' · ' + esc(s.heure) : ''}</span><span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)}${s.km < 9000 ? ' · ' + Math.round(s.km) + ' km' : ''}</span></div></div>
+    ${djs.length ? `<div class="rub"><h3>Line-up</h3><div class="rang">${djs.map((d) => `<button class="dj" type="button" data-go="dj-${encodeURIComponent(d)}"><span class="ph">${djPhoto(d)}</span><b>${esc(d)}</b></button>`).join('')}</div></div>` : ''}
+    <div class="grille2"><button class="btn${S.interesse[s.id] ? ' turq' : ''}" type="button" id="b-inter">${S.interesse[s.id] ? T('interOui') : T('inter')}</button><button class="btn sec" type="button" data-go="checkin-${esc(s.id)}">${ci ? 'Check-in fait' : T('jySuis')}</button></div>
+    <div class="grille2"><a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Y aller</a>${s.url ? `<a class="btn sec" href="${esc(s.url)}" target="_blank" rel="noopener">Voir l’annonce</a>` : '<span></span>'}</div>
+    <button class="btn sec plein" type="button" id="b-part">Partager la soirée</button>
+    <p class="muted">${compteBangers(s)} Bangers intéressés (chiffre simulé dans la maquette)</p></section>`;
+}
+function brancherSoiree(id) {
+  const s = parId(id); if (!s) return;
+  const b = document.getElementById('b-inter'); if (b) b.onclick = () => { basculerInteret(s); rendre(); };
+  const p = document.getElementById('b-part'); if (p) p.onclick = async () => { const txt = `${s.nom} · ${jourTxt(s.date)} · ${s.lieu_nom}, ${s.ville} — sur Banzic`; try { if (navigator.share) await navigator.share({ title: s.nom, text: txt, url: location.href }); else { await navigator.clipboard.writeText(txt + ' ' + location.href); toast('Lien copié'); } } catch (e) {} };
 }
 
-function dessinerAgenda(focus) {
-  const l = proches(jour), st = document.getElementById('stories');
-  st.innerHTML = l.length ? l.map((s) => `<article class="story" data-id="${esc(s.id)}">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" loading="lazy">` : ''}<div class="txt"><span class="t">${esc(s.nom)}</span><span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)} · ${Math.round(s.km)} km</span><span class="l2">${esc([s.heure, s.djs].filter(Boolean).join(' · '))}</span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="font-size:13px">Voir l’annonce</a>` : ''}</div></article>`).join('') : '<div class="vide" style="flex:1">Aucune soirée ce jour-là dans un rayon de ' + rayon + ' km.</div>';
-  idx = 0; if (focus) { const i = l.findIndex((s) => s.id === focus); if (i > 0) { idx = i; requestAnimationFrame(() => st.children[i].scrollIntoView({ inline: 'center', block: 'nearest' })); } }
-  majActions();
-}
-function courante() { const l = proches(jour); return l[idx]; }
-function majActions() {
-  const l = proches(jour), c = courante(), b = document.getElementById('inter');
-  document.getElementById('compte').textContent = l.length ? `${idx + 1} sur ${l.length} · ${jourTxt(jour)}` : '';
-  b.disabled = !c; b.classList.toggle('oui', !!(c && interesse[c.id])); b.textContent = c && interesse[c.id] ? 'Je suis intéressé' : 'Intéressé';
-}
-const st = document.getElementById('stories');
-st.addEventListener('scroll', () => { const w = st.clientWidth + 12; const i = Math.round(st.scrollLeft / w); if (i !== idx) { idx = i; majActions(); } }, { passive: true });
-const bouger = (d) => { const n = st.children.length; if (!n) return; idx = Math.max(0, Math.min(n - 1, idx + d)); st.children[idx].scrollIntoView({ inline: 'center', block: 'nearest' }); majActions(); };
-document.getElementById('prec').addEventListener('click', () => bouger(-1));
-document.getElementById('suiv').addEventListener('click', () => bouger(1));
-st.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') bouger(-1); if (e.key === 'ArrowRight') bouger(1); });
-document.getElementById('inter').addEventListener('click', () => { const c = courante(); if (!c) return; if (interesse[c.id]) delete interesse[c.id]; else interesse[c.id] = 1; try { localStorage.setItem('bz-interesse', JSON.stringify(interesse)); } catch (e) {} majActions(); });
-
-function ouvrirCarte() {
-  if (!window.L) return;
-  if (!carte) {
-    carte = L.map('carte', { zoomControl: false }).setView(moi, 11);
-    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
-    L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Fond de carte &copy; Esri' }).addTo(carte);
-    L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(carte);
+function ecranCheckin(id) {
+  const s = id ? parId(id) : null;
+  if (s) {
+    const ci = S.checkins[s.id], early = ci && ci.early;
+    return `<section class="ecran">${retour('checkin', T('checkin'))}<h1>${esc(s.nom)}</h1><p class="muted">${esc(s.lieu_nom)} · ${esc(s.ville)}</p>
+      <div class="stat"><div><b>${compteBangers(s)}</b><small>Bangers sur place</small></div><div><b>${ci ? (early ? 'Oui' : 'Non') : '–'}</b><small>Early Banger</small></div><div><b>${ci && ci.ambiance ? esc(ci.ambiance) : '–'}</b><small>Ton avis</small></div></div>
+      ${ci ? `<div class="ligne"><div><b>Tu es enregistré ici${early ? ' · badge Early Banger gagné' : ''}</b><small>Check-in à ${esc(ci.h)}. Les Bangers autour voient l’ambiance en direct.</small></div></div>
+        <h3>L’ambiance en ce moment</h3><div class="grille2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Top', 'Bien', 'Bof'].map((a) => `<button class="btn ${ci.ambiance === a ? '' : 'sec'}" type="button" data-amb="${a}">${a}</button>`).join('')}</div>
+        ${djsDe(s).length ? `<h3>Le DJ annoncé joue bien ?</h3><p class="muted">${esc(djsDe(s).join(', '))}</p><div class="grille2"><button class="btn ${ci.dj === 'oui' ? 'turq' : 'sec'}" type="button" data-djok="oui">Oui, il est là</button><button class="btn ${ci.dj === 'non' ? '' : 'sec'}" type="button" data-djok="non">Non, un autre DJ</button></div>` : ''}`
+      : `<button class="btn plein" type="button" id="b-ci">${T('jySuis')}</button><p class="muted">Arrive avant 23 h pour gagner le badge Early Banger.</p>`}
+    </section>`;
   }
-  setTimeout(() => carte.invalidateSize(), 50);
-  if (couche) couche.remove(); couche = L.layerGroup().addTo(carte);
+  const ce = soirees.filter((x) => x.date === auj).sort((a, b) => a.km - b.km);
+  return `<section class="ecran"><h1>${T('checkin')}</h1><p class="muted">Tu es en soirée ? Choisis où tu es pour rejoindre les Bangers sur place.</p>
+    ${ce.length ? ce.slice(0, 12).map((x) => `<button class="ligne" type="button" data-go="checkin-${esc(x.id)}">${x.flyer ? `<img class="f" src="${esc(flyer(x))}" alt="">` : ''}<div><b>${esc(x.nom)}</b><small>${esc(x.lieu_nom)} · ${Math.round(x.km)} km · ${compteBangers(x)} Bangers</small></div>${S.checkins[x.id] ? '<span class="statut on">Là</span>' : svg('next', 18)}</button>`).join('') : `<div class="vide">${charge ? 'Pas de soirée annoncée ce soir.' : 'Chargement…'}</div>`}
+    <button class="btn sec plein" type="button" data-go="signaler">Ta soirée n’est pas listée ? ${T('djIci')}</button></section>`;
+}
+function brancherCheckin(id) {
+  const s = parId(id); if (!s) return;
+  const b = document.getElementById('b-ci'); if (b) b.onclick = () => { const d = new Date(), h = d.getHours(); S.checkins[s.id] = { h: d.toTimeString().slice(0, 5), early: h >= 17 && h < 23 }; sauver(); toast(S.checkins[s.id].early ? 'Check-in fait · badge Early Banger' : 'Check-in fait'); rendre(); };
+  document.querySelectorAll('[data-amb]').forEach((x) => x.onclick = () => { S.checkins[s.id].ambiance = x.dataset.amb; sauver(); rendre(); });
+  document.querySelectorAll('[data-djok]').forEach((x) => x.onclick = () => { S.checkins[s.id].dj = x.dataset.djok; sauver(); toast('Merci, ta confirmation compte pour la fiche du DJ'); rendre(); });
+}
+
+function ecranSignaler() {
+  const mes = S.signal.filter((x) => x.date === auj);
+  return `<section class="ecran">${retour('carte', T('carte'))}<h1>${T('djIci')}</h1><p class="muted">Signale une soirée qui se passe maintenant. Elle passe « Validée » après 3 confirmations d’autres Bangers.</p>
+    <form id="f-sig" class="rub"><div class="champ"><label for="s-lieu">Lieu</label><input id="s-lieu" required placeholder="Nom du bar ou du club"></div>
+    <div class="champ"><label for="s-dj">DJ (si tu le connais)</label><input id="s-dj" placeholder="Nom du DJ"></div>
+    <div class="champ"><label for="s-st">Style</label><select id="s-st">${STYLES.map((x) => `<option>${x}</option>`).join('')}</select></div>
+    <button class="btn plein" type="submit">Signaler la soirée</button></form>
+    ${mes.length ? `<h3>Tes signalements de ce soir</h3>${mes.map((x) => `<div class="ligne"><div><b>${esc(x.lieu)}${x.dj ? ' · ' + esc(x.dj) : ''}</b><small>${esc(x.style)} · ${x.conf}/3 confirmations</small><div class="prog"><i style="width:${x.conf / 3 * 100}%"></i></div></div></div>`).join('')}` : ''}</section>`;
+}
+function brancherSignaler() {
+  const f = document.getElementById('f-sig'); if (!f) return;
+  f.addEventListener('submit', (e) => { e.preventDefault(); S.signal.push({ date: auj, lieu: f.querySelector('#s-lieu').value.trim(), dj: f.querySelector('#s-dj').value.trim(), style: f.querySelector('#s-st').value, conf: 1, lat: moi[0], lng: moi[1] }); sauver(); toast('Soirée signalée · 1/3 confirmation'); rendre(); });
+}
+
+const ecranCarte = () => `<section style="position:absolute;inset:0"><div id="carte"></div>
+  <div class="carte-haut">${svg('pin', 18)}<div><b>Autour de moi</b><small id="carte-info">Ce soir</small></div><button type="button" data-go="signaler">${T('djIci')}</button></div><div id="fiche"></div></section>`;
+function brancherCarte() {
+  if (!window.L) return;
+  carte = L.map('carte', { zoomControl: false }).setView(moi, 11);
+  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Fond de carte &copy; Esri' }).addTo(carte);
+  L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(carte);
+  const couche = L.layerGroup().addTo(carte);
   L.marker(moi, { icon: L.divIcon({ className: '', html: '<div class="moi"></div>', iconSize: [18, 18] }) }).addTo(couche);
   const fin = new Date(); fin.setDate(fin.getDate() + 2); const lim = iso(fin);
   const l = soirees.filter((s) => s.date >= auj && s.date <= lim && s.km <= 100 && s.lat);
   document.getElementById('carte-info').textContent = l.length + ' soirée' + (l.length > 1 ? 's' : '') + ' ce soir et les 2 prochains jours';
-  l.forEach((s) => { const c = s.date === auj ? '#FF3DA0' : '#F2B53A';
-    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${c};box-shadow:0 0 14px ${c}">${s.date === auj ? '♪' : new Date(s.date + 'T12:00:00').getDate()}</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) }).on('click', () => montrerFiche(s)).addTo(couche); });
+  const groupes = {}; l.forEach((s) => { const k = s.lat.toFixed(3) + ',' + s.lng.toFixed(3); (groupes[k] = groupes[k] || []).push(s); });
+  Object.values(groupes).forEach((g) => { g.sort((a, b) => a.date.localeCompare(b.date)); const s = g[0], c = s.date === auj ? '#FF3DA0' : '#F2B53A';
+    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${c};box-shadow:0 0 14px ${c}">${g.length > 1 ? g.length : s.date === auj ? '♪' : new Date(s.date + 'T12:00:00').getDate()}</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) }).on('click', () => montrerFiche(g)).addTo(couche); });
+  S.signal.filter((x) => x.date === auj).forEach((x) => L.marker([x.lat, x.lng], { icon: L.divIcon({ className: '', html: '<div class="pin" style="background:#7C4DFF">!</div>', iconSize: [40, 40], iconAnchor: [20, 20] }) }).addTo(couche));
+  setTimeout(() => carte && carte.invalidateSize(), 60);
 }
-function montrerFiche(s) {
-  const f = document.getElementById('fiche'); f.classList.add('on');
-  f.innerHTML = `${s.flyer ? `<img src="${esc(flyer(s))}" alt="">` : ''}<div><span class="t">${esc(s.nom)}</span><span style="font-size:13px;color:#A3ADC4">${esc(s.lieu_nom)} · ${Math.round(s.km)} km</span><span class="l2">${esc(jourTxt(s.date))}${s.heure ? ' · ' + esc(s.heure) : ''}</span></div><button class="rond" type="button" data-voir="${esc(s.id)}" aria-label="Voir la soirée"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+function montrerFiche(g) {
+  const s = g[0], f = document.getElementById('fiche'); f.className = 'fiche';
+  f.innerHTML = `${s.flyer ? `<img src="${esc(flyer(s))}" alt="">` : ''}<div><span class="t">${esc(s.nom)}</span><span style="font-size:13px;color:#A3ADC4">${esc(s.lieu_nom)} · ${Math.round(s.km)} km</span><span class="l2">${esc(jourTxt(s.date))}${s.heure ? ' · ' + esc(s.heure) : ''}${g.length > 1 ? ' · +' + (g.length - 1) + ' autre' + (g.length > 2 ? 's' : '') : ''}</span></div><button class="rond" type="button" data-voir="${esc(s.id)}" aria-label="Voir la soirée">${svg('next', 20)}</button>`;
 }
 
-function calculer() { soirees.forEach((s) => { s.km = s.lat ? km(moi[0], moi[1], s.lat, s.lng) : 9999; }); dessinerAccueil(); dessinerJours(); dessinerAgenda(); if (carte) ouvrirCarte(); }
+function ecranMes() {
+  const l = soirees.filter((s) => S.interesse[s.id]).sort((a, b) => a.date.localeCompare(b.date));
+  return `<section class="ecran">${retour('accueil', T('accueil'))}<h1>Mes soirées</h1><p class="muted">Tu reçois un rappel le jour J pour chaque soirée gardée.</p>
+    ${l.length ? l.map((s) => ligneSoiree(s)).join('') : '<div class="vide">Aucune soirée gardée. Dans l’agenda, touche « Intéressé » sur un flyer.</div>'}</section>`;
+}
 
-fetch(DB.url + '/rest/v1/soirees?select=id,nom,date,heure,djs,lieu_nom,ville,lat,lng,url,flyer&date=gte.' + auj + '&order=date', { headers: { apikey: DB.cle, Authorization: 'Bearer ' + DB.cle } })
-  .then((r) => r.ok ? r.json() : []).then((d) => { soirees = Array.isArray(d) ? d.filter((s) => !/libertin/i.test(s.nom + ' ' + s.lieu_nom)) : []; calculer(); })
-  .catch(() => { document.getElementById('sous-accueil').textContent = 'Impossible de charger les soirées. Vérifie ta connexion.'; });
+function ecranLive() {
+  const ce = soirees.filter((s) => s.date === auj && djsDe(s).length).sort((a, b) => a.km - b.km).slice(0, 12), h = new Date().getHours();
+  return `<section class="ecran">${retour('accueil', T('accueil'))}<h1>Les DJ en live</h1><p class="muted">Qui joue où ce soir autour de toi. Les DJ Pro pourront aussi diffuser leurs lives ici, visibles dans le monde entier.</p>
+    <div class="tableau"><div class="tab-l" style="min-height:0;color:var(--muted);font-size:11px"><span>Heure</span><span>DJ et lieu</span><span style="text-align:right">Statut</span></div>
+    ${ce.length ? ce.map((s) => { const d = djsDe(s)[0], hr = (String(s.heure || '').match(/(\d{1,2})\s*h/) || [])[1], on = hr ? (h >= +hr || h < 6) : (h >= 23 || h < 6);
+      return `<button class="tab-l" type="button" data-voir="${esc(s.id)}"><span class="tab-h">${hr ? String(hr).padStart(2, '0') + ':00' : '––:––'}</span><span style="display:flex;flex-direction:column;gap:3px"><span class="volets">${[...d.toUpperCase().slice(0, 12)].map((c) => `<i>${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span><small style="color:var(--muted);font-size:12px">${esc(s.lieu_nom)}</small></span><span class="statut ${on ? 'on' : 'off'}">${on ? 'En scène' : 'À venir'}</span></button>`; }).join('') : `<div class="vide">${charge ? 'Aucun DJ annoncé ce soir.' : 'Chargement…'}</div>`}</div></section>`;
+}
 
-if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => { moi = [p.coords.latitude, p.coords.longitude]; document.getElementById('lieu-moi').textContent = 'Ta position · rayon ' + rayon + ' km'; calculer(); },
-  () => { document.getElementById('lieu-moi').textContent = 'Position refusée · autour d’Hyères'; }, { timeout: 8000, maximumAge: 300000 });
-else document.getElementById('lieu-moi').textContent = 'Autour d’Hyères';
+function ecranTop() {
+  const TOP = (window.DJMAG2026 && DJMAG2026.djs) || [], M = { '+': '▲ monte', '-': '▼ descend', '=': '= stable', N: 'Nouvelle entrée', R: 'Retour' };
+  return `<section class="ecran">${retour('accueil', T('accueil'))}<h1>DJ Top 100 2026</h1><p class="muted">Classement DJ Mag annoncé le 7 octobre 2026. Touche un DJ pour voir sa fiche.</p>
+    ${TOP.map((x, i) => `<button class="ligne" type="button" data-go="dj-${encodeURIComponent(x[0])}"><span class="ph" style="width:52px;height:52px;font-size:16px">${djPhoto(x[0])}</span><div><b>${i + 1}. ${esc(x[0])}</b><small>${esc(M[x[1]] || '')}</small></div><span style="color:${S.likes[x[0]] ? 'var(--rose)' : 'var(--muted)'}">${svg('casque', 20)}</span></button>`).join('')}</section>`;
+}
+
+function ecranDj(nom) {
+  const TOP = (window.DJMAG2026 && DJMAG2026.djs) || [], rang = TOP.findIndex((x) => x[0] === nom), ag = soirees.filter((s) => djsDe(s).some((d) => d.toLowerCase() === nom.toLowerCase())), ong = ecranDj.o || 'univers', p = (window.PHOTOS_DJ || {})[nom];
+  return `<section class="ecran">${retour('accueil', T('accueil'))}
+    <div style="display:flex;gap:14px;align-items:center"><span class="ph" style="width:96px;height:96px;font-size:30px">${djPhoto(nom)}</span><div style="display:flex;flex-direction:column;gap:6px"><h1 style="font-size:26px">${esc(nom)}</h1><span class="muted">${rang >= 0 ? 'N° ' + (rang + 1) + ' du Top 100 2026' : 'DJ'}</span><button class="btn ${S.likes[nom] ? '' : 'sec'}" type="button" id="b-like" style="height:40px;padding:0 14px;align-self:flex-start">${svg('casque', 18)} ${S.likes[nom] ? 'Tu bangues ce DJ' : 'Banger'}</button></div></div>
+    <div class="onglets">${[['univers', 'Univers'], ['agenda', 'Agenda'], ['mixes', 'Mixes']].map(([k, t]) => `<button type="button" data-ong="${k}" class="${ong === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    ${ong === 'univers' ? `<div class="ligne"><div><b>Son univers</b><small>Le DJ remplit lui-même sa bio, ses styles et son matériel quand il active sa fiche DJ Pro.</small></div></div>${p ? `<p class="note">Photo : ${esc(p.auteur)}, ${esc(p.licence)}</p>` : ''}` : ''}
+    ${ong === 'agenda' ? (ag.length ? ag.map((s) => ligneSoiree(s)).join('') : '<div class="vide">Aucune date annoncée dans Banzic pour l’instant.</div>') : ''}
+    ${ong === 'mixes' ? '<div class="vide">Les mixes et lives apparaîtront ici quand le DJ les ajoutera.</div>' : ''}</section>`;
+}
+function brancherDj(nom) {
+  const b = document.getElementById('b-like'); if (b) b.onclick = () => { if (S.likes[nom]) delete S.likes[nom]; else S.likes[nom] = 1; sauver(); rendre(); };
+  document.querySelectorAll('[data-ong]').forEach((x) => x.onclick = () => { ecranDj.o = x.dataset.ong; rendre(); });
+}
+
+function ecranDjs() {
+  const m = {}; soirees.forEach((s) => djsDe(s).forEach((d) => { if (/^(dj set|soir|club)/i.test(d)) return; (m[d] = m[d] || { n: d, v: s.ville, k: s.km, c: 0 }).c++; }));
+  const q = (ecranDjs.q || '').toLowerCase(), l = Object.values(m).sort((a, b) => a.k - b.k).filter((d) => !q || (d.n + ' ' + d.v).toLowerCase().includes(q)).slice(0, 40);
+  return `<section class="ecran">${retour('accueil', T('accueil'))}<h1>Chercher un DJ</h1><p class="muted">Pour un cours, une résidence ou une soirée privée. Banzic sert de vitrine : tu contactes le DJ directement, sans commission.</p>
+    <form id="f-q" class="champ"><label for="q-dj">Nom ou ville</label><input id="q-dj" type="search" value="${esc(ecranDjs.q || '')}" placeholder="Ex. Toulon"></form>
+    ${l.map((d) => `<button class="ligne" type="button" data-go="dj-${encodeURIComponent(d.n)}"><span class="ph" style="width:52px;height:52px;font-size:16px">${djPhoto(d.n)}</span><div><b>${esc(d.n)}</b><small>${esc(d.v)} · ${d.c} date${d.c > 1 ? 's' : ''} annoncée${d.c > 1 ? 's' : ''}</small></div>${svg('next', 18)}</button>`).join('') || `<div class="vide">${charge ? 'Aucun DJ trouvé.' : 'Chargement…'}</div>`}</section>`;
+}
+function brancherDjs() { const f = document.getElementById('f-q'), i = document.getElementById('q-dj'); if (f) f.addEventListener('submit', (e) => { e.preventDefault(); ecranDjs.q = i.value; rendre(); }); if (i) i.addEventListener('change', () => { ecranDjs.q = i.value; rendre(); }); }
+
+function ecranProfil() {
+  const p = S.profil;
+  if (!p) return `<section class="ecran"><h1>Crée ton profil</h1><p class="muted">Tu es plutôt…</p>
+    <div class="choix">${[['banger', 'Banger', 'Je sors et je note les soirées'], ['dj', 'DJ', 'Je mixe et j’annonce mes dates'], ['club', 'Club', 'J’organise des soirées']].map(([k, t, d]) => `<button type="button" data-type="${k}" class="${ecranProfil.t === k ? 'on' : ''}">${t}<small>${d}</small></button>`).join('')}</div>
+    <form id="f-prof" class="rub"><div class="champ"><label for="p-nom">${ecranProfil.t === 'club' ? 'Nom du club' : ecranProfil.t === 'dj' ? 'Nom de DJ' : 'Pseudo'}</label><input id="p-nom" required></div>
+    <div class="champ"><label for="p-ville">Ville</label><input id="p-ville" placeholder="Hyères"></div>
+    <div class="rub"><span class="muted">Tes styles</span><div class="puces">${STYLES.map((x) => `<button type="button" data-st="${esc(x)}" class="${(ecranProfil.st || []).includes(x) ? 'on' : ''}">${esc(x)}</button>`).join('')}</div></div>
+    <button class="btn plein" type="submit" ${ecranProfil.t ? '' : 'disabled'}>Créer mon profil</button></form></section>`;
+  const nbCi = Object.keys(S.checkins).length, nbEarly = Object.values(S.checkins).filter((c) => c.early).length;
+  return `<section class="ecran"><div class="haut"><h1>${esc(p.nom)}</h1><button class="btn sec" type="button" id="b-out" style="height:40px">Changer</button></div>
+    <p class="muted">${p.type === 'dj' ? 'DJ' + (p.pro ? ' Pro' : '') : p.type === 'club' ? 'Club' : 'Banger'}${p.ville ? ' · ' + esc(p.ville) : ''}${p.styles && p.styles.length ? ' · ' + esc(p.styles.join(', ')) : ''}</p>
+    <div class="stat"><div><b>${nbCi}</b><small>Check-in</small></div><div><b>${nbEarly}</b><small>Early Banger</small></div><div><b>${Object.keys(S.interesse).length}</b><small>Soirées gardées</small></div></div>
+    ${p.type === 'dj' ? `<div class="ligne" style="flex-direction:column;align-items:stretch"><div><b>Passe DJ Pro</b><small>Fiche avec photo de fond et trois menus (Univers, Agenda, Mixes), tes dates dans l’agenda principal, tes lives diffusés. Gratuit la première année.</small></div><button class="btn" type="button" id="b-pro">${p.pro ? 'DJ Pro activé' : 'Activer DJ Pro'}</button></div>
+      <form id="f-date" class="rub"><h3>Annoncer une date</h3><div class="champ"><label for="d-lieu">Lieu</label><input id="d-lieu" required></div><div class="grille2"><div class="champ"><label for="d-date">Date</label><input id="d-date" type="date" required min="${auj}"></div><div class="champ"><label for="d-h">Heure</label><input id="d-h" type="time"></div></div><button class="btn sec plein" type="submit">Ajouter à mon agenda</button></form>
+      ${(p.dates || []).map((d) => `<div class="ligne"><div><b>${esc(d.lieu)}</b><small>${esc(jourTxt(d.date))}${d.h ? ' · ' + esc(d.h) : ''} · reliée à la soirée si elle existe déjà</small></div></div>`).join('')}` : ''}
+    ${p.type === 'club' ? `<div class="ligne" style="flex-direction:column;align-items:stretch"><div><b>Ton espace club</b><small>Revendique ta fiche, mets tes horaires, tes photos et tes soirées. Pub ciblée vers les Bangers de ta région et mise « à la une » d’un mois.</small></div><button class="btn" type="button" id="b-club">${p.claim ? 'Fiche revendiquée' : 'C’est mon club'}</button></div>` : ''}
+    <button class="ligne" type="button" data-go="mes"><div><b>Mes soirées</b><small>Rappel le jour J</small></div>${svg('next', 18)}</button>
+    <div class="rub"><h3>DJ que tu bangues</h3>${Object.keys(S.likes).length ? `<div class="rang">${Object.keys(S.likes).map((n) => `<button class="dj" type="button" data-go="dj-${encodeURIComponent(n)}"><span class="ph">${djPhoto(n)}</span><b>${esc(n)}</b></button>`).join('')}</div>` : '<p class="muted">Touche le casque sur la fiche d’un DJ.</p>'}</div>
+    <div class="rub"><h3>Langue</h3><div class="puces">${['fr', 'en', 'es', 'de'].map((l) => `<button type="button" data-lang="${l}" class="${S.lang === l ? 'on' : ''}">${{ fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch' }[l]}</button>`).join('')}</div></div></section>`;
+}
+function brancherProfil() {
+  document.querySelectorAll('[data-type]').forEach((b) => b.onclick = () => { ecranProfil.t = b.dataset.type; rendre(); });
+  document.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { const a = ecranProfil.st = ecranProfil.st || [], x = b.dataset.st; if (a.includes(x)) a.splice(a.indexOf(x), 1); else a.push(x); b.classList.toggle('on'); });
+  const f = document.getElementById('f-prof'); if (f) f.addEventListener('submit', (e) => { e.preventDefault(); S.profil = { type: ecranProfil.t, nom: f.querySelector('#p-nom').value.trim(), ville: f.querySelector('#p-ville').value.trim(), styles: ecranProfil.st || [] }; sauver(); toast('Profil créé'); rendre(); });
+  const o = document.getElementById('b-out'); if (o) o.onclick = () => { S.profil = null; sauver(); rendre(); };
+  const pr = document.getElementById('b-pro'); if (pr) pr.onclick = () => { S.profil.pro = true; sauver(); toast('DJ Pro activé (maquette)'); rendre(); };
+  const cl = document.getElementById('b-club'); if (cl) cl.onclick = () => { S.profil.claim = true; sauver(); toast('Demande envoyée (maquette)'); rendre(); };
+  const fd = document.getElementById('f-date'); if (fd) fd.addEventListener('submit', (e) => { e.preventDefault(); (S.profil.dates = S.profil.dates || []).push({ lieu: fd.querySelector('#d-lieu').value.trim(), date: fd.querySelector('#d-date').value, h: fd.querySelector('#d-h').value }); sauver(); toast('Date ajoutée'); rendre(); });
+}
+
+function ecranIbiza() {
+  const L0 = (window.IBIZA_LIEUX || []).filter((v) => !v.a18), cats = [...new Set(L0.map((v) => v.c))], P = window.PHOTOS_LIEUX || {}, l = L0.filter((v) => !ibzCat || v.c === ibzCat);
+  return `<section class="ecran ibz">${retour('accueil', 'Retour à Banzic')}<h1>Banzic Ibiza</h1><p class="muted" style="color:#E7D9F7">La bulle d’Ibiza : ses clubs, beach clubs et soirées. Les openings de la saison sont annoncés au printemps.</p>
+    <div class="puces"><button type="button" data-cat="" class="${ibzCat ? '' : 'on'}">Tous</button>${cats.map((c) => `<button type="button" data-cat="${esc(c)}" class="${ibzCat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
+    <div class="logos">${l.map((v) => { const ph = P[cleX(v.n)]; return ph ? `<button class="logo" type="button" data-go="lieu-${encodeURIComponent(v.n)}"><img src="../${esc(ph.f)}" alt="" loading="lazy"><span>${esc(v.n)}</span></button>` : `<button class="logo ini" type="button" data-go="lieu-${encodeURIComponent(v.n)}">${esc(v.ini)}<span>${esc(v.n)}</span></button>`; }).join('')}</div></section>`;
+}
+function ecranLieu(n) {
+  const v = (window.IBIZA_LIEUX || []).find((x) => x.n === n); if (!v) return `<section class="ecran ibz">${retour('ibiza', 'Banzic Ibiza')}<div class="vide">Lieu introuvable.</div></section>`;
+  const ph = (window.PHOTOS_LIEUX || {})[cleX(v.n)];
+  return `<section class="ecran ibz">${retour('ibiza', 'Banzic Ibiza')}${ph ? `<img src="../${esc(ph.f)}" alt="" style="width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover">` : ''}<h1 style="font-size:34px">${esc(v.n)}</h1><p class="muted" style="color:#E7D9F7">${esc(v.c)} · ${esc(v.s)} · ${esc(v.z)}</p>
+    <div class="ligne"><div><b>Agenda de la saison</b><small>Les soirées et les DJ résidents apparaîtront ici dès l’annonce des openings.</small></div></div>
+    <a class="btn sec plein" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.n + ' ' + v.s + ' Ibiza')}" target="_blank" rel="noopener">Voir sur la carte</a></section>`;
+}
+function ecranSaison(id) {
+  const n = { miami: 'Miami', dubai: 'Dubaï', phuket: 'Phuket', tulum: 'Tulum', 'santa-catarina': 'Santa Catarina', mykonos: 'Mykonos' }[id] || id;
+  return `<section class="ecran">${retour('accueil', T('accueil'))}<img src="../${esc(id)}-carte.webp" alt="" style="width:100%;border-radius:18px"><h1>${esc(n)}</h1><div class="ligne"><div><b>Bientôt dans la maquette</b><small>Chaque destination aura son espace comme Banzic Ibiza : clubs, soirées et DJ de la saison.</small></div></div></section>`;
+}
+
+function rendre() {
+  const r = decodeURIComponent(location.hash.slice(1) || 'accueil');
+  if (carte) { carte.remove(); carte = null; }
+  const cut = r.indexOf('-'), base = cut < 0 ? r : r.slice(0, cut), arg = cut < 0 ? '' : r.slice(cut + 1);
+  dessinerNav(base);
+  const vues = { accueil: ecranAccueil, agenda: ecranAgenda, carte: ecranCarte, checkin: () => ecranCheckin(arg), profil: ecranProfil, mes: ecranMes, live: ecranLive, top: ecranTop, djs: ecranDjs, dj: () => ecranDj(arg), soiree: () => ecranSoiree(arg), signaler: ecranSignaler, ibiza: ecranIbiza, lieu: () => ecranLieu(arg), saison: () => ecranSaison(arg) };
+  const base2 = vues[base] ? base : 'accueil';
+  $m.innerHTML = vues[base2]();
+  if (rendre.der !== r) $m.scrollTop = 0; rendre.der = r;
+  document.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; sauver(); rendre(); });
+  document.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { ibzCat = b.dataset.cat; rendre(); });
+  ({ agenda: brancherAgenda, carte: brancherCarte, checkin: () => brancherCheckin(arg), soiree: () => brancherSoiree(arg), signaler: brancherSignaler, profil: brancherProfil, dj: () => brancherDj(arg), djs: brancherDjs }[base2] || (() => {}))();
+  document.documentElement.lang = S.lang;
+}
+function calculer() { soirees.forEach((s) => { s.km = s.lat ? kmDe(moi[0], moi[1], s.lat, s.lng) : 9999; }); rendre(); }
+
+rendre();
+fetch(DB.url + '/rest/v1/soirees?select=id,nom,date,heure,djs,lieu_nom,ville,lat,lng,url,flyer,source&date=gte.' + auj + '&order=date', { headers: { apikey: DB.cle, Authorization: 'Bearer ' + DB.cle } })
+  .then((r) => r.ok ? r.json() : []).then((d) => { soirees = Array.isArray(d) ? d.filter((s) => !/libertin/i.test(s.nom + ' ' + s.lieu_nom)) : []; charge = true; calculer(); })
+  .catch(() => { charge = true; toast('Impossible de charger les soirées'); rendre(); });
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => { moi = [p.coords.latitude, p.coords.longitude]; posOk = true; calculer(); }, () => {}, { timeout: 8000, maximumAge: 300000 });
 }
 </script>
 </body>
