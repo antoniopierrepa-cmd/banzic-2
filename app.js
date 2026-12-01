@@ -3096,11 +3096,9 @@
     e.preventDefault(); ouvrirFicheSoiree(z.dataset.ckFiche);
   });
   // Trois dates civiles, sans décalage lors du changement d’heure.
-  // Les jours du Check-in changent à 9 h du matin, pas à minuit : jusqu'à 9 h, « Aujourd'hui » reste la nuit en cours,
-  // et les départs de demain et d'après-demain ne glissent d'un jour qu'à 9 h.
-  // La journée de sortie change à 9 h du matin (01/12/2026) : à 2 h du matin, la soirée en cours est encore celle « d'aujourd'hui »,
-  // et « demain » est la nuit qui suit ; à 9 h, le Check-in passe à la journée suivante.
-  const HEURE_NOUVEAU_JOUR = 9;
+  // La journée de sortie change à 8 h du matin (01/12/2026) : à 2 h du matin, la soirée en cours est encore celle « d'aujourd'hui »,
+  // et « demain » est la nuit qui suit ; à 8 h, le Check-in passe à la journée suivante.
+  const HEURE_NOUVEAU_JOUR = 8;
   const jourSortie = (ms) => iso(new Date(ms - HEURE_NOUVEAU_JOUR * 3600000));
   function joursCheckin(now = Date.now()) {
     const base = new Date(now - HEURE_NOUVEAU_JOUR * 3600000); base.setHours(0, 0, 0, 0);
@@ -5968,7 +5966,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Les soirées du carrousel de l'accueil (encarts « À la une » d'abord) : la même liste sert au Check-in,
   // où elles apparaissent toujours, quels que soient le rayon et les styles choisis (01/12/2026)
   function pubsCarrousel(centrePub) {
-    const auj0 = jourSortie(Date.now()), now0 = Date.now(); // journée de sortie : change à 9 h du matin
+    const auj0 = jourSortie(Date.now()), now0 = Date.now(); // journée de sortie : change à 8 h du matin
     const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
     const selonStyles = false;
     const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu])
