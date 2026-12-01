@@ -3548,6 +3548,7 @@
   }
   setInterval(() => { try { majCompteurCarte(); } catch (e) { /* */ } }, 60000);
   function soireeEnCoursCarte(x) {
+    if (x && typeof x.__enCours === 'boolean') return x.__enCours; // même règle que le Check-in : commencé et pas encore fini
     const h = horairesCheckin(x);
     return h.debut != null && Date.now() >= h.debut && Date.now() < h.fin;
   }
@@ -3586,17 +3587,17 @@
   // Carte : seulement les soirées EN COURS (elles apparaissent à leur heure de début, disparaissent à leur fin ; les suivantes sont dans le Check-in).
   // Les vinyles qui se chevauchent sont réunis en un seul (pastille « N soirées ») ; le toucher zoome dessus.
   // De très près, ceux qui restent collés (même adresse) sont écartés, avec un petit trait vers leur vraie place.
-  // La carte montre les soirées du Check-in d'aujourd'hui (en cours et à venir), pas les simples discothèques (01/12/2026)
+  // La carte montre exactement les « Départs d'aujourd'hui » du Check-in (soirées et discothèques ouvertes), tant qu'ils ne sont pas finis (01/12/2026)
   function lignesCarte() {
     const now = Date.now();
-    return (state.ckTodayRows || []).filter((row) => { const k = String(row.fiche || ''); if (!k || k.startsWith('c:') || k.startsWith('l:')) return false;
-      const f = CK_FICHES[k] || {}; return horairesCheckin({ ...row.ev, date: f.date || row.ev.date, heure: f.heure || row.ev.heure, heureFin: f.heureFin || row.ev.heureFin }).fin > now; });
+    return (state.ckTodayRows || []).filter((row) => row.fiche && !(Number.isFinite(row.fin) && row.fin <= now));
   }
   function marqueursRadar() {
     const size = map.getSize(), proche = map.getZoom() >= 16;
     const rows = lignesCarte().map(row => {
       const f = CK_FICHES[row.fiche];
-      return { row, f, x: { ...row.ev, nom: row.nom, date: f.date || row.ev.date, heure: f.heure || row.ev.heure, heureFin: f.heureFin || row.ev.heureFin, l: row.gp }, p: map.latLngToContainerPoint(row.point) };
+      const now = Date.now(), enCours = !!(row.t && row.t <= now && (!Number.isFinite(row.fin) || row.fin > now));
+      return { row, f: f || {}, x: { ...row.ev, nom: row.nom, date: (f && f.date) || row.ev.date, heure: (f && f.heure) || row.ev.heure, heureFin: (f && f.heureFin) || row.ev.heureFin, l: row.gp, __enCours: enCours }, p: map.latLngToContainerPoint(row.point) };
     });
     const groupes = [];
     rows.forEach(o => { const g = groupes.find(g => Math.abs(g[0].p.x - o.p.x) < 40 && Math.abs(g[0].p.y - o.p.y) < 40); if (g) g.push(o); else groupes.push([o]); });
