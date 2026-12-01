@@ -1,0 +1,14 @@
+{
+  "name": "Banzic — Radar de la nuit",
+  "short_name": "Banzic",
+  "start_url": "/maquette-v3-essai/",
+  "scope": "/maquette-v3-essai/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0716",
+  "theme_color": "#0B0716",
+  "icons": [
+    { "src": "/maquette-v3-essai/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/maquette-v3-essai/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
