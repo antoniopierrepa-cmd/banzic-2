@@ -16,7 +16,7 @@
   const DB = window.BANZIC_DB || {};
   if (!DB.url) return;
   const H = { apikey: DB.cle, Authorization: 'Bearer ' + DB.cle, 'Content-Type': 'application/json' };
-  const CLE_SUIVI = 'bz-danse-suivi', PROCHE_KM = 0.15;
+  const CLE_SUIVI = 'bz-danse-suivi', PROCHE_KM = 10;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
@@ -131,7 +131,7 @@
     try { localStorage.removeItem(CLE_SUIVI); } catch (e) {}
   }
 
-  // Après un BANGER confirmé : on propose le suivi si une soirée annoncée est à moins de 150 m.
+  // Après un BANGER confirmé : on propose le suivi si une soirée annoncée est à moins de 10 km.
   document.addEventListener('submit', (e) => {
     if (!e.target || e.target.id !== 'form-spot') return;
     setTimeout(() => soireeAutour().then((s) => { if (s) proposer(s); }).catch(() => {}), 400);
@@ -169,7 +169,7 @@
     const b = bloc.querySelector('[data-dz-ici]');
     if (b) b.onclick = async () => {
       b.disabled = true; b.textContent = 'Je vérifie que tu es sur place…';
-      try { const ici = await soireeAutour(); if (ici && ici.id === s.id) { b.remove(); demarrer(s); } else { b.disabled = false; b.textContent = 'Rapproche-toi du lieu (150 m) puis réessaie'; } }
+      try { const ici = await soireeAutour(); if (ici && ici.id === s.id) { b.remove(); demarrer(s); } else { b.disabled = false; b.textContent = 'Rapproche-toi du lieu (10 km) puis réessaie'; } }
       catch (e) { b.disabled = false; b.textContent = 'Active le GPS puis réessaie'; }
     };
   }

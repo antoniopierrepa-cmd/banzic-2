@@ -654,8 +654,8 @@
   }
 
   // ---------- Règle des Bangers : on ne confirme que là où le téléphone se trouve vraiment
-  const RAYON_M = 30;                 // distance maximale pour les Bangers et DJ dans un lieu
-  const RAYON_BATEAU_M = 500;          // un bateau bouge : marge plus large
+  const RAYON_M = 10000;              // essai : 10 km pour les Bangers et DJ dans un lieu (règle normale : 30 m)
+  const RAYON_BATEAU_M = 10000;        // essai : 10 km aussi pour un bateau (règle normale : 500 m)
   let posDemo = null;                  // prototype seulement : position simulée pour tester sans être à Ibiza
   const fmtDist = (m) => m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' km';
   function calqueGeo(html) {
@@ -673,7 +673,7 @@
       const d = distKm([lat, lng], [lieu.lat, lieu.lng]) * 1000;
       if (d <= rayon) { action({ lat, lng, src }); return; }
       const c = calqueGeo(`<div class="avis-tete"><h2>Tu n'es pas sur place</h2><button class="ps-x" data-geo-fermer="1" type="button" aria-label="Fermer">×</button></div>
-        <p class="conseil">Pour confirmer, ton téléphone doit être à moins de <b>${rayon}&nbsp;m</b> de <b>${esc(lieu.nom)}</b>. Il est à <b>${fmtDist(d)}</b>.</p>
+        <p class="conseil">Pour confirmer, ton téléphone doit être à moins de <b>${fmtDist(rayon)}</b> de <b>${esc(lieu.nom)}</b>. Il est à <b>${fmtDist(d)}</b>.</p>
         <p class="aide">C'est la règle des Bangers : on confirme seulement ce qu'on voit de ses yeux. C'est ce qui rend l'info fiable pour tout le monde.</p>
         <button class="btn-plein" data-geo-fermer="1" type="button">Compris</button>
         <button class="lien-demo" data-geo-demo="1" type="button">Démo : me placer à ${esc(lieu.nom)}</button>`);
@@ -4150,7 +4150,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const vus = new Set(); return xs.filter((l) => { const k = sansAccent(l.nom).toLowerCase() + Math.round(l.lat * 1000); if (vus.has(k)) return false; vus.add(k); return true; });
   }
   // Rayon : 100 m autour de la vraie position GPS ; 1,5 km en démo (sans GPS, position = centre de la carte)
-  const rayonSpot = () => 1.5; // test : 1,5 km pour pouvoir choisir le bar (à remettre à 100 m plus tard)
+  const rayonSpot = () => 10; // essai : 10 km pour pouvoir banguer de loin (à remettre à 100 m plus tard)
   // Lieux publics réels autour (OpenStreetMap, gratuit, sans clé) : bars, restos, cafés, boîtes, beach clubs
   const OSM_TYPES = { nightclub: ['club', 'Club'], bar: ['bar', 'Bar'], pub: ['bar', 'Pub'], biergarten: ['bar', 'Bar'], restaurant: ['bar', 'Restaurant'], cafe: ['bar', 'Café'], fast_food: ['bar', 'Snack'], beach_resort: ['beach', 'Beach club'], dance: ['club', 'Salle de danse'] };
   const avecDelai = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -4372,8 +4372,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.preventDefault();
     const f = new FormData(e.target), dj = String(f.get('dj') || '').trim(), note = f.get('note') ? +f.get('note') : null;
     const { lat, lng, src, connu } = posSpot || {};
-    if (src !== 'gps' || !connu || !Number.isFinite(Number(connu.lat)) || !Number.isFinite(Number(connu.lng)) || distKm([lat, lng], [Number(connu.lat), Number(connu.lng)]) > 0.05) {
-      toast('Active le GPS et rapproche-toi à 30 mètres maximum du lieu pour confirmer.'); return;
+    if (src !== 'gps' || !connu || !Number.isFinite(Number(connu.lat)) || !Number.isFinite(Number(connu.lng)) || distKm([lat, lng], [Number(connu.lat), Number(connu.lng)]) > 10) {
+      toast('Active le GPS et rapproche-toi à 10 km maximum du lieu pour confirmer.'); return;
     }
     if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return; }
     $('#panel-spot').hidden = true;

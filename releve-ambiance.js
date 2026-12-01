@@ -1,7 +1,7 @@
 // Relevé d'ambiance dans le panneau BANGER (étape 3 · L'ambiance).
 // 10 secondes : le micro mesure le tempo et le volume, le capteur de mouvement mesure si ça danse.
 // Le résultat règle le thermomètre (Froid / Moyen / Chaud) et, à la confirmation, part en chiffres anonymes
-// dans la table « ambiances » pour la soirée annoncée à moins de 150 m.
+// dans la table « ambiances » pour la soirée annoncée à moins de 10 km.
 // Rien n'est enregistré : le son est analysé en direct puis le micro est coupé.
 (function () {
   'use strict';
@@ -124,7 +124,7 @@
     }
   }
 
-  // Partage : à la confirmation, la mesure va à la soirée annoncée la plus proche (150 m max, ce jour-là).
+  // Partage : à la confirmation, la mesure va à la soirée annoncée la plus proche (10 km max, ce jour-là).
   let appareil = null;
   try { appareil = localStorage.getItem('banzic-appareil'); if (!appareil) { appareil = Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join(''); localStorage.setItem('banzic-appareil', appareil); } } catch (e) { appareil = 'anonyme-' + Date.now(); }
   const H = () => ({ apikey: DB.cle, Authorization: 'Bearer ' + DB.cle, 'Content-Type': 'application/json' });
@@ -138,7 +138,7 @@
         const r = await fetch(`${DB.url}/rest/v1/soirees?select=id,lat,lng&date=in.(${isoJ(hier)},${isoJ(auj)})`, { headers: H() });
         const so = r.ok ? await r.json() : [];
         const proche = so.filter((s) => s.lat != null).map((s) => ({ s, d: km(p.coords.latitude, p.coords.longitude, s.lat, s.lng) })).sort((a, b) => a.d - b.d)[0];
-        if (!proche || proche.d > 0.15) return;
+        if (!proche || proche.d > 10) return;
         await fetch(`${DB.url}/rest/v1/ambiances`, { method: 'POST', headers: { ...H(), Prefer: 'return=minimal' },
           body: JSON.stringify({ soiree_id: proche.s.id, appareil, score: m.score, bpm: m.bpm, niveau: m.niveau, danse: m.danse }) });
       } catch (e) { /* hors ligne : la mesure reste locale */ }
