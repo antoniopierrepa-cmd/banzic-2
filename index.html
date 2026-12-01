@@ -48,6 +48,8 @@
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 #screen-agenda .ag-haut { flex-wrap: wrap; }
+#screen-agenda .ag-entete { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+#screen-agenda #ag-cal-zone, #screen-agenda .ag-date-rail { min-width: 0; max-width: 100%; }
 #screen-agenda .ag-date-rail button {
   flex-basis: clamp(40px, 12vw, 58px);
   min-height: 52px;
