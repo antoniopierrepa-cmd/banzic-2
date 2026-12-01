@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070B18">
+<title>Banzic – maquette appli</title>
+<link rel="stylesheet" href="../leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#070B18;--ink:#F4F1EA;--muted:#A3ADC4;--line:#24304A;--card:rgba(30,40,68,.6);--rose:#FF3DA0;--turq:#3DD6C6;--ambre:#F2B53A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 'DM Sans',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+a{color:var(--turq);text-decoration:none}
+.app{position:relative;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+.halo{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.ecran{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 18px;position:relative;display:none}
+.ecran.on{display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:'Syne',sans-serif;font-weight:800;margin:0;line-height:1.05}
+h1{font-size:30px}h2{font-size:20px}
+.haut{display:flex;justify-content:space-between;align-items:center}
+.marque{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;letter-spacing:.04em}
+.langues{display:flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langues button{border:0;border-radius:999px;padding:6px 9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.langues button.on{background:var(--ink);color:var(--bg)}
+.pos{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.sous{color:var(--muted);font-size:14px;margin:4px 0 0}.sous b{color:var(--rose)}
+.hero{position:relative;display:block;height:300px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111a30;color:var(--ink);text-align:left;padding:0;width:100%}
+.hero img,.mini img,.story img{width:100%;height:100%;object-fit:cover;display:block}
+.voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,24,0) 40%,rgba(7,11,24,.95))}
+.hero .txt{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:3px}
+.hero .t{font-family:'Syne',sans-serif;font-weight:800;font-size:23px;line-height:1.1}
+.l1{font-size:14px;color:#D6DBEA}.l2{font-size:13px;color:var(--turq);font-weight:700}
+.badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:var(--rose);color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.badge.plus-tard{background:var(--ambre);color:#1b1300}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini{position:relative;height:110px;border-radius:16px;overflow:hidden;border:0;padding:0;background:#111a30;color:var(--ink);text-align:left}
+.mini span{position:absolute;left:8px;right:6px;bottom:6px;font-size:12px;font-weight:700;line-height:1.2}
+.mini small{display:block;color:var(--muted);font-weight:500}
+.ibiza{display:flex;align-items:center;justify-content:space-between;border-radius:18px;padding:14px 16px;background:linear-gradient(90deg,#FF3DA0,#7C4DFF 55%,#3DD6C6);color:#fff;border:0;width:100%;text-align:left}
+.ibiza b{font-family:'Syne',sans-serif;font-size:18px;display:block}.ibiza span{font-size:12px;opacity:.9}
+.vide{border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--muted);text-align:center}
+.jours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.jours button{flex:none;width:58px;min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.jours button b{font-family:'Syne',sans-serif;font-size:20px;color:var(--ink)}
+.jours button.on{background:var(--rose);border-color:var(--rose);color:#fff}.jours button.on b{color:#fff}
+.puces{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.puces button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:transparent;color:#D6DBEA;font-size:13px}
+.puces button.on{background:var(--turq);border-color:var(--turq);color:var(--bg);font-weight:700}
+.stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:380px}
+.story{flex:0 0 100%;scroll-snap-align:center;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#111a30}
+.story .txt{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:3px}
+.story .t{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1.1}
+.actions{display:flex;justify-content:center;align-items:center;gap:14px;flex:none}
+.rond{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center}
+.inter{height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--rose);color:#fff;font-weight:700;display:flex;align-items:center;gap:8px}
+.inter.oui{background:var(--turq);color:var(--bg)}
+.compte{color:var(--muted);font-size:13px;text-align:center;flex:none}
+#ecran-carte{padding:0}
+#carte{position:absolute;inset:0;background:#0B1124}
+.carte-haut{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;right:14px;z-index:500;display:flex;align-items:center;gap:10px;background:rgba(7,11,24,.92);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.carte-haut div{flex:1;display:flex;flex-direction:column}.carte-haut b{font-family:'Syne',sans-serif;font-size:17px}.carte-haut small{color:var(--muted);font-size:12px}
+.carte-haut button{height:44px;padding:0 12px;border-radius:12px;border:0;background:var(--rose);color:#fff;font-size:12px;font-weight:700}
+.fiche{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;display:none;gap:12px;align-items:center;background:rgba(7,11,24,.96);border:1px solid var(--line);border-radius:20px;padding:10px}
+.fiche.on{display:flex}.fiche img{width:78px;height:98px;border-radius:12px;object-fit:cover}
+.fiche div{flex:1;display:flex;flex-direction:column;gap:3px}.fiche .t{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;line-height:1.15}
+.pin{width:40px;height:40px;border-radius:50%;border:3px solid rgba(7,11,24,.85);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+.moi{width:18px;height:18px;border-radius:50%;background:var(--turq);border:3px solid var(--ink);box-shadow:0 0 18px var(--turq)}
+.bientot{margin:auto;text-align:center;color:var(--muted);max-width:280px}
+nav{display:flex;justify-content:space-around;padding:8px 4px calc(env(safe-area-inset-bottom) + 10px);background:rgba(10,14,30,.97);border-top:1px solid var(--line);flex:none;position:relative;z-index:600}
+nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;min-width:58px;min-height:46px}
+nav button.on{color:var(--rose);font-weight:700}
+.note{font-size:12px;color:#6E7891;text-align:center}
+.leaflet-container{background:#0B1124;font:inherit}
+@media (prefers-reduced-motion:no-preference){.stories{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="halo" style="top:-120px;left:-80px;width:320px;height:320px;background:#FF3DA0;opacity:.2"></div>
+  <div class="halo" style="top:160px;right:-120px;width:300px;height:300px;background:#3DD6C6;opacity:.14"></div>
+
+  <section class="ecran on" id="ecran-accueil" aria-label="Accueil">
+    <div class="haut">
+      <div class="marque">BANZIC</div>
+      <div class="langues" role="group" aria-label="Langue"><button class="on">FR</button><button>EN</button><button>ES</button><button>DE</button></div>
+    </div>
+    <div class="pos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DD6C6" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="lieu-moi">Recherche de ta position…</span></div>
+    <div><h1 id="titre-accueil">Ce soir près de toi</h1><p class="sous" id="sous-accueil">Chargement des soirées…</p></div>
+    <div id="hero"></div>
+    <div class="minis" id="minis"></div>
+    <button class="ibiza" type="button" data-aller="bientot"><span><b>BANZIC IBIZA</b><span>Clubs, beach clubs et DJ de l’île</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <p class="note">Maquette de test : vraies soirées de la base Banzic, ta position réelle.</p>
+  </section>
+
+  <section class="ecran" id="ecran-agenda" aria-label="Agenda">
+    <h1>Agenda</h1>
+    <div class="jours" id="jours"></div>
+    <div class="puces" id="puces"></div>
+    <div class="stories" id="stories" tabindex="0" aria-label="Soirées, fais glisser"></div>
+    <div class="actions">
+      <button class="rond" type="button" id="prec" aria-label="Soirée précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="inter" type="button" id="inter">Intéressé</button>
+      <button class="rond" type="button" id="suiv" aria-label="Soirée suivante"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="compte" id="compte"></div>
+  </section>
+
+  <section class="ecran" id="ecran-carte" aria-label="Carte autour de moi">
+    <div id="carte"></div>
+    <div class="carte-haut"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3DD6C6" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Autour de moi</b><small id="carte-info">Ce soir</small></div><button type="button" data-aller="bientot">Un DJ joue ici</button></div>
+    <div class="fiche" id="fiche"></div>
+  </section>
+
+  <section class="ecran" id="ecran-bientot" aria-label="Bientôt">
+    <div class="bientot"><h2>Bientôt dans la maquette</h2><p>Le check-in, le profil et Banzic Ibiza arrivent à l’étape suivante.</p></div>
+  </section>
+
+  <nav aria-label="Navigation principale">
+    <button type="button" class="on" data-aller="accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+    <button type="button" data-aller="carte"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+    <button type="button" data-aller="agenda"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+    <button type="button" data-aller="bientot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Check-in</button>
+    <button type="button" data-aller="bientot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+  </nav>
+</div>
+<script src="../supabase-config.js"></script>
+<script src="../leaflet.js"></script>
+<script>
+{
+const DB = window.BANZIC_DB, HYERES = [43.1204, 6.1286];
+const JOURS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'], MOIS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const flyer = (s) => s.flyer ? (/^https?:/.test(s.flyer) ? s.flyer : '../' + s.flyer) : '';
+const jourTxt = (d) => { const x = new Date(d + 'T12:00:00'); return JOURS[x.getDay()] + '. ' + x.getDate() + ' ' + MOIS[x.getMonth()]; };
+let moi = HYERES, soirees = [], jour = iso(new Date()), rayon = 30, idx = 0, carte = null, couche = null;
+let interesse = {}; try { interesse = JSON.parse(localStorage.getItem('bz-interesse') || '{}'); } catch (e) {}
+const auj = iso(new Date());
+
+function aller(nom) {
+  document.querySelectorAll('.ecran').forEach((e) => e.classList.toggle('on', e.id === 'ecran-' + nom));
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.aller === nom));
+  if (nom === 'carte') ouvrirCarte();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-aller]'); if (b) aller(b.dataset.aller); const s = e.target.closest('[data-voir]'); if (s) { const x = soirees.find((y) => y.id === s.dataset.voir); if (x) { jour = x.date; dessinerJours(); dessinerAgenda(x.id); aller('agenda'); } } });
+document.querySelectorAll('.langues button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.langues button').forEach((x) => x.classList.toggle('on', x === b)); }));
+
+const proches = (d) => soirees.filter((s) => s.date === d && s.km <= rayon).sort((a, b) => a.km - b.km);
+
+function carteMini(s) { return `<button class="mini" type="button" data-voir="${esc(s.id)}"><img src="${esc(flyer(s))}" alt="" loading="lazy"><div class="voile"></div><span>${esc(s.nom)}<small>${esc(s.lieu_nom)}</small></span></button>`; }
+
+function dessinerAccueil() {
+  const ce = proches(auj).filter((s) => s.flyer);
+  let liste = ce, quand = 'Ce soir près de toi';
+  if (!ce.length) { const prochain = soirees.filter((s) => s.date > auj && s.km <= rayon && s.flyer).sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km); if (prochain.length) { liste = prochain.filter((s) => s.date === prochain[0].date); quand = 'Prochaine soirée : ' + jourTxt(prochain[0].date); } }
+  document.getElementById('titre-accueil').textContent = quand;
+  document.getElementById('sous-accueil').innerHTML = liste.length ? `${esc(jourTxt(liste[0].date))} · <b>${liste.length} soirée${liste.length > 1 ? 's' : ''}</b> dans un rayon de ${rayon} km` : 'Aucune soirée annoncée autour de toi pour le moment.';
+  const h = liste[0];
+  document.getElementById('hero').innerHTML = h ? `<button class="hero" type="button" data-voir="${esc(h.id)}"><img src="${esc(flyer(h))}" alt="Flyer ${esc(h.nom)}"><div class="voile"></div><span class="badge${h.date === auj ? '' : ' plus-tard'}">${h.date === auj ? 'CE SOIR' : 'À VENIR'}</span><span class="txt"><span class="t">${esc(h.nom)}</span><span class="l1">${esc(h.lieu_nom)} · ${esc(h.ville)} · ${Math.round(h.km)} km</span><span class="l2">${esc([h.heure, h.djs].filter(Boolean).join(' · '))}</span></span></button>` : '<div class="vide">Pas encore de soirée près de toi. Regarde l’agenda des prochains jours.</div>';
+  document.getElementById('minis').innerHTML = liste.slice(1, 4).map(carteMini).join('');
+}
+
+function dessinerJours() {
+  const t = new Date(); let html = '';
+  for (let i = 0; i < 14; i++) { const d = new Date(t); d.setDate(t.getDate() + i); const k = iso(d), n = proches(k).length;
+    html += `<button type="button" data-jour="${k}" class="${k === jour ? 'on' : ''}" aria-pressed="${k === jour}"><span style="font-size:11px;font-weight:700">${i === 0 ? 'auj.' : JOURS[d.getDay()]}</span><b>${d.getDate()}</b><span style="font-size:10px">${n || '–'}</span></button>`; }
+  const j = document.getElementById('jours'); j.innerHTML = html;
+  j.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { jour = b.dataset.jour; dessinerJours(); dessinerAgenda(); }));
+  const p = document.getElementById('puces');
+  p.innerHTML = [10, 30, 100].map((r) => `<button type="button" data-r="${r}" class="${r === rayon ? 'on' : ''}">${r} km</button>`).join('');
+  p.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { rayon = +b.dataset.r; dessinerJours(); dessinerAgenda(); dessinerAccueil(); }));
+}
+
+function dessinerAgenda(focus) {
+  const l = proches(jour), st = document.getElementById('stories');
+  st.innerHTML = l.length ? l.map((s) => `<article class="story" data-id="${esc(s.id)}">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" loading="lazy">` : ''}<div class="voile"></div><div class="txt"><span class="t">${esc(s.nom)}</span><span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)} · ${Math.round(s.km)} km</span><span class="l2">${esc([s.heure, s.djs].filter(Boolean).join(' · '))}</span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="font-size:13px">Voir l’annonce</a>` : ''}</div></article>`).join('') : '<div class="vide" style="flex:1">Aucune soirée ce jour-là dans un rayon de ' + rayon + ' km.</div>';
+  idx = 0; if (focus) { const i = l.findIndex((s) => s.id === focus); if (i > 0) { idx = i; requestAnimationFrame(() => st.children[i].scrollIntoView({ inline: 'center', block: 'nearest' })); } }
+  majActions();
+}
+function courante() { const l = proches(jour); return l[idx]; }
+function majActions() {
+  const l = proches(jour), c = courante(), b = document.getElementById('inter');
+  document.getElementById('compte').textContent = l.length ? `${idx + 1} sur ${l.length} · ${jourTxt(jour)}` : '';
+  b.disabled = !c; b.classList.toggle('oui', !!(c && interesse[c.id])); b.textContent = c && interesse[c.id] ? 'Je suis intéressé' : 'Intéressé';
+}
+const st = document.getElementById('stories');
+st.addEventListener('scroll', () => { const w = st.clientWidth + 12; const i = Math.round(st.scrollLeft / w); if (i !== idx) { idx = i; majActions(); } }, { passive: true });
+const bouger = (d) => { const n = st.children.length; if (!n) return; idx = Math.max(0, Math.min(n - 1, idx + d)); st.children[idx].scrollIntoView({ inline: 'center', block: 'nearest' }); majActions(); };
+document.getElementById('prec').addEventListener('click', () => bouger(-1));
+document.getElementById('suiv').addEventListener('click', () => bouger(1));
+st.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') bouger(-1); if (e.key === 'ArrowRight') bouger(1); });
+document.getElementById('inter').addEventListener('click', () => { const c = courante(); if (!c) return; if (interesse[c.id]) delete interesse[c.id]; else interesse[c.id] = 1; try { localStorage.setItem('bz-interesse', JSON.stringify(interesse)); } catch (e) {} majActions(); });
+
+function ouvrirCarte() {
+  if (!window.L) return;
+  if (!carte) {
+    carte = L.map('carte', { zoomControl: false }).setView(moi, 11);
+    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Fond de carte &copy; Esri' }).addTo(carte);
+    L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(carte);
+  }
+  setTimeout(() => carte.invalidateSize(), 50);
+  if (couche) couche.remove(); couche = L.layerGroup().addTo(carte);
+  L.marker(moi, { icon: L.divIcon({ className: '', html: '<div class="moi"></div>', iconSize: [18, 18] }) }).addTo(couche);
+  const fin = new Date(); fin.setDate(fin.getDate() + 2); const lim = iso(fin);
+  const l = soirees.filter((s) => s.date >= auj && s.date <= lim && s.km <= 100 && s.lat);
+  document.getElementById('carte-info').textContent = l.length + ' soirée' + (l.length > 1 ? 's' : '') + ' ce soir et les 2 prochains jours';
+  l.forEach((s) => { const c = s.date === auj ? '#FF3DA0' : '#F2B53A';
+    L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${c};box-shadow:0 0 14px ${c}">${s.date === auj ? '♪' : new Date(s.date + 'T12:00:00').getDate()}</div>`, iconSize: [40, 40], iconAnchor: [20, 20] }) }).on('click', () => montrerFiche(s)).addTo(couche); });
+}
+function montrerFiche(s) {
+  const f = document.getElementById('fiche'); f.classList.add('on');
+  f.innerHTML = `${s.flyer ? `<img src="${esc(flyer(s))}" alt="">` : ''}<div><span class="t">${esc(s.nom)}</span><span style="font-size:13px;color:#A3ADC4">${esc(s.lieu_nom)} · ${Math.round(s.km)} km</span><span class="l2">${esc(jourTxt(s.date))}${s.heure ? ' · ' + esc(s.heure) : ''}</span></div><button class="rond" type="button" data-voir="${esc(s.id)}" aria-label="Voir la soirée"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+}
+
+function calculer() { soirees.forEach((s) => { s.km = s.lat ? km(moi[0], moi[1], s.lat, s.lng) : 9999; }); dessinerAccueil(); dessinerJours(); dessinerAgenda(); if (carte) ouvrirCarte(); }
+
+fetch(DB.url + '/rest/v1/soirees?select=id,nom,date,heure,djs,lieu_nom,ville,lat,lng,url,flyer&date=gte.' + auj + '&order=date', { headers: { apikey: DB.cle, Authorization: 'Bearer ' + DB.cle } })
+  .then((r) => r.ok ? r.json() : []).then((d) => { soirees = Array.isArray(d) ? d.filter((s) => !/libertin/i.test(s.nom + ' ' + s.lieu_nom)) : []; calculer(); })
+  .catch(() => { document.getElementById('sous-accueil').textContent = 'Impossible de charger les soirées. Vérifie ta connexion.'; });
+
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition((p) => { moi = [p.coords.latitude, p.coords.longitude]; document.getElementById('lieu-moi').textContent = 'Ta position · rayon ' + rayon + ' km'; calculer(); },
+  () => { document.getElementById('lieu-moi').textContent = 'Position refusée · autour d’Hyères'; }, { timeout: 8000, maximumAge: 300000 });
+else document.getElementById('lieu-moi').textContent = 'Autour d’Hyères';
+}
+</script>
+</body>
+</html>
