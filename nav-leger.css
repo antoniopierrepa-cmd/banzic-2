@@ -1,0 +1,26 @@
+/* Barre du bas allégée : plus basse, icônes fines d'une seule couleur, bouton Banger plus petit sans ondes.
+   Mêmes boutons et mêmes compteurs qu'avant. Retirer ce fichier pour revenir à l'ancienne barre. */
+nav.tabs { height: auto !important; min-height: 0 !important; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(7, 11, 24, .92) !important; border-top: 1px solid #1A2238 !important; box-shadow: none !important; align-items: flex-end !important; }
+nav.tabs .tab { height: 44px !important; gap: 3px !important; font: 500 10.5px/1 'DM Sans', sans-serif !important; letter-spacing: .01em !important;
+  color: #8A93AD !important; justify-content: center !important; }
+nav.tabs .tab.on { color: #FF8A3D !important; font-weight: 700 !important; }
+nav.tabs .tab svg, nav.tabs .tab[data-tab="map"] svg, nav.tabs .tab[data-tab="checkin"] svg { width: 22px !important; height: 22px !important; stroke-width: 1.7 !important; color: currentColor !important; }
+
+/* Carte : épingle au trait, le nombre dans la tête de l'épingle */
+nav.tabs .tab[data-tab="map"] svg > path { fill: none !important; stroke: currentColor !important; }
+nav.tabs .tab[data-tab="map"] svg > circle { display: none !important; }
+#nav-map-count { fill: currentColor !important; stroke: none !important; font-size: 7.5px !important; font-weight: 800 !important; }
+
+/* Check-in : calendrier au trait, le nombre dedans */
+nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > rect.calendar-body { fill: none !important; stroke: currentColor !important; stroke-width: 1.7px !important; }
+nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-header { stroke: currentColor !important; stroke-width: 1.5px !important; }
+nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { stroke: currentColor !important; stroke-width: 1.7px !important; }
+#nav-checkin-count { fill: currentColor !important; stroke: none !important; font-size: 8.5px !important; font-weight: 800 !important; }
+
+/* Banger : un rond vert plus petit, à peine surélevé, sans ondes ni halo */
+nav.tabs .tab.tab-plus.carte-banger { height: 44px !important; margin: 0 !important; padding: 0 !important; }
+nav.tabs .cbx-onde { display: none !important; }
+nav.tabs .cbx-carte { width: 50px !important; height: 50px !important; margin-top: -14px !important; border-radius: 50% !important;
+  background: #2BD46A !important; color: #052512 !important; border: 3px solid #070B18 !important; box-shadow: none !important;
+  font: 800 9.5px/1 'DM Sans', sans-serif !important; letter-spacing: .04em !important; }
