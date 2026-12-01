@@ -1,26 +1,31 @@
 /* Check-in allégé : uniquement le design, toutes les fonctions restent (distance, styles, Club, statuts,
    départs par jour, Bangers à confirmer, line-up, fiche au toucher). Retirer ce fichier pour revenir à l'ancien. */
 
-/* En-tête : même titre que l'accueil, horloge plus discrète */
+/* En-tête et filtres comme dans l'Agenda : un bloc avec le titre, « À … km » et « Filtres » qui ouvrent leurs réglages */
+#screen-checkin .ck-entete { background: #140E24; border-radius: 14px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+#screen-checkin .ck-tete { margin: 0 !important; padding: 0 !important; display: flex; align-items: center; justify-content: space-between; }
 #screen-checkin .ck-tete h2 { font: 800 24px/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; color: #F4F1EA !important;
-  background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
-#screen-checkin .ck-tete small { color: #A3ADC4 !important; font-size: 12.5px !important; }
+  background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; margin: 0 !important; }
 #screen-checkin .ck-horloge { transform: scale(.85); transform-origin: right center; }
-
-/* Distance : carte plate */
-#screen-checkin .ck-rayon { background: #10172B !important; border: 1px solid #1F2942 !important; box-shadow: none !important; padding: 10px 12px !important; }
-
-/* Styles : une seule ligne qu'on fait glisser, puces plates */
-#screen-checkin .pads { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px !important; }
-#screen-checkin .pads::-webkit-scrollbar { display: none; }
-#screen-checkin .pad { flex: none !important; min-height: 34px !important; padding: 0 12px !important; background: transparent !important;
-  border: 1px solid #2A3654 !important; box-shadow: none !important; color: #F4F1EA !important; }
-#screen-checkin .pad::before, #screen-checkin .pad::after { display: none !important; }
-#screen-checkin .pad .pad-nom { font-size: 13px !important; }
-#screen-checkin .pad.on { background: #F4F1EA !important; border-color: #F4F1EA !important; color: #070B18 !important; }
-#screen-checkin .pad.on .pad-nom { color: #070B18 !important; }
-#screen-checkin .sous-chip { min-height: 32px; box-shadow: none !important; }
-#screen-checkin .ck-legende { font-size: 11.5px !important; color: #A3ADC4 !important; gap: 4px 8px !important; }
+#screen-checkin .ck-ligne-outils { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#screen-checkin .ck-sous { color: #C9C0D6; font-size: 14px; min-width: 0; }
+#screen-checkin .ck-outils { display: flex; gap: 6px; flex: none; }
+#screen-checkin .ck-outils button { min-height: 44px; padding: 5px 12px; border-radius: 10px; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; }
+#screen-checkin .ck-btn-zone { background: #392651; border: 1px solid #9C7BC8; color: #F7F0FF; }
+#screen-checkin .ck-btn-filtres { background: #E6D3FF; border: 1px solid #E6D3FF; color: #180E24; }
+#screen-checkin .ck-outils button[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; color: #180E24; }
+#screen-checkin .ck-outils button:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#screen-checkin .ck-panneau:not([hidden]) { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid #45365A; border-radius: 12px; background: #211732; }
+#screen-checkin .ck-panneau .ck-rayon { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+#screen-checkin .ck-panneau .pads { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; margin: 0 !important; padding: 0 !important; }
+#screen-checkin .ck-panneau .pad { flex: none !important; width: auto !important; height: auto !important; min-height: 36px !important; padding: 3px 10px !important; border-radius: 999px !important;
+  background: #140E24 !important; border: 1px solid #65547E !important; box-shadow: none !important; color: #F7F0FF !important; flex-direction: row !important; gap: 6px !important; }
+#screen-checkin .ck-panneau .pad::before, #screen-checkin .ck-panneau .pad::after { display: none !important; }
+#screen-checkin .ck-panneau .pad .pad-nom { font-size: 13px !important; color: #F7F0FF !important; }
+#screen-checkin .ck-panneau .pad.on { background: #FFD33D !important; border-color: #FFD33D !important; }
+#screen-checkin .ck-panneau .pad.on .pad-nom { color: #180E24 !important; }
+#screen-checkin .ck-panneau .sous-chip { justify-self: start; min-height: 36px; box-shadow: none !important; }
+#screen-checkin .ck-legende { font-size: 11.5px !important; color: #A3ADC4 !important; gap: 4px 8px !important; margin: 0 0 4px !important; }
 
 /* Jours : un simple titre au lieu des grands bandeaux en dégradé */
 #screen-checkin .ck-jour-bandeau { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
