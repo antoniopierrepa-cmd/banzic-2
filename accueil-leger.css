@@ -185,3 +185,7 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .dc-media .dc-une + .bz-live { top: 42px; }
 #screen-checkin .fil-l1 .bz-live { display: inline-flex !important; align-items: center !important; gap: 5px !important; margin-right: 6px !important; padding: 3px 8px !important; border: 0 !important; border-radius: 6px !important; background: #E5484D !important; color: #fff !important; font: 800 11px/1.2 "DM Sans", sans-serif !important; letter-spacing: .06em !important; }
 #screen-checkin .fil-l1 .bz-live i { display: block !important; width: 7px !important; height: 7px !important; border-radius: 50% !important; background: #fff !important; }
+/* Étiquette blanche du carrousel : la distance à droite du lieu (même calcul que le Check-in) */
+#accueil .lg-etiquette .lg-et-lieu { display: flex !important; align-items: center; min-width: 0; }
+#accueil .lg-et-lieu-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#accueil .lg-et-dist { flex: none; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #211732; color: #FFD33D; font: 700 13px/1.3 'DM Sans', sans-serif; }
