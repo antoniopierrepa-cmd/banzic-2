@@ -2811,14 +2811,20 @@
   // Fiches pour la grande carte (mêmes fiches que le Check-in, sans limite de rayon)
   const durTxt = (m) => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
   const kmDeMoi = (la, lo) => la == null ? null : distKm(centreGeographique(), [la, lo]);
-  function ficheSoireeJour(x) {
+  function enregistrerFicheAgenda(x) {
+    // Une carte garde sa fiche même si le Check-in ou la carte générale actualise ses propres fiches.
+    const cle = 'agenda:' + encodeURIComponent(JSON.stringify([x.src, x.id, x.date, x.heure, x.lieu, x.nom]));
+    ficheSoireeJour(x, cle);
+    return cle;
+  }
+  function ficheSoireeJour(x, cle = 's:' + x.id) {
     const l = x.l || SUD.lieux[x.lieu] || {}, now = Date.now();
     let deb = null; if (x.heure) { const [H, M] = x.heure.split(':').map(Number); const d = new Date(x.date + 'T00:00:00'); d.setHours(H, M, 0, 0); deb = d.getTime(); }
     const avant = deb ? (deb - now) / 60000 : null, auj = x.date === iso(new Date()), dt = new Date(x.date + 'T12:00:00');
     const jourTxt = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()];
     const st = !auj ? (x.date === iso(new Date(now + 86400000)) ? ['Demain', 'bleu'] : [jourTxt, 'bleu']) : avant == null ? ['Ce soir', 'bleu'] : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
     const ticket = radarUrl(x.ticketUrl), info = radarUrl(x.url || (SUD.sources || {})[x.src]);
-    return CK_FICHES['s:' + x.id] = { titre: x.nom, sous: [x.genres, x.prix, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert', bar: 'Bar', restaurant: 'Resto' })[x.type] || 'Soirée', st, heure: x.heure || '',
+    return CK_FICHES[cle] = { titre: x.nom, sous: [x.genres, x.prix, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert', bar: 'Bar', restaurant: 'Resto' })[x.type] || 'Soirée', st, heure: x.heure || '',
       quand: !auj ? jourTxt + (x.heure ? ' à ' + x.heure.replace(':', 'h') : '') : avant != null && avant > 0 ? 'commence dans ' + durTxt(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
       affiche: radarUrl(x.flyerUrl) || '', billets: ticket, source: x.sourceName || '',
       lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: kmDeMoi(l.lat, l.lng), djs: (() => { const n = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], deja = djsDe(x.djs).map(sansAccent); return djsDe(x.djs).concat(n.filter((d) => !deja.includes(sansAccent(d)))); })(), djBanzic: x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], auj, url: ticket || info, test: x.test };
@@ -3951,7 +3957,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   const MOIS_CRT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   function carteAgenda(x) {
-    ficheSoireeJour(x);
+    const cle = enregistrerFicheAgenda(x);
     const dt = new Date(x.date + 'T12:00:00'), aff = radarUrl(x.flyerUrl) || afficheSoiree(x);
     const pays = x.l.country && x.l.country !== 'FR' ? paysAgenda.of(x.l.country) : '';
     // Type de lieu : discothèque (si le lieu est dans notre liste des discothèques), club libertin, karaoké, blind test…, sinon le type de la soirée
@@ -3967,7 +3973,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const fin = finAnn || ((x.type || 'club') === 'club' ? '05:00' : ''), finEst = !finAnn && !!fin;
     const horaire = debut ? hh(debut) + (fin ? ' → ' + hh(fin) + (finEst ? ' <small>(fin estimée)</small>' : '') : '') : fin ? 'jusqu’à ' + hh(fin) : '';
     const jour = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
-    return `<div class="ag-carte agc-h" data-ag-fiche="s:${esc(x.id)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
+    return `<div class="ag-carte agc-h" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
       <div class="agc-visuel${x.flyerUrl ? '' : ' agc-gp'}${/^img\/clubs\//.test(aff) ? ' agc-logo' : ''}" data-gp="${esc(JSON.stringify({ nom: x.l.nom, adresse: x.l.ville || '', lat: x.l.lat, lng: x.l.lng }))}" style="--aff:url('${esc(aff).replace(/'/g, '%27')}')"><img src="${esc(aff)}" data-fallback="${x.l.visuel || afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback;this.parentNode.style.setProperty('--aff','none');this.parentNode.classList.add('agc-gp');window.__photosAgenda&&window.__photosAgenda()" alt="${x.flyerUrl ? esc('Affiche — ' + x.nom) : 'Visuel BANZIC'}" loading="lazy" referrerpolicy="no-referrer">
         ${estLibertin(x) ? '<span class="moins18 agc-18" title="Interdit aux moins de 18 ans">-18</span>' : ''}</div>
       ${(() => { const g = mesSoirees().includes(x.id); return `<button type="button" class="ag-bang${g ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${g}" aria-label="Garder cette soirée">${ICO_BANG}<span>${g ? 'Intéressé' : 'Banger intéressé'}</span></button>`; })()}
@@ -3981,8 +3987,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function ligneSud(x) {
       const dt = new Date(x.date + 'T12:00:00');
       const wd = (dt.getDay() + 6) % 7, infoUrl = radarUrl(x.url || SUD.sources[x.src]), ticketUrl = radarUrl(x.ticketUrl), url = ticketUrl || infoUrl;
-      ficheSoireeJour(x);
-      return `<div class="sud-soiree ${x.gros ? 'gros' : ''}" data-ag-fiche="s:${esc(x.id)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
+      const cle = enregistrerFicheAgenda(x);
+      return `<div class="sud-soiree ${x.gros ? 'gros' : ''}" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
         <div class="sud-date" style="--tc:${TYPE_COUL[x.type || 'club']}"><b>${dt.getDate()}</b><small>${JOURS[wd]}</small><i>${TYPE_NOM[x.type || 'club']}</i></div>
         <img class="sud-affiche" src="${esc(radarUrl(x.flyerUrl) || afficheSoiree(x))}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="${x.flyerUrl ? esc('Affiche — ' + x.nom) : 'Visuel BANZIC — affiche non fournie'}" style="object-fit:contain" loading="lazy" referrerpolicy="no-referrer">
         <div class="sud-info"><span class="venue">${estLibertin(x) ? '<span class="moins18" title="Interdit aux moins de 18 ans" aria-label="Interdit aux moins de 18 ans">-18</span>' : ''}${esc(x.nom)}</span>
@@ -5811,9 +5817,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12); // un festival de plusieurs jours : une seule affiche
     const demoFlyers = '';
-    const slides = demoFlyers || pubs.map((x) => { ficheSoireeJour(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+    const slides = demoFlyers || pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
-      return `<div class="dc-slide" data-ag-fiche="s:${esc(x.id)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
+      return `<div class="dc-slide" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
         <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span><div class="dc-footer">
         <span class="dc-bas"><small>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()]} ${dt.getDate()} ${MOIS_CRT[dt.getMonth()]}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small><b>${esc(x.nom)}</b><span>${esc(x.l.nom)} · ${esc(x.l.ville || '')} · ${Math.round(x.km)} km</span></span><button type="button" class="dc-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Gardée' : 'Banger'}</span></button></div></div>`; }).join('');
     const interStyles = `<button type="button" class="dc-inter${selonStyles ? ' on' : ''}" data-pub-styles="1" role="switch" aria-checked="${selonStyles}"${prefStyles.length ? '' : ' disabled title="Choisis tes styles dans ton profil"'}><i aria-hidden="true"></i>Selon mes styles</button>`;
