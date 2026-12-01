@@ -3851,3 +3851,11 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 #screen-agenda .ag-commandes .ag-interesse.on { background: #ffd3e7; }
 #screen-agenda .ag-coeur { font-size: 19px; margin-right: 6px; }
 #screen-agenda .ag-commandes button:focus-visible, #screen-agenda .ag-date-rail button:focus-visible { outline: 2px solid #ffd33d; outline-offset: -3px; }
+
+#screen-agenda .ag-entete { display: grid; gap: 8px; }
+#screen-agenda .ag-entete .ag-date-rail { margin-block: 0 6px; }
+#screen-agenda .ag-entete #ag-filtres { margin-block: 0; }
+#screen-agenda .ag-zone { border: 1px solid #45365a; border-radius: 12px; padding: 0 12px; }
+#screen-agenda .ag-zone summary { min-height: 44px; padding-block: 11px; cursor: pointer; }
+#screen-agenda #ag-zone-rayon { float: right; color: #ded0ec; }
+#screen-agenda .ag-zone[open] { padding-bottom: 10px; }

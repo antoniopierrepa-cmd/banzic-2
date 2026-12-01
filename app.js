@@ -3750,8 +3750,12 @@
       .catch(() => { chargementDossierAgenda = null; });
     radarPourAgenda();
     const r = RAYONS[state.rayonIdx];
-    $('#screen-agenda').innerHTML = `<div class="fader-module">
+    $('#screen-agenda').innerHTML = `<div class="fader-module ag-entete">
         <div class="acc-tete fd-tete"><div><h2>${state.agVille ? 'Agenda · ' + esc(state.agVille.nom) : RAYONS[state.rayonIdx] >= FRANCE_KM && state.paysAgenda !== 'FR' ? 'Agenda · ' + esc(paysAgenda.of(state.paysAgenda)) : 'Agenda autour de moi'}</h2></div>${state.agVille || state.paysAgenda !== 'FR' ? '<button type="button" class="ag-retour-moi" data-ag-ville-reset="1">📍 Autour de moi</button>' : ''}</div>
+        <div id="ag-cal-zone"></div>
+        <div id="ag-filtres"></div>
+        <details class="ag-zone"${$('#screen-agenda .ag-zone')?.open ? ' open' : ''}>
+          <summary>Zone de recherche <span id="ag-zone-rayon">${esc(kmTxt(r))}</span></summary>
         ${state.paysAgenda === 'FR' ? `<label class="radar-dep">Département <select id="radar-departement"><option value="">${state.agVille ? 'Autour de ' + esc(state.agVille.nom) : 'Autour de moi'}</option>${Object.entries(RADAR.departments).sort(([a], [b]) => Number(a.replace('2A', '20.1').replace('2B', '20.2')) - Number(b.replace('2A', '20.1').replace('2B', '20.2'))).map(([code, nom]) => `<option value="${esc(code)}" ${state.radarDep === code ? 'selected' : ''}>${esc(code)} · ${esc(nom)}</option>`).join('')}</select></label>` : ''}
         <div class="fd-rail">
           <input type="range" id="fader-rayon" min="0" max="${RAYONS.length - 1}" step="1" value="${state.rayonIdx}" aria-label="Rayon de recherche" aria-valuetext="${esc(kmTxt(r))}">
@@ -3759,14 +3763,14 @@
         </div>
         
         <p class="demo-note" id="agenda-etat-radar" data-maj="${esc(RADAR.maj || '')}">${RADAR.maj ? 'Radar actualisé le ' + esc(new Date(RADAR.maj).toLocaleString('fr-FR')) + ' · ' + Object.values(RADAR.coverage).filter(Boolean).length + '/101 départements français avec annonces' + (RADAR.countryCoverage && RADAR.countryCoverage.BE ? ' · Belgique : ' + RADAR.countryCoverage.BE + ' soirées' : '') + (RADAR.countryCoverage && RADAR.countryCoverage.ES ? ' · Espagne : ' + RADAR.countryCoverage.ES + ' soirées' : '') + ' · collecte partielle.' : 'Radar en attente de connexion aux sources. Aucune soirée importée pour le moment.'}</p>
-        <div id="ag-cal-zone"></div>
-        <div id="ag-filtres"></div>
+        </details>
       </div>
       <div id="agenda-liste"></div>`;
     listeAgendaSud();
   }
   let agendaPosition = 0;
   let agendaJourSelectionne = null;
+  let agendaSoireesDuJour = [];
 
   function datesAgenda(soirees) {
     const dates = new Set(Array.from({ length: 14 }, (_, i) => auJour(i)));
@@ -3802,7 +3806,10 @@
     const bouton = e.target.closest('#agenda-liste [data-ag-pas]');
     if (!bouton || !state.agDate || state.agGardees) return;
     agendaPosition += Number(bouton.dataset.agPas);
-    listeAgendaSud();
+    const resultat = $('#ag-carrousel-jour');
+    if (!resultat) return;
+    resultat.innerHTML = agendaCarrousel(agendaSoireesDuJour);
+    photosAgenda();
     const suivant = $('#agenda-liste [data-ag-pas="' + bouton.dataset.agPas + '"]:not(:disabled)');
     (suivant || $('#agenda-liste .ag-interesse'))?.focus({ preventScroll: true });
   });
@@ -3878,8 +3885,11 @@
     const filtres = $('#ag-filtres');
     if (filtres) filtres.innerHTML = touchesFamilles('ag') + `<button type="button" class="sous-chip${state.agDjBanzic ? ' on' : ''}" style="--pc:#FF8035" data-ag-djbanzic="1" aria-pressed="${!!state.agDjBanzic}">🎧 Dates des DJ Banzic</button>`;
     document.querySelectorAll('.fd-graduations span').forEach((s, i) => s.classList.toggle('on', i === state.rayonIdx));
+    const rayonResume = $('#ag-zone-rayon');
+    if (rayonResume) rayonResume.textContent = kmTxt(r);
     const fr = $('#fader-rayon'); if (fr) fr.style.setProperty('--pct', (state.rayonIdx / (RAYONS.length - 1) * 100) + '%');
-    let h = dateCarrousel ? agendaCarrousel(liste) : '';
+    agendaSoireesDuJour = dateCarrousel ? liste : [];
+    let h = dateCarrousel ? `<section id="ag-carrousel-jour" aria-label="Soirées du jour">${agendaCarrousel(liste)}</section>` : '';
     if (!toutes.length && dateCarrousel) h += `<div class="empty">Aucune soirée annoncée ce jour-là dans cette zone.<br><small>Choisis une autre date dans l’agenda.</small></div>`;
     else if (!toutes.length) h += `<div class="empty">${state.radarDep ? 'Aucune soirée annoncée dans ce département.' : `Rien d’annoncé dans les 7 prochains jours ${r >= FRANCE_KM ? 'dans le pays choisi (' + esc(paysAgenda.of(state.paysAgenda)) + ')' : 'à moins de ' + r + ' km'}. Vérifie aussi les lieux et leurs annonces officielles.`}<br><small>Une absence d’annonce ne signifie pas qu’il n’y a pas de soirée.</small></div>`;
     else {
