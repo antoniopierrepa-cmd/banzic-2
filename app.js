@@ -5996,10 +5996,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <img class="lg-vign" data-photo-accueil="agenda-banniere.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b class="lg-titre">Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></section>`;
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
-    h += accRubrique('Les saisons', 'En saison d\'abord, puis les prochaines openings', DESTS.filter((d) => !d.local).sort((a, b) => ordreSaisons.indexOf(a.id) - ordreSaisons.indexOf(b.id)).map((d) => { const n = d.mois[MOIS_NOW], c = COUL_DEST[d.id] || ['#3D8BFF', '#0A1F4A'];
-      const fond = FOND_DEST[d.id];
-      return accCarte({ cls: 'large' + (fond ? ' avec-photo' : ''), titre: d.nom + ' saison', sous: d.saison, grand: fond ? '' : (DRAPEAUX[d.id] || '') + ' ' + esc(d.nom), fond, g: `linear-gradient(145deg, ${c[0]}, ${c[1]})`, attr: `data-dest-puce="${d.id}"`,
-        badge: compteurOpening(d.id, n < 0 ? `<span class="acc-badge hors">${T('hors')}</span>` : `<span class="acc-badge ${ACC_NIV[n][0]}">${ACC_NIV[n][1]}</span>`) }); }), '', 7);
+    // Saisons en grandes cartes verticales (photo pleine, étiquette « En saison » ou compte à rebours, nom et dates en bas) — 01/12/2026
+    const cartesSaisons = DESTS.filter((d) => !d.local).sort((a, b) => ordreSaisons.indexOf(a.id) - ordreSaisons.indexOf(b.id)).map((d) => {
+      const n = d.mois[MOIS_NOW], fond = FOND_DEST[d.id] || (d.id + '-carte.webp');
+      const etiq = OPENINGS[d.id] ? `<em class="lg-sais-etiq" data-compteur="${d.id}">${texteOpening(d.id)}</em>` : `<em class="lg-sais-etiq${n < 0 ? ' hors' : ''}">${n < 0 ? 'Hors saison' : 'En saison'}</em>`;
+      return `<button type="button" class="lg-saison" data-dest-puce="${d.id}" aria-label="${esc(d.nom)} : ${esc(d.saison)}"><img src="${esc(fond)}" alt="" loading="lazy" decoding="async">${etiq}<span class="lg-sais-txt"><b>${esc(d.nom)}</b><small>${esc(String(d.saison).split(',')[0])}</small></span></button>`; }).join('');
+    h += `<section class="acc-rub lg-saisons"><div class="acc-tete lg-sais-tete"><h2>Les saisons</h2><small>En saison d’abord</small></div><div class="lg-sais-rang">${cartesSaisons}</div></section>`;
     // 3. DJ live dans le monde
     const lives = streamsActifs(), genres = [...new Set(lives.map(genreDe))];
     if (state.genreLive && !genres.includes(state.genreLive)) state.genreLive = null;

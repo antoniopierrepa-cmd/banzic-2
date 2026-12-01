@@ -135,3 +135,20 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .dc-tete h2 { margin-bottom: 2px !important; }
 #accueil .acc-tete { margin-bottom: 0 !important; }
 #accueil .acc-tete h2 + small { display: block; margin: -6px 0 10px !important; }
+
+/* Les saisons : grandes cartes verticales comme la maquette (≈150 × 190 à l’écran, l’accueil étant réduit à 84 %), photo pleine, étiquette jaune en haut, nom et dates en bas (01/12/2026) */
+#accueil .lg-sais-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#accueil .lg-sais-tete h2 { margin: 0 !important; }
+#accueil .lg-sais-tete small { flex: none; margin: 0 !important; color: #A89EC0; font-size: 13px; }
+#accueil .lg-sais-rang { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 2px; }
+#accueil .lg-sais-rang::-webkit-scrollbar { display: none; }
+#accueil .lg-saison { flex: 0 0 178px !important; scroll-snap-align: start; position: relative; width: 178px !important; min-width: 178px; height: 226px !important; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #1C1533; color: #fff; text-align: left; cursor: pointer; }
+#accueil .lg-saison img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+#accueil .lg-saison::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(7,5,18,.78)); pointer-events: none; }
+#accueil .lg-sais-etiq { position: absolute; top: 9px; left: 9px; z-index: 1; max-width: calc(100% - 18px); font-style: normal; font-size: 13px; font-weight: 700; line-height: 1.2; border-radius: 999px; padding: 5px 10px; background: #FFD33D; color: #180E24; }
+#accueil .lg-sais-etiq b { font-weight: 700; }
+#accueil .lg-sais-etiq.hors { background: rgba(7,11,24,.8); color: #C9C0D6; }
+#accueil .lg-sais-txt { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+#accueil .lg-sais-txt b { font: 800 26px/1.05 'Syne', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#accueil .lg-sais-txt small { font-size: 13px; color: #E4E0EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .lg-saison:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
