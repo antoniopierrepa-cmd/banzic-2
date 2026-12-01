@@ -5937,8 +5937,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const interStyles = `<button type="button" class="dc-inter${selonStyles ? ' on' : ''}" data-pub-styles="1" role="switch" aria-checked="${selonStyles}"${prefStyles.length ? '' : ' disabled title="Choisis tes styles dans ton profil"'}><i aria-hidden="true"></i>Selon mes styles</button>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
     // Les soirées gardées sont réunies avec Mes DJ dans le bandeau commun.
-    return `<div class="dc-tete"><div><h2>Les <span class="dc-title-accent">soirées</span><br>près de toi</h2><small>${selonStyles ? 'Tes styles' : 'Tous les styles'} · à moins de 50 km ${nomCentrePub === 'toi' ? 'de toi' : 'de ' + esc(nomCentrePub)}</small></div>${interStyles}</div>
-      ${slides ? `<div class="dc-cadre"><span class="dc-pub">${demoFlyers ? 'ESSAI · FLYERS FOURNIS' : 'Affiches des organisateurs'}</span><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Rien à découvrir pour l’instant avec tes styles. Désactive « Selon mes styles ».</p>'}`;
+    return `<div class="dc-tete"><div><h2>Les soirées près de toi</h2><small>${selonStyles ? 'Tes styles' : 'Tous les styles'} · à moins de 50 km ${nomCentrePub === 'toi' ? 'de toi' : 'de ' + esc(nomCentrePub)}</small></div>${interStyles}</div>
+      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Rien à découvrir pour l’instant avec tes styles. Désactive « Selon mes styles ».</p>'}`;
   }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
@@ -5950,8 +5950,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const rayonAg = RAYONS[state.rayonIdx];
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
     // Un appui ouvre l'Agenda, où l'on choisit Club, Festival, Concert…
-    h += `<section class="acc-rub ag-rub"><button class="ag-banniere ag-photo ag-static sorties-banniere" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals">
-        <img data-photo-accueil="agenda-banniere.webp" alt="" width="800" height="288" loading="lazy" decoding="async"><span class="ag-txt"><small class="ag-kick">▦ AGENDA</small><b class="ag-titre"><span class="sorties-rose">Les</span><br>prochaines<br><span class="sorties-rose">sorties</span></b><span class="sorties-rubriques"><span>📍<small>AUTOUR<br>DE MOI</small></span><span>▦<small>AGENDA</small></span><span>🎟<small>BILLETTERIE</small></span></span><span class="ag-sous">Clubs, concerts &amp; festivals</span><small class="sorties-distance">${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : 'Dans un rayon de ' + rayonAg + ' km'}</small></span></button></section>`;
+    // Accueil allégé (test) : l'Agenda devient une ligne avec une petite vignette
+    h += `<section class="acc-rub lg-rub"><button class="lg-ligne lg-carte" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals">
+        <img class="lg-vign" data-photo-accueil="agenda-banniere.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b class="lg-titre">Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></section>`;
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
     h += accRubrique('Les saisons', 'En saison d\'abord, puis les prochaines openings', DESTS.filter((d) => !d.local).sort((a, b) => ordreSaisons.indexOf(a.id) - ordreSaisons.indexOf(b.id)).map((d) => { const n = d.mois[MOIS_NOW], c = COUL_DEST[d.id] || ['#3D8BFF', '#0A1F4A'];
@@ -5963,8 +5964,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (state.genreLive && !genres.includes(state.genreLive)) state.genreLive = null;
     const puces = `<div class="genre-puces">${['', ...genres].map((g) => `<button class="genre-puce${(state.genreLive || '') === g ? ' on' : ''}" data-genre-live="${esc(g)}" style="--gc:${g ? coulGenre(g) : '#C9CFDD'}">${g ? esc(g) : 'Tous'}</button>`).join('')}</div>`;
     // Bannière « Les DJ en live » (visuel fourni par Antonio, textes dans la police de l'appli) : un appui ouvre tous les lives disponibles
-    h += `<section class="acc-rub ag-rub"><button class="ag-banniere live-banniere lv-photo ag-static ag-live-static" data-live-tous="1" aria-label="Les DJ en live : écouter un live">
-        <img data-photo-accueil="live-banniere.webp" alt="" width="800" height="288" loading="lazy" decoding="async"><span class="ag-txt"><b class="ag-titre">Les DJ<br><span class="banner-live-accent">en live</span></b><span class="ag-sous">Écoute les DJ en direct</span></span>${compteurLives()}</button></section>`;
+    // Accueil allégé (test) : DJ en live, DJ qui montent et Tendance regroupés en une liste de 3 lignes « Côté DJ »
+    const nLive = nbVraisLives();
+    const ligneLive = `<button class="lg-ligne" data-live-tous="1" aria-label="Les DJ en live : écouter un live"><img class="lg-vign" data-photo-accueil="live-banniere.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ en live</b><small>Écoute les DJ en direct</small></span><span class="lg-meta${nLive ? ' on' : ''}">${nLive ? '<i></i>' : ''}${nLive} en live</span></button>`;
     // La rubrique « DJ live dans le monde » (titre, styles, lecteurs) est retirée de l'accueil : la bannière ci-dessus ouvre tous les lives
     // 4. Classement DJ Mag Top 100 2026, du 1er au 100e (à la place des clubs d'Ibiza)
     const TOP = window.DJMAG2026; let secTop = '';
@@ -5973,7 +5975,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const top = TOP.djs.map(([nom, mv], i) => `<button class="top-carte${i < 3 ? ' podium p' + (i + 1) : ''}" data-dj-pro="${esc(nom)}" style="--g:${accGrad(nom)}">
         <span class="top-vinyle"><span class="top-tete">${avatarDj(nom, 'top-photo').replace(' src=', ' data-photo-accueil=')}</span><span class="top-rang">${i + 1}</span></span>
         <b class="top-nom">${esc(nom)}</b><small class="top-mv ${MOUV[mv][0]}">${MOUV[mv][1]}</small></button>`);
-      h += '@@TOP100@@'; secTop = `<section class="acc-rub"><div class="acc-tete"><div><h2>DJ Top 100 · 2026</h2><small>Le classement complet, du 1er au 100e · annoncé le 7 octobre à [UNVRS] Ibiza</small></div></div><div class="acc-rang top-rangee">${top.join('')}</div></section>`;
+      h += '@@TOP100@@'; secTop = `<section class="acc-rub"><div class="acc-tete"><div><h2>DJ Top 100 2026</h2></div></div><div class="acc-rang top-rangee">${top.join('')}</div></section>`;
     }
     // 5. La tendance du moment : les sets les mieux notés par les Bangers en ce moment et ce soir, puis les lives les plus écoutés
     const tAvis = (p) => { const r = { top: 0, bien: 0, bof: 0, ...(p.avis || {}) }; return { top: r.top, total: r.top + r.bien + r.bof }; };
@@ -5983,16 +5985,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         type: esc(l.nom), nom: esc(p.dj), lieu: esc(p.salle || ''), bas: [`${a.top} Banger${a.top > 1 ? 's' : ''} disent Top`, `${Math.round(a.top / a.total * 100)} % de Top`] }); })
       .concat(streamsActifs().slice(0, 3).map((d) => vCarte({ attr: `data-dj-pro="${esc(d.nom)}"`, c: coulGenre(genreDe(d)), img: d.photo || '', badge: '<i></i>Live en ligne', type: esc(genreDe(d)), nom: esc(d.nom), lieu: esc(d.ville || ''), bas: [(d.stream.vues || 0).toLocaleString('fr-FR') + ' à l\'écoute'] })));
     // Bannière « La tendance du moment » (visuel fourni par Antonio, textes dans la police de l'appli) : ouvre la page des tendances
-    h += `<section class="acc-rub ag-rub"><button class="ag-banniere td-banniere" data-page-tendance="1" aria-label="La tendance du moment : explorer les tendances">
-        <img data-photo-accueil="tendance-banniere.jpg?v=1" alt="" loading="lazy">
-        <span class="ag-txt"><small class="ag-kick">${tend.length} en ce moment</small><b class="ag-titre">La tendance<br><span class="banner-live-accent">du moment</span></b><span class="ag-sous">Les coups de cœur des Bangers</span></span></button></section>`;
+    const ligneTend = `<button class="lg-ligne" data-page-tendance="1" aria-label="La tendance du moment : explorer les tendances"><img class="lg-vign" data-photo-accueil="tendance-banniere.jpg?v=1" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>La tendance du moment</b><small>Les coups de cœur des Bangers</small></span>${tend.length ? `<span class="lg-meta">${tend.length}</span>` : ''}<svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
     // 6. Les DJ qui montent : plus fortes progressions du Top 100 2026, puis les nouvelles entrées
     const MONTEES = [['John Summit', 22], ['Mau P', 22], ['CHRIS STASSY', 22], ['GORDO', 18], ['Fred again..', 17], ['The Martinez Brothers', 15], ['Korolova', 14], ['Solomun', 14], ['Miss Monique', 14], ['B Jones', 14], ['Michael Bibi', 11], ['Indira Paganotto', 10], ['Mochakk', 10], ['Anyma', 7]];
     window.__MONTEES = MONTEES;
     // Bannière « Les DJ qui montent » (visuel fourni par Antonio, textes dans la police de l'appli) : un appui ouvre la page de tous les DJ qui montent
-    const secMonte = `<section class="acc-rub ag-rub"><button class="ag-banniere mt-banniere ag-static montent-static" data-page-montent="1" aria-label="Les DJ qui montent : découvre la nouvelle vague">
-        <img data-photo-accueil="montent-banniere.webp" alt="" loading="lazy" decoding="async" width="640" height="230">
-        <span class="ag-txt"><small class="ag-kick">Top 100 · 2026</small><b class="ag-titre">Les DJ<br><span class="banner-live-accent">qui montent</span></b><span class="ag-sous">Découvre la nouvelle vague</span></span></button></section>`;
+    const ligneMonte = `<button class="lg-ligne" data-page-montent="1" aria-label="Les DJ qui montent : découvre la nouvelle vague"><img class="lg-vign lg-vign-montent" data-photo-accueil="montent-banniere-poster.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ qui montent</b><small>Découvre la nouvelle vague</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+    const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="lg-groupe">${ligneLive}${ligneMonte}${ligneTend}</div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     h = h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte;
     mediasAccueil.disconnect();

@@ -33,8 +33,11 @@
   if (!rail || !rail.isConnected || document.hidden || Date.now() < pauseUntil || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('dialog[open]')) return;
   const r = rail.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return;
   const n = rail.children.length; if(n<2) return;
-  const i = Math.round(rail.scrollLeft / rail.clientWidth);
+  // Cartes plus étroites que l'écran (accueil allégé) : on vise le bord gauche de la carte suivante
+  const kids = [...rail.children], rr = rail.getBoundingClientRect(), pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+  const pos = kids.map(k => rail.scrollLeft + k.getBoundingClientRect().left - rr.left - pad);
+  let i = 0; pos.forEach((x, j) => { if (Math.abs(x - rail.scrollLeft) < Math.abs(pos[i] - rail.scrollLeft)) i = j; });
   const next = (i + 1) % n; const img = rail.children[next]?.querySelector('img'); if(img) img.loading='eager';
-  rail.scrollTo({left: next*rail.clientWidth, behavior: i+1>=n ? 'instant' : 'smooth'});
+  rail.scrollTo({left: next ? pos[next] : 0, behavior: i+1>=n ? 'instant' : 'smooth'});
  }, 4000);
 })();

@@ -1,0 +1,76 @@
+/* Accueil allégé (test, branche test-accueil-allege) : même structure, moins de poids visuel.
+   Chargé après style.css : à retirer de index.html pour revenir à l'accueil d'avant. */
+
+/* 1. Fond uni : plus de photo de platine derrière l'appli */
+.app { background-image: none !important; background-color: #070B18 !important; }
+
+/* 2. Mes DJ / Mes soirées : la bannière photo devient deux pastilles côte à côte */
+#accueil .acc-mesdj.md-hub { height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 4px 0 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+#accueil .acc-mesdj.md-hub::before, #accueil .acc-mesdj.md-hub::after { display: none !important; }
+#accueil .acc-mesdj.md-hub .md-hub-links { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+#accueil .acc-mesdj.md-hub .md-hub-row { display: flex !important; align-items: center; gap: 10px !important; min-height: 52px; padding: 6px 12px !important;
+  border: 1px solid #1F2942 !important; border-radius: 14px !important; background: #10172B !important; }
+#accueil .acc-mesdj.md-hub .md-txt { text-shadow: none !important; }
+#accueil .acc-mesdj.md-hub .md-txt b { font: 700 15px/1.2 'DM Sans', sans-serif !important; }
+#accueil .acc-mesdj.md-hub .md-txt small { font-size: 12px !important; color: #A3ADC4; opacity: 1 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+#accueil .acc-mesdj.md-hub .md-avs { display: none !important; }
+
+/* 3. Titres en blanc uni, même taille partout */
+#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 22px/1.15 'Syne', sans-serif !important; color: #F4F1EA !important;
+  background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
+#accueil .dc-tete small, #accueil .acc-tete small { color: #A3ADC4 !important; font-size: 13px !important; }
+#accueil .acc-rub { margin-top: 26px !important; }
+
+/* 4. Affiches : 78 % de la largeur, on voit le bord de la suivante, infos sous l'affiche */
+#accueil .dc-cadre { margin: 0 -16px; }
+#accueil .dc-cadre .dc-rail { height: auto !important; gap: 12px; padding: 0 16px; scroll-padding-inline: 16px; border-radius: 0 !important; align-items: flex-start; }
+#accueil .dc-rail .dc-slide, #accueil .dc-rail .dc-slide.dc-portrait { flex: 0 0 78% !important; width: 78% !important; min-width: 78% !important;
+  height: auto !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; padding: 0 !important;
+  background: none !important; border-radius: 0 !important; overflow: visible !important; display: flex !important; flex-direction: column !important; gap: 8px; }
+#accueil .dc-rail .dc-slide .dc-media, #accueil .dc-rail .dc-slide.dc-portrait .dc-media, #accueil .dc-rail .dc-slide:not(.dc-portrait) .dc-media {
+  flex: none !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 5; padding: 0 !important; border-radius: 16px; overflow: hidden; background: #10172B !important; }
+#accueil .dc-rail .dc-slide .dc-media img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: top !important; }
+#accueil .dc-rail .dc-slide .dc-footer, #accueil .dc-rail .dc-slide.dc-portrait .dc-footer { flex: none !important; min-height: 0 !important; width: 100% !important;
+  display: flex !important; flex-direction: row !important; align-items: flex-start !important; gap: 10px !important; padding: 0 2px !important; background: none !important; }
+#accueil .dc-rail .dc-slide .dc-bas { flex: 1 !important; min-width: 0; width: auto !important; display: flex; flex-direction: column; gap: 1px !important; }
+#accueil .dc-rail .dc-slide .dc-bas small { color: #FF8A3D !important; font-size: 13px !important; font-weight: 700; text-transform: none !important; letter-spacing: 0 !important; }
+#accueil .dc-rail .dc-slide .dc-bas b { font: 700 15px/1.25 'DM Sans', sans-serif !important; color: #F4F1EA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+#accueil .dc-rail .dc-slide .dc-bas > span { display: block !important; color: #A3ADC4; font-size: 12.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .dc-rail .dc-slide .dc-bang { position: static !important; flex: none; box-shadow: none !important; }
+
+/* 5. Agenda et « Côté DJ » : lignes avec vignette au lieu de grandes bannières */
+#accueil .lg-ligne { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 0; background: none; color: #F4F1EA; font: inherit; text-align: left; cursor: pointer; }
+#accueil .lg-carte { border: 1px solid #1F2942; border-radius: 16px; background: #10172B; }
+#accueil .lg-groupe { border: 1px solid #1F2942; border-radius: 16px; background: #10172B; overflow: hidden; }
+#accueil .lg-groupe .lg-ligne + .lg-ligne { border-top: 1px solid #1F2942; }
+#accueil .lg-vign { flex: none; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; object-position: 85% 40%; background: #1A2340; }
+#accueil .lg-vign-montent { object-position: 92% 50%; }
+#accueil .lg-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#accueil .lg-txt b { font: 700 16px/1.2 'DM Sans', sans-serif; }
+#accueil .lg-txt .lg-titre { font: 700 17px/1.2 'Syne', sans-serif; }
+#accueil .lg-txt small { color: #A3ADC4; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .lg-meta { flex: none; display: inline-flex; align-items: center; gap: 6px; color: #A3ADC4; font-size: 13px; }
+#accueil .lg-meta.on { color: #FF8A9A; }
+#accueil .lg-meta i { width: 7px; height: 7px; border-radius: 50%; background: #FF3D5A; }
+#accueil .lg-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: #A3ADC4; stroke-width: 2; }
+#accueil .lg-ligne:focus-visible { outline: 2px solid #FF8A3D; outline-offset: -2px; border-radius: 16px; }
+
+/* 6. Saisons : cartes plus petites */
+#accueil .acc-carte.large { width: 156px !important; }
+#accueil .acc-carte.large .acc-art { aspect-ratio: 16 / 9 !important; height: auto !important; border-radius: 12px; }
+#accueil .acc-carte.large .acc-grand { font-size: 15px !important; }
+#accueil .acc-carte.large b { font-size: 14px; margin-top: 6px; }
+#accueil .acc-carte.large .acc-s { font-size: 12px; color: #A3ADC4; }
+
+/* 7. Top 100 : avatars plus petits, sans vinyle */
+#accueil .top-carte { width: 76px !important; }
+#accueil .top-vinyle { width: 64px !important; height: 64px !important; margin: 2px 0 4px !important; background: #1A2340 !important; box-shadow: none !important; }
+#accueil .top-vinyle::before, #accueil .top-vinyle::after { display: none !important; }
+#accueil .top-carte.podium .top-vinyle { box-shadow: 0 0 0 2px var(--pod) !important; }
+#accueil .top-vinyle .top-rang { min-width: 22px !important; height: 22px !important; font-size: 11px !important; }
+#accueil .top-nom { font-size: 12px !important; line-height: 1.2; }
+#accueil .top-carte:hover .top-vinyle { animation: none !important; }
+
+/* 8. Bouton Banger : sans les ondes autour */
+nav.tabs .tab-plus .cbx-onde { display: none !important; }
