@@ -132,3 +132,9 @@
 #screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
 #accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette .lg-et-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
 #accueil .lg-pub-haut h2 { font-size: 18px !important; white-space: nowrap; }
+
+/* Agenda : plus de textes techniques en bas (sources, dossier Bonzik, Sources et Radar) */
+#screen-agenda #agenda-liste > .demo-note, #screen-agenda #dossier-bonzik, #screen-agenda .ag-sources { display: none !important; }
+
+/* Accueil : le rayon par défaut n'est plus écrit sous « Les soirées près de toi » (il reste réglable dans Filtres) */
+#accueil .lg-pub-haut small { display: none !important; }
