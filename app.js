@@ -1544,7 +1544,7 @@
   const lienCarteMonde = '<button type="button" class="lien-carte-monde" data-carte-monde>Carte mondiale en direct <span aria-hidden="true">›</span></button>';
   const nomFicheCarteMonde = (nom) => sansAccent(String(nom || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   const estPierrotCarteMonde = (nom) => ['djpierro', 'djpierrot'].includes(nomFicheCarteMonde(nom));
-  const estManuCarteMonde = (nom) => ['manulagazelle', 'manugazelle'].includes(nomFicheCarteMonde(nom));
+  const estManuCarteMonde = (nom) => ['manuelagazelle', 'manulagazelle', 'manugazelle'].includes(nomFicheCarteMonde(nom));
 
   function renderProfil() {
     const p = state.profil;
