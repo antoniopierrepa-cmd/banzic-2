@@ -522,8 +522,13 @@
     if (state.carteMonde) {
       if (!map) return;
       const now = Date.now(), lignes = lignesCarteMonde(now);
-      etatMonde.textContent = mondeEtat === 'chargement' ? 'Chargement des soirées dans le monde…' :
-        lignes.length + ' soirée' + (lignes.length === 1 ? '' : 's') + ' en cours · ' + (mondeEtat === 'erreur' ? 'sources partiellement indisponibles' : 'sources BANZIC');
+      const totaux = [0, 0, 0];
+      lignes.forEach(({ jourMonde }) => { totaux[jourMonde]++; });
+      const resume = JOURS_CARTE_MONDE.map(([libelle, couleur], jour) =>
+        `<span class="carte-monde-${couleur}"><i aria-hidden="true"></i>${libelle} <b>${totaux[jour]}</b></span>`).join('');
+      const contenu = mondeEtat === 'chargement' ? 'Chargement des soirées dans le monde…' :
+        resume + (mondeEtat === 'erreur' ? '<small>Sources partiellement indisponibles</small>' : '');
+      if (etatMonde.innerHTML !== contenu) etatMonde.innerHTML = contenu;
       actualiserCarteMonde(now);
       layer.clearLayers();
       marqueursDecls(true);
@@ -3679,7 +3684,15 @@
     if (!pays && lat >= 41 && lat <= 52 && lng >= -5 && lng <= 9 && x.src === 'bdd') return 'Europe/Paris';
     return FUSEAUX_RADAR[pays];
   }
-  const datesRadarMonde = (now) => [-2, -1, 0, 1].map((j) => new Date(now + j * 86400000).toISOString().slice(0, 10));
+  const JOURS_CARTE_MONDE = [['En cours', 'vert'], ['Demain', 'demain'], ['Après-demain', 'apres']];
+  const datesRadarMonde = (now) => [-2, -1, 0, 1, 2, 3].map((j) => new Date(now + j * 86400000).toISOString().slice(0, 10));
+  function jourSoireeMonde(x, plage, locale) {
+    if (!Number.isFinite(locale)) return null;
+    if (plage && plage.debut <= locale && locale < plage.fin) return 0;
+    const date = plage?.debut ?? Date.parse(x.date + 'T00:00:00Z');
+    const ecart = Math.floor(date / 86400000) - Math.floor(locale / 86400000);
+    return ecart === 1 || ecart === 2 ? ecart : null;
+  }
   function plageSoireeMonde(x) {
     if (!/^\d{2}:\d{2}$/.test(x.heure || '')) return null;
     const debut = Date.parse(x.date + 'T' + x.heure + ':00Z') + (x.debutLendemain ? 86400000 : 0);
@@ -3697,7 +3710,7 @@
       const l = SUD.lieux[x.lieu];
       if (!l || x.test || !Number.isFinite(l.lat) || !Number.isFinite(l.lng) || Math.abs(l.lat) > 90 || Math.abs(l.lng) > 180) continue;
       const plage = plageSoireeMonde(x), fuseau = fuseauSoireeMonde(x, l);
-      if (!plage || !fuseau) continue;
+      if (!fuseau) continue;
       if (!heures.has(fuseau)) {
         let locale = NaN;
         try {
@@ -3707,16 +3720,18 @@
         } catch { /* Fuseau absent du navigateur ou invalide dans la source. */ }
         heures.set(fuseau, locale);
       }
-      const locale = heures.get(fuseau);
-      if (!(plage.debut <= locale && locale < plage.fin)) continue;
+      const jourMonde = jourSoireeMonde(x, plage, heures.get(fuseau));
+      if (jourMonde === null) continue;
+      const enCours = jourMonde === 0;
+      const [libelle, couleur] = JOURS_CARTE_MONDE[jourMonde];
       const fiche = 'monde:' + x.id;
       const f = ficheSoireeJour({ ...x, l }, fiche);
-      f.st = ['En cours', 'vert'];
-      f.quand = plage.estime ? 'Fin estimée · heure locale' : 'Horaire local';
-      f.heure = x.heure + (x.heureFin ? ' → ' + x.heureFin : '');
-      f.auj = true;
+      f.st = [libelle, enCours ? 'vert' : 'bleu'];
+      f.quand = x.heure ? (enCours && plage.estime ? 'Fin estimée · heure locale' : 'Horaire local') : 'Horaire à confirmer';
+      f.heure = x.heure ? x.heure + (x.heureFin ? ' → ' + x.heureFin : '') : '';
+      f.auj = enCours;
       const lng = l.lng + 360 * Math.round((map.getCenter().lng - l.lng) / 360);
-      lignes.push({ fiche, ev: x, gp: l, nom: x.nom, point: [l.lat, lng], __enCours: true });
+      lignes.push({ fiche, ev: x, gp: l, nom: x.nom, point: [l.lat, lng], jourMonde, couleur, __enCours: enCours });
     }
     return lignes;
   }
@@ -3751,11 +3766,14 @@
       const origin = o.p, pos = ecarter ? positionVinyle(origin, occupied, size) : origin;
       occupied.push(pos);
       const icon = iconeVinyle(o.x);
+      if (o.row.couleur) icon.options.className += ' carte-monde-' + o.row.couleur;
       if (!pos.equals(origin)) {
         icon.options.iconAnchor = [19 + origin.x - pos.x, 19 + origin.y - pos.y];
         L.polyline([o.row.point, map.containerPointToLatLng(pos)], { interactive: false, color: '#3dd6c6', weight: 1.5, opacity: .7 }).addTo(layer);
       }
-      const marker = L.marker(o.row.point, { icon, title: o.x.nom, alt: o.x.nom, zIndexOffset: 1000 });
+      const statut = JOURS_CARTE_MONDE[o.row.jourMonde]?.[0];
+      const titre = statut ? o.x.nom + ' · ' + statut : o.x.nom;
+      const marker = L.marker(o.row.point, { icon, title: titre, alt: titre, zIndexOffset: 1000 });
       marker.bindPopup('<div class="pop-venue">' + esc(o.x.nom) + '</div><div class="pop-slot">' + esc(o.f.sous || '') + '</div>');
       marker.__fiche = o.row.fiche;
       // Sur ordinateur, passer la souris sur le vinyle ouvre l'encart de la soirée, comme un appui
