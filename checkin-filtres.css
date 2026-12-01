@@ -74,3 +74,43 @@
 #accueil .dc-rail .dc-slide.lg-flyer .dc-media img { height: 100% !important; object-fit: contain !important; }
 #screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; left: auto !important; width: auto !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; flex: none !important; margin: 0 !important; box-shadow: none !important; }
 #screen-agenda #ag-carrousel-jour .ag-rail { align-items: flex-start !important; }
+
+/* Agenda : la distance est rangée dans le menu Filtres (un seul bloc : distance en haut, styles dessous) */
+#screen-agenda #ag-zone.ag-dans-filtres:not([hidden]) { border-bottom: 0 !important; border-radius: 12px 12px 0 0 !important; margin-bottom: 0 !important; }
+#screen-agenda #ag-zone.ag-dans-filtres:not([hidden]) + #ag-filtres:not([hidden]) { border-top: 1px dashed #45365A !important; border-radius: 0 0 12px 12px !important; margin-top: 0 !important; }
+#screen-agenda .ag-entete:has(#ag-zone.ag-dans-filtres:not([hidden])) { row-gap: 0; }
+#screen-agenda .ag-sous-titre { font-size: 12.5px; color: #C9C0D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+#screen-agenda .ag-sous-titre #ag-zone-rayon { float: none !important; color: #C9C0D6 !important; }
+
+/* Agenda : « Banger » en petit badge posé sur le flyer, en haut à droite (devient « Intéressé » en vert une fois appuyé) */
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: 10px !important; right: 10px !important; bottom: auto !important; height: 40px !important; min-height: 40px !important; max-height: 40px !important;
+  padding: 0 12px 0 9px !important; gap: 6px !important; border-radius: 999px !important; border: 1.5px solid #2BD46A !important;
+  background: rgba(7, 11, 24, .72) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff !important; font: 700 13px/1 'DM Sans', sans-serif !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang svg { width: 18px !important; height: 18px !important; color: #2BD46A; }
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang.on { background: #1A9D55 !important; border-color: #1A9D55 !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang.on svg { color: #fff; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-txt { padding-right: 12px !important; min-height: 0; }
+
+/* Étiquette blanche standard (Agenda et accueil) : toujours la même hauteur, seulement la date et le lieu ; le flyer dit le reste.
+   Le nom, les horaires, les styles et le line-up restent sur la fiche de la soirée (au toucher). */
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-txt { height: 62px !important; min-height: 62px !important; max-height: 62px !important; box-sizing: border-box !important;
+  padding: 10px 12px !important; gap: 4px !important; justify-content: center !important; overflow: hidden !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-txt :is(.agc-nom, .agc-meta, .agc-styles, .agc-lineup) { display: none !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-date { font-size: 13px !important; line-height: 1.2 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-ville { font-size: 15px !important; line-height: 1.2 !important; display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-ville svg { display: inline-block; vertical-align: -3px; margin-right: 5px; width: 17px !important; height: 17px !important; }
+
+#accueil .lg-etiquette { height: 62px !important; box-sizing: border-box; padding: 10px 12px !important; align-items: center !important; }
+#accueil .lg-etiquette :is(.lg-et-nom, .lg-et-km) { display: none !important; }
+#accueil .lg-et-date, #accueil .lg-et-lieu { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .lg-et-lieu { display: block !important; }
+#accueil .lg-et-lieu svg { display: inline-block; vertical-align: -3px; margin-right: 5px; }
+
+/* Accueil : le même badge « Banger » posé sur le flyer, en haut à droite */
+#accueil .dc-rail .dc-slide.lg-flyer { position: relative !important; }
+#accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette .lg-et-bang { position: absolute !important; top: 10px !important; right: 10px !important; bottom: auto !important; z-index: 3; min-height: 40px !important; height: 40px; padding: 0 12px 0 9px !important;
+  border: 1.5px solid #2BD46A !important; background: rgba(7, 11, 24, .72) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff !important; }
+#accueil .lg-etiquette .lg-et-bang svg { color: #2BD46A; }
+#accueil .lg-etiquette .lg-et-bang.on { background: #1A9D55 !important; border-color: #1A9D55 !important; }
+#accueil .lg-etiquette .lg-et-bang.on svg { color: #fff; }
+#accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette, #accueil .dc-rail .dc-slide.lg-flyer .lg-et-txt { position: static !important; }
