@@ -11,17 +11,20 @@
 #live-list .ibz-filtres { flex: none; min-height: 44px; padding: 5px 14px; border-radius: 10px; border: 1px solid #E6D3FF; background: #E6D3FF; color: #180E24; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; }
 #live-list .ibz-filtres[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; }
 #live-list .ibz-filtres:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
-#live-list .ibz-panneau { margin: 0 0 14px; padding: 12px; border-radius: 14px; background: #140e24; }
+/* Menu Filtres : même système que l'Agenda (cadre, lignes Zone / Nom avec liste, trait pointillé, pastilles jaunes) */
+#live-list .ibz-panneau:not([hidden]) { display: grid; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #45365a; border-radius: 12px; background: #211732; }
 #live-list .ibz-panneau[hidden] { display: none; }
-#live-list .ibz-recherche { height: 42px; border-color: rgba(255,255,255,.16); box-shadow: none; }
-#live-list .ibz-label { color: var(--muted); letter-spacing: .08em; margin: 12px 2px 6px; }
-#live-list .ibz-puces { margin: 0 -12px; padding: 0 12px 2px; }
-#live-list .ibz-puce.on { border-color: #FFD33D; background: #FFD33D; color: #180E24; box-shadow: none; }
-#live-list .ibz-compte { margin: 10px 2px 0; min-height: 32px; }
+#live-list .ibz-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #f7f0ff; font-size: 15px; }
+#live-list .ibz-ligne :is(select, input) { width: min(60%, 15rem); min-width: 0; min-height: 42px; padding: 5px 8px; color: #f7f0ff; color-scheme: dark; background: #140e24; border: 1px solid #65547e; border-radius: 8px; font: inherit; font-size: 15px; }
+#live-list .ibz-types { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 10px; border-top: 1px dashed #45365a; }
+#live-list .ibz-types button { min-height: 36px; padding: 3px 10px; border: 1px solid #65547e; border-radius: 999px; background: #140e24; color: #f7f0ff; font: inherit; font-size: 13px; cursor: pointer; }
+#live-list .ibz-types button[aria-pressed="true"] { background: #ffd33d; border-color: #ffd33d; color: #180e24; }
+#live-list .ibz-compte { margin: 2px 2px 0; min-height: 32px; }
 
 #live-list .ibz-grille { gap: 16px 8px; }
 #live-list .ibz-tuile { padding: 4px 2px; border: 0; border-radius: 12px; background: none; box-shadow: none; gap: 8px; }
-#live-list .ibz-tuile:hover, #live-list .ibz-tuile:focus-visible { box-shadow: none; outline: 2px solid #FFD33D; outline-offset: 2px; }
+#live-list .ibz-tuile:hover { box-shadow: none; border: 0; }
+#live-list .ibz-tuile:focus-visible { box-shadow: none; outline: 2px solid #FFD33D; outline-offset: 2px; }
 #live-list .ibz-ini { width: 60px; height: 60px; border: 1.5px solid rgba(255,255,255,.22); box-shadow: none; background: #1a1430; color: #F4F1EA; }
 #live-list .ibz-logo.ibz-visuel { box-shadow: none; }
 #live-list .ibz-logo img.ibz-white { filter: brightness(0) invert(1); }

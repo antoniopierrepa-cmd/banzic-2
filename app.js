@@ -2574,13 +2574,9 @@
     return `<section class="ibz-bloc" aria-labelledby="ibz-titre">
       <div class="ibz-haut"><h3 id="ibz-titre" class="ibz-titre">Clubs &amp; beach bars</h3><button type="button" class="ibz-filtres" data-ibz-filtres aria-controls="ibz-panneau" aria-expanded="${!!ibz.filtres}">Filtres${nbFiltresIbz ? ' · ' + nbFiltresIbz : ''}</button></div>
       <div class="ibz-panneau" id="ibz-panneau"${ibz.filtres ? '' : ' hidden'}>
-      <label class="ibz-recherche"><span class="sr-only">Rechercher un lieu à ${esc(nomDest)}</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="ibz-q" placeholder="Rechercher un club, une plage…" value="${esc(ibz.q)}" autocomplete="off"></label>
-      <div class="ibz-label">Type de lieu</div>
-      <div class="ibz-puces">${puceIbz('data-ibz-cat', '', 'Tous (' + tous.length + ')', !ibz.cat)}${cats.map((c) => puceIbz('data-ibz-cat', c, c + ' (' + tous.filter((v) => v.c === c).length + ')', ibz.cat === c)).join('')}</div>
-      ${zones.length > 1 ? `<div class="ibz-label">Zone</div>
-      <div class="ibz-puces">${puceIbz('data-ibz-zone', '', 'Partout', !ibz.zone)}${zones.map((z) => puceIbz('data-ibz-zone', z, z, ibz.zone === z)).join('')}</div>` : ''}
+      ${zones.length > 1 ? `<label class="ibz-ligne">Zone <select id="ibz-zone"><option value="">Partout</option>${zones.map((z) => `<option value="${esc(z)}"${ibz.zone === z ? ' selected' : ''}>${esc(z)}</option>`).join('')}</select></label>` : ''}
+      <label class="ibz-ligne">Nom <input type="search" id="ibz-q" placeholder="Club, plage…" value="${esc(ibz.q)}" autocomplete="off"></label>
+      <div class="ibz-types" role="group" aria-label="Type de lieu"><button type="button" data-ibz-cat="" aria-pressed="${!ibz.cat}">Tous les lieux</button>${cats.map((c) => `<button type="button" data-ibz-cat="${esc(c)}" aria-pressed="${ibz.cat === c}">${esc(c)}</button>`).join('')}</div>
       ${filtre ? '<div class="ibz-compte"><span><b id="ibz-n">' + g.n + '</b> lieux</span><button type="button" class="ibz-reset" data-ibz-reset>Tout effacer</button></div>' : ''}
       </div>
       <div class="ibz-grille" id="ibz-grille">${g.html}</div>
@@ -2601,6 +2597,7 @@
     majBlocIbiza(false);
   });
   document.addEventListener('input', (e) => { if (e.target.id !== 'ibz-q') return; ibz.q = e.target.value; majBlocIbiza(true); });
+  document.addEventListener('change', (e) => { if (e.target.id !== 'ibz-zone') return; ibz.zone = e.target.value; majBlocIbiza(false); });
   function renderSheetIbizaPlus(l) {
     $('#sheet-status').innerHTML = l.statut ? `<span class="badge b-off">${esc(l.statut)}</span>` : '<span class="badge b-est">DJ à confirmer</span>';
     const q = l.nom + ' ' + (l.ville === 'Dubaï' ? 'Dubai' : 'Ibiza') + ' ' + (l.zone || '');
