@@ -28,10 +28,10 @@ h1{font-size:30px}h2{font-size:20px}
 .langues button.on{background:var(--ink);color:var(--bg)}
 .pos{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
 .sous{color:var(--muted);font-size:14px;margin:4px 0 0}.sous b{color:var(--rose)}
-.hero{position:relative;display:block;height:300px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111a30;color:var(--ink);text-align:left;padding:0;width:100%}
-.hero img,.mini img,.story img{width:100%;height:100%;object-fit:cover;display:block}
+.hero{position:relative;display:flex;flex-direction:column;height:auto;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111a30;color:var(--ink);text-align:left;padding:0;width:100%}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}.hero img{width:100%;height:260px;object-fit:cover;object-position:top;display:block}.story img{width:100%;flex:1;min-height:0;object-fit:cover;object-position:top;display:block}
 .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,24,0) 40%,rgba(7,11,24,.95))}
-.hero .txt{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:3px}
+.hero .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px}
 .hero .t{font-family:'Syne',sans-serif;font-weight:800;font-size:23px;line-height:1.1}
 .l1{font-size:14px;color:#D6DBEA}.l2{font-size:13px;color:var(--turq);font-weight:700}
 .badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:var(--rose);color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
@@ -51,8 +51,8 @@ h1{font-size:30px}h2{font-size:20px}
 .puces button{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:transparent;color:#D6DBEA;font-size:13px}
 .puces button.on{background:var(--turq);border-color:var(--turq);color:var(--bg);font-weight:700}
 .stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:380px}
-.story{flex:0 0 100%;scroll-snap-align:center;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#111a30}
-.story .txt{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:3px}
+.story{flex:0 0 100%;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#111a30}
+.story .txt{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px;background:#0E1528}
 .story .t{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;line-height:1.1}
 .actions{display:flex;justify-content:center;align-items:center;gap:14px;flex:none}
 .rond{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center}
@@ -161,7 +161,7 @@ function dessinerAccueil() {
   document.getElementById('titre-accueil').textContent = quand;
   document.getElementById('sous-accueil').innerHTML = liste.length ? `${esc(jourTxt(liste[0].date))} · <b>${liste.length} soirée${liste.length > 1 ? 's' : ''}</b> dans un rayon de ${rayon} km` : 'Aucune soirée annoncée autour de toi pour le moment.';
   const h = liste[0];
-  document.getElementById('hero').innerHTML = h ? `<button class="hero" type="button" data-voir="${esc(h.id)}"><img src="${esc(flyer(h))}" alt="Flyer ${esc(h.nom)}"><div class="voile"></div><span class="badge${h.date === auj ? '' : ' plus-tard'}">${h.date === auj ? 'CE SOIR' : 'À VENIR'}</span><span class="txt"><span class="t">${esc(h.nom)}</span><span class="l1">${esc(h.lieu_nom)} · ${esc(h.ville)} · ${Math.round(h.km)} km</span><span class="l2">${esc([h.heure, h.djs].filter(Boolean).join(' · '))}</span></span></button>` : '<div class="vide">Pas encore de soirée près de toi. Regarde l’agenda des prochains jours.</div>';
+  document.getElementById('hero').innerHTML = h ? `<button class="hero" type="button" data-voir="${esc(h.id)}"><img src="${esc(flyer(h))}" alt="Flyer ${esc(h.nom)}"><span class="badge${h.date === auj ? '' : ' plus-tard'}">${h.date === auj ? 'CE SOIR' : 'À VENIR'}</span><span class="txt"><span class="t">${esc(h.nom)}</span><span class="l1">${esc(h.lieu_nom)} · ${esc(h.ville)} · ${Math.round(h.km)} km</span><span class="l2">${esc([h.heure, h.djs].filter(Boolean).join(' · '))}</span></span></button>` : '<div class="vide">Pas encore de soirée près de toi. Regarde l’agenda des prochains jours.</div>';
   document.getElementById('minis').innerHTML = liste.slice(1, 4).map(carteMini).join('');
 }
 
@@ -178,7 +178,7 @@ function dessinerJours() {
 
 function dessinerAgenda(focus) {
   const l = proches(jour), st = document.getElementById('stories');
-  st.innerHTML = l.length ? l.map((s) => `<article class="story" data-id="${esc(s.id)}">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" loading="lazy">` : ''}<div class="voile"></div><div class="txt"><span class="t">${esc(s.nom)}</span><span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)} · ${Math.round(s.km)} km</span><span class="l2">${esc([s.heure, s.djs].filter(Boolean).join(' · '))}</span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="font-size:13px">Voir l’annonce</a>` : ''}</div></article>`).join('') : '<div class="vide" style="flex:1">Aucune soirée ce jour-là dans un rayon de ' + rayon + ' km.</div>';
+  st.innerHTML = l.length ? l.map((s) => `<article class="story" data-id="${esc(s.id)}">${s.flyer ? `<img src="${esc(flyer(s))}" alt="Flyer ${esc(s.nom)}" loading="lazy">` : ''}<div class="txt"><span class="t">${esc(s.nom)}</span><span class="l1">${esc(s.lieu_nom)} · ${esc(s.ville)} · ${Math.round(s.km)} km</span><span class="l2">${esc([s.heure, s.djs].filter(Boolean).join(' · '))}</span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="font-size:13px">Voir l’annonce</a>` : ''}</div></article>`).join('') : '<div class="vide" style="flex:1">Aucune soirée ce jour-là dans un rayon de ' + rayon + ' km.</div>';
   idx = 0; if (focus) { const i = l.findIndex((s) => s.id === focus); if (i > 0) { idx = i; requestAnimationFrame(() => st.children[i].scrollIntoView({ inline: 'center', block: 'nearest' })); } }
   majActions();
 }
