@@ -131,3 +131,4 @@
 /* Badge « Banger » en bas à droite du flyer (sous le pouce), juste au-dessus de l'étiquette blanche (62 px) */
 #screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
 #accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette .lg-et-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
+#accueil .lg-pub-haut h2 { font-size: 18px !important; white-space: nowrap; }
