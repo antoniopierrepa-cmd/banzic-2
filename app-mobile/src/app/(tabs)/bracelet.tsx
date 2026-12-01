@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ecouteDispo, ecouter, type Ecoute } from '@/services/ecoute';
+import { ecouteDispo, ecouter, suivre, type Ecoute, type Mesure, type Suivi } from '@/services/ecoute';
 import { iso } from '@/services/soirees';
 import { useBanzic } from '@/stores/banzic';
 import { C, F } from '@/theme';
@@ -63,6 +63,37 @@ export default function Bracelet() {
     }
   };
 
+  // Mode soirée : relevé continu ; un point par minute est ajouté à la courbe de la nuit.
+  const [live, setLive] = useState<Mesure | null>(null);
+  const [actif, setActif] = useState(false);
+  const suivi = useRef<Suivi | null>(null);
+  const minute = useRef<Mesure[]>([]);
+  const ciRef = useRef(ci); ciRef.current = ci;
+  const idRef = useRef(s?.id); idRef.current = s?.id;
+  const lancerSuivi = async () => {
+    if (!s || suivi.current) return;
+    setErreurMicro('');
+    try {
+      minute.current = [];
+      suivi.current = await suivre((m) => {
+        setLive(m); minute.current.push(m);
+        if (minute.current.length >= 30 && idRef.current && ciRef.current) {
+          const ms = minute.current; minute.current = [];
+          const sc = Math.round(ms.reduce((a, x) => a + x.score, 0) / ms.length);
+          const dz = ms.every((x) => x.mouvement == null) ? null : ms.reduce((a, x) => a + (x.mouvement ?? 0), 0) / ms.length;
+          const c = ciRef.current;
+          checkIn(idRef.current, { ...c, score: sc, bpm: m.bpm ?? c.bpm, niveau: m.niveau, mouvement: dz, nuit: [...(c.nuit || []), { h: new Date().toTimeString().slice(0, 5), score: sc, danse: dz }].slice(-480) });
+        }
+      }, setBarres);
+      setActif(true); vibre();
+    } catch {
+      suivi.current = null;
+      setErreurMicro('Le micro n’est pas autorisé. Autorise-le dans ton navigateur pour lancer le mode soirée.');
+    }
+  };
+  const arreterSuivi = () => { suivi.current?.arreter(); suivi.current = null; setActif(false); setLive(null); setBarres([]); };
+  useEffect(() => () => { suivi.current?.arreter(); }, []);
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.nuit }} contentContainerStyle={[st.ecran, { paddingTop: ins.top + 16, paddingBottom: ins.bottom + 110 }]}>
       <Text style={st.titre}>Bracelet</Text>
@@ -89,6 +120,51 @@ export default function Bracelet() {
           {ci ? (
             <>
               <Text style={st.info}>Check-in à {ci.h}{ci.early ? ' · badge Early Banger' : ''}</Text>
+              <Text style={st.h2}>Mode soirée</Text>
+              <Text style={st.sous}>Banzic relève toute la soirée si ça danse, avec le son et le mouvement de ton téléphone. Garde l’appli ouverte, l’écran reste allumé. Rien n’est enregistré.</Text>
+              {actif ? (
+                <View style={st.resultat} accessibilityLiveRegion="polite">
+                  <Text style={st.enDirect}>En direct</Text>
+                  <View style={[st.barres, { height: 80 }]}>
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <View key={i} style={[st.barre, { height: 6 + (barres[i] ?? 0) * 74, backgroundColor: i % 3 === 0 ? C.sodium : C.plasma }]} />
+                    ))}
+                  </View>
+                  <Text style={st.score}>{live ? live.score : '…'}</Text>
+                  <Text style={st.verdict}>{live ? verdict(live.score) : 'Banzic écoute…'}</Text>
+                  <View style={st.mesures}>
+                    <View style={st.mesure}><Text style={st.mesureV}>{live?.bpm ?? '—'}</Text><Text style={st.mesureL}>BPM</Text></View>
+                    <View style={st.mesure}>
+                      <View style={st.jauge}><View style={[st.jaugeIn, { width: `${Math.round((live?.niveau ?? 0) * 100)}%` }]} /></View>
+                      <Text style={st.mesureL}>Volume</Text>
+                    </View>
+                    <View style={st.mesure}>
+                      {live?.mouvement == null ? <Text style={st.mesureV}>—</Text> : <View style={st.jauge}><View style={[st.jaugeIn, { backgroundColor: C.sodium, width: `${Math.round(live.mouvement * 100)}%` }]} /></View>}
+                      <Text style={st.mesureL}>Ça danse</Text>
+                    </View>
+                  </View>
+                  <Pressable onPress={arreterSuivi} style={st.relancer} accessibilityRole="button"><Text style={st.relancerTxt}>Arrêter le mode soirée</Text></Pressable>
+                </View>
+              ) : (
+                <Pressable onPress={lancerSuivi} style={[st.pad, { backgroundColor: C.uv, height: 120 }]} accessibilityRole="button">
+                  <Text style={[st.micro, { fontSize: 30 }]}>Lancer le mode soirée</Text>
+                  <Text style={st.bpmL}>Relevé en continu toute la nuit</Text>
+                </Pressable>
+              )}
+              {(ci.nuit?.length ?? 0) > 0 && (
+                <View style={st.nuitCarte}>
+                  <Text style={st.nuitT}>Ta nuit</Text>
+                  <View style={st.nuitBarres}>
+                    {ci.nuit!.slice(-40).map((p, i) => (
+                      <View key={i} style={[st.nuitBarre, { height: 6 + p.score * 0.9, backgroundColor: (p.danse ?? 0) > 0.5 ? C.plasma : C.sodium }]} />
+                    ))}
+                  </View>
+                  <View style={st.nuitAxe}><Text style={st.mesureL}>{ci.nuit!.slice(-40)[0].h}</Text><Text style={st.mesureL}>{ci.nuit![ci.nuit!.length - 1].h}</Text></View>
+                  <Text style={st.mesureL}>Une barre par minute · rose quand ça danse</Text>
+                </View>
+              )}
+
+              {!actif && <>
               <Text style={st.h2}>Fais écouter l’ambiance</Text>
               <Text style={st.sous}>Danse 10 secondes avec ton téléphone en main. Banzic mesure le tempo, le volume et si ça bouge, puis donne la note d’ambiance aux autres Bangers. Rien n’est enregistré.</Text>
               {reste > 0 ? (
@@ -134,6 +210,7 @@ export default function Bracelet() {
               {reste === 0 && ecouteDispo() && (
                 <Pressable onPress={() => setTapMode((v) => !v)} style={st.lien}><Text style={st.lienTxt}>{tapMode ? 'Utiliser le micro' : 'Pas de micro ? Tape le rythme'}</Text></Pressable>
               )}
+              </>}
             </>
           ) : <Text style={st.info}>Arrive avant 23 h pour gagner le badge Early Banger.</Text>}
         </>
@@ -178,5 +255,11 @@ const st = StyleSheet.create({
   lien: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   lienTxt: { fontFamily: F.texteB, fontSize: 14, color: C.gris, textDecorationLine: 'underline' },
   erreur: { fontFamily: F.texteM, fontSize: 14, color: C.plasma, textAlign: 'center' },
+  enDirect: { fontFamily: F.texteB, fontSize: 13, color: C.plasma },
+  nuitCarte: { borderRadius: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.trait, padding: 16, gap: 8 },
+  nuitT: { fontFamily: F.titreB, fontSize: 18, color: C.glace },
+  nuitBarres: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 100 },
+  nuitBarre: { flex: 1, maxWidth: 10, borderRadius: 3 },
+  nuitAxe: { flexDirection: 'row', justifyContent: 'space-between' },
   vide: { fontFamily: F.texte, fontSize: 16, color: C.gris, textAlign: 'center', marginTop: 40 },
 });

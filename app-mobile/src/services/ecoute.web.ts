@@ -76,3 +76,50 @@ function analyser(env: number[], rms: number[], fs: number, acc: number[]): Mesu
   const score = Math.round(Math.min(100, mouvement == null ? niveau * 70 + rythme : niveau * 45 + rythme + mouvement * 25));
   return { bpm, niveau, mouvement, score };
 }
+
+// Mode soirée : micro et capteur restent ouverts, l'ambiance est recalculée toutes les 2 secondes
+// sur les 10 dernières secondes de son et les 5 dernières secondes de mouvement.
+export type Suivi = { arreter: () => void };
+export async function suivre(surMesure: (m: Mesure) => void, surBarres: (b: number[]) => void): Promise<Suivi> {
+  const DM = (window as any).DeviceMotionEvent;
+  let capteur = !!DM;
+  if (DM?.requestPermission) { try { capteur = (await DM.requestPermission()) === 'granted'; } catch { capteur = false; } }
+  const acc: number[] = [];
+  const surMouvement = (e: DeviceMotionEvent) => {
+    const a = e.accelerationIncludingGravity; if (a?.x == null || a.y == null || a.z == null) return;
+    acc.push(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z)); if (acc.length > 300) acc.splice(0, acc.length - 300);
+  };
+  if (capteur) window.addEventListener('devicemotion', surMouvement);
+  const flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+  const ctx: AudioContext = new Ctx();
+  const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2;
+  ctx.createMediaStreamSource(flux).connect(an);
+  const freq = new Uint8Array(an.frequencyBinCount), temps = new Float32Array(an.fftSize);
+  const basse = Math.max(2, Math.round(150 / (ctx.sampleRate / an.fftSize)));
+  const env: number[] = [], rms: number[] = [];
+  let avant = 0, n = 0;
+  // Garde l'écran allumé tant que le mode soirée tourne (sinon le navigateur coupe le micro).
+  let verrou: any = null;
+  const reveil = async () => { try { verrou = await (navigator as any).wakeLock?.request('screen'); } catch {} };
+  reveil();
+  const auRetour = () => { if (document.visibilityState === 'visible') { reveil(); ctx.resume().catch(() => {}); } };
+  document.addEventListener('visibilitychange', auRetour);
+  const id = setInterval(() => {
+    an.getByteFrequencyData(freq); an.getFloatTimeDomainData(temps);
+    let e = 0; for (let i = 1; i < basse; i++) e += freq[i] * freq[i];
+    e = Math.sqrt(e / basse); env.push(Math.max(0, e - avant)); avant = e;
+    let r = 0; for (let i = 0; i < temps.length; i++) r += temps[i] * temps[i];
+    rms.push(Math.sqrt(r / temps.length));
+    if (env.length > 500) { env.shift(); rms.shift(); }
+    if (n % 3 === 0) { const b: number[] = []; for (let k = 0; k < 24; k++) { const i = Math.floor(Math.pow(k / 24, 1.8) * 300) + 1; b.push(freq[i] / 255); } surBarres(b); }
+    if (++n % 100 === 0) surMesure(analyser(env, rms, 50, capteur ? acc.slice(-250) : []));
+  }, 20);
+  return {
+    arreter: () => {
+      clearInterval(id); flux.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {});
+      window.removeEventListener('devicemotion', surMouvement); document.removeEventListener('visibilitychange', auRetour);
+      try { verrou?.release(); } catch {}
+    },
+  };
+}

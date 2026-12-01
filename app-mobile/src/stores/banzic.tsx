@@ -3,7 +3,7 @@ import * as Location from 'expo-location';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { chargerSoirees, HYERES, placer, type Soiree } from '@/services/soirees';
 
-type CheckIn = { h: string; early: boolean; bpm?: number; niveau?: number; mouvement?: number | null; score?: number };
+type CheckIn = { h: string; early: boolean; bpm?: number; niveau?: number; mouvement?: number | null; score?: number; nuit?: { h: string; score: number; danse: number | null }[] };
 type Profil = { pseudo: string; type: 'banger' | 'dj' | 'club' };
 type Etat = {
   soirees: Soiree[];
