@@ -3834,3 +3834,20 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .ibz-tuile small { width: 100%; font-size: 10.5px; color: #a79fc4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ibz-vide { grid-column: 1 / -1; padding: 24px 12px; text-align: center; color: var(--muted); font-size: 14px; }
 .ibz-ferme { font-style: normal; font-size: 10px; font-weight: 700; color: #ffb4b4; background: rgba(229,72,77,.18); border: 1px solid rgba(229,72,77,.45); border-radius: 8px; padding: 1px 6px; }
+
+/* Agenda local : dates et navigation parmi les soirées du jour. */
+#screen-agenda .ag-date-rail { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 8px; margin-block: 8px; scrollbar-width: thin; }
+#screen-agenda .ag-date-rail button, #screen-agenda .ag-commandes button { color: #f7f0ff; background: #211732; border: 1px solid #45365a; border-radius: 12px; cursor: pointer; }
+#screen-agenda .ag-date-rail button { flex: 0 0 64px; display: grid; justify-items: center; gap: 1px; min-height: 60px; padding: 6px; font-size: 14px; }
+#screen-agenda .ag-date-rail strong { font-size: 24px; line-height: 1.1; }
+#screen-agenda .ag-date-rail [aria-pressed="true"] { color: #180e24; background: #ffd33d; border-color: #ffd33d; }
+#screen-agenda .ag-nombre, #screen-agenda .ag-position { color: #d7cbe4; font-size: 14px; margin: 8px 0; }
+#screen-agenda .ag-position { text-align: center; font-variant-numeric: tabular-nums; }
+#screen-agenda .ag-commandes { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; margin: 10px 0 0; }
+#screen-agenda .ag-commandes-seules { grid-template-columns: 1fr; margin-bottom: 12px; }
+#screen-agenda .ag-commandes button { min-height: 46px; font-size: 24px; }
+#screen-agenda .ag-commandes button:disabled { opacity: .4; cursor: default; }
+#screen-agenda .ag-commandes .ag-interesse { background: #ff2484; color: #1d0920; font-size: 15px; font-weight: 800; border-color: transparent; }
+#screen-agenda .ag-commandes .ag-interesse.on { background: #ffd3e7; }
+#screen-agenda .ag-coeur { font-size: 19px; margin-right: 6px; }
+#screen-agenda .ag-commandes button:focus-visible, #screen-agenda .ag-date-rail button:focus-visible { outline: 2px solid #ffd33d; outline-offset: -3px; }
