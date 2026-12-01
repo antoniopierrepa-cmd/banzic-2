@@ -152,3 +152,26 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .lg-sais-txt b { font: 800 24px/1.05 'Syne', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
 #accueil .lg-sais-txt small { font-size: 13px; color: #E4E0EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #accueil .lg-saison:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+
+/* Page « Tu cherches un DJ ? » (01/12/2026) : titre + Filtres comme l'Agenda, liste des DJ */
+#accueil .cd-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
+#accueil .cd-haut h2 { margin: 0; font: 800 22px/1.15 'Syne', sans-serif; color: #F4F1EA; }
+#accueil .cd-filtres { flex: none; min-height: 44px; padding: 5px 14px; border-radius: 10px; border: 1px solid #E6D3FF; background: #E6D3FF; color: #180E24; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; }
+#accueil .cd-filtres[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; }
+#accueil .cd-panneau:not([hidden]) { display: grid; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #45365a; border-radius: 12px; background: #211732; }
+#accueil .cd-panneau[hidden] { display: none; }
+#accueil .cd-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #f7f0ff; font-size: 15px; }
+#accueil .cd-ligne select { width: min(60%, 15rem); min-width: 0; min-height: 42px; padding: 5px 8px; color: #f7f0ff; color-scheme: dark; background: #140e24; border: 1px solid #65547e; border-radius: 8px; font: inherit; font-size: 16px; }
+#accueil .cd-sep { border-top: 1px dashed #45365a; margin: 2px 0; }
+#accueil .cd-pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+#accueil .cd-pastilles + .cd-pastilles { margin-top: 6px; }
+#accueil .cd-pastilles button { min-height: 36px; padding: 3px 10px; border: 1px solid #65547e; border-radius: 999px; background: #140e24; color: #f7f0ff; font: inherit; font-size: 13px; cursor: pointer; }
+#accueil .cd-pastilles button[aria-pressed="true"] { background: #ffd33d; border-color: #ffd33d; color: #180e24; }
+#accueil .cd-dj { text-align: left; }
+#accueil .cd-dj .lg-chev { width: 18px; height: 18px; flex: none; fill: none; stroke: #8E86A6; stroke-width: 2; margin-left: auto; }
+#accueil .cd-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+#accueil .cd-tags i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #241a38; color: #E6D3FF; }
+#accueil .cd-vide { padding: 18px 4px; }
+.cd-actif { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-weight: 600; }
+.cd-fiche { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.cd-fiche i { font-style: normal; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #241a38; color: #E6D3FF; }

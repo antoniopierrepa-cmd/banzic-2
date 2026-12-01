@@ -2117,7 +2117,7 @@
       let jeton = store.get('djJeton', ''); if (!jeton) { jeton = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('djJeton', jeton); }
       const ph = photoProfil() || '';
       const profil = { styles: MON_DJ.styles || [], ville: MON_DJ.ville || '', formule: MON_DJ.formule || 'live', liens: MON_DJ.liens || {}, annonces: (MON_DJ.annonces || []).slice(-30),
-        photo: ph.startsWith('data:') ? '' : ph, residence: MON_DJ.residence || null, confirmes: setsConfirmes(MON_DJ), region: MON_DJ.region || '', materiel: MON_DJ.materiel || [], materielAutre: MON_DJ.materielAutre || '' };
+        photo: ph.startsWith('data:') ? '' : ph, residence: MON_DJ.residence || null, confirmes: setsConfirmes(MON_DJ), region: MON_DJ.region || '', materiel: MON_DJ.materiel || [], materielAutre: MON_DJ.materielAutre || '', recherche: MON_DJ.recherche || null };
       req('rpc/publier_dj', { method: 'POST', body: JSON.stringify({ p_cle: sansAccent(MON_DJ.nom).slice(0, 40), p_nom: MON_DJ.nom.slice(0, 40), p_jeton: jeton, p_profil: profil }) })
         .then((ok) => { if (ok === false) toast('Ce nom de DJ est déjà pris par un autre téléphone : choisis-en un autre pour être visible de tous'); }).catch(() => {}); };
     const envoyerSpot = (s) => req('spots', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: s.id, nom: (s.nom || '').slice(0, 60), type: s.type, dj: (s.dj || '').slice(0, 40), lat: s.lat, lng: s.lng,
@@ -2130,7 +2130,7 @@
       if (enCours || document.hidden) return; enCours = true;
       req('djs?select=cle,nom,profil,maj').then((rows) => { DJS_ANNUAIRE.length = 0; (rows || []).filter((r) => !cacheTest(r.nom)).forEach((r) => { const p = r.profil || {};
         DJS_ANNUAIRE.push({ id: 'a:' + r.cle, nom: r.nom, styles: p.styles || [], ville: p.ville || '', formule: p.formule === 'pro' ? 'pro' : 'live', liens: p.liens || {}, annonces: p.annonces || [], photo: p.photo || '',
-          residence: p.residence || null, confirmes: p.confirmes || 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, region: p.region || '', materiel: p.materiel || [], materielAutre: p.materielAutre || '' }); }); INDEX_DJ = null;
+          residence: p.residence || null, confirmes: p.confirmes || 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, region: p.region || '', materiel: p.materiel || [], materielAutre: p.materielAutre || '', recherche: p.recherche || null }); }); INDEX_DJ = null;
         const essai = DJS_ANNUAIRE.find(estFicheTestPierro);
         if (essai && !charger.pierroOuvert) { charger.pierroOuvert = true; ouvrirDj(essai.nom); }
       }).catch(() => {});
@@ -2327,7 +2327,7 @@
       if (pro.formule === 'pro') h += blocLiens(pro);
       h += lecteurStream(pro);
       if (pro.formule === 'pro') h += blocAnnonces(pro, false);
-      h += blocMateriel(pro);
+      h += blocMateriel(pro) + blocRecherche(pro);
       // Crédibilité retirée de la fiche (11/11/2026)
       if (pro.mien && pro.formule !== 'pro') h += `<div class="fp-verrou"><b>Fiche DJ Pro</b> : dates annoncées à l'avance, pays de tournée, lecteur de sets, liens YouTube, SoundCloud, Instagram, TikTok et bouton Booking.</div>`;
       if (!ceSoir.length && !saison.length) { $('#dj-body').innerHTML = h + blocTournee(nom) + blocCommentaires(nom); remplirAvatars($('#dj-body')); return; }
@@ -4642,6 +4642,23 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return m.length ? `<div class="section-title">Matériel <small>ce que le DJ apporte</small></div><div class="chips">${m.map((x) => `<span class="chip on">${esc(x)}</span>`).join('')}</div>` : '';
   }
   document.addEventListener('change', (e) => { const c = e.target.closest && e.target.closest('input[name="materiel"]'); if (c) c.closest('label').classList.toggle('on', c.checked); });
+  // ---------- « Tu cherches un DJ ? » (01/12/2026) : le DJ remplit dans sa fiche ce qu'il fait ; s'il coche « Apparaître », il est dans la liste
+  const POUR_DJ = ['Club', 'Bar', 'Mariage', 'Bar / Bat mitzvah', 'Anniversaire', 'Soirée privée', 'Entreprise', 'Festival'];
+  const PROPOSE_DJ = ['Cours de DJ', 'Formation', 'Cherche une résidence', 'Remplacements', 'Matériel fourni', 'Dates à l’étranger'];
+  const rechDj = (d) => (d && d.recherche) || {};
+  const choixRechercheHtml = (d) => { const r = rechDj(d), ch = (nom, liste, val) => `<div class="chips">${liste.map((m) => { const on = (val || []).includes(m); return `<label class="chip ${on ? 'on' : ''}"><input type="checkbox" name="${nom}" value="${esc(m)}" ${on ? 'checked' : ''} hidden>${esc(m)}</label>`; }).join('')}</div>`;
+    return `<div class="champ cd-champ"><span>Tu cherches un DJ ? <small class="aide">(ton CV de DJ : les gens qui cherchent un DJ te trouvent par là)</small></span>
+      <label class="cd-actif"><input type="checkbox" name="rechActif" ${r.actif ? 'checked' : ''}> Apparaître dans « Tu cherches un DJ ? »</label>
+      <small class="aide">Pour quoi on peut te réserver</small>${ch('rechPour', POUR_DJ, r.pour)}
+      <small class="aide" style="margin-top:8px">Ce que tu proposes ou recherches</small>${ch('rechPropose', PROPOSE_DJ, r.propose)}
+      <textarea class="search" name="rechCv" maxlength="400" rows="3" placeholder="Ta présentation en quelques lignes : expérience, clubs où tu as joué, langues parlées…" style="margin-top:8px">${esc(r.cv || '')}</textarea></div>`; };
+  const lireRecherche = (f) => ({ actif: !!f.get('rechActif'), pour: f.getAll('rechPour').filter((x) => POUR_DJ.includes(x)), propose: f.getAll('rechPropose').filter((x) => PROPOSE_DJ.includes(x)), cv: String(f.get('rechCv') || '').trim().slice(0, 400) });
+  function blocRecherche(d) {
+    const r = rechDj(d), tags = (r.pour || []).concat(r.propose || []);
+    if (!tags.length && !r.cv) return '';
+    return `<div class="section-title">Pour tes événements <small>ce que le DJ propose</small></div>${r.cv ? `<p class="conseil" style="margin:0 0 8px;white-space:pre-line">${esc(r.cv)}</p>` : ''}<div class="cd-tags cd-fiche">${tags.map((x) => `<i>${esc(x)}</i>`).join('')}</div>`;
+  }
+  document.addEventListener('change', (e) => { const c = e.target.closest && e.target.closest('input[name="rechPour"], input[name="rechPropose"]'); if (c) c.closest('label').classList.toggle('on', c.checked); });
 
   function blocAnnonces(d, edit) {
     const as = annoncesAVenir(d);
@@ -4911,13 +4928,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <span class="ech-txt"><small>Ma fiche DJ</small><b>${esc(MON_DJ.nom)} ${badgeOfficiel(MON_DJ)}</b><span>${MON_DJ.styles.map(esc).join(' · ')} · ${esc(MON_DJ.ville)}</span><em class="mfd-voir">Voir ma fiche publique</em></span><svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       ${actif ? carteDecl(actif) : `<button class="btn-plein btn-mixe" data-djpro-mixe="1">Je mixe maintenant</button>`}
       ${pro ? `${blocLiens(MON_DJ) || '<p class="conseil">Ajoute tes liens pour montrer ce que tu fais : YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok.</p>'}
-          ${blocMateriel(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : liens, matériel, région</button>
+          ${blocMateriel(MON_DJ)}${blocRecherche(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : liens, matériel, région</button>
           ${blocAnnonces(MON_DJ, true)}
           <button class="alerte" data-djpro-annonce="1">Annoncer une date</button>
           <div class="section-title">Mon live YouTube <small>visible dans « DJ en live »</small></div>
           ${enStream(MON_DJ) ? carteStream(MON_DJ, true) + '<button class="alerte" data-stream-fin="1">Arrêter mon live</button>'
             : '<button class="btn-plein btn-stream" data-djpro-stream="1"><span class="pt-rouge" aria-hidden="true"></span>Je suis en live sur YouTube</button>'}`
-        : `${blocMateriel(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : matériel, région</button><div class="jour upsell"><b>Passer en ${FORMULES_DJ.pro.nom} · ${FORMULES_DJ.pro.prix}</b><p class="conseil" style="margin:6px 0 10px">${FORMULES_DJ.pro.aide}</p>
+        : `${blocMateriel(MON_DJ)}${blocRecherche(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : matériel, région</button><div class="jour upsell"><b>Passer en ${FORMULES_DJ.pro.nom} · ${FORMULES_DJ.pro.prix}</b><p class="conseil" style="margin:6px 0 10px">${FORMULES_DJ.pro.aide}</p>
           <button class="btn-plein" data-djpro-upgrade="1">Passer en DJ Pro</button></div>`}
       ${MON_DJ.officiel ? blocVerif(MON_DJ) : banniereProfil('officiel', 'Devenir profil officiel', 'Badge ✓ Officiel', 'Validé par les Bangers : ' + Math.min(etatVerif(MON_DJ).sets, VERIF.sets) + '/' + VERIF.sets + ' sets confirmés', '✓')}
       <p class="demo-note">Démo : aucun paiement. Dans l'appli, l'abonnement passera par l'App Store, Google Play ou le site.</p>`;
@@ -5145,6 +5162,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <p class="erreur" id="err-ville-dj" hidden>Indique la ville où tu mixes</p>
       ${choixRegionHtml('')}
       ${choixMaterielHtml(null)}
+      ${choixRechercheHtml(null)}
       ${choixLieuHtml('resid', 'Résident d\'un club ?', '(facultatif) ta boîte, ton club ou ton bar attitré', null)}
       <div class="champ"><span>Ton profil sur la carte <small class="aide">c'est ta photo de profil, elle s'affiche dans ta bulle, ta fiche et le bandeau</small></span>
         <div class="tete-dj-apercu"><span class="tda-rond"><img src="${photoProfil() || 'avatars-banzic/h01.jpg'}" alt=""></span><small>Pour la changer, modifie ta photo dans ton profil Banger.</small></div></div>
@@ -5160,6 +5178,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <div class="section-title">Ma fiche DJ</div>
       ${choixRegionHtml(MON_DJ.region || '')}
       ${choixMaterielHtml(MON_DJ)}
+      ${choixRechercheHtml(MON_DJ)}
       ${choixLieuHtml('resid', 'Ton club attitré', '(si tu es résident) il s\'affiche sur ta fiche', MON_DJ.residence || null)}
       <p class="conseil" style="margin-top:0">Tes liens s'affichent sur ta fiche DJ. Colle l'adresse de ta page ou de ta chaîne.</p>
       ${RESEAUX.map((r) => `<label class="champ"><span>${r.nom}</span><input class="search" name="${r.id}" inputmode="url" autocomplete="off" placeholder="${r.ex}" value="${esc((MON_DJ.liens || {})[r.id] || '')}"></label>`).join('')}
@@ -5216,7 +5235,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (nom.length < 2) { $('#err-djnom').hidden = false; return; }
       if (String(f.get('ville') || '').trim().length < 2) { $('#err-ville-dj').hidden = false; $('#champ-ville-dj').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       MON_DJ = { id: 'moi', formule: f.get('formule') || 'live', liens: {}, annonces: [], nom, styles: f.getAll('styles'), ville: String(f.get('ville') || '').trim(), residence: lieuDe_json(f.get('residLieu')), confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, mien: true,
-        region: String(f.get('region') || ''), materiel: f.getAll('materiel'), materielAutre: String(f.get('materielAutre') || '').trim().slice(0, 80) }; INDEX_DJ = null;
+        region: String(f.get('region') || ''), materiel: f.getAll('materiel'), materielAutre: String(f.get('materielAutre') || '').trim().slice(0, 80), recherche: lireRecherche(f) }; INDEX_DJ = null;
       sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast('Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
     }
     if (e.target.id === 'form-liens') {
@@ -5224,8 +5243,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const f = new FormData(e.target); MON_DJ.liens = {};
       RESEAUX.forEach((r) => { const u = urlPropre(f.get(r.id)); if (u) MON_DJ.liens[r.id] = u; });
       MON_DJ.residence = lieuDe_json(f.get('residLieu'));
-      MON_DJ.region = String(f.get('region') || ''); MON_DJ.materiel = f.getAll('materiel'); MON_DJ.materielAutre = String(f.get('materielAutre') || '').trim().slice(0, 80);
-      sauverMonDj(); state.vueDj = null; renderProfil(); toast('Fiche DJ enregistrée : liens, matériel, région');
+      MON_DJ.region = String(f.get('region') || ''); MON_DJ.materiel = f.getAll('materiel'); MON_DJ.materielAutre = String(f.get('materielAutre') || '').trim().slice(0, 80); MON_DJ.recherche = lireRecherche(f);
+      sauverMonDj(); state.vueDj = null; renderProfil(); toast('Fiche DJ enregistrée');
       return;
     }
     if (e.target.id === 'form-stream') {
@@ -5984,6 +6003,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
     if (state.pageTendance) { renderPageTendance(); return; }
+    if (state.pageChercheDj) { renderPageChercheDj(); return; }
     const t = state.t;
     let h = '';
     h += `<section class="acc-rub dc-rub">${carrouselAccueil(centreCarrouselAccueil())}</section>`;
@@ -6036,7 +6056,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const ligneMonte = `<button class="lg-ligne" data-page-montent="1" aria-label="Les DJ qui montent : découvre la nouvelle vague"><img class="lg-vign lg-vign-montent" data-photo-accueil="montent-banniere-poster.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ qui montent</b><small>Découvre la nouvelle vague</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
     const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="lg-groupe">${ligneLive}${ligneMonte}${ligneTend}</div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
-    h = h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte;
+    // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
+    const secCherche = `<section class="acc-rub lg-rub"><div class="lg-groupe"><button class="lg-ligne" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img class="lg-vign" data-photo-accueil="fond-platine.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Tu cherches un DJ ?</b><small>Club, mariage, soirée privée, cours…</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></section>`;
+    h = h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop + secCherche : h + secMonte + secCherche;
     mediasAccueil.disconnect();
     $('#accueil').innerHTML = bandeauMesDj() + h;
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
@@ -6118,6 +6140,48 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (e.target.closest('[data-montent-retour]')) { state.pageMontent = false; renderAccueil(); return; }
     const o = e.target.closest('[data-mt-onglet]'); if (o) { state.mtOnglet = o.dataset.mtOnglet; renderPageMontent(); }
   });
+  // ---------- Page « Tu cherches un DJ ? » : mêmes Filtres que l'Agenda (Pays, Rayon, puis pastilles)
+  const CD_RAYONS = [10, 30, 50, 100, 0]; // 0 = tout le pays
+  state.cd = { pays: 'France', rayon: 0, pour: '', propose: '', filtres: false };
+  const villeDe = (nom) => (window.VILLES || []).find((v) => sansAccent(v[0]).toLowerCase() === sansAccent(String(nom || '')).toLowerCase().trim());
+  function djsChercheDj() {
+    const vus = new Set(), tous = [];
+    [MON_DJ].concat(DJS_ANNUAIRE).forEach((d) => { if (!d || !d.nom || !rechDj(d).actif) return; const k = sansAccent(d.nom); if (vus.has(k)) return; vus.add(k); tous.push(d); });
+    return tous;
+  }
+  function renderPageChercheDj() {
+    const f = state.cd, centre = centreCarrouselAccueil(), tous = djsChercheDj();
+    const avecLieu = tous.map((d) => { const v = villeDe(d.ville); return { d, pays: v ? v[1] : '', km: v ? distKm(centre, [v[2], v[3]]) : null }; });
+    const paysListe = [...new Set(['France'].concat(avecLieu.map((x) => x.pays).filter(Boolean)))].sort((a, b) => (a === 'France' ? -1 : b === 'France' ? 1 : a.localeCompare(b)));
+    const liste = avecLieu.filter((x) => (!f.pays || x.pays === f.pays) && (!f.rayon || (x.km != null && x.km <= f.rayon))
+      && (!f.pour || (rechDj(x.d).pour || []).includes(f.pour)) && (!f.propose || (rechDj(x.d).propose || []).includes(f.propose)))
+      .sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km) || a.d.nom.localeCompare(b.d.nom));
+    const nbF = (f.rayon ? 1 : 0) + (f.pour ? 1 : 0) + (f.propose ? 1 : 0) + (f.pays !== 'France' ? 1 : 0);
+    const pastilles = (cle, tousTxt, valeurs) => `<div class="cd-pastilles" role="group"><button type="button" data-cd-${cle}="" aria-pressed="${!f[cle]}">${tousTxt}</button>${valeurs.map((v) => `<button type="button" data-cd-${cle}="${esc(v)}" aria-pressed="${f[cle] === v}">${esc(v)}</button>`).join('')}</div>`;
+    const panneau = `<div class="cd-panneau"${f.filtres ? '' : ' hidden'}>
+      <label class="cd-ligne">Pays <select id="cd-pays"><option value="">Tous les pays</option>${paysListe.map((p) => `<option${p === f.pays ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+      <label class="cd-ligne">Rayon <select id="cd-rayon">${CD_RAYONS.map((k) => `<option value="${k}"${k === f.rayon ? ' selected' : ''}>${k ? k + ' km' : 'Tout le pays'}</option>`).join('')}</select></label>
+      <div class="cd-sep"></div>${pastilles('pour', 'Tous les événements', POUR_DJ)}${pastilles('propose', 'Tout ce que propose le DJ', PROPOSE_DJ)}</div>`;
+    const ligne = (x) => { const r = rechDj(x.d), tags = (r.pour || []).concat(r.propose || []).slice(0, 4);
+      return `<button class="mt-ligne cd-dj" data-dj-pro="${esc(x.d.nom)}"><span class="mt-av">${avatarDj(x.d.nom)}</span><span class="mt-txt"><b>${esc(x.d.nom)}</b><small>${esc([x.d.ville, x.km != null && f.pays ? (x.km < 1 ? 'moins de 1 km' : Math.round(x.km) + ' km') : ''].filter(Boolean).join(' · '))}</small>${tags.length ? `<span class="cd-tags">${tags.map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`; };
+    $('#accueil').innerHTML = `<div class="mt-page cd-page"><button class="mt-retour" data-cherche-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
+      <div class="cd-haut"><h2>Tu cherches un DJ ?</h2><button type="button" class="cd-filtres" data-cd-filtres="1" aria-expanded="${!!f.filtres}">Filtres${nbF ? ' · ' + nbF : ''}</button></div>${panneau}
+      <div class="mt-liste">${liste.map(ligne).join('') || `<p class="aide cd-vide">${tous.length ? 'Aucun DJ avec ces filtres. Agrandis le rayon ou choisis « Tous les événements ».' : 'Les DJ arrivent : chaque DJ peut s’ajouter à cette liste depuis sa fiche.'}</p>`}</div></div>`;
+    remplirAvatars($('#accueil'));
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-page-cherche-dj]')) { state.pageChercheDj = true; renderPageChercheDj(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
+    if (e.target.closest('[data-cherche-retour]')) { state.pageChercheDj = false; renderAccueil(); return; }
+    if (!state.pageChercheDj) return;
+    if (e.target.closest('[data-cd-filtres]')) { state.cd.filtres = !state.cd.filtres; renderPageChercheDj(); return; }
+    const p = e.target.closest('[data-cd-pour]'), q = e.target.closest('[data-cd-propose]');
+    if (p) { state.cd.pour = p.dataset.cdPour; renderPageChercheDj(); }
+    if (q) { state.cd.propose = q.dataset.cdPropose; renderPageChercheDj(); }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'cd-pays') { state.cd.pays = e.target.value; if (!state.cd.pays) state.cd.rayon = 0; renderPageChercheDj(); }
+    if (e.target.id === 'cd-rayon') { state.cd.rayon = +e.target.value || 0; renderPageChercheDj(); }
+  });
   // Bandeau « Mes DJ » en tête de l'accueil (remplace la rangée de filtres)
   function bandeauMesDj() {
     const fav = state.favs || [], ce = fav.filter((n) => passages.some((p) => p.dj === n && !p.inconnu && p.f > state.t));
@@ -6165,7 +6229,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
 
   // L'onglet Accueil ramène toujours à la page d'accueil
-  document.addEventListener('click', (e) => { if (e.target.closest('nav [data-tab="live"]')) { state.pageMontent = false; state.pageTendance = false; state.vueAcc = 'accueil'; store.set('vueAcc', 'accueil'); } }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('nav [data-tab="live"]')) { state.pageMontent = false; state.pageTendance = false; state.pageChercheDj = false; state.vueAcc = 'accueil'; store.set('vueAcc', 'accueil'); } }, true);
   document.addEventListener('click', (e) => { if (e.target.closest('#acc-voir-live') || e.target.closest('[data-live-tous]')) ouvrirDjLive(); });
   document.addEventListener('click', (e) => {
     const dp = e.target.closest('[data-ag-deplier]'); if (!dp || e.target.closest('[data-ag-type]')) return;
