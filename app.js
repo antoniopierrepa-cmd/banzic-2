@@ -2154,7 +2154,7 @@
         SPOTS.forEach((s) => { const r = ss.find((y) => y.id === s.id); if (r && s.mien) { s.conf = Math.max(s.conf || 0, r.conf || 0); if (r.temp != null) s.temp = r.temp; if (r.com) s.com = r.com; } });
         // Soirées
         soireesDistantes = so.map((r) => { const k = 'bdd-' + r.id; SUD.lieux[k] = { nom: r.lieu_nom || 'Lieu', ville: r.ville || '', dep: '', lat: r.lat, lng: r.lng };
-          return { type: r.type || 'club', date: r.date, heure: r.heure || '', nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', src: 'bdd' }; });
+          return { type: r.type || 'club', date: r.date, heure: r.heure || '', nom: r.nom, djs: r.djs || '', lieu: k, url: r.url || '', flyerUrl: r.flyer || '', src: 'bdd' }; });
         fusionnerSoirees([]);
         INDEX_DJ = null;
         actualiserLiveTestPierro();
