@@ -3746,28 +3746,41 @@
   let chargementDossierAgenda;
   function renderAgendaSud() {
     chargementDossierAgenda ||= chargerRessource('agenda-dossier-2026.js?v=1')
-      .then(() => chargerRessource('agenda-dossier-ui.js?v=1'))
+      .then(() => chargerRessource('agenda-dossier-ui.js?v=2'))
       .catch(() => { chargementDossierAgenda = null; });
     radarPourAgenda();
     const r = RAYONS[state.rayonIdx];
     $('#screen-agenda').innerHTML = `<div class="fader-module ag-entete">
-        <div class="acc-tete fd-tete"><div><h2>${state.agVille ? 'Agenda · ' + esc(state.agVille.nom) : RAYONS[state.rayonIdx] >= FRANCE_KM && state.paysAgenda !== 'FR' ? 'Agenda · ' + esc(paysAgenda.of(state.paysAgenda)) : 'Agenda autour de moi'}</h2></div>${state.agVille || state.paysAgenda !== 'FR' ? '<button type="button" class="ag-retour-moi" data-ag-ville-reset="1">📍 Autour de moi</button>' : ''}</div>
-        <div id="ag-cal-zone"></div>
-        <div id="ag-filtres"></div>
-        <details class="ag-zone"${$('#screen-agenda .ag-zone')?.open ? ' open' : ''}>
-          <summary>Zone de recherche <span id="ag-zone-rayon">${esc(kmTxt(r))}</span></summary>
+        <div class="ag-haut"><h2>Agenda</h2><div class="ag-outils">
+          <button type="button" data-ag-panneau="zone" aria-controls="ag-zone" aria-expanded="${agendaPanneau === 'zone'}"><span id="ag-zone-rayon">${esc(kmTxt(r))}</span></button>
+          <button type="button" data-agcal="ouvrir" aria-controls="ag-cal-zone" aria-expanded="${!!state.agCalOuvert}">Calendrier</button>
+        </div></div>
+        <div id="ag-zone" class="ag-zone"${agendaPanneau === 'zone' ? '' : ' hidden'}>
+        ${state.agVille || state.paysAgenda !== 'FR' ? '<button type="button" class="ag-retour-moi" data-ag-ville-reset="1">Autour de moi</button>' : ''}
         ${state.paysAgenda === 'FR' ? `<label class="radar-dep">Département <select id="radar-departement"><option value="">${state.agVille ? 'Autour de ' + esc(state.agVille.nom) : 'Autour de moi'}</option>${Object.entries(RADAR.departments).sort(([a], [b]) => Number(a.replace('2A', '20.1').replace('2B', '20.2')) - Number(b.replace('2A', '20.1').replace('2B', '20.2'))).map(([code, nom]) => `<option value="${esc(code)}" ${state.radarDep === code ? 'selected' : ''}>${esc(code)} · ${esc(nom)}</option>`).join('')}</select></label>` : ''}
         <div class="fd-rail">
           <input type="range" id="fader-rayon" min="0" max="${RAYONS.length - 1}" step="1" value="${state.rayonIdx}" aria-label="Rayon de recherche" aria-valuetext="${esc(kmTxt(r))}">
           <div class="fd-graduations" aria-hidden="true">${RAYONS.map((k, i) => `<span class="${i === state.rayonIdx ? 'on' : ''}" data-rayon="${i}">${k >= FRANCE_KM ? 'Pays' : k}</span>`).join('')}</div>
         </div>
         
-        <p class="demo-note" id="agenda-etat-radar" data-maj="${esc(RADAR.maj || '')}">${RADAR.maj ? 'Radar actualisé le ' + esc(new Date(RADAR.maj).toLocaleString('fr-FR')) + ' · ' + Object.values(RADAR.coverage).filter(Boolean).length + '/101 départements français avec annonces' + (RADAR.countryCoverage && RADAR.countryCoverage.BE ? ' · Belgique : ' + RADAR.countryCoverage.BE + ' soirées' : '') + (RADAR.countryCoverage && RADAR.countryCoverage.ES ? ' · Espagne : ' + RADAR.countryCoverage.ES + ' soirées' : '') + ' · collecte partielle.' : 'Radar en attente de connexion aux sources. Aucune soirée importée pour le moment.'}</p>
-        </details>
+        </div>
+        <div id="ag-cal-zone"></div>
+        <div class="ag-resultats"><span id="ag-total" role="status"></span><button type="button" data-ag-panneau="filtres" aria-controls="ag-filtres" aria-expanded="${agendaPanneau === 'filtres'}">Filtres</button></div>
+        <div id="ag-filtres"${agendaPanneau === 'filtres' ? '' : ' hidden'}></div>
       </div>
-      <div id="agenda-liste"></div>`;
+      <div id="agenda-liste"></div>
+      <details class="ag-sources"><summary>Sources et Radar</summary><p class="demo-note" id="agenda-etat-radar" data-maj="${esc(RADAR.maj || '')}">${RADAR.maj ? 'Radar actualisé le ' + esc(new Date(RADAR.maj).toLocaleString('fr-FR')) + ' · ' + Object.values(RADAR.coverage).filter(Boolean).length + '/101 départements français avec annonces' + (RADAR.countryCoverage && RADAR.countryCoverage.BE ? ' · Belgique : ' + RADAR.countryCoverage.BE + ' soirées' : '') + (RADAR.countryCoverage && RADAR.countryCoverage.ES ? ' · Espagne : ' + RADAR.countryCoverage.ES + ' soirées' : '') + ' · collecte partielle.' : 'Radar en attente de connexion aux sources. Aucune soirée importée pour le moment.'}</p></details>`;
     listeAgendaSud();
   }
+  let agendaPanneau = '';
+  document.addEventListener('click', (e) => {
+    const bouton = e.target.closest('#screen-agenda [data-ag-panneau]');
+    if (!bouton) return;
+    const choix = bouton.dataset.agPanneau;
+    agendaPanneau = agendaPanneau === choix ? '' : choix;
+    state.agCalOuvert = false;
+    listeAgendaSud();
+  });
   let agendaPosition = 0;
   let agendaJourSelectionne = null;
   let agendaSoireesDuJour = [];
@@ -3792,14 +3805,14 @@
   function agendaCarrousel(liste) {
     agendaPosition = Math.min(agendaPosition, Math.max(0, liste.length - 1));
     const total = liste.length;
-    return `<p class="ag-nombre" role="status">${total} soirée${total === 1 ? '' : 's'} ce jour</p>${total ? `
+    return total ? `
       ${carteAgenda(liste[agendaPosition], false)}
       <div class="ag-commandes">
         <button type="button" data-ag-pas="-1" aria-label="Soirée précédente du jour" ${agendaPosition === 0 ? 'disabled' : ''}>‹</button>
         ${agendaInteresse(liste[agendaPosition])}
         <button type="button" data-ag-pas="1" aria-label="Soirée suivante du jour" ${agendaPosition === total - 1 ? 'disabled' : ''}>›</button>
       </div>
-      <p class="ag-position" role="status">${agendaPosition + 1} / ${total}</p>` : ''}`;
+      <p class="ag-position" role="status">${agendaPosition + 1} / ${total}</p>` : '';
   }
 
   document.addEventListener('click', (e) => {
@@ -3816,14 +3829,12 @@
 
   // ---- Calendrier de l'agenda : on choisit un jour ; les points montrent les jours qui ont des soirées (avec les filtres choisis) ----
   const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  function calendrierAgenda(soirees, extra = '') {
+  function calendrierAgenda(soirees) {
     const auj0 = iso(new Date()), parJour = {};
     soirees.forEach((x) => { parJour[x.date] = (parJour[x.date] || 0) + 1; });
     const d = state.agDate ? new Date(state.agDate + 'T12:00:00') : null;
-    const libelle = d ? ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][d.getDay()] + ' ' + d.getDate() + ' ' + MOIS_LONG[d.getMonth()] : 'Toutes les dates';
-    const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-    let h = `<div class="ag-cal-barre"><button type="button" class="ag-cal-btn${state.agCalOuvert ? ' ouvert' : ''}${d ? ' choisi' : ''}" data-agcal="ouvrir" aria-expanded="${!!state.agCalOuvert}">${ico}<span>${libelle}</span><i aria-hidden="true">▾</i></button>${d ? '<button type="button" class="ag-cal-x" data-agcal="toutes" aria-label="Toutes les dates">✕</button>' : ''}${extra}</div>`;
-    if (!state.agCalOuvert) return h;
+    if (!state.agCalOuvert) return '';
+    const h = d ? '<div class="ag-cal-barre"><button type="button" class="ag-cal-btn" data-agcal="toutes">Toutes les dates</button></div>' : '';
     const m0 = state.agCalMois || (state.agDate || auj0).slice(0, 7), [an, mo] = m0.split('-').map(Number), prem = new Date(an, mo - 1, 1), nbJ = new Date(an, mo, 0).getDate();
     const decal = (prem.getDay() + 6) % 7, moisAuj = auj0.slice(0, 7);
     let cases = '';
@@ -3848,7 +3859,7 @@
     if (j) { state.agDate = j.dataset.agcalJ; state.agCalOuvert = false; agendaPosition = 0; listeAgendaSud(); $('#ag-cal-zone [aria-pressed="true"]')?.focus({ preventScroll: true }); return; }
     const b = e.target.closest('[data-agcal]'); if (!b) return;
     const a = b.dataset.agcal, m0 = state.agCalMois || (state.agDate || iso(new Date())).slice(0, 7), [an, mo] = m0.split('-').map(Number);
-    if (a === 'ouvrir') state.agCalOuvert = !state.agCalOuvert;
+    if (a === 'ouvrir') { state.agCalOuvert = !state.agCalOuvert; agendaPanneau = ''; }
     else if (a === 'toutes') { state.agDate = null; state.agCalOuvert = false; state.agJours = 7; }
     else { const n = new Date(an, mo - 1 + (a === 'suiv' ? 1 : -1), 1); state.agCalMois = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0'); }
     listeAgendaSud();
@@ -3882,11 +3893,26 @@
       agendaJourSelectionne = dateCarrousel;
       agendaPosition = 0;
     }
+    const total = $('#ag-total');
+    if (total) total.textContent = liste.length + (liste.length === 1 ? ' soirée' : ' soirées');
+    const boutonCalendrier = $('#screen-agenda .ag-outils [data-agcal]');
+    if (boutonCalendrier) boutonCalendrier.setAttribute('aria-expanded', !!state.agCalOuvert);
+    for (const bouton of document.querySelectorAll('#screen-agenda [data-ag-panneau]')) {
+      const ouvert = bouton.dataset.agPanneau === agendaPanneau;
+      bouton.setAttribute('aria-expanded', ouvert);
+      const panneau = document.getElementById(bouton.getAttribute('aria-controls'));
+      if (panneau) panneau.hidden = !ouvert;
+    }
     const filtres = $('#ag-filtres');
     if (filtres) filtres.innerHTML = touchesFamilles('ag') + `<button type="button" class="sous-chip${state.agDjBanzic ? ' on' : ''}" style="--pc:#FF8035" data-ag-djbanzic="1" aria-pressed="${!!state.agDjBanzic}">🎧 Dates des DJ Banzic</button>`;
+    const boutonFiltres = $('#screen-agenda [data-ag-panneau="filtres"]');
+    if (boutonFiltres) {
+      const actives = document.querySelectorAll('#ag-filtres [aria-pressed="true"]').length;
+      boutonFiltres.textContent = actives ? 'Filtres · ' + actives : 'Filtres';
+    }
     document.querySelectorAll('.fd-graduations span').forEach((s, i) => s.classList.toggle('on', i === state.rayonIdx));
     const rayonResume = $('#ag-zone-rayon');
-    if (rayonResume) rayonResume.textContent = kmTxt(r);
+    if (rayonResume) rayonResume.textContent = state.radarDep ? 'Dépt. ' + state.radarDep : state.agVille ? state.agVille.nom : r >= FRANCE_KM ? paysAgenda.of(state.paysAgenda) : 'À ' + r + ' km';
     const fr = $('#fader-rayon'); if (fr) fr.style.setProperty('--pct', (state.rayonIdx / (RAYONS.length - 1) * 100) + '%');
     agendaSoireesDuJour = dateCarrousel ? liste : [];
     let h = dateCarrousel ? `<section id="ag-carrousel-jour" aria-label="Soirées du jour">${agendaCarrousel(liste)}</section>` : '';

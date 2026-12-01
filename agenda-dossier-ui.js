@@ -33,7 +33,7 @@
     const section = document.createElement('div');
     section.id = 'dossier-bonzik';
     section.innerHTML = markup;
-    list.before(section);
+    list.after(section);
   }
   new MutationObserver(mount).observe(agenda, { childList: true });
   mount();
