@@ -27,3 +27,17 @@
 #screen-checkin .ck-panneau .sous-chip { justify-self: start; min-height: 36px; box-shadow: none !important; }
 #screen-checkin .ck-legende { font-size: 11.5px !important; color: #A3ADC4 !important; gap: 4px 8px !important; margin: 0 0 4px !important; }
 
+
+/* Jours : plus de fond derrière « Départs d'aujourd'hui / de demain / d'après-demain », même police que « Check-in » */
+#screen-checkin .ck-jour-bandeau { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 2px !important;
+  margin: 24px 0 10px !important; display: flex !important; align-items: baseline !important; justify-content: space-between !important; gap: 10px; }
+#screen-checkin .ck-jour-bandeau::before, #screen-checkin .ck-jour-bandeau::after { display: none !important; }
+#screen-checkin .cjb-nom { font: 800 21px/1.15 'Syne', sans-serif !important; color: #F4F1EA !important; letter-spacing: 0 !important;
+  background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
+#screen-checkin .cjb-info { text-align: right; flex: none; }
+#screen-checkin .cjb-info b { color: #FF8A3D !important; font: 700 13px/1.3 'DM Sans', sans-serif !important; }
+#screen-checkin .cjb-info small { color: #A3ADC4 !important; font-size: 12px !important; }
+#screen-checkin .ck-jour > .empty { padding: 12px 2px !important; font-size: 14px; color: #A3ADC4; text-align: left !important; }
+
+/* Même police de titre partout : Agenda comme Check-in et l'accueil */
+#screen-agenda .ag-haut h2 { font: 800 24px/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; }
