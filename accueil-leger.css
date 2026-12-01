@@ -86,3 +86,12 @@ nav.tabs .tab-plus .cbx-onde { display: none !important; }
 /* 10. BANZIC en grand en haut */
 header.top .brand { font-family: 'Syne', sans-serif !important; font-weight: 800 !important; font-size: 30px !important; letter-spacing: .02em !important; gap: 8px !important; line-height: 1; }
 header.top .brand-ico { width: 28px !important; height: 28px !important; }
+
+/* 11. Carrousel calé sur l'écran visible : chaque affiche entière (pas coupée), le carrousel s'arrête au-dessus de la barre du bas.
+   --discovery-height est calculé par flyer-layout.js (espace entre le haut du carrousel et la barre du bas). */
+#accueil .dc-cadre .dc-rail { height: calc(var(--discovery-height, 520px) - 12px) !important; align-items: stretch !important; }
+#accueil .dc-rail .dc-slide, #accueil .dc-rail .dc-slide.dc-portrait { height: 100% !important; }
+#accueil .dc-rail .dc-slide .dc-media, #accueil .dc-rail .dc-slide.dc-portrait .dc-media, #accueil .dc-rail .dc-slide:not(.dc-portrait) .dc-media {
+  flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; }
+#accueil .dc-rail .dc-slide .dc-media img { object-fit: contain !important; object-position: center !important; }
+#accueil .dc-rail .dc-slide .dc-media { background: transparent !important; }
