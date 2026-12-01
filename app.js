@@ -3160,17 +3160,18 @@
     const L = [];
     const ligne = (o) => L.push(o);
     if (MODE_TEST) ajouterSoireesTest(c);
+    let idsPub = new Set(); try { idsPub = new Set(pubsCarrousel(centreCarrouselAccueil()).map((x) => x.id)); } catch (e) { /* */ }
     // Les validations individuelles des BANGERS ne créent plus de bandeaux Check-in.
     // Seules les soirées annoncées alimentent ce tableau ; les compteurs restent sur leurs fiches.
     // Check-in : trois jours glissants ; carte : aujourd’hui uniquement, avec ou sans DJ.
-    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > r) return;
+    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > r && !pub) return;
       const { debut: deb, fin } = horairesCheckin(x), avant = deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
       const st = x.date > auj ? [nomJour(x.date), 'gris'] : avant == null ? ['Ce soir', 'bleu'] : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
       if (st[0] === 'Terminé') return;
       const djB = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], lineup = djsDe(x.djs).concat(djB.filter((n) => !djsDe(x.djs).map(sansAccent).includes(sansAccent(n))));
       CK_FICHES['s:' + x.id] = { auj: x.date === auj, djBanzic: djB, date: x.date, dateFin: x.dateFin || '', heureFin: x.heureFin || (x.type === 'club' ? '05:00' : ''), titre: x.nom, sous: [x.genres, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', st, heure: x.heure || '', quand: x.date > auj ? nomJour(x.date) + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'commence dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
         lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: d, djs: lineup, url: radarUrl(x.ticketUrl || x.url), test: x.test, officiel: x.src === 'club', club: x.src === 'club', logo: x.src === 'club' && MON_CLUB ? MON_CLUB.logo : '' };
-      ligne({ img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
+      ligne({ pub: pub && pubEnLive(x, now), pubToujours: pub, img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
         ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir'),
         l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '05:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
@@ -3234,10 +3235,10 @@
       const puces = !lignesSeules && o.djs && o.djs.length ? `<div class="ck-lineup"><small>Line-up</small>${o.djs.slice(0, 8).map((n) => `<button type="button" class="ck-dj" data-dj-pro="${esc(n)}">${esc(n)}</button>`).join('')}${o.djs.length > 8 ? `<span class="ck-dj plus">+${o.djs.length - 8}</span>` : ''}</div>` : '';
       return `<div ${o.fiche ? `data-ck-fiche="${o.fiche}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
-        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1"><em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
+        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
     if (lignesSeules) return L.map(rangee);
-    const visibles = L.filter(o => passeFamilles(o.ev, 'ck'));
+    const visibles = L.filter(o => o.pubToujours || passeFamilles(o.ev, 'ck'));
     if (!zoneCarte) {
       const todayRows = visibles.filter(o => iso(new Date(o.t || now)) <= auj || (o.t && o.t <= now));
       state.ckTodayRows = todayRows.flatMap(row => {
@@ -5962,6 +5963,23 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const fam = famillesDeStyles(prefStyles), t = sansAccent(String(x.genres || '') + ' ' + x.nom).toLowerCase();
     return stylesDe(x).some((k) => fam.has(k)) || prefStyles.some((g) => t.includes(g));
   }
+  // Les soirées du carrousel de l'accueil (encarts « À la une » d'abord) : la même liste sert au Check-in,
+  // où elles apparaissent toujours, quels que soient le rayon et les styles choisis (01/12/2026)
+  function pubsCarrousel(centrePub) {
+    const auj0 = iso(new Date());
+    const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
+    const selonStyles = false;
+    const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && SUD.lieux[x.lieu])
+      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centrePub, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) }))
+      .filter((x) => x.km <= (state.pubRayon || 50) && !estLibertin(x) && radarUrl(x.flyerUrl))
+      .filter((x) => !selonStyles || correspondStyles(x, prefStyles))
+        .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
+      .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12);
+    return pubs;
+  }
+  // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
+  function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === iso(new Date(now)) || (h.debut != null && h.debut <= now)); }
+  function logoLive() { return '<span class="bz-live" aria-label="Live : à retrouver dans le Check-in"><i></i>LIVE</span>'; }
   function carrouselAccueil(centrePub) {
     // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
     // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
@@ -5972,12 +5990,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const nomCentrePub = state.villeChoisie ? (state.zoneGeo && state.zoneGeo.nom) || 'ta ville' : state.maPos ? 'toi' : 'Hyères';
     const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
     const selonStyles = false; // carrousel publicitaire : tous les styles, sans choix du Banger
-    const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && SUD.lieux[x.lieu])
-      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centrePub, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) }))
-      .filter((x) => x.km <= (state.pubRayon || 50) && !estLibertin(x) && radarUrl(x.flyerUrl))
-      .filter((x) => !selonStyles || correspondStyles(x, prefStyles))
-        .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
-      .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12); // un festival de plusieurs jours : une seule affiche
+    const pubs = pubsCarrousel(centrePub); // un festival de plusieurs jours : une seule affiche
     const demoFlyers = '';
     const slides = demoFlyers || pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
@@ -5985,7 +5998,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const lieuTxt = [x.l.nom, x.l.ville].filter((nom, idx, t) => nom && t.indexOf(nom) === idx).join(', ');
       // Accueil allégé : l'affiche en entier sur toute la largeur, et sous elle l'étiquette blanche comme dans l'Agenda
       return `<div class="dc-slide lg-flyer" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
-        <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
+        <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
         <div class="lg-etiquette"><span class="lg-et-txt"><span class="lg-et-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</span><b class="lg-et-nom">${esc(x.nom)}</b>
           <span class="lg-et-lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(lieuTxt)}</span>
           <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
