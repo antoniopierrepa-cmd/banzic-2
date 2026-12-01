@@ -48,6 +48,29 @@
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 #screen-agenda .ag-haut { flex-wrap: wrap; }
+#screen-agenda .ag-date-rail button {
+  flex-basis: clamp(40px, 12vw, 58px);
+  min-height: 52px;
+}
+#screen-agenda .ag-date-rail strong { font-size: 20px; }
+#screen-agenda .ag-resultats [data-ag-panneau="filtres"] { border-color: #9c7bc8; }
+#screen-agenda #ag-carrousel-jour { width: min(100%, 660px); margin: 0 auto; }
+#screen-agenda #ag-carrousel-jour .ag-carte.agc-h {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+#screen-agenda #ag-carrousel-jour .agc-visuel {
+  width: 100%;
+  height: clamp(145px, 39dvh, 360px);
+  aspect-ratio: auto;
+  background: #100b1b;
+}
+#screen-agenda #ag-carrousel-jour .agc-visuel img { object-fit: contain; }
+#screen-agenda #ag-carrousel-jour .agc-ville { text-transform: none; }
 #screen-agenda .ag-outils button { white-space: nowrap; }
 #screen-agenda .ag-panneau:not([hidden]) {
   display: grid;
@@ -359,7 +382,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="lib/radar-zones.js?v=1"></script>
 <script defer src="ibiza-lieux.js?v=3"></script>
 <script defer src="dest-lieux.js?v=7"></script>
-<script defer src="app.js?v=20261201-agenda-panneaux" data-radar-src="agenda-radar.js?v=202611301429"></script>
+<script defer src="app.js?v=20261201-agenda-affiche" data-radar-src="agenda-radar.js?v=202611301429"></script>
 <script defer src="releve-ambiance.js?v=3"></script>
 <script defer src="danse-soiree.js?v=2"></script>
 <!-- Prototype 2 : pop-up « Deviens membre » désactivée -->
