@@ -114,3 +114,16 @@
 #accueil .lg-etiquette .lg-et-bang.on { background: #1A9D55 !important; border-color: #1A9D55 !important; }
 #accueil .lg-etiquette .lg-et-bang.on svg { color: #fff; }
 #accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette, #accueil .dc-rail .dc-slide.lg-flyer .lg-et-txt { position: static !important; }
+
+/* Accueil : bouton « Filtres » à droite du titre, comme dans l'Agenda ; il ouvre le rayon et les styles */
+#accueil .lg-pub-haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#accueil .lg-pub-haut > div { min-width: 0; }
+#accueil .lg-pub-filtres { flex: none; min-height: 44px; padding: 5px 14px; border-radius: 10px; border: 1px solid #E6D3FF; background: #E6D3FF; color: #180E24; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; }
+#accueil .lg-pub-filtres[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; }
+#accueil .lg-pub-filtres:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#accueil .lg-pub-panneau:not([hidden]) { display: grid; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px solid #45365A; border-radius: 12px; background: #211732; }
+#accueil .lg-pub-rayon { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #F7F0FF; font-size: 14px; }
+#accueil .lg-pub-rayon select { width: min(60%, 15rem); min-height: 42px; padding: 5px 8px; color: #F7F0FF; color-scheme: dark; background: #140E24; border: 1px solid #65547E; border-radius: 8px; font: inherit; }
+#accueil .lg-pub-panneau .lg-styles { margin-top: 0 !important; }
+#accueil .lg-pub-panneau .lg-puce { border-color: #65547E; background: #140E24; }
+#accueil .lg-pub-panneau .lg-puce.on { background: #FFD33D !important; border-color: #FFD33D !important; color: #180E24 !important; }

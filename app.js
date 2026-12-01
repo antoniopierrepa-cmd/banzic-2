@@ -5883,6 +5883,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   setTimeout(rappelsSoirees, 4000); setInterval(rappelsSoirees, 30 * 60000);
   // Carrousel « À découvrir près de toi » : un flyer à la fois, change tout seul toutes les 5 secondes ; on peut aussi le faire glisser
   state.pubStyles = store.get('pubStyles', false);
+  // Accueil : rayon des « Soirées près de toi » (réglé dans le menu Filtres) et menu ouvert ou fermé
+  const PUB_RAYONS = [10, 30, 50, 100];
+  state.pubRayon = PUB_RAYONS.includes(store.get('pubRayon', 50)) ? store.get('pubRayon', 50) : 50;
+  state.pubFiltres = false;
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-filtres]')) return; state.pubFiltres = !state.pubFiltres; renderAccueil(); });
+  document.addEventListener('change', (e) => { if (e.target.id !== 'pub-rayon') return; const v = +e.target.value; if (!PUB_RAYONS.includes(v)) return; state.pubRayon = v; store.set('pubRayon', v); renderAccueil(); });
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#dc-rail')) dcPause = Date.now() + 12000; });
   document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-styles]')) return;
     const mesStyles = (state.profil && state.profil.styles) || [];
@@ -5915,7 +5921,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   function actualiserCarrouselAccueil(section) {
     const centre = centreCarrouselAccueil(), soirees = SUD.soirees;
-    chargerRadar(radarAutour(centre, 50)).then(() => {
+    chargerRadar(radarAutour(centre, Math.max(50, state.pubRayon || 50))).then(() => {
       if (!section.isConnected || state.tab !== 'live' || soirees === SUD.soirees) return;
       const html = carrouselAccueil(centre);
       const rail = section.querySelector('#dc-rail');
@@ -5951,7 +5957,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const selonStyles = !!state.pubStyles && prefStyles.length > 0;
     const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && SUD.lieux[x.lieu])
       .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centrePub, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) }))
-      .filter((x) => x.km <= 50 && !estLibertin(x) && radarUrl(x.flyerUrl))
+      .filter((x) => x.km <= (state.pubRayon || 50) && !estLibertin(x) && radarUrl(x.flyerUrl))
       .filter((x) => !selonStyles || correspondStyles(x, prefStyles))
         .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12); // un festival de plusieurs jours : une seule affiche
@@ -5971,8 +5977,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
     // Les soirées gardées sont réunies avec Mes DJ dans le bandeau commun.
-    return `<div class="dc-tete"><div><h2>Les soirées près de toi</h2><small>À moins de 50 km ${nomCentrePub === 'toi' ? 'de toi' : 'de ' + esc(nomCentrePub)}</small>${interStyles}</div></div>
-      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Pas encore de soirée près de toi dans tes styles. Appuie sur « Tous les styles » pour tout voir.</p>'}`;
+    // Menu « Filtres » comme dans l'Agenda : la distance (rayon) et les styles (Tous les styles / Selon mes styles)
+    const nbPubFiltres = selonStyles ? 1 : 0, ouvertPub = !!state.pubFiltres;
+    const panneauPub = `<div class="lg-pub-panneau" id="pub-panneau"${ouvertPub ? '' : ' hidden'}><label class="lg-pub-rayon">Rayon <select id="pub-rayon">${PUB_RAYONS.map((km) => `<option value="${km}"${km === state.pubRayon ? ' selected' : ''}>${km} km</option>`).join('')}</select></label>${interStyles}</div>`;
+    return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2><small>À moins de ${state.pubRayon} km ${nomCentrePub === 'toi' ? 'de toi' : 'de ' + esc(nomCentrePub)}${selonStyles ? ' · tes styles' : ''}</small></div><button type="button" class="lg-pub-filtres" data-pub-filtres="1" aria-controls="pub-panneau" aria-expanded="${ouvertPub}">Filtres${nbPubFiltres ? ' · ' + nbPubFiltres : ''}</button></div>${panneauPub}</div>
+      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Pas de soirée avec ces filtres pour l’instant. Ouvre « Filtres » pour agrandir le rayon ou choisir « Tous les styles ».</p>'}`;
   }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
