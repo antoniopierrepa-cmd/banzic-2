@@ -127,3 +127,7 @@
 #accueil .lg-pub-panneau .lg-styles { margin-top: 0 !important; }
 #accueil .lg-pub-panneau .lg-puce { border-color: #65547E; background: #140E24; }
 #accueil .lg-pub-panneau .lg-puce.on { background: #FFD33D !important; border-color: #FFD33D !important; color: #180E24 !important; }
+
+/* Badge « Banger » en bas à droite du flyer (sous le pouce), juste au-dessus de l'étiquette blanche (62 px) */
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
+#accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette .lg-et-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
