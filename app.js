@@ -285,7 +285,7 @@
     if (voirAcc) { $('#chips').hidden = true; $('#live-note').hidden = true; $('#live-list').innerHTML = ''; renderAccueil(); return; }
     if (!estInscrit()) { $('#chips').hidden = true; $('#live-note').hidden = true; $('#live-list').innerHTML = portail('live'); return; }
     const ibiza = state.dest === 'ibiza';
-    $('#chips').hidden = !ibiza; $('#live-note').hidden = !ibiza;
+    $('#chips').hidden = !ibiza; $('#live-note').hidden = true; // petit texte « Démo : … » retiré (01/12/2026)
     if (!ibiza) { renderDestLive(); return; }
     const t = state.t;
     const now = passages.filter((p) => t >= p.d && t < p.f && matchQ(p) && matchFiltre(p))
@@ -298,7 +298,7 @@
     let h = '';
     const pr = state.profil;
     { const di = DEST.ibiza, ni = di.mois[MOIS_NOW];
-      h += `<div class="dest-banniere" style="background-image:url('ibiza-carte.webp');background-position:left center"></div><div class="dest-tete"><div><h2>${esc(di.nom)}</h2><small>${esc(di.pays)} · ${T('saison')} : ${esc(di.saison)}</small><small class="heure-loc">${T('il_est', { h: heureLocale(di.tz) })} · ${decalage(di.tz)}</small></div>${pastilleMois(ni)}</div>`
+      h += `<div class="dest-banniere" style="background-image:url('ibiza-carte.webp');background-position:left center"></div><div class="dest-tete"><div><h2>${esc(di.nom)}</h2><small>${esc(di.pays)} · ${T('saison')} : ${esc(di.saison)}</small></div>${pastilleMois(ni)}</div>`
         + filDest(); }
     h += blocLogosIbiza();
     h += blocDecls();
@@ -2550,7 +2550,7 @@
   const LIEUX_LOGOS = Object.assign({ ibiza: window.IBIZA_LIEUX || [] }, window.DEST_LIEUX || {});
   const IBZ_CAT_FICHE = { 'Clubs': 'club', 'Beach clubs': 'plage', 'Pool clubs': 'pool' };
   Object.entries(LIEUX_LOGOS).forEach(([dest, liste]) => liste.forEach((v) => { const id = cleX(v.n); if (!LIEUX_IBIZA_PLUS[id]) LIEUX_IBIZA_PLUS[id] = { id, nom: v.n, zone: v.s, cat: IBZ_CAT_FICHE[v.c] || 'bar', type: v.c === 'Beach clubs' ? 'plage' : 'club', ville: DEST[dest] ? DEST[dest].nom : 'Ibiza', gmaps: v.g || '', site: v.w || '', statut: v.f || '' }; }));
-  const ibz = { dest: '', q: '', cat: '', zone: '' };
+  const ibz = { dest: '', q: '', cat: '', zone: '', filtres: false };
   const sansAccentIbz = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const lieuxLogos = () => LIEUX_LOGOS[state.dest] || [];
   function grilleLogosIbiza() {
@@ -2560,18 +2560,20 @@
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v); return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
-        <b>${esc(v.n)}</b><small>${esc(v.s)}</small>${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
+        <b>${esc(v.n)}</b>${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
     return { n: liste.length, html: tuiles || '<p class="ibz-vide">Aucun lieu ne correspond. Essaie une autre zone ou un autre type.</p>' };
   }
   function puceIbz(attr, val, label, on) { return `<button type="button" class="ibz-puce${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`; }
   function blocLogosIbiza() {
     const tous = lieuxLogos().filter((v) => !v.a18); if (!tous.length) return '';
-    if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cat = ''; ibz.zone = ''; }
+    if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cat = ''; ibz.zone = ''; ibz.filtres = false; }
     const cats = ORDRE_CATS.filter((c) => tous.some((v) => v.c === c)), zones = [...new Set(tous.map((v) => v.z))];
     const g = grilleLogosIbiza(), filtre = ibz.q || ibz.cat || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
+    // Pages Saisons allégées (01/12/2026) : titre + bouton « Filtres » sur une ligne, comme l'Agenda ; recherche, type et zone dans le menu replié
+    const nbFiltresIbz = (ibz.q ? 1 : 0) + (ibz.cat ? 1 : 0) + (ibz.zone ? 1 : 0);
     return `<section class="ibz-bloc" aria-labelledby="ibz-titre">
-      <h3 id="ibz-titre" class="ibz-titre">Clubs &amp; beach bars</h3>
-      <p class="ibz-sous">Touche un logo pour ouvrir la fiche du lieu.</p>
+      <div class="ibz-haut"><h3 id="ibz-titre" class="ibz-titre">Clubs &amp; beach bars</h3><button type="button" class="ibz-filtres" data-ibz-filtres aria-controls="ibz-panneau" aria-expanded="${!!ibz.filtres}">Filtres${nbFiltresIbz ? ' · ' + nbFiltresIbz : ''}</button></div>
+      <div class="ibz-panneau" id="ibz-panneau"${ibz.filtres ? '' : ' hidden'}>
       <label class="ibz-recherche"><span class="sr-only">Rechercher un lieu à ${esc(nomDest)}</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="ibz-q" placeholder="Rechercher un club, une plage…" value="${esc(ibz.q)}" autocomplete="off"></label>
@@ -2579,16 +2581,18 @@
       <div class="ibz-puces">${puceIbz('data-ibz-cat', '', 'Tous (' + tous.length + ')', !ibz.cat)}${cats.map((c) => puceIbz('data-ibz-cat', c, c + ' (' + tous.filter((v) => v.c === c).length + ')', ibz.cat === c)).join('')}</div>
       ${zones.length > 1 ? `<div class="ibz-label">Zone</div>
       <div class="ibz-puces">${puceIbz('data-ibz-zone', '', 'Partout', !ibz.zone)}${zones.map((z) => puceIbz('data-ibz-zone', z, z, ibz.zone === z)).join('')}</div>` : ''}
-      <div class="ibz-compte"><span><b id="ibz-n">${g.n}</b> lieux</span>${filtre ? '<button type="button" class="ibz-reset" data-ibz-reset>Tout effacer</button>' : ''}</div>
+      ${filtre ? '<div class="ibz-compte"><span><b id="ibz-n">' + g.n + '</b> lieux</span><button type="button" class="ibz-reset" data-ibz-reset>Tout effacer</button></div>' : ''}
+      </div>
       <div class="ibz-grille" id="ibz-grille">${g.html}</div>
     </section>`;
   }
   function majBlocIbiza(garderFocus) {
     const bloc = document.querySelector('.ibz-bloc'); if (!bloc) return;
-    if (garderFocus) { const g = grilleLogosIbiza(); $('#ibz-grille').innerHTML = g.html; $('#ibz-n').textContent = g.n; return; }
+    if (garderFocus) { const g = grilleLogosIbiza(); $('#ibz-grille').innerHTML = g.html; const n = $('#ibz-n'); if (n) n.textContent = g.n; return; }
     const tmp = document.createElement('div'); tmp.innerHTML = blocLogosIbiza(); bloc.replaceWith(tmp.firstElementChild);
   }
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-ibz-filtres]')) { ibz.filtres = !ibz.filtres; majBlocIbiza(false); return; }
     const c = e.target.closest('[data-ibz-cat]'), z = e.target.closest('[data-ibz-zone]'), r = e.target.closest('[data-ibz-reset]');
     if (!c && !z && !r) return;
     if (c) ibz.cat = c.dataset.ibzCat === ibz.cat ? '' : c.dataset.ibzCat;
@@ -3296,21 +3300,20 @@
       return;
     }
 
-    let h = `${FOND_DEST[d.id] ? `<div class="dest-banniere" style="background-image:url('${FOND_DEST[d.id]}');background-position:left center"></div>` : ''}<div class="dest-tete"><div><h2>${esc(d.nom)}</h2><small>${esc(d.pays)} · ${T('saison')} : ${esc(d.saison)}</small>${d.zones ? `<small>${d.zones.map(esc).join(' · ')}</small>` : ''}<small class="heure-loc">${T('il_est', { h: heureLocale(d.tz) })} · ${decalage(d.tz)}</small></div>${pastilleMois(n)}</div>
+    let h = `${FOND_DEST[d.id] ? `<div class="dest-banniere" style="background-image:url('${FOND_DEST[d.id]}');background-position:left center"></div>` : ''}<div class="dest-tete"><div><h2>${esc(d.nom)}</h2><small>${esc(d.pays)} · ${T('saison')} : ${esc(d.saison)}</small>${d.zones ? `<small>${d.zones.map(esc).join(' · ')}</small>` : ''}</div>${pastilleMois(n)}</div>
       ${filDest()}
       <p class="conseil"><b>${Maj(moisNom(m))}</b> : ${esc(d.notes[m] || (n < 0 ? 'hors saison.' : labelMois(n) + '.'))}${n < 0 ? ` ${T('reprise', { m: '<b>' + reprise(d, m) + '</b>' })}.` : ''}</p>`;
     h += blocLogosIbiza();
     // Les agendas sont réservés aux fiches des établissements.
     h += blocDecls() + blocSpots();
     const coulNiv = (k) => k < 0 ? '#5A6378' : ['#3FBF7F', '#F59E2E', '#E5484D', '#8A5CFF'][k];
-    h += `<div class="section-title">${T('temps_forts')}</div>` + (d.evenements.length ? '' : '<p class="aide" style="margin:4px 0 12px">Les temps forts arrivent bientôt.</p>') + rangCartes(evenementsAVenir(d, m).map((e) => vCarte({ tag: e.url ? 'a' : 'div', attr: e.url ? `href="${e.url}" target="_blank" rel="noopener"` : '', img: (photoVille(d.nom, '') || FOND_DEST[d.id] || '').split('?')[0],
+    if (evenementsAVenir(d, m).length) h += `<div class="section-title">${T('temps_forts')}</div>` + rangCartes(evenementsAVenir(d, m).map((e) => vCarte({ tag: e.url ? 'a' : 'div', attr: e.url ? `href="${e.url}" target="_blank" rel="noopener"` : '', img: (photoVille(d.nom, '') || FOND_DEST[d.id] || '').split('?')[0],
       c: coulNiv(d.mois[e.mois]), badge: d.mois[e.mois] < 0 ? T('hors') : NIVEAUX[d.mois[e.mois]].court, type: esc(e.quand), nom: esc(e.nom), bas: [dansMois(e.mois, m), e.url ? 'Billets →' : ''] })));
     const grp = (titre, liste) => liste.length ? `<div class="section-title">${titre} <small>${liste.length}</small></div>` + rangCartes(liste.map((l) =>
       vCarte({ attr: `data-lieu="${l.id}"`, c: COUL_TYPE_LIEU[l.type] || '#FF8A3D', img: imgLieu(l), badge: n < 0 ? T('hors') : NIVEAUX[n].court, type: l.type === 'plage' ? 'Beach club' : 'Club', nom: esc(l.nom), lieu: esc(l.zone), bas: [T('lineup_bientot')] }))) : '';
     const ls = Object.values(LIEUX_DEST).filter((l) => l.dest === d.id);
     h += grp(T('clubs'), ls.filter((l) => l.type === 'club')) + grp(T('plages'), ls.filter((l) => l.type === 'plage'));
-    h += `<div class="section-title">${T('billets')}</div>${listeBillets(d)}`;
-    h += `<p class="demo-note">Démo : les line-ups en direct ne sont suivis qu'à Ibiza pour l'instant. Pour ${esc(d.nom)}, l'appli montre la saison, les temps forts et les lieux. L'affluence par mois est une tendance tirée de sources publiques, pas une mesure. Positions des lieux approximatives.</p>`;
+    if (d.billetterie.length) h += `<div class="section-title">${T('billets')}</div>${listeBillets(d)}`;
     $('#live-list').innerHTML = h;
   }
 

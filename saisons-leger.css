@@ -1,0 +1,28 @@
+/* Pages Saisons allégées (01/12/2026) : même esprit que l'accueil et l'Agenda.
+   Fond uni, plus de grand cadre violet, titre « Clubs & beach bars » dans la police des titres,
+   bouton « Filtres » à droite du titre, tuiles sans cadre : logo + nom. */
+#live-list .dest-tete h2 { font: 800 24px/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; color: #F4F1EA; }
+#live-list .dest-tete small { font-size: 13px; }
+#live-list .conseil { margin-top: 8px; }
+
+#live-list .ibz-bloc { margin: 22px 0 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#live-list .ibz-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#live-list .ibz-titre { font: 800 22px/1.15 'Syne', sans-serif; letter-spacing: 0; color: #F4F1EA; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+#live-list .ibz-filtres { flex: none; min-height: 44px; padding: 5px 14px; border-radius: 10px; border: 1px solid #E6D3FF; background: #E6D3FF; color: #180E24; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; }
+#live-list .ibz-filtres[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; }
+#live-list .ibz-filtres:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#live-list .ibz-panneau { margin: 0 0 14px; padding: 12px; border-radius: 14px; background: #140e24; }
+#live-list .ibz-panneau[hidden] { display: none; }
+#live-list .ibz-recherche { height: 42px; border-color: rgba(255,255,255,.16); box-shadow: none; }
+#live-list .ibz-label { color: var(--muted); letter-spacing: .08em; margin: 12px 2px 6px; }
+#live-list .ibz-puces { margin: 0 -12px; padding: 0 12px 2px; }
+#live-list .ibz-puce.on { border-color: #FFD33D; background: #FFD33D; color: #180E24; box-shadow: none; }
+#live-list .ibz-compte { margin: 10px 2px 0; min-height: 32px; }
+
+#live-list .ibz-grille { gap: 16px 8px; }
+#live-list .ibz-tuile { padding: 4px 2px; border: 0; border-radius: 12px; background: none; box-shadow: none; gap: 8px; }
+#live-list .ibz-tuile:hover, #live-list .ibz-tuile:focus-visible { box-shadow: none; outline: 2px solid #FFD33D; outline-offset: 2px; }
+#live-list .ibz-ini { width: 60px; height: 60px; border: 1.5px solid rgba(255,255,255,.22); box-shadow: none; background: #1a1430; color: #F4F1EA; }
+#live-list .ibz-logo.ibz-visuel { box-shadow: none; }
+#live-list .ibz-logo img.ibz-white { filter: brightness(0) invert(1); }
+#live-list .ibz-tuile b { font-size: 13px; font-weight: 650; color: #F4F1EA; }
