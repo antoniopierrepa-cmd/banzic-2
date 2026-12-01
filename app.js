@@ -1544,7 +1544,7 @@
   const lienCarteMonde = '<button type="button" class="lien-carte-monde" data-carte-monde>Carte mondiale en direct <span aria-hidden="true">›</span></button>';
   const nomFicheCarteMonde = (nom) => sansAccent(String(nom || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   const estPierrotCarteMonde = (nom) => ['djpierro', 'djpierrot'].includes(nomFicheCarteMonde(nom));
-  const estManuCarteMonde = (nom) => nomFicheCarteMonde(nom) === 'manulagazelle';
+  const estManuCarteMonde = (nom) => ['manulagazelle', 'manugazelle'].includes(nomFicheCarteMonde(nom));
 
   function renderProfil() {
     const p = state.profil;
@@ -1573,7 +1573,6 @@
         <div class="fp-id"><div class="fp-nom">${esc(p.pseudo)}</div><div class="fp-sous">${sousB}</div></div></div>
 `;
     h += `      <div class="fp-corps">
-        ${estManuCarteMonde(p.pseudo) ? lienCarteMonde : ''}
         <div class="fp-badges"><span class="fp-badge b-banger">Banger</span><span class="fp-badge b-niv" style="--m:${n.metal.couleur}">${nomNiveau(n)}${i === NIVEAUX_PROFIL.length - 1 ? ' · le Graal' : ''}</span></div>
         <div class="fp-puces">${p.styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('') || '<span class="fp-puce">Aucun style choisi</span>'}</div>
         <div class="fp-stats">${stB(pt.total, 'points')}${stB(pt.confirms, 'DJ confirmés')}${stB(pt.attente, 'en attente')}${stB(state.favs.length, 'DJ suivis')}</div>
@@ -1598,9 +1597,10 @@
     const onglets = `<div class="onglets-profil" role="tablist">
       <button class="op-carte ${og === 'banger' ? 'on' : ''}" role="tab" aria-selected="${og === 'banger'}" data-onglet-profil="banger"><small class="op-kick">Mode</small><b>Banger</b><small>${esc(nomNiveau(n))} · ${pt.total} pts</small></button>
       <button class="op-carte dj ${og === 'dj' ? 'on' : ''}" role="tab" aria-selected="${og === 'dj'}" data-onglet-profil="dj"><small class="op-kick">${MON_DJ ? 'Mode' : 'Tu mixes ?'}</small><b>${MON_DJ ? 'DJ' : 'Devenir DJ'}</b><small>${MON_DJ ? esc(MON_DJ.nom) + ' · ' + formuleDe(MON_DJ).nom : 'DJ Live ou DJ Pro'}</small></button></div>`;
-    if (og === 'dj') h = onglets + `<div class="espace-dj-avant">${estPierrotCarteMonde(MON_DJ?.nom) ? lienCarteMonde : ''}${blocEspaceDj()}</div>
+    const accesCarte = estManuCarteMonde(p.pseudo) || estPierrotCarteMonde(MON_DJ?.nom) ? lienCarteMonde : '';
+    if (og === 'dj') h = onglets + accesCarte + `<div class="espace-dj-avant">${blocEspaceDj()}</div>
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
-    else h = onglets + h;
+    else h = onglets + accesCarte + h;
     h += banniereClub();
     $('#screen-profil').innerHTML = h;
   }
