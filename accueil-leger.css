@@ -94,4 +94,9 @@ header.top .brand-ico { width: 28px !important; height: 28px !important; }
 #accueil .dc-rail .dc-slide .dc-media, #accueil .dc-rail .dc-slide.dc-portrait .dc-media, #accueil .dc-rail .dc-slide:not(.dc-portrait) .dc-media {
   flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; }
 #accueil .dc-rail .dc-slide .dc-media img { object-fit: contain !important; object-position: center !important; }
-#accueil .dc-rail .dc-slide .dc-media { background: transparent !important; }
+#accueil .dc-rail .dc-slide .dc-media, #accueil .dc-rail .dc-slide.dc-portrait .dc-media, #accueil .dc-rail .dc-slide:not(.dc-portrait) .dc-media { background: transparent !important; }
+
+/* 12. Affiche centrée à l'écran, un bout de la précédente et de la suivante de chaque côté */
+#accueil .dc-cadre .dc-rail { padding: 0 9% !important; gap: 10px !important; scroll-padding-inline: 0 !important; scroll-snap-type: x mandatory !important; }
+#accueil .dc-rail .dc-slide, #accueil .dc-rail .dc-slide.dc-portrait { flex: 0 0 100% !important; width: 100% !important; min-width: 100% !important; scroll-snap-align: center !important; }
+#accueil .dc-cadre .dc-rail::after { content: ''; flex: 0 0 1px; }

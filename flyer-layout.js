@@ -18,6 +18,7 @@
    const resize = new ResizeObserver(fit); resize.observe(document.querySelector('.app'));
 
    ['touchstart','wheel','pointerdown'].forEach(type => rail.addEventListener(type, () => { pauseUntil = Date.now() + 4000; }, {passive:true}));
+   requestAnimationFrame(() => { const k = rail.firstElementChild; if (k) { const rr = rail.getBoundingClientRect(), kr = k.getBoundingClientRect(); rail.scrollLeft += kr.left - rr.left - (rr.width - kr.width) / 2; } });
    rail.setAttribute('aria-label','Soirées près de toi : faire défiler vers la gauche');
    rail.querySelectorAll('.dc-slide').forEach(slide => {
     slide.inert = false; slide.removeAttribute('aria-hidden'); slide.classList.add('is-current');
@@ -35,7 +36,7 @@
   const n = rail.children.length; if(n<2) return;
   // Cartes plus étroites que l'écran (accueil allégé) : on vise le bord gauche de la carte suivante
   const kids = [...rail.children], rr = rail.getBoundingClientRect(), pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
-  const pos = kids.map(k => rail.scrollLeft + k.getBoundingClientRect().left - rr.left - pad);
+  const pos = kids.map(k => { const kr = k.getBoundingClientRect(); return rail.scrollLeft + kr.left - rr.left - (rr.width - kr.width) / 2; }); // carte centrée
   let i = 0; pos.forEach((x, j) => { if (Math.abs(x - rail.scrollLeft) < Math.abs(pos[i] - rail.scrollLeft)) i = j; });
   const next = (i + 1) % n; const img = rail.children[next]?.querySelector('img'); if(img) img.loading='eager';
   rail.scrollTo({left: next ? pos[next] : 0, behavior: i+1>=n ? 'instant' : 'smooth'});
