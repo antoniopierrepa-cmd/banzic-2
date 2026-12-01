@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/maquette-v3/:path((?!_expo|assets|favicon).*)", "destination": "/maquette-v3/index.html" }
+  ]
+}
