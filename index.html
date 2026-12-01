@@ -49,6 +49,42 @@
 }
 #screen-agenda .ag-haut { flex-wrap: wrap; }
 #screen-agenda .ag-outils button { white-space: nowrap; }
+#screen-agenda .ag-panneau:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #45365a;
+  border-radius: 12px;
+  background: #211732;
+}
+#screen-agenda .ag-panneau label { display: flex; align-items: center; gap: 8px; }
+#screen-agenda .ag-zone label, #ag-calendrier label { justify-content: space-between; }
+#screen-agenda .ag-panneau :is(select, input[type="date"]) {
+  width: min(60%, 15rem);
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 8px;
+  color: #f7f0ff;
+  color-scheme: dark;
+  background: #140e24;
+  border: 1px solid #65547e;
+  border-radius: 8px;
+}
+#screen-agenda .ag-styles { display: flex; gap: 6px; flex-wrap: wrap; }
+#screen-agenda .ag-styles button {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #65547e;
+  border-radius: 999px;
+  background: #140e24;
+  color: #f7f0ff;
+  cursor: pointer;
+}
+#screen-agenda .ag-styles button[aria-pressed="true"] {
+  background: #ffd33d;
+  border-color: #ffd33d;
+  color: #180e24;
+}
 </style>
 <style>
 /* Aperçu de carrousel local BANZIC : sans achat ni publicité active */
@@ -323,7 +359,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="lib/radar-zones.js?v=1"></script>
 <script defer src="ibiza-lieux.js?v=3"></script>
 <script defer src="dest-lieux.js?v=7"></script>
-<script defer src="app.js?v=20261201-agenda-compact" data-radar-src="agenda-radar.js?v=202611301429"></script>
+<script defer src="app.js?v=20261201-agenda-panneaux" data-radar-src="agenda-radar.js?v=202611301429"></script>
 <script defer src="releve-ambiance.js?v=3"></script>
 <script defer src="danse-soiree.js?v=2"></script>
 <!-- Prototype 2 : pop-up « Deviens membre » désactivée -->
