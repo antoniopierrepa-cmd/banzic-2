@@ -53,7 +53,17 @@
   min-height: 52px;
 }
 #screen-agenda .ag-date-rail strong { font-size: 20px; }
-#screen-agenda .ag-resultats [data-ag-panneau="filtres"] { border-color: #9c7bc8; }
+#screen-agenda .ag-resultats [data-ag-panneau="filtres"] {
+  flex: none;
+  padding-inline: 14px;
+  color: #180e24;
+  background: #e6d3ff;
+  border-color: #e6d3ff;
+}
+#screen-agenda .ag-resultats [data-ag-panneau="filtres"][aria-expanded="true"] {
+  background: #ffd33d;
+  border-color: #ffd33d;
+}
 #screen-agenda #ag-carrousel-jour { width: min(100%, 660px); margin: 0 auto; }
 #screen-agenda #ag-carrousel-jour .ag-carte.agc-h {
   grid-template-columns: minmax(0, 1fr);
@@ -386,6 +396,13 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="releve-ambiance.js?v=3"></script>
 <script defer src="danse-soiree.js?v=2"></script>
 <!-- Prototype 2 : pop-up « Deviens membre » désactivée -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (new URLSearchParams(location.search).get('agenda') !== 'filtres') return;
+  document.querySelector('#accueil [data-ag-type="tout"]')?.click();
+  document.querySelector('#screen-agenda [data-ag-panneau="filtres"][aria-expanded="false"]')?.click();
+}, { once: true });
+</script>
 </body>
 </html>
 
