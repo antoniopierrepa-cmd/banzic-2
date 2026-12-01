@@ -3254,12 +3254,16 @@
     }
     if (compteursSeuls) return;
     const barreFiltres = touchesFamilles('ck');
-    box.innerHTML = `<div class="ck-tete"><div><h2>Check-in</h2><small>Départs autour de ${esc(nomPos)} · <b>${r} km</b> · ${L.length} départ${L.length > 1 ? 's' : ''}</small></div><span class="ck-horloge">${flap(hm(now), 5)}</span></div>
-
-      <div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
+    // Check-in allégé : filtres repliés comme dans l'Agenda (« À … km » ouvre la distance, « Filtres » ouvre les styles et Club)
+    const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), pan = state.ckPanneau || '';
+    box.innerHTML = `<div class="ck-entete"><div class="ck-tete"><div><h2>Check-in</h2></div><span class="ck-horloge">${flap(hm(now), 5)}</span></div>
+      <div class="ck-ligne-outils"><small class="ck-sous">${L.length} départ${L.length > 1 ? 's' : ''} autour de ${esc(nomPos)}</small>
+        <span class="ck-outils"><button type="button" class="ck-btn-zone" data-ck-panneau="zone" aria-controls="ck-pan-zone" aria-expanded="${pan === 'zone'}">À ${r} km</button><button type="button" class="ck-btn-filtres${nbFiltres ? ' actif' : ''}" data-ck-panneau="filtres" aria-controls="ck-pan-filtres" aria-expanded="${pan === 'filtres'}">Filtres${nbFiltres ? ' · ' + nbFiltres : ''}</button></span></div>
+      <div class="ck-panneau" id="ck-pan-zone"${pan === 'zone' ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
         <input type="range" id="fader-ck" min="0" max="${CK_RAYONS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_RAYONS.length - 1) * 100}%" aria-label="Distance autour de toi : ${r} km">
-        <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div>
-      ${barreFiltres}<div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>commence dans moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>commence dans moins de 15 min</span></div>
+        <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div></div>
+      <div class="ck-panneau" id="ck-pan-filtres"${pan === 'filtres' ? '' : ' hidden'}>${barreFiltres}</div></div>
+      <div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>moins de 15 min</span></div>
       ${jours.map((date) => { const lignes = visibles.filter((o) => { const j = iso(new Date(o.t || now)), parti = o.t && o.t <= now; return date === auj ? j <= auj || parti : j === date && !parti; }); return `<section class="ck-jour ${clJour(date)}"><h3 class="ck-jour-bandeau"><span class="cjb-nom">${titreJour(date)}</span><span class="cjb-info"><b>${new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</b><small>${lignes.length} départ${lignes.length > 1 ? 's' : ''}</small></span></h3>${lignes.length ? `<div class="ck-liste">${lignes.map(rangee).join('')}</div>` : `<p class="empty">Aucune soirée répertoriée à moins de ${r} km pour cette journée.</p>`}</section>`; }).join('')}<p class="aide">Mise à jour automatique. Sans horaire de fin publié, la fin est estimée à six heures après le début ; sans horaire, la soirée reste affichée jusqu’à minuit.</p>`;
     setTimeout(() => window.__photosCheckin && window.__photosCheckin(), 0);
   }
@@ -3271,6 +3275,7 @@
     state.ckRayon = 20;
     renderCheckin();
   });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-ck-panneau]'); if (!b) return; const v = b.dataset.ckPanneau; state.ckPanneau = state.ckPanneau === v ? '' : v; renderCheckin(); });
   const reglerCk = (j) => { state.ckRayon = CK_RAYONS[Math.max(0, Math.min(CK_RAYONS.length - 1, j))]; store.set('ckRayon', state.ckRayon); renderCheckin(); };
   document.addEventListener('change', (e) => { if (e.target.id === 'fader-ck') reglerCk(+e.target.value); });
   document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; state.ckRayon = CK_RAYONS[j]; store.set('ckRayon', state.ckRayon); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
