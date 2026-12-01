@@ -68,7 +68,7 @@ export default function Radar() {
           <Line x1={R} y1={0} x2={R} y2={D} stroke={C.trait} strokeWidth={1} />
           <Line x1={0} y1={R} x2={D} y2={R} stroke={C.trait} strokeWidth={1} />
         </Svg>
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, balayage]}>
+        <Animated.View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }, balayage]}>
           <Svg width={D} height={D}>
             <Defs><LinearGradient id="g" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={C.uv} stopOpacity="0" /><Stop offset="1" stopColor={C.uv} stopOpacity="0.55" /></LinearGradient></Defs>
             <Path d={`M${R} ${R} L${R} 0 A${R} ${R} 0 0 1 ${R + R * Math.sin(Math.PI / 5)} ${R - R * Math.cos(Math.PI / 5)} Z`} fill="url(#g)" />

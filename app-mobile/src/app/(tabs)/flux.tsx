@@ -27,7 +27,7 @@ function Carte({ s, h }: { s: Soiree; h: number }) {
     <Pressable onPress={tap} style={{ height: h, backgroundColor: C.nuit }}>
       {img ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" /> : null}
       <View style={st.ombre} />
-      <Animated.View pointerEvents="none" style={[st.pop, style]}><Text style={st.popTxt}>J’y vais</Text></Animated.View>
+      <Animated.View style={[st.pop, { pointerEvents: "none" }, style]}><Text style={st.popTxt}>J’y vais</Text></Animated.View>
       <View style={[st.bas, { paddingBottom: Math.max(ins.bottom, 12) + 84 }]}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={st.date}>{jourTxt(s.date)}{s.heure ? ` · ${s.heure}` : ''}</Text>

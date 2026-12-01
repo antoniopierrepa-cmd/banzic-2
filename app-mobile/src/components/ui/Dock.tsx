@@ -1,20 +1,22 @@
+import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '@/theme';
 
-const LABELS: Record<string, string> = { index: 'Radar', flux: 'Flux', bracelet: 'Bracelet', moi: 'Moi' };
+const ONGLETS = [['/', 'Radar'], ['/flux', 'Flux'], ['/bracelet', 'Bracelet'], ['/moi', 'Moi']] as const;
 
 // Dock flottant à la place de la barre d'onglets : une pilule posée sur l'écran, l'onglet actif s'allume en sodium.
-export function Dock({ state, navigation }: { state: { index: number; routes: { key: string; name: string }[] }; navigation: { navigate: (n: string) => void } }) {
+export function Dock() {
   const ins = useSafeAreaInsets();
+  const chemin = usePathname();
   return (
-    <View pointerEvents="box-none" style={[s.wrap, { bottom: Math.max(ins.bottom, 12) + 6 }]}>
+    <View style={[s.wrap, { bottom: Math.max(ins.bottom, 12) + 6, pointerEvents: 'box-none' }]}>
       <View style={s.pilule}>
-        {state.routes.map((r, i) => {
-          const on = state.index === i;
+        {ONGLETS.map(([href, label]) => {
+          const on = href === '/' ? chemin === '/' || chemin === '' : chemin.startsWith(href);
           return (
-            <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => navigation.navigate(r.name)} style={[s.item, on && s.on]}>
-              <Text style={[s.txt, on && s.txtOn]}>{LABELS[r.name] || r.name}</Text>
+            <Pressable key={href} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => router.navigate(href)} style={[s.item, on && s.on]}>
+              <Text style={[s.txt, on && s.txtOn]}>{label}</Text>
             </Pressable>
           );
         })}
