@@ -6250,7 +6250,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="lg-groupe"><button class="lg-ligne" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img class="lg-vign" data-photo-accueil="fond-platine.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Tu cherches un DJ ?</b><small>Club, mariage, soirée privée, cours…</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></section>`;
-    h = h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop + secCherche : h + secMonte + secCherche;
+    const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="lg-groupe">
+      <div class="lg-ligne" style="cursor: default"><img class="lg-vign" data-photo-accueil="banger-casque.png" alt="" loading="lazy" decoding="async">
+        <span class="lg-txt"><b>Boutique BANZIC</b></span></div>
+    </div></section>`;
+    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte) + secCherche + secBoutique;
     mediasAccueil.disconnect();
     $('#accueil').innerHTML = bandeauMesDj() + h;
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
