@@ -2107,6 +2107,25 @@
     const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {} };
     const H = { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json' };
     const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().catch(() => null)) : Promise.reject(r.status));
+    async function chargerCatalogue() {
+      const rows = await req('nightlife_events_catalog?select=event_key,title,local_date,local_time,venue,city,market,country_code,category,source_url&order=local_date.asc,event_key.asc');
+      if (!Array.isArray(rows)) return;
+      const events = rows.map((row) => {
+        const id = 'catalogue-' + row.event_key;
+        SUD.lieux[id] = { nom: row.venue || 'Lieu à préciser', ville: row.city, country: row.country_code };
+        return {
+          id, lieu: id, date: row.local_date, heure: (row.local_time || '').slice(0, 5),
+          nom: row.title, url: radarUrl(row.source_url), market: row.market,
+          type: row.category === 'festival' ? 'festival' : 'soiree', src: 'catalogue'
+        };
+      });
+      SUD.soirees = SUD.soirees.filter((event) => event.src !== 'catalogue').concat(events);
+      INDEX_DJ = null;
+      if (state.tab === 'agenda' && $('#agenda-liste')) listeAgendaSud();
+    }
+    const actualiserCatalogue = () => chargerCatalogue().catch(() => {});
+    setTimeout(actualiserCatalogue, 800);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiserCatalogue(); });
     const ms = (s) => s ? new Date(s).getTime() : 0, iso = (n) => new Date(n).toISOString();
     const envoyerDecl = (x) => { if (!x || !MON_DJ) return; const l = lieuDe(x) || {};
       req('declarations', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: x.id, dj_nom: MON_DJ.nom, dj_photo: (photoProfil() || '').startsWith('data:') ? null : photoProfil(), lieu_nom: (l.nom || x.nomLieu || 'Spot').slice(0, 60),
@@ -3818,7 +3837,16 @@
   const codesPaysAgenda = 'AW AF AO AI AX AL AD AE AR AM AS AQ TF AG AU AT AZ BI BE BJ BQ BF BD BG BH BS BA BL BY BZ BM BO BR BB BN BT BV BW CF CA CC CH CL CN CI CM CD CG CK CO KM CV CR CU CW CX KY CY CZ DE DJ DM DK DO DZ EC EG ER EH ES EE ET FI FJ FK FR FO FM GA GB GE GG GH GI GN GP GM GW GQ GR GD GL GT GF GU GY HK HM HN HR HT HU ID IM IN IO IE IR IQ IS IL IT JM JE JO JP KZ KE KG KH KI KN KR KW LA LB LR LY LC LI LK LS LT LU LV MO MF MA MC MD MG MV MX MH MK ML MT MM ME MN MP MZ MR MS MQ MU MW MY YT NA NC NE NF NG NI NU NL NO NP NR NZ OM PK PA PN PE PH PW PG PL PR KP PT PY PS PF QA RE RO RU RW SA SD SN SG GS SH SJ SB SL SV SM SO PM RS SS ST SR SK SI SE SZ SX SC SY TC TD TG TH TJ TK TM TL TO TT TN TR TV TW TZ UG UA UM UY US UZ VA VC VE VG VI VN VU WF WS YE ZA ZM ZW'.split(' ').sort((a,b) => paysAgenda.of(a).localeCompare(paysAgenda.of(b), 'fr'));
   state.paysAgenda = 'FR';
   const kmTxt = (r) => r >= FRANCE_KM ? paysAgenda.of(state.paysAgenda) : r + ' km';
-  const dansRayonAg = (x, r) => r >= FRANCE_KM ? (x.l?.country || (/^[A-Z]{2}$/.test(x.l?.dep) ? x.l.dep : 'FR')) === state.paysAgenda : x.km <= r;
+  function dansRayonAg(x, r) {
+    const country = x.l?.country || (/^[A-Z]{2}$/.test(x.l?.dep) ? x.l.dep : 'FR');
+    if (r >= FRANCE_KM) return country === state.paysAgenda;
+    if (x.src === 'catalogue') {
+      if (!state.agVille || country !== state.paysAgenda) return false;
+      const city = sansAccent(state.agVille.nom).toLowerCase();
+      return [x.l.ville, x.market].some((name) => sansAccent(name).toLowerCase() === city);
+    }
+    return x.km <= r;
+  }
   // 8 pads façon platine : 1re rangée le type de soirée, 2e rangée le moment (et mes DJ favoris)
   // Petits logos des pads (dessinés en trait, aux couleurs de chaque pad)
   const ICO_PAD = {
