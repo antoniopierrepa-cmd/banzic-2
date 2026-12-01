@@ -5872,7 +5872,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Carrousel « À découvrir près de toi » : un flyer à la fois, change tout seul toutes les 5 secondes ; on peut aussi le faire glisser
   state.pubStyles = store.get('pubStyles', false);
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#dc-rail')) dcPause = Date.now() + 12000; });
-  document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-styles]')) return; state.pubStyles = !state.pubStyles; store.set('pubStyles', state.pubStyles); renderAccueil(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-styles]')) return;
+    const mesStyles = (state.profil && state.profil.styles) || [];
+    if (!state.pubStyles && !mesStyles.length) { toast('Choisis tes styles dans ton profil pour voir les soirées selon tes goûts'); return; }
+    state.pubStyles = !state.pubStyles; store.set('pubStyles', state.pubStyles); renderAccueil(); });
   document.addEventListener('scroll', (e) => { const r = e.target; if (!r || r.id !== 'dc-rail') return; const n = Math.round(r.scrollLeft / Math.max(1, r.clientWidth));
     r.parentNode.querySelectorAll('.dc-points i').forEach((p, i) => p.classList.toggle('on', i === n)); }, true);
   setInterval(() => {
@@ -5912,6 +5915,18 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (nouveauRail) nouveauRail.scrollLeft = scroll;
     }).catch(error => console.warn('Radar accueil', error));
   }
+  // « Selon mes styles » : les styles cochés à l'inscription (House, Tech house, Latino…) sont rangés dans les mêmes familles
+  // que l'Agenda (Électro, Urbain, Groove, Festif, Ambiance) ; une soirée passe si elle est de la même famille ou cite le style.
+  const FAMILLE_STYLE_EXTRA = { melodic: 'electro', classique: 'ambiance', 'musiques du monde': 'festif', metal: 'festif', 'lo-fi': 'ambiance', 'jazz & blues': 'groove' };
+  function famillesDeStyles(prefStyles) {
+    const f = new Set();
+    prefStyles.forEach((g) => { STYLES_AG.forEach(([k, , re]) => { if (re.test(g)) f.add(k); }); if (FAMILLE_STYLE_EXTRA[g]) f.add(FAMILLE_STYLE_EXTRA[g]); });
+    return f;
+  }
+  function correspondStyles(x, prefStyles) {
+    const fam = famillesDeStyles(prefStyles), t = sansAccent(String(x.genres || '') + ' ' + x.nom).toLowerCase();
+    return stylesDe(x).some((k) => fam.has(k)) || prefStyles.some((g) => t.includes(g));
+  }
   function carrouselAccueil(centrePub) {
     // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
     // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
@@ -5925,21 +5940,27 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && SUD.lieux[x.lieu])
       .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centrePub, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) }))
       .filter((x) => x.km <= 50 && !estLibertin(x) && radarUrl(x.flyerUrl))
-      .filter((x) => !selonStyles || prefStyles.some((g) => sansAccent(String(x.genres || '') + ' ' + x.nom).toLowerCase().includes(g)))
+      .filter((x) => !selonStyles || correspondStyles(x, prefStyles))
         .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12); // un festival de plusieurs jours : une seule affiche
     const demoFlyers = '';
     const slides = demoFlyers || pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
-      return `<div class="dc-slide" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
-        <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span><div class="dc-footer">
-        <span class="dc-bas"><small>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()]} ${dt.getDate()} ${MOIS_CRT[dt.getMonth()]}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small><b>${esc(x.nom)}</b><span>${esc(x.l.nom)} · ${esc(x.l.ville || '')} · ${Math.round(x.km)} km</span></span><button type="button" class="dc-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Gardée' : 'Banger'}</span></button></div></div>`; }).join('');
+      const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
+      const lieuTxt = [x.l.nom, x.l.ville].filter((nom, idx, t) => nom && t.indexOf(nom) === idx).join(', ');
+      // Accueil allégé : l'affiche en entier sur toute la largeur, et sous elle l'étiquette blanche comme dans l'Agenda
+      return `<div class="dc-slide lg-flyer" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
+        <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
+        <div class="lg-etiquette"><span class="lg-et-txt"><span class="lg-et-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</span><b class="lg-et-nom">${esc(x.nom)}</b>
+          <span class="lg-et-lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(lieuTxt)}</span>
+          <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
+          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Gardée' : 'Banger'}</span></button></div></div>`; }).join('');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
-    const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}"${prefStyles.length ? '' : ' disabled title="Choisis tes styles dans ton profil"'}>Selon mes styles</button></div>`;
+    const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
     // Les soirées gardées sont réunies avec Mes DJ dans le bandeau commun.
     return `<div class="dc-tete"><div><h2>Les soirées près de toi</h2><small>À moins de 50 km ${nomCentrePub === 'toi' ? 'de toi' : 'de ' + esc(nomCentrePub)}</small>${interStyles}</div></div>
-      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Rien à découvrir pour l’instant avec tes styles. Désactive « Selon mes styles ».</p>'}`;
+      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Pas encore de soirée près de toi dans tes styles. Appuie sur « Tous les styles » pour tout voir.</p>'}`;
   }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
