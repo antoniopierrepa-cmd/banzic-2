@@ -3151,6 +3151,27 @@
     return 'soiree';
   };
   const nomsFiltresCheckin = { tous: 'Toutes', club: 'Discothèques / clubs', bar: 'Bars festifs', libertin: '18+ Libertins', festival: 'Festivals', concert: 'Concerts', soiree: 'Autres soirées' };
+  function resumeDepartsCheckin(lignes) {
+    if (!lignes.length) return 'Aucune soirée annoncée';
+    const libelles = {
+      club: ['club', 'clubs'], bar: ['bar festif', 'bars festifs'],
+      libertin: ['club 18+', 'clubs 18+'], festival: ['festival', 'festivals'],
+      concert: ['concert', 'concerts'], soiree: ['autre soirée', 'autres soirées']
+    };
+    const types = new Map();
+    let house = 0;
+    for (const ligne of lignes) {
+      types.set(ligne.categorie, (types.get(ligne.categorie) || 0) + 1);
+      const event = ligne.ev || {};
+      if (/\bhouse\b/i.test([event.genres, event.nom].join(' '))) house++;
+    }
+    const resume = [...types].sort((a, b) => b[1] - a[1]).map(([type, nombre]) => {
+      const noms = libelles[type] || libelles.soiree;
+      return `${nombre} ${noms[nombre === 1 ? 0 : 1]}`;
+    });
+    if (house) resume.push(`dont ${house} house`);
+    return resume.join(' · ');
+  }
   function renderCheckin(lignesSeules, zoneCarte = false, compteursSeuls = false) {
     const box = $('#screen-checkin'); if (!box && !lignesSeules) return;
     // Position : le GPS du téléphone ; pour tester ailleurs, ?position=dubai (ou ibiza, miami, mykonos, tulum) dans l'adresse
@@ -3265,6 +3286,8 @@
       majCompteurCarte();
     }
     if (compteursSeuls) return;
+    const joursOuverts = new Set([...box.querySelectorAll('details[data-ck-jour][open]')].map(jour => jour.dataset.ckJour));
+    const resumeActif = document.activeElement?.closest('summary')?.parentElement?.dataset.ckJour;
     const barreFiltres = touchesFamilles('ck');
     // Check-in allégé : filtres repliés comme dans l'Agenda (« À … km » ouvre la distance, « Filtres » ouvre les styles et Club)
     const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), pan = state.ckPanneau || '';
@@ -3276,9 +3299,27 @@
         <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div></div>
       <div class="ck-panneau" id="ck-pan-filtres"${pan === 'filtres' ? '' : ' hidden'}>${barreFiltres}</div></div>
       <div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>moins de 15 min</span></div>
-      ${jours.map((date) => { const lignes = visibles.filter((o) => { const j = jourSortie(o.t || now), parti = o.t && o.t <= now; return date === auj ? j <= auj || parti : j === date && !parti; }); return `<section class="ck-jour ${clJour(date)}"><h3 class="ck-jour-bandeau"><span class="cjb-nom">${titreJour(date)}</span><span class="cjb-info"><b>${new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</b><small>${lignes.length} départ${lignes.length > 1 ? 's' : ''}</small></span></h3>${lignes.length ? `<div class="ck-liste">${lignes.map(rangee).join('')}</div>` : `<p class="empty">Aucune soirée répertoriée à moins de ${r} km pour cette journée.</p>`}</section>`; }).join('')}<p class="aide">Mise à jour automatique. Sans horaire de fin publié, la fin est estimée à six heures après le début ; sans horaire, la soirée reste affichée jusqu’à minuit.</p>`;
+      ${jours.map((date) => {
+        const lignes = visibles.filter((o) => {
+          const jour = jourSortie(o.t || now), parti = o.t && o.t <= now;
+          return date === auj ? jour <= auj || parti : jour === date && !parti;
+        });
+        const compteur = `${lignes.length} départ${lignes.length === 1 ? '' : 's'}`;
+        const dateLongue = new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const infos = `<span class="cjb-info"><b>${dateLongue}</b><small>${compteur}</small></span>`;
+        const liste = lignes.length ? `<div class="ck-liste">${lignes.map(rangee).join('')}</div>` : `<p class="empty">Aucune soirée répertoriée à moins de ${r} km pour cette journée.</p>`;
+        if (date === auj) return `<section class="ck-jour ${clJour(date)}"><h3 class="ck-jour-bandeau"><span class="cjb-nom">${titreJour(date)}</span>${infos}</h3>${liste}</section>`;
+        return `<details class="ck-jour ${clJour(date)}" data-ck-jour="${date}"${joursOuverts.has(date) ? ' open' : ''}>
+          <summary class="ck-jour-bandeau"><span class="cjb-apercu"><span class="cjb-nom">${titreJour(date)}</span><span class="cjb-resume">${resumeDepartsCheckin(lignes)}</span></span>${infos}<span class="cjb-chevron" aria-hidden="true"></span></summary>
+          ${liste}
+        </details>`;
+      }).join('')}<p class="aide">Mise à jour automatique. Sans horaire de fin publié, la fin est estimée à six heures après le début ; sans horaire, la soirée reste affichée jusqu’à minuit.</p>`;
+    if (resumeActif) box.querySelector(`details[data-ck-jour="${resumeActif}"] > summary`)?.focus({ preventScroll: true });
     setTimeout(() => window.__photosCheckin && window.__photosCheckin(), 0);
   }
+  document.addEventListener('toggle', (e) => {
+    if (e.target.matches('details[data-ck-jour][open]')) window.__photosCheckin?.();
+  }, true);
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#ck-hyeres')) return;
     state.villeChoisie = true;
@@ -4044,6 +4085,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function photosCheckin() {
     if (!GKEY) return;
     document.querySelectorAll('.ck-vignette.ck-gp:not(.ok)').forEach((z) => {
+      if (z.closest('details[data-ck-jour]:not([open])')) return;
       let l = null; try { l = JSON.parse(z.dataset.gp); } catch (e) { return; } if (!l || !l.nom) return;
       const pose = (p) => { if (!p) return; z.style.backgroundImage = `url("${gPhotoUrl(p, 300)}")`; z.classList.add('ok'); };
       const gid = G_IDS[cleLieuG(l)]; if (gid && G_PHOTOS[gid]) { pose(G_PHOTOS[gid]); return; } if (gid === null) return;
