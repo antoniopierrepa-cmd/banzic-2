@@ -3,16 +3,8 @@
 // Le résultat règle le thermomètre (Froid / Moyen / Chaud) et, à la confirmation, part en chiffres anonymes
 // dans la table « ambiances » pour la soirée annoncée à moins de 150 m.
 // Rien n'est enregistré : le son est analysé en direct puis le micro est coupé.
-// En essai : visible seulement avec ?releve=1 dans l'adresse (?releve=0 pour le retirer).
 (function () {
   'use strict';
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.get('releve') === '1') localStorage.setItem('bz-releve', '1');
-    if (q.get('releve') === '0') localStorage.removeItem('bz-releve');
-    if (localStorage.getItem('bz-releve') !== '1') return;
-  } catch (e) { return; }
-
   const DUREE = 10000, PAS = 20;
   const DB = window.BANZIC_DB || {};
   let mesure = null, enCours = false;
