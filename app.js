@@ -3800,23 +3800,29 @@
     }).join('')}</div>`;
   }
 
+  // Bouton sur le flyer : « Banger » ; une fois appuyé (soirée gardée), il devient « Intéressé »
   function agendaInteresse(x) {
     const garde = mesSoirees().includes(x.id);
-    return `<button type="button" class="ag-interesse${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}"><span class="ag-coeur" aria-hidden="true">${garde ? '♥' : '♡'}</span><span>Intéressé</span></button>`;
+    return `<button type="button" class="ag-interesse ag-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Intéressé : retirer de mes soirées' : 'Banger : garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button>`;
   }
 
+  // Agenda : on fait glisser les flyers du jour de gauche à droite (format Instagram 4:5), le bouton Banger est sur chaque flyer
   function agendaCarrousel(liste) {
     agendaPosition = Math.min(agendaPosition, Math.max(0, liste.length - 1));
     const total = liste.length;
-    return total ? `
-      ${carteAgenda(liste[agendaPosition], false)}
-      <div class="ag-commandes">
-        <button type="button" data-ag-pas="-1" aria-label="Soirée précédente du jour" ${agendaPosition === 0 ? 'disabled' : ''}>‹</button>
-        ${agendaInteresse(liste[agendaPosition])}
-        <button type="button" data-ag-pas="1" aria-label="Soirée suivante du jour" ${agendaPosition === total - 1 ? 'disabled' : ''}>›</button>
-      </div>
-      <p class="ag-position" role="status">${agendaPosition + 1} / ${total}</p>` : '';
+    if (!total) return '';
+    setTimeout(() => { const rail = $('#ag-rail'), cible = rail && rail.children[agendaPosition]; if (cible) rail.scrollLeft = cible.offsetLeft - rail.offsetLeft; }, 0);
+    return `<div class="ag-rail" id="ag-rail" tabindex="0" aria-label="Soirées du jour : faire glisser vers la gauche pour la suivante">${liste.map((x, i) => `<div class="ag-slide" data-ag-i="${i}">${carteAgenda(x, false)}${agendaInteresse(x)}</div>`).join('')}</div>
+      ${total > 1 ? `<p class="ag-position" role="status">${agendaPosition + 1} / ${total}</p>` : ''}`;
   }
+  // Suit le flyer visible quand on fait glisser, pour garder la position et le compteur « 1 / 3 »
+  document.addEventListener('scroll', (e) => {
+    const rail = e.target; if (!rail || rail.id !== 'ag-rail') return;
+    const i = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth + 12));
+    if (i === agendaPosition) return;
+    agendaPosition = Math.max(0, Math.min(rail.children.length - 1, i));
+    const p = $('#ag-carrousel-jour .ag-position'); if (p) p.textContent = (agendaPosition + 1) + ' / ' + rail.children.length;
+  }, true);
 
   document.addEventListener('click', (e) => {
     const bouton = e.target.closest('#agenda-liste [data-ag-pas]');
@@ -5830,7 +5836,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.stopPropagation(); e.preventDefault();
     const id = b.dataset.garder, l = mesSoirees(), garde = !l.includes(id);
     store.set('mesSoirees', garde ? l.concat(id) : l.filter((y) => y !== id));
-    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = garde ? 'Intéressé' : 'Banger intéressé'; });
+    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = garde ? 'Intéressé' : 'Banger'; });
     if (b.classList.contains('dc-bang')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
@@ -5959,7 +5965,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="lg-etiquette"><span class="lg-et-txt"><span class="lg-et-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</span><b class="lg-et-nom">${esc(x.nom)}</b>
           <span class="lg-et-lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(lieuTxt)}</span>
           <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
-          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Gardée' : 'Banger'}</span></button></div></div>`; }).join('');
+          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button></div></div>`; }).join('');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger

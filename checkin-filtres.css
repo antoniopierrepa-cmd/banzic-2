@@ -54,3 +54,23 @@
 #screen-checkin .cjb-nom { white-space: nowrap; flex: none; }
 #screen-checkin .cjb-info { flex: 1 1 auto !important; min-width: 0; }
 #screen-checkin .cjb-info b { font-size: 12px !important; }
+
+/* Agenda : flyers qu'on fait glisser de gauche à droite, format Instagram (4:5), fond noir si l'affiche n'a pas ce format */
+#screen-agenda #ag-carrousel-jour .ag-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 14px; }
+#screen-agenda #ag-carrousel-jour .ag-rail::-webkit-scrollbar { display: none; }
+#screen-agenda #ag-carrousel-jour .ag-rail:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#screen-agenda #ag-carrousel-jour .ag-slide { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-visuel { aspect-ratio: 4 / 5 !important; height: auto !important; background: #000 !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-visuel img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide .agc-txt { padding-right: 118px !important; min-height: 64px; }
+#screen-agenda #ag-carrousel-jour .ag-bang { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #1A9D55; background: #fff; color: #0F6B39; font: 700 14px/1 'DM Sans', sans-serif; cursor: pointer; }
+#screen-agenda #ag-carrousel-jour .ag-bang svg { width: 18px; height: 18px; }
+#screen-agenda #ag-carrousel-jour .ag-bang.on { background: #1A9D55; color: #fff; }
+#screen-agenda #ag-carrousel-jour .ag-position { text-align: center; margin: 8px 0 0; font-size: 13px; color: #A3ADC4; }
+
+/* Accueil : même format Instagram (4:5) pour les affiches, fond noir autour si besoin */
+#accueil .dc-rail .dc-slide.lg-flyer .dc-media { aspect-ratio: 4 / 5 !important; background: #000 !important; min-height: 0 !important; }
+#accueil .dc-rail .dc-slide.lg-flyer .dc-media img { height: 100% !important; object-fit: contain !important; }
+#screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; left: auto !important; width: auto !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; flex: none !important; margin: 0 !important; box-shadow: none !important; }
+#screen-agenda #ag-carrousel-jour .ag-rail { align-items: flex-start !important; }
