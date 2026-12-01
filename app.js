@@ -517,6 +517,19 @@
       '<p class="demo-note">Photos : Ibiza Spotlight, pour la démo. Pour l\'appli publique, il faudra les photos des lieux partenaires ou celles de Google, avec leur crédit.</p>';
   }
   function renderMap() {
+    const etatMonde = $('#carte-monde-etat');
+    etatMonde.hidden = !state.carteMonde;
+    if (state.carteMonde) {
+      if (!map) return;
+      const now = Date.now(), lignes = lignesCarteMonde(now);
+      etatMonde.textContent = mondeEtat === 'chargement' ? 'Chargement des soirées dans le monde…' :
+        lignes.length + ' soirée' + (lignes.length === 1 ? '' : 's') + ' en cours · ' + (mondeEtat === 'erreur' ? 'sources partiellement indisponibles' : 'sources BANZIC');
+      actualiserCarteMonde(now);
+      layer.clearLayers();
+      marqueursDecls(true);
+      marqueursRadar(lignes.filter(row => map.getBounds().contains(row.point)));
+      return;
+    }
     radarPourCarte();
     renderCheckin(false, false, true);
     try { renderCartesMap(); } catch (e) { console.warn(e); }
@@ -1523,6 +1536,11 @@
     </div>`;
   }
   const pageOfficiel = () => `<div class="mt-page">${retourProfil()}${MON_DJ ? blocVerif(MON_DJ) : ''}</div>`;
+  const lienCarteMonde = '<button type="button" class="lien-carte-monde" data-carte-monde>Carte mondiale en direct <span aria-hidden="true">›</span></button>';
+  const nomFicheCarteMonde = (nom) => sansAccent(String(nom || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const estPierrotCarteMonde = (nom) => ['djpierro', 'djpierrot'].includes(nomFicheCarteMonde(nom));
+  const estManuCarteMonde = (nom) => nomFicheCarteMonde(nom) === 'manulagazelle';
+
   function renderProfil() {
     const p = state.profil;
     if (!state.compte) { $('#screen-profil').innerHTML = ecranConnexion(); return; }
@@ -1550,6 +1568,7 @@
         <div class="fp-id"><div class="fp-nom">${esc(p.pseudo)}</div><div class="fp-sous">${sousB}</div></div></div>
 `;
     h += `      <div class="fp-corps">
+        ${estManuCarteMonde(p.pseudo) ? lienCarteMonde : ''}
         <div class="fp-badges"><span class="fp-badge b-banger">Banger</span><span class="fp-badge b-niv" style="--m:${n.metal.couleur}">${nomNiveau(n)}${i === NIVEAUX_PROFIL.length - 1 ? ' · le Graal' : ''}</span></div>
         <div class="fp-puces">${p.styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('') || '<span class="fp-puce">Aucun style choisi</span>'}</div>
         <div class="fp-stats">${stB(pt.total, 'points')}${stB(pt.confirms, 'DJ confirmés')}${stB(pt.attente, 'en attente')}${stB(state.favs.length, 'DJ suivis')}</div>
@@ -1574,7 +1593,7 @@
     const onglets = `<div class="onglets-profil" role="tablist">
       <button class="op-carte ${og === 'banger' ? 'on' : ''}" role="tab" aria-selected="${og === 'banger'}" data-onglet-profil="banger"><small class="op-kick">Mode</small><b>Banger</b><small>${esc(nomNiveau(n))} · ${pt.total} pts</small></button>
       <button class="op-carte dj ${og === 'dj' ? 'on' : ''}" role="tab" aria-selected="${og === 'dj'}" data-onglet-profil="dj"><small class="op-kick">${MON_DJ ? 'Mode' : 'Tu mixes ?'}</small><b>${MON_DJ ? 'DJ' : 'Devenir DJ'}</b><small>${MON_DJ ? esc(MON_DJ.nom) + ' · ' + formuleDe(MON_DJ).nom : 'DJ Live ou DJ Pro'}</small></button></div>`;
-    if (og === 'dj') h = onglets + `<div class="espace-dj-avant">${blocEspaceDj()}</div>
+    if (og === 'dj') h = onglets + `<div class="espace-dj-avant">${estPierrotCarteMonde(MON_DJ?.nom) ? lienCarteMonde : ''}${blocEspaceDj()}</div>
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
     else h = onglets + h;
     h += banniereClub();
@@ -2220,6 +2239,7 @@
         <div class="fp-id"><div class="fp-nom">${esc(nom)}</div><div class="fp-sous">${sous}</div></div>
         ${boutonCasque(nom)}</div>
       <div class="fp-corps">
+        ${pro?.mien && estPierrotCarteMonde(nom) ? lienCarteMonde : ''}
         <div class="fp-badges">${pro ? '<span class="fp-badge b-djbanger"><i class="djb-ico" aria-hidden="true"></i>DJ Banger</span>' : ''}${badgeLiveDj(pro, live)}${tier === 'pro' ? '<span class="fp-badge b-pro">DJ Pro</span>' : tier === 'live' ? '<span class="fp-badge b-live">DJ Live</span>' : '<span class="fp-badge b-std">Fiche line-ups</span>'}${iTop >= 0 ? `<span class="fp-badge b-top">Top 100 · ${iTop ? iTop + 1 + 'e' : '1er'}${mvTop ? ' · ' + mvTop : ''}</span>` : ''}${pro && pro.officiel ? '<span class="fp-badge b-off">Officiel</span>' : ''}</div>
         ${styles.length ? `<div class="fp-puces">${styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('')}</div>` : ''}
         ${pro && pro.residence && pro.residence.nom ? `<button type="button" class="fp-residence" data-carte-ll="${pro.residence.lat},${pro.residence.lng}"><span class="clc-pin" aria-hidden="true"></span><span><small>Résident</small><b>${esc(pro.residence.nom)}</b>${pro.residence.ville ? `<small>${esc(pro.residence.ville)}</small>` : ''}</span><em>Voir sur la carte ›</em></button>` : ''}
@@ -2286,6 +2306,7 @@
     $('#dj-body').innerHTML = `<article class="pierro-test" aria-label="Fiche test de ${esc(nom)}">
       <div class="pt-cover"><img src="mesdj-banniere.webp" alt="" decoding="async"><span class="pt-marque">BANZIC</span></div>
       <header class="pt-identite"><div class="pt-avatar">${avatarDj(nom)}</div><div class="pt-nom"><h2>${esc(nom)}</h2><p>${esc(d.ville || '')}</p>${certifie ? '<span class="pt-certifie" title="Validé par la communauté Bangers">✓ Pro certifié</span>' : ''}</div>${boutonCasque(nom)}</header>
+      ${d.mien ? lienCarteMonde : ''}
       <div class="pt-actions">${contact ? `<a class="pt-contact" href="${esc(contact)}" target="_blank" rel="noopener" aria-label="Contacter ${esc(nom)} sur ${liens.instagram ? 'Instagram' : liens.soundcloud ? 'SoundCloud' : 'YouTube'}">Contacter</a>` : '<button class="pt-contact" disabled>Contact non renseigné</button>'}${certifie && contact ? `<a class="pt-booking" href="${esc(contact)}" target="_blank" rel="noopener">Booking</a>` : ''}</div>
       <div class="pt-suivi"><button data-fav="${esc(nom)}">${suivi ? 'Suivi ✓' : 'Suivre +'}</button><button data-alerte-dj="${esc(nom)}">${alerte ? 'Alerte activée' : "M’alerter"}</button><span class="fp-stat"><b>${stats ? stats.abonnes : d.abonnes || 0}</b> <small>abonnés</small></span><span>${setsConfirmes(d)} sets confirmés</span></div>
       <div class="pt-onglets" role="tablist" aria-label="Découvrir ${esc(nom)}">${[['univers','Univers'],['agenda','Agenda'],['mixes','Mixes']].map(([id,txt]) => `<button type="button" role="tab" id="pt-tab-${id}" data-pierro-tab="${id}" aria-controls="pt-contenu" aria-selected="${ongletPierro === id}" tabindex="${ongletPierro === id ? 0 : -1}">${txt}</button>`).join('')}</div>
@@ -3630,15 +3651,97 @@
   // Les vinyles qui se chevauchent sont réunis en un seul (pastille « N soirées ») ; le toucher zoome dessus.
   // De très près, ceux qui restent collés (même adresse) sont écartés, avec un petit trait vers leur vraie place.
   // La carte montre exactement les « Départs d'aujourd'hui » du Check-in (soirées et discothèques ouvertes), tant qu'ils ne sont pas finis (01/12/2026)
+  // Les dates d'agenda sont locales au lieu. Les sets déclarés ont déjà des horodatages absolus.
+  const FUSEAUX_RADAR = {
+    AD: 'Europe/Andorra', AL: 'Europe/Tirane', AE: 'Asia/Dubai', AT: 'Europe/Vienna',
+    BE: 'Europe/Brussels', BG: 'Europe/Sofia', BR: 'America/Sao_Paulo', CH: 'Europe/Zurich',
+    CO: 'America/Bogota', DE: 'Europe/Berlin', DK: 'Europe/Copenhagen', EG: 'Africa/Cairo',
+    ES: 'Europe/Madrid', FR: 'Europe/Paris', GB: 'Europe/London', GR: 'Europe/Athens',
+    IT: 'Europe/Rome', LU: 'Europe/Luxembourg', MA: 'Africa/Casablanca', PT: 'Europe/Lisbon',
+    TH: 'Asia/Bangkok', TZ: 'Africa/Dar_es_Salaam', ZA: 'Africa/Johannesburg',
+    GP: 'America/Guadeloupe', MQ: 'America/Martinique', GF: 'America/Cayenne',
+    RE: 'Indian/Reunion', YT: 'Indian/Mayotte', NC: 'Pacific/Noumea', PF: 'Pacific/Tahiti'
+  };
+  const FUSEAUX_OUTREMER = {
+    '971': 'America/Guadeloupe', '972': 'America/Martinique', '973': 'America/Cayenne',
+    '974': 'Indian/Reunion', '975': 'America/Miquelon', '976': 'Indian/Mayotte',
+    '977': 'America/St_Barthelemy', '978': 'America/Marigot', '988': 'Pacific/Noumea'
+  };
+  function fuseauSoireeMonde(x, l) {
+    if (x.timezone || l.timezone) return x.timezone || l.timezone;
+    const pays = l.country || x.country, { lat, lng } = l;
+    if (pays === 'FR' && FUSEAUX_OUTREMER[l.dep]) return FUSEAUX_OUTREMER[l.dep];
+    if (pays === 'ES' && lat >= 27 && lat <= 30 && lng < -13) return 'Atlantic/Canary';
+    if (pays === 'PT' && lng < -24) return 'Atlantic/Azores';
+    if (pays === 'PT' && lng < -15) return 'Atlantic/Madeira';
+    if (pays === 'MX' && lat >= 17 && lat <= 23 && lng >= -89.5) return 'America/Cancun';
+    if (pays === 'US' && lat >= 24 && lat <= 31 && lng >= -83 && lng <= -79) return 'America/New_York';
+    if (!pays && lat >= 41 && lat <= 52 && lng >= -5 && lng <= 9 && x.src === 'bdd') return 'Europe/Paris';
+    return FUSEAUX_RADAR[pays];
+  }
+  const datesRadarMonde = (now) => [-2, -1, 0, 1].map((j) => new Date(now + j * 86400000).toISOString().slice(0, 10));
+  function plageSoireeMonde(x) {
+    if (!/^\d{2}:\d{2}$/.test(x.heure || '')) return null;
+    const debut = Date.parse(x.date + 'T' + x.heure + ':00Z') + (x.debutLendemain ? 86400000 : 0);
+    const finAnnoncee = Date.parse((x.dateFin || x.date) + 'T' + x.heureFin + ':00Z');
+    const estime = !Number.isFinite(finAnnoncee);
+    let fin = estime ? Date.parse(x.date + 'T08:00:00Z') + 86400000 : finAnnoncee;
+    if (!estime && !x.dateFin && Number.isFinite(debut)) {
+      while (fin <= debut) fin += 86400000;
+    }
+    return Number.isFinite(debut) && fin > debut ? { debut, fin, estime } : null;
+  }
+  function lignesCarteMonde(now) {
+    const heures = new Map(), lignes = [];
+    for (const x of SUD.soirees) {
+      const l = SUD.lieux[x.lieu];
+      if (!l || x.test || !Number.isFinite(l.lat) || !Number.isFinite(l.lng) || Math.abs(l.lat) > 90 || Math.abs(l.lng) > 180) continue;
+      const plage = plageSoireeMonde(x), fuseau = fuseauSoireeMonde(x, l);
+      if (!plage || !fuseau) continue;
+      if (!heures.has(fuseau)) {
+        let locale = NaN;
+        try {
+          const format = new Intl.DateTimeFormat('fr-FR', { timeZone: fuseau, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+          const p = Object.fromEntries(format.formatToParts(now).map(({ type, value }) => [type, value]));
+          locale = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+        } catch { /* Fuseau absent du navigateur ou invalide dans la source. */ }
+        heures.set(fuseau, locale);
+      }
+      const locale = heures.get(fuseau);
+      if (!(plage.debut <= locale && locale < plage.fin)) continue;
+      const fiche = 'monde:' + x.id;
+      const f = ficheSoireeJour({ ...x, l }, fiche);
+      f.st = ['En cours', 'vert'];
+      f.quand = plage.estime ? 'Fin estimée · heure locale' : 'Horaire local';
+      f.heure = x.heure + (x.heureFin ? ' → ' + x.heureFin : '');
+      f.auj = true;
+      const lng = l.lng + 360 * Math.round((map.getCenter().lng - l.lng) / 360);
+      lignes.push({ fiche, ev: x, gp: l, nom: x.nom, point: [l.lat, lng], __enCours: true });
+    }
+    return lignes;
+  }
+  let chargementMonde, mondeEtat = 'chargement';
+  function actualiserCarteMonde(now) {
+    if (chargementMonde) return;
+    chargementMonde = chargerRadar({ dates: datesRadarMonde(now) }).then(changement => {
+      const rafraichir = changement || mondeEtat !== 'pret';
+      mondeEtat = 'pret';
+      if (rafraichir && state.tab === 'map' && state.carteMonde) renderMap();
+    }).catch(() => {
+      const rafraichir = mondeEtat !== 'erreur';
+      mondeEtat = 'erreur';
+      if (rafraichir && state.tab === 'map' && state.carteMonde) renderMap();
+    }).finally(() => { chargementMonde = null; });
+  }
   function lignesCarte() {
     const now = Date.now();
     return (state.ckTodayRows || []).filter((row) => row.fiche && !(Number.isFinite(row.fin) && row.fin <= now));
   }
-  function marqueursRadar() {
+  function marqueursRadar(lignes = lignesCarte()) {
     const size = map.getSize(), proche = map.getZoom() >= 16;
-    const rows = lignesCarte().map(row => {
+    const rows = lignes.map(row => {
       const f = CK_FICHES[row.fiche];
-      const now = Date.now(), enCours = !!(row.t && row.t <= now && (!Number.isFinite(row.fin) || row.fin > now));
+      const now = Date.now(), enCours = row.__enCours ?? !!(row.t && row.t <= now && (!Number.isFinite(row.fin) || row.fin > now));
       return { row, f: f || {}, x: { ...row.ev, nom: row.nom, date: (f && f.date) || row.ev.date, heure: (f && f.heure) || row.ev.heure, heureFin: (f && f.heureFin) || row.ev.heureFin, l: row.gp, __enCours: enCours }, p: map.latLngToContainerPoint(row.point) };
     });
     const groupes = [];
@@ -4256,7 +4359,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         if (map && DEST[state.zoneGeo.dest].local) map.fitBounds(L.latLng(lat, lng).toBounds(100000), { animate: false }); // « Ma position » : 50 km autour de toi
       } else majModeUI();
       dessinerMoi();
-      if (map && state.tab === 'map') { map.fitBounds(L.latLng(lat, lng).toBounds(100000), { animate: false }); renderMap(); } // 50 km autour de toi
+      if (map && state.tab === 'map' && !state.carteMonde) { map.fitBounds(L.latLng(lat, lng).toBounds(100000), { animate: false }); renderMap(); } // 50 km autour de toi
       if (force) toast('📍 ' + (state.zoneGeo.dest === 'local' ? 'Te voilà : ' + state.zoneGeo.nom : 'Destination ' + DEST[state.zoneGeo.dest].nom));
     }, (err) => {
       if (!force) return;
@@ -4609,7 +4712,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btn-spot')) { formSpot(); return; }
     if (e.target.closest('[data-spot-ici]')) { if (map) map.closePopup(); formSpot(); return; }
-    if (e.target.closest('#btn-moi')) { if (state.mode !== 'geo') choisirMode('geo'); else localiser(true); return; }
+    if (e.target.closest('#btn-moi')) { if (state.carteMonde) { setTab('map'); return; } if (state.mode !== 'geo') choisirMode('geo'); else localiser(true); return; }
     if (e.target.closest('[data-spot-fermer]')) { $('#panel-spot').hidden = true; return; }
     const lab = e.target.closest('#form-spot label.chip');
     if (lab) { setTimeout(() => document.querySelectorAll('#form-spot label.chip').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)), 0); return; }
@@ -4932,9 +5035,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   const survolBulle = (m) => m.on('mouseover', function () { this.openPopup(); });
 
-  function marqueursDecls() {
-    const groupes = {};
-    DECLS.filter((x) => declDuJour(x) && djDe(x) && (() => { const l = lieuDe(x); return l && dansZoneCarte(l.lat, l.lng); })()).forEach((x) => { const l = lieuDe(x), d = djDe(x); if (!l || l.lat == null) return; const k = l.lat.toFixed(4) + ',' + l.lng.toFixed(4);
+  function marqueursDecls(enCours = false) {
+    const groupes = {}, now = Date.now();
+    DECLS.filter((x) => (enCours ? Number.isFinite(x.debut) && x.debut <= now && declActive(x) && !x.demo : declDuJour(x)) && djDe(x) && (() => { const l = lieuDe(x); return l && dansZoneCarte(l.lat, l.lng); })()).forEach((x) => { const l = lieuDe(x), d = djDe(x); if (!l || l.lat == null) return; const k = l.lat.toFixed(4) + ',' + l.lng.toFixed(4);
       (groupes[k] = groupes[k] || { l, ok: false, html: [], pin: '', nom1: d.nom, xs: [] }); groupes[k].xs.push(x); groupes[k].pin = groupes[k].pin || pinDj(d);
       const ok = declConfirmee(x); groupes[k].ok = groupes[k].ok || ok;
       groupes[k].html.push(entreeBulle({ k: ok ? 'live' : 'decl', lieu: esc(l.nom), etat: ok ? 'En live' : 'Déclaré', tete: avatarDj(d.nom, 'pb-av'), t: d.nom,
@@ -6521,6 +6624,18 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   function setTab(tab, fitCount = false) {
     state.tab = tab;
+    state.carteMonde = tab === 'map' && fitCount === 'monde';
+    $('#screen-map').classList.toggle('carte-monde', state.carteMonde);
+    if (state.carteMonde) {
+      state.vueCarte = 'carte';
+      $('#screen-map').classList.remove('galerie-on');
+      $('#galerie-lieux').hidden = true;
+      document.querySelectorAll('[data-vue-carte]').forEach((b) => {
+        const actif = b.dataset.vueCarte === 'carte';
+        b.classList.toggle('on', actif);
+        b.setAttribute('aria-pressed', String(actif));
+      });
+    }
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     $('#screen-live').hidden = tab !== 'live';
     $('#screen-map').hidden = tab !== 'map';
@@ -6548,11 +6663,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       initMap();
       render();
       map.invalidateSize();
-      if (fitCount) {
+      if (state.carteMonde) map.setView([18, 0], 1, { animate: false });
+      else if (fitCount) {
         const now = Date.now();
         chargerRadar(radarAutour(centreGeographique(), state.ckRayon || 100,
           [iso(new Date(now - 86400000)), iso(new Date(now))])).catch(() => {}).then(() => {
-          if (state.tab !== 'map') return;
+          if (state.tab !== 'map' || state.carteMonde) return;
           renderCheckin(false, false, true);
           const points = lignesCarte().map(row => row.point); // on cadre toutes les soirées du Check-in d'aujourd'hui
           if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [48, 64], maxZoom: 15, animate: false });
@@ -6579,12 +6695,18 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (state.villeChoisie) return;
       state.zoneGeo = zoneDe([state.maPos.lat, state.maPos.lng], false, villeProche(state.maPos.lat, state.maPos.lng));
       if (state.mode === 'geo') changerDest(state.zoneGeo.dest);
-      if (state.tab === 'map') poser();
+      if (state.tab === 'map' && !state.carteMonde) poser();
     }, () => { /* position refusée ou indisponible : la carte reste sur la zone, sans message ; le bouton viseur permet de réessayer */ },
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
 
   // ---------- Événements
+  document.addEventListener('click', (e) => {
+    const lien = e.target.closest('[data-carte-monde]');
+    if (!lien) return;
+    if (state.djOuvert) fermerDj();
+    setTab('map', 'monde');
+  });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-aller-inscription]')) setTab('profil'); });
   document.addEventListener('click', (e) => {
     if (state.tab === 'agenda' && !state.lieuOuvert && e.target.closest('#screen-agenda') && clicAgenda(e)) return;
