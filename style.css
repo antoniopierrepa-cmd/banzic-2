@@ -3904,3 +3904,7 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 #screen-agenda .agc-h .agc-date, #screen-agenda .agc-h .agc-ville svg { color: #a50053; }
 #screen-agenda .agc-h .agc-styles i { background: #e3d8ef; color: #211732; }
 #screen-agenda #ag-filtres[hidden], #screen-agenda #ag-zone[hidden] { display: none; }
+
+.lien-carte-monde { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 4px 0; color: #ffb27a; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; border: 0; background: none; padding: 0; cursor: pointer; }
+#carte-monde-etat { position: absolute; z-index: 590; top: 54px; left: 8px; max-width: calc(100% - 68px); padding: 6px 9px; border-radius: 8px; background: #14131c; color: #fff; font-size: 12px; }
+#carte-monde-etat[hidden], #screen-map.carte-monde .vue-carte { display: none; }
