@@ -124,8 +124,14 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .acc-mesdj.md-hub .md-txt b { font-size: 14px !important; }
 #accueil .acc-mesdj.md-hub .md-txt small { font-size: 11.5px !important; }
 #accueil .dc-rub { margin-top: 16px !important; }
-#accueil .dc-tete h2 { font-size: 20px !important; }
+
 #accueil .dc-tete small { font-size: 12.5px !important; }
 #accueil .lg-styles { margin-top: 8px !important; }
 #accueil .lg-puce { min-height: 34px !important; font-size: 13px !important; }
 #accueil .dc-tete { margin-bottom: 10px !important; }
+
+/* 13. Un seul style pour tous les titres de rubrique : Les soirées près de toi, Agenda, Les saisons, Côté DJ, DJ Top 100 */
+#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 21px/1.15 'Syne', sans-serif !important; letter-spacing: 0 !important; color: #F4F1EA !important; margin: 0 0 10px !important; }
+#accueil .dc-tete h2 { margin-bottom: 2px !important; }
+#accueil .acc-tete { margin-bottom: 0 !important; }
+#accueil .acc-tete h2 + small { display: block; margin: -6px 0 10px !important; }

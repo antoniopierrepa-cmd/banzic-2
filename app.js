@@ -5973,7 +5973,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
     // Un appui ouvre l'Agenda, où l'on choisit Club, Festival, Concert…
     // Accueil allégé (test) : l'Agenda devient une ligne avec une petite vignette
-    h += `<section class="acc-rub lg-rub"><button class="lg-ligne lg-carte" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals">
+    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><button class="lg-ligne lg-carte" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals">
         <img class="lg-vign" data-photo-accueil="agenda-banniere.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b class="lg-titre">Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></section>`;
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
