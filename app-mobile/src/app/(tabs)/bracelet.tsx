@@ -147,7 +147,7 @@ export default function Bracelet() {
                 </View>
               ) : (
                 <Pressable onPress={lancerSuivi} style={[st.pad, { backgroundColor: C.uv, height: 120 }]} accessibilityRole="button">
-                  <Text style={[st.micro, { fontSize: 30 }]}>Lancer le mode soirée</Text>
+                  <Text style={[st.micro, { fontSize: 24, textAlign: 'center' }]}>Lancer le mode soirée</Text>
                   <Text style={st.bpmL}>Relevé en continu toute la nuit</Text>
                 </Pressable>
               )}
