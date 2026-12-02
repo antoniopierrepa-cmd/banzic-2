@@ -6073,7 +6073,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
     dcPause = Date.now() + 8000;
-    const hub = document.querySelector('.md-rangees:not(.cd-rangees)'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-rangees:not(.cd-rangees)')); } const msF = document.querySelector('#accueil .fs-messoirees'); if (msF) msF.outerHTML = blocMesSoirees();
+    const hub = document.querySelector('.md-rangees:not(.cd-rangees)'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-rangees:not(.cd-rangees)')); limiterRangees($('#accueil')); } const msF = document.querySelector('#accueil .fs-messoirees'); if (msF) msF.outerHTML = blocMesSoirees();
     if (state.tab === 'fav') renderFavs();
   }, true);
   document.addEventListener('click', (e) => {
@@ -6095,7 +6095,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         .then(changement => {
           if (changement && state.tab === 'live') {
             const hub = $('#accueil .md-rangees:not(.cd-rangees)');
-            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-rangees:not(.cd-rangees)')); }
+            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-rangees:not(.cd-rangees)')); limiterRangees($('#accueil')); }
           }
           envoyerRappelsSoirees();
         }).catch(() => {}).finally(() => { verifRappels = null; });
@@ -6447,7 +6447,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const rangTop = (n) => TOP ? TOP.djs.findIndex((x) => x[0] === n) + 1 : 0;
     const carteMonte = ([n, k]) => `<button type="button" class="fs-carte fs-dj" data-dj-pro="${esc(n)}" aria-label="Fiche du DJ ${esc(n)}"><span class="fs-img">${avatarDj(n, 'fs-tete')}</span><b>${esc(n)}</b><em>+${k} · ${rangTop(n)}e</em></button>`;
     const blocMonte = `<section class="fs-banniere md-rangee" aria-label="Les DJ qui montent">${teteRang('Les DJ qui montent', 'Découvre la nouvelle vague', 'data-page-montent="1"')}<div class="fs-rang">${MONTEES.slice(0, 12).map(carteMonte).join('')}</div></section>`;
-    const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="md-rangees cd-rangees">${blocLive}${blocMonte}</div><div class="lg-groupe">${ligneTend}</div></section>`;
+    const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="md-rangees cd-rangees">${blocLive}${blocMonte}</div><div class="cd-tend"><div class="fs-tete cd-ban-tete"><div><h3>La tendance du moment</h3><p>Les coups de cœur des Bangers</p></div></div><button type="button" class="cd-ban-live cd-ban-tend" data-page-tendance="1" aria-label="La tendance du moment : explorer les tendances"><img src="tendance-poster-grand.webp" alt="" loading="lazy" decoding="async"></button></div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="fs-tete cd-ban-tete"><div><h3>Tu cherches un DJ ?</h3><p>Club, mariage, soirée privée, cours…</p></div></div><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="cherche-dj-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
@@ -6460,6 +6460,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const tmp = document.createElement('div'); tmp.innerHTML = bandeauMesDj(); const md = tmp.firstElementChild;
       if (cote && md) { const tete = cote.querySelector('.acc-tete'); if (tete) tete.after(md); else cote.prepend(md); } else if (md) $('#accueil').prepend(md); }
     $('#accueil').querySelectorAll('.cd-rangees').forEach((n) => remplirAvatars(n));
+    limiterRangees($('#accueil'));
     verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
@@ -6583,6 +6584,20 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (e.target.id === 'cd-rayon') { state.cd.rayon = +e.target.value || 0; renderPageChercheDj(); }
   });
   // Bandeau « Mes DJ » en tête de l'accueil (remplace la rangée de filtres)
+  // 03/12/2026 : rangées qui glissent limitées à 4 éléments + une tuile « + » qui déplie toute la rangée (moins de chargement au démarrage)
+  const MAX_RANG = 4;
+  function limiterRangees(racine) {
+    if (!racine) return;
+    racine.querySelectorAll('.fs-rang, .top-rangee, .lg-sais-rang').forEach((r) => {
+      if (r.dataset.deplie || r.querySelector(':scope > .rang-plus')) return;
+      const items = [...r.children]; if (items.length <= MAX_RANG + 1) return;
+      items.slice(MAX_RANG).forEach((n) => n.classList.add('rang-cache'));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rang-plus' + (r.classList.contains('top-rangee') ? ' rang-plus-rond' : r.classList.contains('lg-sais-rang') ? ' rang-plus-haut' : '');
+      b.setAttribute('aria-label', 'Voir les ' + items.length); b.innerHTML = `<span class="rp-boite"><span>+${items.length - MAX_RANG}</span></span><b>Voir tout</b>`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); r.dataset.deplie = '1'; r.querySelectorAll('.rang-cache').forEach((n) => n.classList.remove('rang-cache')); b.remove(); });
+      r.appendChild(b);
+    });
+  }
   function bandeauMesDj() {
     const fav = state.favs || [], ce = fav.filter((n) => passages.some((p) => p.dj === n && !p.inconnu && p.f > state.t));
     // Les DJ Pro / Premium suivis qui sont en live (stream ou déclarés) passent devant et tournent comme un vinyle

@@ -199,7 +199,18 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .cd-ban-tete h3 { font-size: 17px; }
 #accueil .cd-ban-tete p { margin-top: 2px; font-size: 12px; }
 #accueil .cd-ban-agenda > img:first-child { object-position: 50% 47% !important; }
-#accueil .cd-ban-live:not(.cd-ban-agenda):not(.cd-ban-cherche):not(.cd-ban-boutique) > img:first-child { object-position: 50% 66% !important; }
+#accueil .cd-ban-live:not(.cd-ban-agenda):not(.cd-ban-cherche):not(.cd-ban-boutique):not(.cd-ban-tend) > img:first-child { object-position: 50% 66% !important; }
 #accueil .cd-ban-cherche > img:first-child, #accueil .cd-ban-boutique > img:first-child { object-position: 50% 45% !important; }
 #accueil .cd-ban-boutique { cursor: default; }
 #accueil .cd-ban-logo { width: 84px !important; }
+/* 03/12/2026 : Tendance du moment en bannière + rangées limitées à 4 avec une tuile « + » */
+#accueil .cd-tend { margin-top: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+#accueil .cd-ban-tend > img:first-child { object-position: 50% 34% !important; }
+#accueil .rang-cache { display: none !important; }
+#accueil .rang-plus { flex: 0 0 19%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; scroll-snap-align: start; }
+#accueil .rang-plus .rp-boite { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 1.5px dashed rgba(255,255,255,.35); background: rgba(255,255,255,.06); font: 700 18px/1 'DM Sans', sans-serif; }
+#accueil .rang-plus b { font: 600 12px/1.2 'DM Sans', sans-serif; opacity: .85; }
+#accueil .rang-plus-rond { flex: 0 0 auto; width: 96px; }
+#accueil .rang-plus-rond .rp-boite { border-radius: 50%; width: 88px; }
+#accueil .rang-plus-haut { flex: 0 0 auto; width: 110px; }
+#accueil .rang-plus-haut .rp-boite { aspect-ratio: auto; height: 100%; min-height: 220px; border-radius: 16px; }
