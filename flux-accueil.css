@@ -13,7 +13,10 @@
 /* Petit encadré « Ces soirées peuvent t'intéresser » : seulement les flyers, glissé entre les affiches du fil */
 #accueil .fs-banniere { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 14px; background: #1a1430; border: 1px solid rgba(230,211,255,.16); }
 #accueil .fs-banniere h3 { margin: 0 2px 10px; font: 800 17px/1.2 'Syne', sans-serif; color: #FFD33D; }
-#accueil .fs-flyers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#accueil .fs-flyers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 #accueil .fs-flyer { display: block; padding: 0; border: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 5; background: #000; cursor: pointer; }
 #accueil .fs-flyer img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #accueil .fs-flyer:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#accueil .fs-plus { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #2a1d45 !important; border: 1px dashed rgba(255,211,61,.6) !important; color: #FFD33D; }
+#accueil .fs-plus span { font: 800 34px/1 'Syne', sans-serif; }
+#accueil .fs-plus small { font: 700 11px/1.2 'DM Sans', sans-serif; text-align: center; color: #F4F1EA; padding: 0 4px; }

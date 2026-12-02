@@ -6201,7 +6201,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (!avecFlyer.length) return '';
     const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl);
       return `<button type="button" class="fs-flyer" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="${esc('Affiche — ' + x.nom)}" loading="lazy" decoding="async"></button>`; };
-    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><h3>Ces soirées peuvent t’intéresser</h3><div class="fs-flyers">${avecFlyer.slice(0, 3).map(carte).join('')}</div></section>`;
+    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><h3>Ces soirées peuvent t’intéresser</h3><div class="fs-flyers">${avecFlyer.slice(0, 3).map(carte).join('')}<button type="button" class="fs-flyer fs-plus" data-ag-type="tout" aria-label="Voir les autres soirées dans l'Agenda"><span aria-hidden="true">+</span><small>Plus de soirées</small></button></div></section>`;
   }
   // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
