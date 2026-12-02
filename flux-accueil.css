@@ -169,3 +169,14 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .cd-rangees .fs-banniere, #accueil .cd-rangees .fs-rang { min-width: 0; }
 #accueil .cd-rangees .fs-banniere:first-child { border-top: 0 !important; }
 #accueil .cd-rangees .fs-banniere + .fs-banniere { border-top: 1px solid rgba(255,255,255,.12) !important; }
+/* 02/12/2026 : grande bannière « Les DJ en live » avec compteur */
+#accueil .cd-ban-live { position: relative; display: block; width: 100%; height: 190px; margin: 4px 0 8px; padding: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; overflow: hidden; background: #000; cursor: pointer; text-align: left; }
+#accueil .cd-ban-live img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+#accueil .cd-ban-live::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%); }
+#accueil .cd-ban-txt { position: absolute; left: 16px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; gap: 3px; color: #fff; }
+#accueil .cd-ban-txt b { font: 700 22px/1.05 Georgia, 'Times New Roman', serif; }
+#accueil .cd-ban-txt small { font: 500 13px/1.2 'DM Sans', sans-serif; opacity: .85; }
+#accueil .cd-ban-compte { position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25); color: #fff; font: 700 13px/1 'DM Sans', sans-serif; backdrop-filter: blur(6px); }
+#accueil .cd-ban-compte i { width: 8px; height: 8px; border-radius: 50%; background: #8a8a8a; }
+#accueil .cd-ban-compte.on i { background: #FF3D5A; box-shadow: 0 0 0 0 rgba(255,61,90,.7); animation: cdPouls 1.6s infinite; }
+@keyframes cdPouls { 70% { box-shadow: 0 0 0 8px rgba(255,61,90,0); } 100% { box-shadow: 0 0 0 0 rgba(255,61,90,0); } }
