@@ -209,6 +209,17 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
   #accueil > .acc-photo { order: -1; }
   .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
   #accueil > .acc-photo img { height: 100dvh; max-height: none; object-fit: cover; }
+  #accueil:has(> .acc-photo) > .acc-mesdj.md-hub {
+    position: relative;
+    margin-top: calc(-150px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important;
+  }
+  #accueil:has(> .acc-photo) .md-hub .md-hub-row {
+    min-height: 53px !important;
+    background: rgba(15, 20, 33, .72) !important;
+    border-color: rgba(255, 255, 255, .18) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
   #accueil .acc-photo + .dc-rub { margin-top: 16px !important; }
   .app:has(#screen-live:not([hidden]) #accueil:not([hidden]) > .acc-photo) > nav.tabs {
     position: absolute;
