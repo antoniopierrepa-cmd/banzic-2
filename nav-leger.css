@@ -25,6 +25,7 @@ nav.tabs .cbx-carte { width: 50px !important; height: 50px !important; margin-to
   background: #2BD46A !important; color: #052512 !important; border: 3px solid #070B18 !important; box-shadow: none !important;
   font: 800 9.5px/1 'DM Sans', sans-serif !important; letter-spacing: .04em !important; }
 /* Barre du bas qui se cache en descendant, revient en remontant (02/12/2026) */
-nav.tabs { transition: transform .25s ease, opacity .25s ease; will-change: transform; }
-nav.tabs.nav-cachee { transform: translateY(110%); opacity: 0; pointer-events: none; }
+nav.tabs { transition: transform .25s ease, opacity .25s ease, margin-bottom .25s ease; will-change: transform; }
+/* la page prend toute la hauteur pendant que la barre est cachée */
+nav.tabs.nav-cachee { transform: translateY(100%); opacity: 0; pointer-events: none; margin-bottom: calc(-1 * var(--nav-h, 64px)) !important; }
 @media (prefers-reduced-motion: reduce) { nav.tabs { transition: none; } }

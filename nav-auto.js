@@ -2,7 +2,7 @@
 (() => {
   const derniers = new WeakMap(); let cachee = false, cumul = 0;
   const nav = () => document.querySelector('nav.tabs');
-  const regler = (c) => { const n = nav(); if (!n || c === cachee) return; cachee = c; n.classList.toggle('nav-cachee', c); };
+  const regler = (c) => { const n = nav(); if (!n || c === cachee) return; if (c) n.style.setProperty('--nav-h', n.offsetHeight + 'px'); cachee = c; n.classList.toggle('nav-cachee', c); };
   document.addEventListener('scroll', (e) => {
     const t = e.target === document ? document.scrollingElement : e.target;
     if (!t || !(t instanceof Element) || t.closest && t.closest('.fs-rang, .dc-rail.horizontal, .top-rangee, .ag-jours')) return;
