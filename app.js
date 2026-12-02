@@ -6191,7 +6191,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const vus = new Set();
     return SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu] && !dejaIds.has(x.id) && !estLibertin(x))
       .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0 }))
-      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl))
+      // Algorithme du Banger (02/12/2026) : seulement les soirées des styles cochés dans son profil, à 100 km ;
+      // tant qu'il n'a choisi aucun style, toutes les soirées autour de lui
+      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl) && (!pref.length || x.gout))
       .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
   }
@@ -6204,7 +6206,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const st = stylesDe(x)[0], style = (STYLES_AG.find((e) => e[0] === st) || [])[1] || (x.type === 'bar' ? 'Bar' : 'Club');
       const jour = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + (x.heure ? ' · ' + x.heure.replace(':', 'h') : '');
       return `<button type="button" class="fs-carte" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><span class="fs-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy" decoding="async"></span><b>${esc(x.nom)}</b><em>${esc(style)}</em><small>${esc(jour)} · ${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</small></button>`; };
-    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><div class="fs-tete"><div><h3>Ces soirées peuvent t’intéresser</h3><p>Autour de toi, tes styles d’abord</p></div><button type="button" class="fs-tout" data-ag-type="tout">Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="fs-rang">${avecFlyer.map(carte).join('')}</div></section>`;
+    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><div class="fs-tete"><div><h3>Ces soirées peuvent t’intéresser</h3><p>${(() => { const st = ((state.profil && state.profil.styles) || []).filter(Boolean); return st.length ? 'Selon tes styles : ' + esc(st.slice(0, 3).join(', ')) + (st.length > 3 ? '…' : '') + ' · 100 km' : 'Autour de toi · 100 km · choisis tes styles dans ton profil'; })()}</p></div><button type="button" class="fs-tout" data-ag-type="tout">Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="fs-rang">${avecFlyer.map(carte).join('')}</div></section>`;
   }
   // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
