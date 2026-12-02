@@ -6446,7 +6446,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     </div></section>`;
     h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte) + secCherche + secBoutique;
     mediasAccueil.disconnect();
-    $('#accueil').innerHTML = bandeauMesDj() + h;
+    $('#accueil').innerHTML = h;
+    // « Mes DJ » vit maintenant dans la rubrique « Côté DJ » (02/12/2026) ; sous la photo, c'est la première affiche du fil
+    { const cote = [...$('#accueil').querySelectorAll('.acc-rub')].find((r) => { const t = r.querySelector('h2'); return t && t.textContent.trim() === 'Côté DJ'; });
+      const tmp = document.createElement('div'); tmp.innerHTML = bandeauMesDj(); const md = tmp.firstElementChild;
+      if (cote && md) { const tete = cote.querySelector('.acc-tete'); if (tete) tete.after(md); else cote.prepend(md); } else if (md) $('#accueil').prepend(md); }
     verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
