@@ -6197,6 +6197,33 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
   }
+  // ---------- Page d'un lieu (club, bar) depuis le rond du fil (02/12/2026) : ses prochaines soirées
+  const cleClub = (l) => sansAccent(String((l && l.nom) || '') + '|' + String((l && l.ville) || '')).toLowerCase().replace(/[^a-z0-9|]+/g, '-');
+  function monogramme(nom) {
+    const mots = String(nom || '').replace(/^(le|la|les|l'|club|bar)\s+/i, '').split(/\s+/).filter(Boolean);
+    const parts = (mots.length > 1 ? mots.slice(0, 2) : [String(mots[0] || nom || '?')]).map((m) => esc(m.slice(0, 9).toUpperCase()));
+    return `<span class="fp-mono${parts.some((m) => m.length > 6) ? ' fp-mono-petit' : ''}">${parts.join('<br>')}</span>`;
+  }
+  function renderPageClub() {
+    const k = state.pageClub, auj0 = jourSortie(Date.now()), centre = centreCarrouselAccueil();
+    const liste = SUD.soirees.filter((x) => SUD.lieux[x.lieu] && cleClub(SUD.lieux[x.lieu]) === k && x.date >= auj0).sort((a, b) => a.date.localeCompare(b.date)).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
+    const l = liste[0] ? liste[0].l : null, nom = l ? l.nom : 'Lieu', km = l ? distKm(centre, [l.lat, l.lng]) : null;
+    const carte = (x) => { const cle = enregistrerFicheAgenda(x), dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+      return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short' }))}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small></button>`; };
+    $('#accueil').innerHTML = `<div class="mt-page pc-page"><button class="mt-retour" data-club-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
+      <div class="pc-tete"><span class="fp-rond pc-rond">${monogramme(nom)}</span><div><h2>${esc(nom)}</h2><p>${esc(l ? l.ville : '')}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</p></div></div>
+      ${l ? `<a class="pc-y-aller" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.lat + ',' + l.lng)}" target="_blank" rel="noopener">Y aller</a>` : ''}
+      <h3 class="pc-sous">Prochaines soirées</h3><div class="pc-grille">${liste.map(carte).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div></div>`;
+    $('#accueil').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
+  }
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-page-club]'), d = e.target.closest('[data-fil-dj]'), p = e.target.closest('[data-fil-partage]'), r = e.target.closest('[data-club-retour]');
+    if (!c && !d && !p && !r) return; e.preventDefault();
+    if (c) { state.pageClub = c.dataset.pageClub; renderPageClub(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
+    if (r) { state.pageClub = null; renderAccueil(); return; }
+    if (d) { ouvrirDj(d.dataset.filDj); return; }
+    if (p) { const t = p.dataset.titre + ' — sur Banzic', u = location.origin + location.pathname; if (navigator.share) navigator.share({ title: t, url: u }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t + ' ' + u); toast('Lien copié'); } }
+  }, true);
   function banniereSuggestions(liste) {
     // Encadré façon « rangée » (02/12/2026) : grand titre + sous-titre, « Voir tout », flyers carrés qu'on fait glisser,
     // avec sous chacun le nom, une pastille de style et la date · distance
@@ -6227,14 +6254,18 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const cartesFil = demoFlyers ? [] : pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
       const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
-      const lieuTxt = [x.l.nom, x.l.ville].filter((nom, idx, t) => nom && t.indexOf(nom) === idx).join(', ');
-      // Accueil allégé : l'affiche en entier sur toute la largeur, et sous elle l'étiquette blanche comme dans l'Agenda
-      return `<div class="dc-slide lg-flyer" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">
-        <span class="dc-media">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
-        <div class="lg-etiquette"><span class="lg-et-txt"><span class="lg-et-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</span><b class="lg-et-nom">${esc(x.nom)}</b>
-          <span class="lg-et-lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lg-et-lieu-nom">${esc(lieuTxt)}</span><span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>
-          <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
-          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button></div></div>`; });
+      const club = x.l.nom || x.l.ville || 'Le lieu', djs = String(x.djs || '').split(/\s*[,&+\/]\s*|\s+b2b\s+/i).map((d) => d.replace(/\(.*?\)/g, '').trim()).filter((d) => d && d.length < 40);
+      const dj = djs[0] || '';
+      // Fil façon réseau social (02/12/2026) : rond du club (lien vers sa page) + son nom, rond du DJ (lien vers sa fiche),
+      // l'affiche, puis le titre, les DJ, la date et les actions
+      return `<article class="dc-slide lg-flyer fp-carte">
+        <div class="fp-tete"><a href="#" class="fp-rond fp-club" data-page-club="${esc(cleClub(x.l))}" aria-label="Page du lieu ${esc(club)}">${monogramme(club)}</a><a href="#" class="fp-nom" data-page-club="${esc(cleClub(x.l))}">${esc(club)}</a>
+          ${dj ? `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
+        <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
+        <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
+          ${djs.length ? `<p class="fp-texte">Avec ${esc(djs.slice(0, 4).join(', '))}${djs.length > 4 ? '…' : ''}</p>` : ''}
+          <p class="fp-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''} · ${esc(x.l.ville || '')} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></p>
+          <div class="fp-actions"><button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button><a href="#" class="fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; });
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
     const slides = demoFlyers || cartesFil.map((html, n) => html + ((n + 1) % 3 === 0 ? banniereSuggestions(sugg.slice(((n + 1) / 3 - 1) * 6, (n + 1) / 3 * 6)) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : '');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
@@ -6251,6 +6282,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (state.pageMontent) { renderPageMontent(); return; }
     if (state.pageTendance) { renderPageTendance(); return; }
     if (state.pageChercheDj) { renderPageChercheDj(); return; }
+    if (state.pageClub) { renderPageClub(); return; }
     const t = state.t;
     let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"></div>';
     h += `<section class="acc-rub dc-rub">${carrouselAccueil(centreCarrouselAccueil())}</section>`;
@@ -6480,7 +6512,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
 
   // L'onglet Accueil ramène toujours à la page d'accueil
-  document.addEventListener('click', (e) => { if (e.target.closest('nav [data-tab="live"]')) { state.pageMontent = false; state.pageTendance = false; state.pageChercheDj = false; state.vueAcc = 'accueil'; store.set('vueAcc', 'accueil'); } }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('nav [data-tab="live"]')) { state.pageMontent = false; state.pageTendance = false; state.pageChercheDj = false; state.pageClub = null; state.vueAcc = 'accueil'; store.set('vueAcc', 'accueil'); } }, true);
   document.addEventListener('click', (e) => { if (e.target.closest('#acc-voir-live') || e.target.closest('[data-live-tous]')) ouvrirDjLive(); });
   document.addEventListener('click', (e) => {
     const dp = e.target.closest('[data-ag-deplier]'); if (!dp || e.target.closest('[data-ag-type]')) return;
