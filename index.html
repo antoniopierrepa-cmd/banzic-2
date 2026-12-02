@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261201-carte-monde-3jours">
-<link rel="stylesheet" href="accueil-leger.css?v=12">
+<link rel="stylesheet" href="accueil-leger.css?v=13">
 <link rel="stylesheet" href="checkin-filtres.css?v=14">
 <link rel="stylesheet" href="nav-leger.css?v=1">
 <link rel="stylesheet" href="saisons-leger.css?v=2">
@@ -248,10 +248,6 @@
         </div>
       </div>
       <div class="dest-ligne" id="dest-ligne" role="group" aria-label="Destinations"></div>
-      <button class="ent-ico" id="ent-cloche" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="ent-pastille" id="nb-notif"></b></button>
-      <button class="ent-ico" id="ent-msg" type="button" aria-label="Messages" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><b class="ent-pastille" id="nb-msg"></b></button>
-      <button class="ent-moi" id="ent-moi" type="button" aria-label="Mon profil"></button>
-      <div class="ent-panneau" id="ent-panneau" hidden></div>
       <div class="clock" aria-live="polite">
         <b id="clock">--:--</b>
         <small id="clock-date">Jeudi 1er octobre</small>
@@ -325,7 +321,14 @@
   <main class="screen" id="screen-agenda" hidden></main>
 
   <!-- Écran Profil -->
-  <main class="screen" id="screen-profil" hidden></main>
+  <main class="screen" id="screen-profil" hidden>
+    <div class="profil-actions">
+      <button class="ent-ico" id="ent-cloche" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="ent-pastille" id="nb-notif"></b></button>
+      <button class="ent-ico" id="ent-msg" type="button" aria-label="Messages" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><b class="ent-pastille" id="nb-msg"></b></button>
+      <div class="ent-panneau" id="ent-panneau" hidden></div>
+    </div>
+    <div id="profil-contenu"></div>
+  </main>
   <main class="screen" id="screen-checkin" hidden></main>
   <main class="screen screen-soiree" id="screen-soiree" hidden></main>
   <main class="screen screen-soiree" id="screen-club" hidden></main>
@@ -345,6 +348,7 @@
     <button class="tab" data-tab="checkin">
       <svg class="nav-calendar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect class="calendar-body" x="2" y="4" width="20" height="18" rx="4"/><path class="calendar-header" d="M3 10h18"/><path class="calendar-rings" d="M7 2v5M17 2v5"/><text id="nav-checkin-count" x="12" y="19" text-anchor="middle">0</text></svg>Check-in
     </button>
+    <button class="tab tab-profil" data-tab="profil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b class="ent-pastille" id="nb-profil"></b>Profil</button>
   </nav>
 
   <!-- Fiche DJ -->
@@ -414,7 +418,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="lib/radar-zones.js?v=1"></script>
 <script defer src="ibiza-lieux.js?v=3"></script>
 <script defer src="dest-lieux.js?v=7"></script>
-<script defer src="app.js?v=20261201-catalogue" data-radar-src="agenda-radar.js?v=202611301429"></script>
+<script defer src="app.js?v=20261202-accueil-profil" data-radar-src="agenda-radar.js?v=202611301429"></script>
 <script defer src="releve-ambiance.js?v=3"></script>
 <script defer src="danse-soiree.js?v=2"></script>
 <!-- Prototype 2 : pop-up « Deviens membre » désactivée -->

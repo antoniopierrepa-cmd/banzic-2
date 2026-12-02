@@ -1548,16 +1548,16 @@
 
   function renderProfil() {
     const p = state.profil;
-    if (!state.compte) { $('#screen-profil').innerHTML = ecranConnexion(); return; }
-    if (!p || state.editProfil) { $('#screen-profil').innerHTML = formProfil(p); return; }
-    if (state.vueDj === 'creer') { $('#screen-profil').innerHTML = formDjPro(); return; }
-    if (state.vueDj === 'mixe' && MON_DJ) { $('#screen-profil').innerHTML = formMixe(); return; }
-    if (state.vueDj === 'liens' && MON_DJ) { $('#screen-profil').innerHTML = formLiens(); return; }
-    if (state.vueDj === 'annonce' && MON_DJ) { $('#screen-profil').innerHTML = formAnnonce(); return; }
-    if (state.vueDj === 'stream' && MON_DJ) { $('#screen-profil').innerHTML = formStream(); return; }
-    if (state.vueEchelle) { $('#screen-profil').innerHTML = pageEchelle(); return; }
-    if (state.pageProfil === 'reglages') { $('#screen-profil').innerHTML = pageReglages(); return; }
-    if (state.pageProfil === 'officiel' && MON_DJ) { $('#screen-profil').innerHTML = pageOfficiel(); return; }
+    if (!state.compte) { $('#profil-contenu').innerHTML = ecranConnexion(); return; }
+    if (!p || state.editProfil) { $('#profil-contenu').innerHTML = formProfil(p); return; }
+    if (state.vueDj === 'creer') { $('#profil-contenu').innerHTML = formDjPro(); return; }
+    if (state.vueDj === 'mixe' && MON_DJ) { $('#profil-contenu').innerHTML = formMixe(); return; }
+    if (state.vueDj === 'liens' && MON_DJ) { $('#profil-contenu').innerHTML = formLiens(); return; }
+    if (state.vueDj === 'annonce' && MON_DJ) { $('#profil-contenu').innerHTML = formAnnonce(); return; }
+    if (state.vueDj === 'stream' && MON_DJ) { $('#profil-contenu').innerHTML = formStream(); return; }
+    if (state.vueEchelle) { $('#profil-contenu').innerHTML = pageEchelle(); return; }
+    if (state.pageProfil === 'reglages') { $('#profil-contenu').innerHTML = pageReglages(); return; }
+    if (state.pageProfil === 'officiel' && MON_DJ) { $('#profil-contenu').innerHTML = pageOfficiel(); return; }
     const pt = points(), i = niveauProfil(pt.total), n = NIVEAUX_PROFIL[i], suiv = NIVEAUX_PROFIL[i + 1];
     const pct = suiv ? Math.round((pt.total - PALIERS[i]) / (PALIERS[i + 1] - PALIERS[i]) * 100) : 100;
     const stB = (v, t) => `<span class="fp-stat"><b>${v}</b><small>${t}</small></span>`;
@@ -1602,7 +1602,7 @@
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
     else h = onglets + accesCarte + h;
     h += banniereClub();
-    $('#screen-profil').innerHTML = h;
+    $('#profil-contenu').innerHTML = h;
   }
 
   function clicProfil(e) {
@@ -6225,7 +6225,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (state.pageTendance) { renderPageTendance(); return; }
     if (state.pageChercheDj) { renderPageChercheDj(); return; }
     const t = state.t;
-    let h = '';
+    let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"></div>';
     h += `<section class="acc-rub dc-rub">${carrouselAccueil(centreCarrouselAccueil())}</section>`;
     compterAccueil();
     const rayonAg = RAYONS[state.rayonIdx];
@@ -6480,17 +6480,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   })();
 
-  // ---------- En-tête : rond avec la photo de profil (sinon l'initiale), loupe qui ouvre la recherche
-  function majEnteteMoi() {
-    const b = $('#ent-moi'); if (!b) return;
-    const ph = (state.profil && (state.profil.photo || 'avatars-banzic/' + avIllus(state.profil.avatar) + '.jpg')) || (MON_DJ && MON_DJ.photo);
-    const nom = (state.profil && (state.profil.pseudo || state.profil.prenom)) || (MON_DJ && MON_DJ.nom) || '';
-    const html = ph ? `<img src="${ph}" alt="">` : nom.trim() ? `<span>${esc(nom.trim()[0].toUpperCase())}</span>` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
-    if (b._h !== html) { b._h = html; b.innerHTML = html; }
-    b.classList.toggle('vide', !ph);
-  }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#ent-moi')) { setTab('profil'); return; }
     const l = e.target.closest('#tab-cherche'); if (!l) return;
     const top = document.querySelector('.top'), ouvert = !top.classList.contains('cherche');
     top.classList.toggle('cherche', ouvert); l.classList.toggle('on', ouvert); l.setAttribute('aria-expanded', ouvert);
@@ -6530,7 +6520,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (SANS_DEMO) { NOTIFS.length = 0; MESSAGES.length = 0; }
     const nNeufs = NOTIFS_DJ.filter((x) => x.nouveau).length + (state.notifsVues ? 0 : NOTIFS.length);
     if (n) n.textContent = nNeufs ? nNeufs : '';
-    if (m) m.textContent = state.msgsVus || !MESSAGES.filter((x) => x.nonlu).length ? '' : MESSAGES.filter((x) => x.nonlu).length;
+    const messagesNonLus = state.msgsVus ? 0 : MESSAGES.filter((x) => x.nonlu).length;
+    if (m) m.textContent = messagesNonLus || '';
+    $('#nb-profil').textContent = (nNeufs + messagesNonLus) || '';
   }
   function ouvrirPanneau(quoi) {
     const p = $('#ent-panneau'), deja = !p.hidden && p.dataset.quoi === quoi;
@@ -6639,7 +6631,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   });
 
   function render() {
-    majEnteteMoi(); majCloche();
+    majCloche();
     renderClock();
     if (state.tab === 'live') { renderChips(); renderLive(); }
     if (state.tab === 'fav') renderFavs();
