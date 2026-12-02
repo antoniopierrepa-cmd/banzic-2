@@ -29,8 +29,16 @@
   padding-top: env(safe-area-inset-top, 0px);
   background: #100b1b;
 }
-.app:has(> #screen-agenda:not([hidden]) .ag-entete) > :is(header.top, nav.tabs) {
+.app:has(> #screen-agenda:not([hidden]) .ag-entete) > nav.tabs,
+.app:has(> #screen-agenda:not([hidden]) .ag-entete) > header.top > :not(.recherche) {
   display: none;
+}
+.app:has(> #screen-agenda:not([hidden]) .ag-entete) > header.top {
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+}
+.app:has(> #screen-agenda:not([hidden]) .ag-entete) > header.top > .recherche {
+  display: flex;
+  margin-top: 0;
 }
 .app:has(> #screen-agenda:not([hidden]) .ag-entete) > .agenda-sortie {
   display: flex;
