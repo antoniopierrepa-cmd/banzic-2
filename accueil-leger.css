@@ -192,8 +192,8 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 
 .app:has(#screen-live:not([hidden]) #accueil:not([hidden]) .acc-photo) > header.top:not(.cherche),
 .app:has(#screen-live:not([hidden]) .acc-photo) > header.top.cherche > :not(.recherche) { display: none; }
-#screen-live:has(#accueil:not([hidden]) .acc-photo) { padding-top: 0; background: #070b18; }
-.acc-photo { margin-inline: -16px; background: #070b18; }
+#screen-live:has(#accueil:not([hidden]) .acc-photo) { padding-top: 0; --sable: #ba8f81; --brun: #35251f; background: var(--sable); }
+.acc-photo { margin-inline: -16px; background: var(--sable); }
 .acc-photo img { display: block; width: 100%; height: auto; max-height: 78svh; object-fit: contain; background: #000; mask-image: linear-gradient(#000 78%, transparent); }
 #accueil .acc-photo + .dc-rub { position: relative; margin-top: -6svh !important; }
 .profil-actions { display: flex; justify-content: flex-end; gap: 8px; position: relative; z-index: 1; }
@@ -210,7 +210,7 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
     order: -1;
     --bas-photo: calc(132px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(175deg, #19100c calc(100% - var(--bas-photo) - 14dvh),
-      #ba8f81 calc(100% - var(--bas-photo)), #865342 calc(100% - var(--bas-photo) + 52px), #100b09 100%);
+      #ba8f81 calc(100% - var(--bas-photo)), #865342 calc(100% - var(--bas-photo) + 52px), var(--sable) 100%);
   }
   .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
   #accueil > .acc-photo img {
@@ -241,3 +241,16 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
   }
   #screen-live:has(#accueil:not([hidden]) > .acc-photo) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
+
+#accueil:has(> .acc-photo) :is(.lg-carte, .lg-groupe, .acc-mesdj.md-hub .md-hub-row) {
+  background: var(--brun) !important;
+  border-color: #876959 !important;
+}
+#accueil:has(> .acc-photo) .lg-groupe .lg-ligne + .lg-ligne { border-color: #705349; }
+#accueil:has(> .acc-photo) :is(.dc-tete, .acc-tete) :is(h2, small),
+#accueil:has(> .acc-photo) .top-nom {
+  color: #281a15 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#accueil:has(> .acc-photo) .lg-puce:not(.on) { background: var(--brun); border-color: #876959; }
+#accueil:has(> .acc-photo) :is(.lg-txt, .md-txt) small { color: #e6d5cb !important; }
