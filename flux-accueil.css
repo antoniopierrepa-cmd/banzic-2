@@ -152,3 +152,12 @@
 #accueil .fp-coeur.on { color: #2BE07A; }
 #accueil .fp-coeur.on .fp-bang { background: rgba(43,224,122,.15); }
 #accueil .fs-messoirees { border-top: 0; }
+/* 02/12/2026 : fond de l'accueil beaucoup plus foncé, Mes DJ remonté, têtes des DJ plus aérées */
+#screen-live:has(#accueil:not([hidden]) .acc-photo) { --fond-accueil: #1c1310 !important; --brun: #140d0b !important; }
+#accueil .fp-voirplus { background: linear-gradient(90deg, transparent, var(--fond-accueil, #1c1310) 22px); }
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #accueil:has(> .acc-photo) > .md-rangees { margin-top: calc(-215px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; }
+}
+#accueil .md-rangees .fs-rang { gap: 16px; }
+#accueil .md-rangees .fs-carte.fs-dj { flex: 0 0 19%; }
+#accueil .md-rangees .fs-carte em { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; }
