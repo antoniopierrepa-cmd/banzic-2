@@ -6072,7 +6072,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
     dcPause = Date.now() + 8000;
-    const hub = document.querySelector('.md-hub'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-hub')); }
+    const hub = document.querySelector('.md-rangees'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-rangees')); }
     if (state.tab === 'fav') renderFavs();
   }, true);
   document.addEventListener('click', (e) => {
@@ -6093,8 +6093,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       verifRappels = radarParRecherche('', ids, auj)
         .then(changement => {
           if (changement && state.tab === 'live') {
-            const hub = $('#accueil .md-hub');
-            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-hub')); }
+            const hub = $('#accueil .md-rangees');
+            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-rangees')); }
           }
           envoyerRappelsSoirees();
         }).catch(() => {}).finally(() => { verifRappels = null; });
@@ -6326,9 +6326,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <p class="fp-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''} · ${esc(x.l.ville || '')} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></p>
           <div class="fp-actions"><button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button><a href="#" class="fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; });
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
-    const djsF = djsFil(centrePub);
     // Toutes les 3 affiches, une rangée : soirées, puis DJ, puis soirées…
-    const rangee = (b) => (b % 2 === 0 ? banniereSuggestions(sugg.slice((b / 2) * 6, (b / 2) * 6 + 6)) : banniereDjs(djsF.slice(((b - 1) / 2) * 6, ((b - 1) / 2) * 6 + 6)));
+    const rangee = (b) => banniereSuggestions(sugg.slice(b * 6, b * 6 + 6)); // seulement les soirées (les DJ suivis sont en haut, dans « Mes DJ »)
     const slides = demoFlyers || cartesFil.map((html, n) => html + ((n + 1) % 3 === 0 ? rangee((n + 1) / 3 - 1) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : '');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
@@ -6544,9 +6543,21 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       return Number.isFinite(h.debut) && Date.now() >= h.debut && Date.now() < h.fin;
     });
     const vinyles = enCours.slice(0, 4).map(x => `<span class="md-soiree-live" title="${esc(x.nom)} · En cours"><span class="md-soiree-disque" aria-hidden="true">${ICO_BANG}</span><i class="md-live-point"></i></span>`).join('');
-    return `<section class="acc-mesdj md-illus md-fin md-static md-hub" aria-label="Mes DJ et mes soirées" style="--md-img:url('mesdj-banniere.webp')">
-      <div class="md-hub-links"><button type="button" class="md-hub-row md-ligne" data-fav-open="dj"><img class="md-vign" src="mesdj-banniere.webp" alt="" loading="lazy" decoding="async"><span class="md-txt"><b>Mes DJ</b><small>${sous}</small></span>${avs ? `<span class="md-avs">${avs}</span>` : ''}</button>
-      <button type="button" class="md-hub-row md-ligne md-hub-soirees" data-fav-open="soirees"><img class="md-vign" src="${esc((gs.find((x) => !x.demo && radarUrl(x.flyerUrl)) && radarUrl(gs.find((x) => !x.demo && radarUrl(x.flyerUrl)).flyerUrl)) || 'agenda-banniere.webp')}" onerror="this.onerror=null;this.src='agenda-banniere.webp'" alt="" loading="lazy" decoding="async"><span class="md-txt"><b>Mes soirées</b><small>${n} soirée${n > 1 ? 's' : ''} gardée${n > 1 ? 's' : ''}${enCours.length ? ` · ${enCours.length} en cours` : ''}</small></span>${vinyles ? `<span class="md-avs" aria-label="${enCours.length} soirées en cours">${vinyles}</span>` : ''}</button></div></section>`;
+    // Sous la photo de l'accueil (02/12/2026) : « Mes DJ » (les DJ que je suis, en avant-première) puis « Mes soirées »,
+    // dans le même gabarit que « Ces soirées peuvent t'intéresser » : têtes des DJ et flyers qu'on fait glisser
+    const auj0 = jourSortie(Date.now());
+    const prochaineDe = (nom) => { const k = sansAccent(nom).toLowerCase(); return SUD.soirees.filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && sansAccent(String(x.djs || '')).toLowerCase().includes(k)).sort((a, b) => a.date.localeCompare(b.date))[0]; };
+    const carteDj = (nom) => { const p = prochaineDe(nom), live = enLiveMd(nom), joue = ce.includes(nom);
+      const pastille = live ? 'En live' : joue ? 'Joue ce soir' : p ? 'Prochaine date' : 'DJ suivi';
+      let info = 'Voir sa fiche'; if (p) { const dt = new Date(p.date + 'T12:00:00'), l = SUD.lieux[p.lieu]; info = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + ' · ' + (l.nom || l.ville || ''); }
+      return `<button type="button" class="fs-carte fs-dj${live ? ' fs-live' : ''}" data-dj-pro="${esc(nom)}" aria-label="Fiche du DJ ${esc(nom)}"><span class="fs-img">${avatarDj(nom, 'fs-tete')}${live ? logoLive() : ''}</span><b>${esc(nom)}</b><em>${esc(pastille)}</em><small>${esc(info)}</small></button>`; };
+    const carteSoiree = (x) => { const dt = new Date((x.date || '') + 'T12:00:00'), img = radarUrl(x.flyerUrl) || x.flyerUrl || afficheSoiree(x), cle = x.demo ? '' : 's:' + x.id; if (!x.demo) ficheSoireeJour(x);
+      const st = x.demo ? '' : stylesDe(x)[0], style = x.demo ? 'Soirée' : (STYLES_AG.find((e) => e[0] === st) || [])[1] || (x.type === 'bar' ? 'Bar' : 'Club');
+      return `<button type="button" class="fs-carte"${cle ? ` data-ag-fiche="${esc(cle)}"` : ' data-fav-open="soirees"'} aria-label="Voir la soirée ${esc(x.nom)}"><span class="fs-img"><img src="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" loading="lazy" referrerpolicy="no-referrer"></span><b>${esc(x.nom)}</b><em>${esc(style)}</em><small>${isNaN(dt) ? '' : esc(['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + (x.heure ? ' · ' + x.heure.replace(':', 'h') : '') + (x.l ? ' · ' + (x.l.nom || x.l.ville || '') : ''))}</small></button>`; };
+    const tete = (titre, sousTitre, panel) => `<div class="fs-tete"><div><h3>${titre}</h3><p>${sousTitre}</p></div><button type="button" class="fs-tout" data-fav-open="${panel}">Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+    const blocDj = `<section class="fs-banniere md-rangee" aria-label="Mes DJ">${tete('Mes DJ', esc(sous), 'dj')}${ordre.length ? `<div class="fs-rang">${ordre.slice(0, 12).map(carteDj).join('')}</div>` : ''}</section>`;
+    const blocSoirees = `<section class="fs-banniere md-rangee" aria-label="Mes soirées">${tete('Mes soirées', n ? `${n} soirée${n > 1 ? 's' : ''} gardée${n > 1 ? 's' : ''}${enCours.length ? ` · ${enCours.length} en cours` : ''}` : 'Touche « Banger » sur un flyer pour la garder ici', 'soirees')}${n ? `<div class="fs-rang">${gs.slice(0, 12).map(carteSoiree).join('')}</div>` : ''}</section>`;
+    return `<div class="md-rangees">${blocDj}${blocSoirees}</div>`;
   }
   // Première carte de « En direct autour de moi » : une mini-carte dessinée (ma position, les DJ déclarés, les clubs du coin).
   // Dessinée en SVG pour s'afficher partout, même sans fond de carte ; un toucher ouvre la vraie carte.
