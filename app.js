@@ -6395,7 +6395,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
     // Un appui ouvre l'Agenda, où l'on choisit Club, Festival, Concert…
     // Accueil allégé (test) : l'Agenda devient une ligne avec une petite vignette
-    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banniere.webp" alt="" loading="lazy" decoding="async"><img class="cd-ban-logo" src="logo-banzic-blanc.png" alt="Banzic"><span class="cd-ban-txt"><b>Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span></button></section>`;
+    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"><span class="cd-ban-txt"><b>Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span></button></section>`;
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
     // Saisons en grandes cartes verticales (photo pleine, étiquette « En saison » ou compte à rebours, nom et dates en bas) — 01/12/2026
