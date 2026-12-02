@@ -6184,6 +6184,25 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12);
     return pubs;
   }
+  // « Ces soirées peuvent t'intéresser » (02/12/2026) : des soirées de l'Agenda autour de toi (pas les partenaires),
+  // tes styles d'abord, glissées de temps en temps entre les affiches du fil d'accueil.
+  function suggestionsFil(centre, dejaIds) {
+    const auj0 = jourSortie(Date.now()), now0 = Date.now(), pref = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
+    const vus = new Set();
+    return SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu] && !dejaIds.has(x.id) && !estLibertin(x))
+      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0 }))
+      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl))
+      .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
+      .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 9);
+  }
+  function banniereSuggestions(liste) {
+    // Petit encadré avec seulement les flyers (02/12/2026) : un appui ouvre la fiche de la soirée
+    const avecFlyer = liste.filter((x) => radarUrl(x.flyerUrl));
+    if (!avecFlyer.length) return '';
+    const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl);
+      return `<button type="button" class="fs-flyer" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="${esc('Affiche — ' + x.nom)}" loading="lazy" decoding="async"></button>`; };
+    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><h3>Ces soirées peuvent t’intéresser</h3><div class="fs-flyers">${avecFlyer.slice(0, 3).map(carte).join('')}</div></section>`;
+  }
   // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
   function logoLive() { return '<span class="bz-live" aria-label="Live : à retrouver dans le Check-in"><i></i>LIVE</span>'; }
@@ -6199,7 +6218,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const selonStyles = false; // carrousel publicitaire : tous les styles, sans choix du Banger
     const pubs = pubsCarrousel(centrePub); // un festival de plusieurs jours : une seule affiche
     const demoFlyers = '';
-    const slides = demoFlyers || pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+    const sugg = suggestionsFil(centrePub, new Set(pubs.map((x) => x.id)));
+    const cartesFil = demoFlyers ? [] : pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
       const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
       const lieuTxt = [x.l.nom, x.l.ville].filter((nom, idx, t) => nom && t.indexOf(nom) === idx).join(', ');
@@ -6209,7 +6229,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="lg-etiquette"><span class="lg-et-txt"><span class="lg-et-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</span><b class="lg-et-nom">${esc(x.nom)}</b>
           <span class="lg-et-lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lg-et-lieu-nom">${esc(lieuTxt)}</span><span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>
           <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
-          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button></div></div>`; }).join('');
+          <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button></div></div>`; });
+    // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
+    const slides = demoFlyers || cartesFil.map((html, n) => html + ((n + 1) % 3 === 0 ? banniereSuggestions(sugg.slice(((n + 1) / 3 - 1) * 3, (n + 1) / 3 * 3)) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 3)) : '');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
