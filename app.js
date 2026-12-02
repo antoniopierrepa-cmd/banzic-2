@@ -6204,18 +6204,47 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const parts = (mots.length > 1 ? mots.slice(0, 2) : [String(mots[0] || nom || '?')]).map((m) => esc(m.slice(0, 9).toUpperCase()));
     return `<span class="fp-mono${parts.some((m) => m.length > 6) ? ' fp-mono-petit' : ''}">${parts.join('<br>')}</span>`;
   }
+  // Page du lieu façon profil (02/12/2026) : couverture, grand rond, soirées / abonnés, catégorie, Suivre, Revendiquer,
+  // horaires, adresse, Instagram, onglets (affiches / agenda) et la grille des affiches
+  const clubsSuivis = () => store.get('clubsSuivis', []);
   function renderPageClub() {
-    const k = state.pageClub, auj0 = jourSortie(Date.now()), centre = centreCarrouselAccueil();
+    const k = state.pageClub, auj0 = jourSortie(Date.now()), centre = centreCarrouselAccueil(), now = Date.now();
     const liste = SUD.soirees.filter((x) => SUD.lieux[x.lieu] && cleClub(SUD.lieux[x.lieu]) === k && x.date >= auj0).sort((a, b) => a.date.localeCompare(b.date)).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
     const l = liste[0] ? liste[0].l : null, nom = l ? l.nom : 'Lieu', km = l ? distKm(centre, [l.lat, l.lng]) : null;
-    const carte = (x) => { const cle = enregistrerFicheAgenda(x), dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
-      return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short' }))}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small></button>`; };
-    $('#accueil').innerHTML = `<div class="mt-page pc-page"><button class="mt-retour" data-club-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
-      <div class="pc-tete"><span class="fp-rond pc-rond">${monogramme(nom)}</span><div><h2>${esc(nom)}</h2><p>${esc(l ? l.ville : '')}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</p></div></div>
-      ${l ? `<a class="pc-y-aller" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.lat + ',' + l.lng)}" target="_blank" rel="noopener">Y aller</a>` : ''}
-      <h3 class="pc-sous">Prochaines soirées</h3><div class="pc-grille">${liste.map(carte).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div></div>`;
+    state.pageClubLieu = l ? { id: 'club-' + k, nom: l.nom, ville: l.ville, lat: l.lat, lng: l.lng } : null;
+    const suivi = clubsSuivis().includes(k), abonnes = suivi ? 1 : 0, vue = state.pageClubVue || 'grille';
+    const types = [...new Set(liste.map((x) => (x.type === 'bar' ? 'Bar' : x.type === 'festival' ? 'Festival' : 'Club')))];
+    const insta = (liste.find((x) => /instagram\.com/.test(x.url || '')) || {}).url || '';
+    const prochaine = liste[0], h = prochaine ? horairesCheckin(prochaine) : null;
+    const hh = (ms) => { const d = new Date(ms); return d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
+    const ouvert = h && h.debut != null && h.debut <= now && h.fin > now;
+    const jourCourt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    const plage = h && h.debut != null ? hh(h.debut) + ' – ' + hh(h.fin) : '';
+    const horaire = !prochaine ? 'Pas de soirée annoncée' : ouvert ? 'Ouvert maintenant' + (plage ? ', ' + plage : '') : 'Fermé maintenant · prochaine soirée ' + jourCourt(prochaine.date) + (plage ? ', ' + plage : '');
+    const couverture = prochaine ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : '';
+    const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+      return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(String(x.djs || x.l.ville || '').toUpperCase())}</small></button>`; };
+    const ligneAgenda = (x) => { const cle = enregistrerFicheAgenda(x), dt = new Date(x.date + 'T12:00:00');
+      return `<button type="button" class="pc-ag" data-ag-fiche="${esc(cle)}"><span class="pc-ag-date"><b>${dt.getDate()}</b><small>${esc(dt.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="pc-ag-txt"><b>${esc(x.nom)}</b><small>${esc(['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()])}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small></span></button>`; };
+    const ico = { grille: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' };
+    $('#accueil').innerHTML = `<div class="pc-page pc-profil">
+      <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" data-club-retour="1" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
+      <div class="pc-stats"><div><b>${liste.length}</b><span>soirées</span></div><span class="pc-logo">${monogramme(nom)}</span><div><b>${abonnes}</b><span>abonnés</span></div></div>
+      <p class="pc-cat">${esc(types.join(' & ') || 'Club')}</p>
+      <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button><button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button></div>
+      <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(horaire)}</span></p>
+      ${l ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.lat + ',' + l.lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, l.ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}
+      ${insta ? `<a class="pc-insta" href="${esc(insta)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg></a>` : ''}
+      <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-club-vue="${o}">${ico[o]}</button>`).join('')}</div>
+      ${vue === 'grille' ? `<div class="pc-grille">${liste.map(carte).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div>` : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div>`}</div>`;
     $('#accueil').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
   }
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-club-suivre]'), v = e.target.closest('[data-club-vue]'), r = e.target.closest('[data-club-revendiquer-page]');
+    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(); store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : tu verras ses soirées en premier'); renderPageClub(); }
+    if (v) { state.pageClubVue = v.dataset.clubVue; renderPageClub(); }
+    if (r) ouvrirEspaceClub(state.pageClubLieu);
+  });
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-page-club]'), d = e.target.closest('[data-fil-dj]'), p = e.target.closest('[data-fil-partage]'), r = e.target.closest('[data-club-retour]');
     if (!c && !d && !p && !r) return; e.preventDefault();
