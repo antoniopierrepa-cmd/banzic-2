@@ -146,3 +146,9 @@
 #accueil .fp-coeur.on svg, #accueil .fp-garde.on svg { fill: currentColor; }
 #accueil .fp-garde.on { color: #F2D9A0; }
 #accueil .fp-voirplus[hidden] { display: none; }
+/* Logo Banger à la place du cœur (j'aime) */
+#accueil .fp-bang { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.7px solid currentColor; }
+#accueil .fp-bang svg { width: 20px !important; height: 20px !important; stroke-width: 2.2 !important; fill: none !important; }
+#accueil .fp-coeur.on { color: #2BE07A; }
+#accueil .fp-coeur.on .fp-bang { background: rgba(43,224,122,.15); }
+#accueil .fs-messoirees { border-top: 0; }
