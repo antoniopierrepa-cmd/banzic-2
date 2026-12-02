@@ -200,3 +200,19 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 .profil-actions .ent-ico { width: 44px; height: 44px; }
 nav.tabs .tab-profil { position: relative; }
 nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
+
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #accueil:not([hidden]):has(> .acc-photo) {
+    display: flex;
+    flex-direction: column;
+  }
+  #accueil > .acc-photo { order: -1; }
+  .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
+  #accueil > .acc-photo img { height: 100dvh; max-height: none; object-fit: cover; }
+  #accueil .acc-photo + .dc-rub { margin-top: 16px !important; }
+  .app:has(#screen-live:not([hidden]) #accueil:not([hidden]) > .acc-photo) > nav.tabs {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  #screen-live:has(#accueil:not([hidden]) > .acc-photo) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
