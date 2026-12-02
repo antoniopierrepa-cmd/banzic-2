@@ -16,8 +16,7 @@
 <link rel="stylesheet" href="saisons-leger.css?v=2">
 <style>html,body{height:100%;margin:0;background:#070B18}</style>
 <style>
-/* Vue Agenda immersive, sans les barres de navigation de l’application. */
-.app > .agenda-sortie { display: none; }
+/* Agenda plein écran avec la recherche et la navigation principale. */
 .app:has(> #screen-agenda:not([hidden]) .ag-entete) {
   position: fixed;
   inset: 0;
@@ -29,7 +28,6 @@
   padding-top: env(safe-area-inset-top, 0px);
   background: #100b1b;
 }
-.app:has(> #screen-agenda:not([hidden]) .ag-entete) > nav.tabs,
 .app:has(> #screen-agenda:not([hidden]) .ag-entete) > header.top > :not(.recherche) {
   display: none;
 }
@@ -40,21 +38,6 @@
   display: flex;
   margin-top: 0;
 }
-.app:has(> #screen-agenda:not([hidden]) .ag-entete) > .agenda-sortie {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
-  flex: none;
-  min-height: 44px;
-  margin-inline-start: max(12px, env(safe-area-inset-left, 0px));
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: #f7f0ff;
-  font: inherit;
-  cursor: pointer;
-}
-.app > .agenda-sortie:focus-visible { outline: 2px solid #ffd33d; outline-offset: -2px; }
 .app > #screen-agenda:has(.ag-entete) {
   padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
@@ -339,7 +322,6 @@
   </main>
 
   <!-- Écran Agenda -->
-  <button class="agenda-sortie" type="button" data-tab="live" aria-label="Retour à l’accueil">← Accueil</button>
   <main class="screen" id="screen-agenda" hidden></main>
 
   <!-- Écran Profil -->
