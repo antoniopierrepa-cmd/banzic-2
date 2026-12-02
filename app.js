@@ -3381,8 +3381,8 @@
   document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; state.ckRayon = CK_RAYONS[j]; store.set('ckRayon', state.ckRayon); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-ck-rayon]'); if (g) reglerCk(+g.dataset.ckRayon); });
 
-  // Photos des saisons fournies le 02/12/2026 (Miami garde la sienne)
-  const FOND_DEST = { ibiza: 'ibiza-saison.webp', mykonos: 'mykonos-saison.webp', tulum: 'tulum-saison.webp', miami: 'miami-carte.webp', dubai: 'dubai-saison.webp', phuket: 'phuket-saison.webp', 'santa-catarina': 'santa-catarina-saison.webp' };
+  // Photos des saisons fournies le 02/12/2026 (Miami ajoutée ensuite)
+  const FOND_DEST = { ibiza: 'ibiza-saison.webp', mykonos: 'mykonos-saison.webp', tulum: 'tulum-saison.webp', miami: 'miami-saison.webp', dubai: 'dubai-saison.webp', phuket: 'phuket-saison.webp', 'santa-catarina': 'santa-catarina-saison.webp' };
 
   function renderDestLive() {
     const d = DEST[state.dest], m = MOIS_NOW, n = d.mois[m];
