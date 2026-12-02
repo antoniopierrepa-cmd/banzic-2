@@ -206,19 +206,29 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
     display: flex;
     flex-direction: column;
   }
-  #accueil > .acc-photo { order: -1; }
+  #accueil > .acc-photo { order: -1; background: #000; }
   .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
-  #accueil > .acc-photo img { height: 100dvh; max-height: none; object-fit: cover; }
+  #accueil > .acc-photo img {
+    height: 100dvh;
+    max-height: none;
+    object-fit: cover;
+    --bas-photo: calc(132px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    mask-image: linear-gradient(#000 calc(100% - var(--bas-photo) - 14dvh), transparent calc(100% - var(--bas-photo)));
+  }
   #accueil:has(> .acc-photo) > .acc-mesdj.md-hub {
     position: relative;
     margin-top: calc(-150px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important;
+    margin-bottom: 24px !important;
   }
   #accueil:has(> .acc-photo) .md-hub .md-hub-row {
     min-height: 53px !important;
-    background: rgba(15, 20, 33, .72) !important;
-    border-color: rgba(255, 255, 255, .18) !important;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background: #20283a !important;
+    border-color: #59647a !important;
+    color: #fff;
+  }
+  #accueil:has(> .acc-photo) .md-hub .md-txt b {
+    color: #fff !important;
+    font-size: 18px !important;
   }
   #accueil .acc-photo + .dc-rub { margin-top: 16px !important; }
   .app:has(#screen-live:not([hidden]) #accueil:not([hidden]) > .acc-photo) > nav.tabs {
