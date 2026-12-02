@@ -6461,6 +6461,14 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (cote && md) { const tete = cote.querySelector('.acc-tete'); if (tete) tete.after(md); else cote.prepend(md); } else if (md) $('#accueil').prepend(md); }
     $('#accueil').querySelectorAll('.cd-rangees').forEach((n) => remplirAvatars(n));
     limiterRangees($('#accueil'));
+    // 03/12/2026 : le même petit logo que dans la barre du haut, devant le titre de chaque rubrique
+    { const I = {
+        'agenda': '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
+        'les saisons': '<path d="M13 21c.2-4 .9-7 2.6-9.6"/><path d="M15.6 11.4c-1.6-2.4-4.6-2.9-7-1.6M15.6 11.4c.6-2.7 3.2-4.1 5.6-3.2M15.6 11.4c-2.8.1-4.9 2.1-5.3 4.8M15.6 11.4c2.6.4 4.4 2.5 4.3 5"/><path d="M9 22h10"/><path d="M2.5 6.2l3.2.4 2.4-2.3c.4-.4 1-.4 1.3 0 .3.3.3.8 0 1.1L7.6 7.5l.6 3-.9.6-1.5-2.4-2.2.5-.4.9-.7-.2.3-1.6-1.3-1.1z"/>',
+        'côté dj': '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r="1.2"/><path d="M18.5 6.5v6.5l-3 2.5"/>',
+        'les dj en live': '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10.5 12.5v3M13.5 11v6M12 10v8"/>',
+        'boutique banzic': '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>' };
+      $('#accueil').querySelectorAll('h2, .cd-ban-tete h3').forEach((t) => { const k = t.textContent.trim().toLowerCase(); if (I[k] && !t.querySelector('.titre-ico')) t.insertAdjacentHTML('afterbegin', `<svg class="titre-ico" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`); }); }
     verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));

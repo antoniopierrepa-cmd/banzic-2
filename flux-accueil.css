@@ -214,3 +214,5 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .rang-plus-rond .rp-boite { border-radius: 50%; width: 88px; }
 #accueil .rang-plus-haut { flex: 0 0 auto; width: 110px; }
 #accueil .rang-plus-haut .rp-boite { aspect-ratio: auto; height: 100%; min-height: 220px; border-radius: 16px; }
+/* 03/12/2026 : petit logo devant les titres (le même que la barre du haut) */
+#accueil .titre-ico { width: .95em; height: .95em; margin-right: 8px; vertical-align: -0.1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
