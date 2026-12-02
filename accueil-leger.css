@@ -192,8 +192,14 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 
 .app:has(#screen-live:not([hidden]) #accueil:not([hidden]) .acc-photo) > header.top:not(.cherche),
 .app:has(#screen-live:not([hidden]) .acc-photo) > header.top.cherche > :not(.recherche) { display: none; }
-#screen-live:has(#accueil:not([hidden]) .acc-photo) { padding-top: 0; --sable: #ba8f81; --brun: #35251f; background: var(--sable); }
-.acc-photo { margin-inline: -16px; background: var(--sable); }
+#screen-live:has(#accueil:not([hidden]) .acc-photo) {
+  padding-top: 0;
+  --brun-photo: #ad8575;
+  --brun-glace: #98796f;
+  --brun: #35251f;
+  background: var(--brun-glace) linear-gradient(to bottom, var(--brun-photo) 0 min(100dvh, 40%), var(--brun-glace) 100%) no-repeat local;
+}
+.acc-photo { margin-inline: -16px; background: var(--brun-photo); }
 .acc-photo img { display: block; width: 100%; height: auto; max-height: 78svh; object-fit: contain; background: #000; mask-image: linear-gradient(#000 78%, transparent); }
 #accueil .acc-photo + .dc-rub { position: relative; margin-top: -6svh !important; }
 .profil-actions { display: flex; justify-content: flex-end; gap: 8px; position: relative; z-index: 1; }
@@ -210,7 +216,7 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
     order: -1;
     --bas-photo: calc(132px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(175deg, #19100c calc(100% - var(--bas-photo) - 14dvh),
-      #ba8f81 calc(100% - var(--bas-photo)), #865342 calc(100% - var(--bas-photo) + 52px), var(--sable) 100%);
+      var(--brun-photo) calc(100% - var(--bas-photo)));
   }
   .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
   #accueil > .acc-photo img {
@@ -249,7 +255,7 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
 #accueil:has(> .acc-photo) .lg-groupe .lg-ligne + .lg-ligne { border-color: #705349; }
 #accueil:has(> .acc-photo) :is(.dc-tete, .acc-tete) :is(h2, small),
 #accueil:has(> .acc-photo) .top-nom {
-  color: #281a15 !important;
+  color: #1d130f !important;
   -webkit-text-fill-color: currentColor !important;
 }
 #accueil:has(> .acc-photo) .lg-puce:not(.on) { background: var(--brun); border-color: #876959; }
