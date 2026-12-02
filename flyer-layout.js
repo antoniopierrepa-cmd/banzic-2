@@ -18,8 +18,9 @@
    const resize = new ResizeObserver(fit); resize.observe(document.querySelector('.app'));
 
    ['touchstart','wheel','pointerdown'].forEach(type => rail.addEventListener(type, () => { pauseUntil = Date.now() + 4000; }, {passive:true}));
-   requestAnimationFrame(() => { const k = rail.firstElementChild; if (k) { const rr = rail.getBoundingClientRect(), kr = k.getBoundingClientRect(); rail.scrollLeft += kr.left - rr.left - (rr.width - kr.width) / 2; } });
-   rail.setAttribute('aria-label','Soirées près de toi : faire défiler vers la gauche');
+   const flux = !!rail.closest('.dc-flux'); // fil vertical (02/12/2026) : on glisse vers le haut
+   if (!flux) requestAnimationFrame(() => { const k = rail.firstElementChild; if (k) { const rr = rail.getBoundingClientRect(), kr = k.getBoundingClientRect(); rail.scrollLeft += kr.left - rr.left - (rr.width - kr.width) / 2; } });
+   rail.setAttribute('aria-label', flux ? 'Soirées près de toi : faire défiler vers le haut' : 'Soirées près de toi : faire défiler vers la gauche');
    rail.querySelectorAll('.dc-slide').forEach(slide => {
     slide.inert = false; slide.removeAttribute('aria-hidden'); slide.classList.add('is-current');
     const img = slide.querySelector('img'); if (!img) return;
@@ -34,6 +35,7 @@
   if (!rail || !rail.isConnected || document.hidden || Date.now() < pauseUntil || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('dialog[open]')) return;
   const r = rail.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return;
   const n = rail.children.length; if(n<2) return;
+  if (rail.closest('.dc-flux')) return; // fil vertical : il ne bouge que quand on le fait glisser
   // Cartes plus étroites que l'écran (accueil allégé) : on vise le bord gauche de la carte suivante
   const kids = [...rail.children], rr = rail.getBoundingClientRect(), pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
   const pos = kids.map(k => { const kr = k.getBoundingClientRect(); return rail.scrollLeft + kr.left - rr.left - (rr.width - kr.width) / 2; }); // carte centrée

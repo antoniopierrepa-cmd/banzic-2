@@ -6218,7 +6218,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const nbPubFiltres = selonStyles ? 1 : 0, ouvertPub = !!state.pubFiltres;
     const panneauPub = `<div class="lg-pub-panneau" id="pub-panneau"${ouvertPub ? '' : ' hidden'}><label class="lg-pub-rayon">Rayon <select id="pub-rayon">${PUB_RAYONS.map((km) => `<option value="${km}"${km === state.pubRayon ? ' selected' : ''}>${km} km</option>`).join('')}</select></label>${interStyles}</div>`;
     return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2></div></div></div>
-      ${slides ? `<div class="dc-cadre"><div class="dc-rail" id="dc-rail">${slides}</div></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;
+      ${slides ? `<div class="dc-cadre dc-flux"><div class="dc-rail" id="dc-rail">${slides}</div><span class="dc-flux-indice" aria-hidden="true">Glisse vers le haut</span></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;
   }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
