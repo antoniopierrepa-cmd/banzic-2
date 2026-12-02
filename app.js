@@ -5623,6 +5623,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const visSpotC = (sp) => djInconnu(sp) ? `<span class="fil-vis fil-dj fil-pinbox"><img class="fil-pin fil-inconnu" src="${PIN_INCONNU}" alt="">${casqueConf(sp.conf || 0, `data-spot-ok="${sp.id}"`)}</span>` : visFil(sp.dj, sp.conf || 0, `data-spot-ok="${sp.id}"`);
   const avPinDj = (pro) => photoDj(pro) || (cleePin(pro) ? 'pins-dj/' + cleePin(pro) + '-av.jpg' : '');
   function avatarDj(nom, cls) {
+    // Photos du Top 100 fournies par Banzic (02/12/2026) : elles passent avant les illustrations et les photos libres
+    const t100 = (window.PHOTOS_TOP100 || {})[nom];
+    if (t100) return `<img class="avatar ${cls || ''}" src="${t100}" alt="${esc(nom)}" loading="lazy">`;
     const ill = avatarIllusDj(nom);
     const apn = avPinDj(djProParNom(nom));
     if (!ill && apn) return `<img class="avatar av-dj-illus ${cls || ''}" src="${apn}" alt="${esc(nom)}" loading="lazy">`;
