@@ -164,3 +164,8 @@
 /* Une seule police de titre partout (02/12/2026) : la serif des derniers encarts ; le texte courant reste en DM Sans */
 h1, h2, h3, .portail h2, .pm-carte h2 { font-family: Georgia, 'Times New Roman', serif; }
 h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police */
+/* 02/12/2026 : rangées « Les DJ en live » et « Les DJ qui montent » au gabarit de « Mes DJ » */
+#accueil .cd-rangees { grid-template-columns: minmax(0, 1fr); }
+#accueil .cd-rangees .fs-banniere, #accueil .cd-rangees .fs-rang { min-width: 0; }
+#accueil .cd-rangees .fs-banniere:first-child { border-top: 0 !important; }
+#accueil .cd-rangees .fs-banniere + .fs-banniere { border-top: 1px solid rgba(255,255,255,.12) !important; }

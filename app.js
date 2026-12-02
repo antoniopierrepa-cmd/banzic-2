@@ -6073,7 +6073,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
     dcPause = Date.now() + 8000;
-    const hub = document.querySelector('.md-rangees'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-rangees')); } const msF = document.querySelector('#accueil .fs-messoirees'); if (msF) msF.outerHTML = blocMesSoirees();
+    const hub = document.querySelector('.md-rangees:not(.cd-rangees)'); if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil').querySelector('.md-rangees:not(.cd-rangees)')); } const msF = document.querySelector('#accueil .fs-messoirees'); if (msF) msF.outerHTML = blocMesSoirees();
     if (state.tab === 'fav') renderFavs();
   }, true);
   document.addEventListener('click', (e) => {
@@ -6094,8 +6094,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       verifRappels = radarParRecherche('', ids, auj)
         .then(changement => {
           if (changement && state.tab === 'live') {
-            const hub = $('#accueil .md-rangees');
-            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-rangees')); }
+            const hub = $('#accueil .md-rangees:not(.cd-rangees)');
+            if (hub) { hub.outerHTML = bandeauMesDj(); remplirAvatars($('#accueil .md-rangees:not(.cd-rangees)')); }
           }
           envoyerRappelsSoirees();
         }).catch(() => {}).finally(() => { verifRappels = null; });
@@ -6437,7 +6437,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     window.__MONTEES = MONTEES;
     // Bannière « Les DJ qui montent » (visuel fourni par Antonio, textes dans la police de l'appli) : un appui ouvre la page de tous les DJ qui montent
     const ligneMonte = `<button class="lg-ligne" data-page-montent="1" aria-label="Les DJ qui montent : découvre la nouvelle vague"><img class="lg-vign lg-vign-montent" data-photo-accueil="montent-banniere-poster.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ qui montent</b><small>Découvre la nouvelle vague</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
-    const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="lg-groupe">${ligneLive}${ligneMonte}${ligneTend}</div></section>`;
+    // 02/12/2026 : « Les DJ en live » et « Les DJ qui montent » deviennent des rangées de photos, même gabarit que « Mes DJ »
+    const teteRang = (titre, sousTitre, attr) => `<div class="fs-tete"><div><h3>${titre}</h3><p>${sousTitre}</p></div><button type="button" class="fs-tout" ${attr}>Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+    const livesRang = streamsActifs().slice(0, 12);
+    const carteLive = (d) => `<button type="button" class="fs-carte fs-dj fs-live" data-live-tous="1" aria-label="Écouter ${esc(d.nom)} en live"><span class="fs-img">${avatarDj(d.nom, 'fs-tete')}${logoLive()}</span><b>${esc(d.nom)}</b><em>En live</em></button>`;
+    const carteLiveVide = `<button type="button" class="fs-carte fs-dj" data-live-tous="1" aria-label="Les DJ en live"><span class="fs-img"><img class="fs-tete" src="dj-live.webp" alt=""></span><b>Aucun live</b><em>Bientôt</em></button>`;
+    const blocLive = `<section class="fs-banniere md-rangee" aria-label="Les DJ en live">${teteRang('Les DJ en live', nLive ? nLive + ' en live · Écoute les DJ en direct' : 'Écoute les DJ en direct', 'data-live-tous="1"')}<div class="fs-rang">${livesRang.length ? livesRang.map(carteLive).join('') : carteLiveVide}</div></section>`;
+    const rangTop = (n) => TOP ? TOP.djs.findIndex((x) => x[0] === n) + 1 : 0;
+    const carteMonte = ([n, k]) => `<button type="button" class="fs-carte fs-dj" data-dj-pro="${esc(n)}" aria-label="Fiche du DJ ${esc(n)}"><span class="fs-img">${avatarDj(n, 'fs-tete')}</span><b>${esc(n)}</b><em>+${k} · ${rangTop(n)}e</em></button>`;
+    const blocMonte = `<section class="fs-banniere md-rangee" aria-label="Les DJ qui montent">${teteRang('Les DJ qui montent', 'Découvre la nouvelle vague', 'data-page-montent="1"')}<div class="fs-rang">${MONTEES.slice(0, 12).map(carteMonte).join('')}</div></section>`;
+    const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="md-rangees cd-rangees">${blocLive}${blocMonte}</div><div class="lg-groupe">${ligneTend}</div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="lg-groupe"><button class="lg-ligne" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img class="lg-vign" data-photo-accueil="fond-platine.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Tu cherches un DJ ?</b><small>Club, mariage, soirée privée, cours…</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></section>`;
@@ -6452,6 +6461,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     { const cote = [...$('#accueil').querySelectorAll('.acc-rub')].find((r) => { const t = r.querySelector('h2'); return t && t.textContent.trim() === 'Côté DJ'; });
       const tmp = document.createElement('div'); tmp.innerHTML = bandeauMesDj(); const md = tmp.firstElementChild;
       if (cote && md) { const tete = cote.querySelector('.acc-tete'); if (tete) tete.after(md); else cote.prepend(md); } else if (md) $('#accueil').prepend(md); }
+    $('#accueil').querySelectorAll('.cd-rangees').forEach((n) => remplirAvatars(n));
     verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
