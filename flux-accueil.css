@@ -34,7 +34,7 @@
 #accueil .fp-tete a { pointer-events: auto; text-decoration: none; }
 #accueil .fp-rond { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: visible; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
 #accueil .fp-club { background: radial-gradient(circle at 35% 30%, #d8b26a, #a77b35); border: 3px solid #e8cf98; outline: 2px solid #0c0a18; }
-#accueil .fp-mono { color: #fff8e8; font: 900 11px/1.05 'Syne', sans-serif; text-align: center; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+#accueil .fp-mono { color: #fff8e8; font: 900 11px/1.05 Georgia, 'Times New Roman', serif; text-align: center; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 #accueil .fp-nom { max-width: 52%; margin-left: -2px; padding: 9px 16px; border-radius: 999px; background: rgba(12,14,30,.92); border: 1.5px solid rgba(255,255,255,.28); color: #fff; font: 700 14px/1.2 'DM Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #accueil .fp-dj { margin-left: auto; width: 54px; height: 54px; border: 3px solid #FFD33D; background: #1a1430; }
 #accueil .fp-dj .avatar { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: 800 15px/1 'DM Sans', sans-serif; color: #fff; background: #3a2a5c; }
@@ -161,3 +161,6 @@
 #accueil .md-rangees .fs-rang { gap: 16px; }
 #accueil .md-rangees .fs-carte.fs-dj { flex: 0 0 19%; }
 #accueil .md-rangees .fs-carte em { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; }
+/* Une seule police de titre partout (02/12/2026) : la serif des derniers encarts ; le texte courant reste en DM Sans */
+h1, h2, h3, .portail h2, .pm-carte h2 { font-family: Georgia, 'Times New Roman', serif; }
+h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police */

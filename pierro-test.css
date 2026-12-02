@@ -5,12 +5,12 @@
 .pierro-test .pt-cover { height: 155px; position: relative; background: #211336; }
 .pierro-test .pt-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% center; }
 .pierro-test .pt-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,8,37,.2), transparent 40%, #0d0a21); }
-.pierro-test .pt-marque { position: absolute; top: 12px; left: 16px; font: 800 15px 'Syne', sans-serif; letter-spacing: .14em; text-shadow: 0 2px 8px #080515; }
+.pierro-test .pt-marque { position: absolute; top: 12px; left: 16px; font: 800 15px Georgia, 'Times New Roman', serif; letter-spacing: .14em; text-shadow: 0 2px 8px #080515; }
 .pierro-test .pt-identite { position: relative; display: flex; gap: 12px; align-items: center; margin: -32px 16px 12px; }
 .pierro-test .pt-avatar { flex: none; width: 78px; height: 78px; border-radius: 50%; border: 3px solid #faf6ff; box-shadow: 0 0 0 3px #0d0a21; overflow: hidden; background: #312048; }
 .pierro-test .pt-avatar .avatar { width: 100%; height: 100%; border: 0; margin: 0; object-fit: cover; display: grid; place-items: center; font-size: 25px; background: linear-gradient(145deg, #53277b, #d85f43); }
 .pierro-test .pt-nom { min-width: 0; flex: 1; padding-top: 22px; }
-.pierro-test .pt-nom h2 { margin: 0; font: 800 23px/1.1 'Syne', sans-serif; overflow-wrap: anywhere; }
+.pierro-test .pt-nom h2 { margin: 0; font: 800 23px/1.1 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }
 .pierro-test .pt-nom p { margin: 5px 0 0; font-size: 13px; color: #bfb3d8; }
 .pierro-test .casque-like { flex: none; transform: scale(.85); transform-origin: right center; margin: 16px 0 0; }
 .pierro-test .pt-certifie { display: inline-block; font-size: 10px; color: #ff9b56; margin-top: 5px; }

@@ -17,7 +17,7 @@
 #accueil .acc-mesdj.md-hub .md-avs { display: none !important; }
 
 /* 3. Titres en blanc uni, même taille partout */
-#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 22px/1.15 'Syne', sans-serif !important; color: #F4F1EA !important;
+#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 22px/1.15 Georgia, 'Times New Roman', serif !important; color: #F4F1EA !important;
   background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
 #accueil .dc-tete small, #accueil .acc-tete small { color: #A3ADC4 !important; font-size: 13px !important; }
 #accueil .acc-rub { margin-top: 26px !important; }
@@ -48,7 +48,7 @@
 #accueil .lg-vign-montent { object-position: 92% 50%; }
 #accueil .lg-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #accueil .lg-txt b { font: 700 16px/1.2 'DM Sans', sans-serif; }
-#accueil .lg-txt .lg-titre { font: 700 17px/1.2 'Syne', sans-serif; }
+#accueil .lg-txt .lg-titre { font: 700 17px/1.2 Georgia, 'Times New Roman', serif; }
 #accueil .lg-txt small { color: #A3ADC4; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #accueil .lg-meta { flex: none; display: inline-flex; align-items: center; gap: 6px; color: #A3ADC4; font-size: 13px; }
 #accueil .lg-meta.on { color: #FF8A9A; }
@@ -103,7 +103,7 @@ header.top .brand-ico { width: 26px !important; height: 26px !important; }
 #accueil .lg-et-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 #accueil .lg-et-date { color: #a50053; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 #accueil .lg-et-nom { font: 700 17px/1.2 'DM Sans', sans-serif; color: #211732; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#accueil .lg-et-lieu { display: flex; align-items: center; gap: 6px; font: 800 15px/1.2 'Syne', sans-serif; color: #211732; min-width: 0; }
+#accueil .lg-et-lieu { display: flex; align-items: center; gap: 6px; font: 800 15px/1.2 Georgia, 'Times New Roman', serif; color: #211732; min-width: 0; }
 #accueil .lg-et-lieu svg { flex: none; width: 18px; height: 18px; color: #a50053; }
 #accueil .lg-et-km { font-size: 13px; font-weight: 600; color: #4a3d5c; }
 #accueil .lg-etiquette .lg-et-bang { position: static !important; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px !important;
@@ -131,7 +131,7 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .dc-tete { margin-bottom: 10px !important; }
 
 /* 13. Un seul style pour tous les titres de rubrique : Les soirées près de toi, Agenda, Les saisons, Côté DJ, DJ Top 100 */
-#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 21px/1.15 'Syne', sans-serif !important; letter-spacing: 0 !important; color: #F4F1EA !important; margin: 0 0 10px !important; }
+#accueil .dc-tete h2, #accueil .acc-tete h2 { font: 800 21px/1.15 Georgia, 'Times New Roman', serif !important; letter-spacing: 0 !important; color: #F4F1EA !important; margin: 0 0 10px !important; }
 #accueil .dc-tete h2 { margin-bottom: 2px !important; }
 #accueil .acc-tete { margin-bottom: 0 !important; }
 #accueil .acc-tete h2 + small { display: block; margin: -6px 0 10px !important; }
@@ -149,13 +149,13 @@ header.top .brand-ico { width: 22px !important; height: 22px !important; }
 #accueil .lg-sais-etiq b { font-weight: 700; }
 #accueil .lg-sais-etiq.hors { background: rgba(7,11,24,.8); color: #C9C0D6; }
 #accueil .lg-sais-txt { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
-#accueil .lg-sais-txt b { font: 800 24px/1.05 'Syne', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#accueil .lg-sais-txt b { font: 800 24px/1.05 Georgia, 'Times New Roman', serif; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
 #accueil .lg-sais-txt small { font-size: 13px; color: #E4E0EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #accueil .lg-saison:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
 
 /* Page « Tu cherches un DJ ? » (01/12/2026) : titre + Filtres comme l'Agenda, liste des DJ */
 #accueil .cd-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
-#accueil .cd-haut h2 { margin: 0; font: 800 22px/1.15 'Syne', sans-serif; color: #F4F1EA; }
+#accueil .cd-haut h2 { margin: 0; font: 800 22px/1.15 Georgia, 'Times New Roman', serif; color: #F4F1EA; }
 #accueil .cd-filtres { flex: none; min-height: 44px; padding: 5px 14px; border-radius: 10px; border: 1px solid #E6D3FF; background: #E6D3FF; color: #180E24; font: 650 15px/1 'DM Sans', sans-serif; cursor: pointer; }
 #accueil .cd-filtres[aria-expanded="true"] { background: #FFD33D; border-color: #FFD33D; }
 #accueil .cd-panneau:not([hidden]) { display: grid; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #45365a; border-radius: 12px; background: #211732; }

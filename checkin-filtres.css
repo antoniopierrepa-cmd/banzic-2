@@ -5,7 +5,7 @@
 #screen-checkin .ck-entete { background: #140E24; border-radius: 14px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
 #screen-checkin .ck-tete { margin: 0 !important; padding: 0 !important; display: flex; align-items: center; justify-content: space-between; }
 #screen-checkin { --ck-titre-taille: 24px; }
-#screen-checkin .ck-tete h2 { font: 800 var(--ck-titre-taille)/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; color: #F4F1EA !important;
+#screen-checkin .ck-tete h2 { font: 800 var(--ck-titre-taille)/1.1 Georgia, 'Times New Roman', serif !important; letter-spacing: 0 !important; color: #F4F1EA !important;
   background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; margin: 0 !important; }
 #screen-checkin .ck-horloge { transform: scale(.85); transform-origin: right center; }
 #screen-checkin .ck-ligne-outils { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -33,7 +33,7 @@
 #screen-checkin .ck-jour-bandeau { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 2px !important;
   margin: 24px 0 10px !important; display: flex !important; align-items: baseline !important; justify-content: space-between !important; gap: 10px; }
 #screen-checkin .ck-jour-bandeau::before, #screen-checkin .ck-jour-bandeau::after { display: none !important; }
-#screen-checkin .cjb-nom { font: 800 var(--ck-titre-taille)/1.15 'Syne', sans-serif !important; color: #F4F1EA !important; letter-spacing: 0 !important;
+#screen-checkin .cjb-nom { font: 800 var(--ck-titre-taille)/1.15 Georgia, 'Times New Roman', serif !important; color: #F4F1EA !important; letter-spacing: 0 !important;
   background: none !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; }
 #screen-checkin .cjb-info { text-align: right; flex: none; }
 #screen-checkin .cjb-info b { color: #FF8A3D !important; font: 700 13px/1.3 'DM Sans', sans-serif !important; }
@@ -41,7 +41,7 @@
 #screen-checkin .ck-jour > .empty { padding: 12px 2px !important; font-size: 14px; color: #A3ADC4; text-align: left !important; }
 
 /* Même police de titre partout : Agenda comme Check-in et l'accueil */
-#screen-agenda .ag-haut h2 { font: 800 24px/1.1 'Syne', sans-serif !important; letter-spacing: 0 !important; }
+#screen-agenda .ag-haut h2 { font: 800 24px/1.1 Georgia, 'Times New Roman', serif !important; letter-spacing: 0 !important; }
 
 /* Agenda : « À … km », « Calendrier » et « Filtres » sur la même ligne que le titre ; le nombre de soirées passe sous « Agenda » */
 #screen-agenda .ag-haut { flex-wrap: nowrap !important; gap: 8px !important; }
