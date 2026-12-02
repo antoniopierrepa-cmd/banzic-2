@@ -6235,6 +6235,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-fp-voirplus]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const t = b.closest('.fp-texte'); const ouvert = t.classList.toggle('ouvert'); b.textContent = ouvert ? 'Voir moins' : 'Voir plus'; }, true);
   // « Mes soirées » dans le fil, entre la 1re et la 2e affiche, à la même taille que « Ces soirées peuvent t'intéresser » (02/12/2026)
+  function blocAgendaFil() { const rayonAg = RAYONS[state.rayonIdx];
+    return `<section class="acc-rub lg-rub fil-agenda"><div class="acc-tete"><div><h2>Agenda</h2></div></div><div class="fs-tete cd-ban-tete"><div><h3>Les prochaines sorties</h3><p>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</p></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
+  }
   function blocMesSoirees() {
     const gs = soireesGardees(), n = gs.length;
     const enCours = gs.filter((x) => { if (x.demo || !x.date || !x.heure || !x.heureFin) return false; const h = horairesCheckin(x); return Number.isFinite(h.debut) && Date.now() >= h.debut && Date.now() < h.fin; });
@@ -6371,7 +6374,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
     // Toutes les 3 affiches, une rangée : soirées, puis DJ, puis soirées…
     const rangee = (b) => banniereSuggestions(sugg.slice(b * 6, b * 6 + 6)); // seulement les soirées (les DJ suivis sont en haut, dans « Mes DJ »)
-    const slides = demoFlyers || cartesFil.map((html, n) => html + (n === 0 ? blocMesSoirees() : '') + ((n + 1) % 3 === 0 ? rangee((n + 1) / 3 - 1) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : '');
+    const slides = demoFlyers ? demoFlyers + blocAgendaFil() : cartesFil.map((html, n) => html + (n === 0 ? blocMesSoirees() : '') + (n === 1 ? blocAgendaFil() : '') + (n === 2 ? rangee(0) : '')).join('') + (cartesFil.length < 2 ? blocAgendaFil() : '') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : ''); // 03/12/2026 : une seule rangée « Ces soirées peuvent t'intéresser »
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
@@ -6395,7 +6398,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
     // Un appui ouvre l'Agenda, où l'on choisit Club, Festival, Concert…
     // Accueil allégé (test) : l'Agenda devient une ligne avec une petite vignette
-    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><div class="fs-tete cd-ban-tete"><div><h3>Les prochaines sorties</h3><p>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</p></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
+    // 03/12/2026 : l'Agenda est remonté dans le fil, juste après les 2 premières affiches (voir blocAgendaFil)
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
     // Saisons en grandes cartes verticales (photo pleine, étiquette « En saison » ou compte à rebours, nom et dates en bas) — 01/12/2026
@@ -6461,14 +6464,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (cote && md) { const tete = cote.querySelector('.acc-tete'); if (tete) tete.after(md); else cote.prepend(md); } else if (md) $('#accueil').prepend(md); }
     $('#accueil').querySelectorAll('.cd-rangees').forEach((n) => remplirAvatars(n));
     limiterRangees($('#accueil'));
-    // 03/12/2026 : le même petit logo que dans la barre du haut, devant le titre de chaque rubrique
-    { const I = {
-        'agenda': '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
-        'les saisons': '<path d="M13 21c.2-4 .9-7 2.6-9.6"/><path d="M15.6 11.4c-1.6-2.4-4.6-2.9-7-1.6M15.6 11.4c.6-2.7 3.2-4.1 5.6-3.2M15.6 11.4c-2.8.1-4.9 2.1-5.3 4.8M15.6 11.4c2.6.4 4.4 2.5 4.3 5"/><path d="M9 22h10"/><path d="M2.5 6.2l3.2.4 2.4-2.3c.4-.4 1-.4 1.3 0 .3.3.3.8 0 1.1L7.6 7.5l.6 3-.9.6-1.5-2.4-2.2.5-.4.9-.7-.2.3-1.6-1.3-1.1z"/>',
-        'côté dj': '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r="1.2"/><path d="M18.5 6.5v6.5l-3 2.5"/>',
-        'les dj en live': '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10.5 12.5v3M13.5 11v6M12 10v8"/>',
-        'boutique banzic': '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>' };
-      $('#accueil').querySelectorAll('h2, .cd-ban-tete h3').forEach((t) => { const k = t.textContent.trim().toLowerCase(); if (I[k] && !t.querySelector('.titre-ico')) t.insertAdjacentHTML('afterbegin', `<svg class="titre-ico" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`); }); }
+    iconesTitres($('#accueil'));
     verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
@@ -6606,9 +6602,20 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       r.appendChild(b);
     });
   }
+  // 03/12/2026 : le même petit logo que dans la barre du haut, devant le titre de chaque rubrique
+  function iconesTitres(racine) { if (!racine) return; const I = {
+        'agenda': '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>',
+        'les saisons': '<path d="M13 21c.2-4 .9-7 2.6-9.6"/><path d="M15.6 11.4c-1.6-2.4-4.6-2.9-7-1.6M15.6 11.4c.6-2.7 3.2-4.1 5.6-3.2M15.6 11.4c-2.8.1-4.9 2.1-5.3 4.8M15.6 11.4c2.6.4 4.4 2.5 4.3 5"/><path d="M9 22h10"/><path d="M2.5 6.2l3.2.4 2.4-2.3c.4-.4 1-.4 1.3 0 .3.3.3.8 0 1.1L7.6 7.5l.6 3-.9.6-1.5-2.4-2.2.5-.4.9-.7-.2.3-1.6-1.3-1.1z"/>',
+        'côté dj': '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r="1.2"/><path d="M18.5 6.5v6.5l-3 2.5"/>',
+        'les dj en live': '<path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10.5 12.5v3M13.5 11v6M12 10v8"/>',
+        'mes soirées': '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
+        'ces soirées peuvent t’intéresser': '<path d="M12 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L12 13.5 7.8 16l1.1-4.8L5.2 8l4.9-.4z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM5 17l.5 1.2 1.2.5-1.2.5L5 20.4l-.5-1.2-1.2-.5 1.2-.5z"/>',
+        'boutique banzic': '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>' };
+      racine.querySelectorAll('h2, .fs-tete h3').forEach((t) => { const k = t.textContent.trim().toLowerCase(); if (I[k] && !t.querySelector('.titre-ico')) t.insertAdjacentHTML('afterbegin', `<svg class="titre-ico" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`); });
+  }
   // Le fil se recharge tout seul (soirées reçues, rafraîchissements) : on relimite les rangées à chaque changement de l'accueil
   { let t = 0; const acc = document.getElementById('accueil');
-    if (acc) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => limiterRangees(acc), 60); }).observe(acc, { childList: true, subtree: true }); }
+    if (acc) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { limiterRangees(acc); iconesTitres(acc); }, 60); }).observe(acc, { childList: true, subtree: true }); }
   function bandeauMesDj() {
     const fav = state.favs || [], ce = fav.filter((n) => passages.some((p) => p.dj === n && !p.inconnu && p.f > state.t));
     // Les DJ Pro / Premium suivis qui sont en live (stream ou déclarés) passent devant et tournent comme un vinyle

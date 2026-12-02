@@ -65,3 +65,5 @@ nav.tabs .tab.tab-profil { display: none !important; }
 #barre-haut .bh-btn { width: 42px; height: 40px; }
 #barre-haut .bh-btn svg { width: 22px; height: 22px; }
 #barre-haut .bh-repere { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 2px #1c1310; }
+#barre-haut .bh-btn { width: 38px; }
+#accueil .fs-messoirees, #accueil .fil-agenda { scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px)); }

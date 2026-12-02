@@ -22,11 +22,12 @@
     saisons: '<svg viewBox="0 0 24 24"><path d="M13 21c.2-4 .9-7 2.6-9.6"/><path d="M15.6 11.4c-1.6-2.4-4.6-2.9-7-1.6M15.6 11.4c.6-2.7 3.2-4.1 5.6-3.2M15.6 11.4c-2.8.1-4.9 2.1-5.3 4.8M15.6 11.4c2.6.4 4.4 2.5 4.3 5"/><path d="M9 22h10"/><path d="M2.5 6.2l3.2.4 2.4-2.3c.4-.4 1-.4 1.3 0 .3.3.3.8 0 1.1L7.6 7.5l.6 3-.9.6-1.5-2.4-2.2.5-.4.9-.7-.2.3-1.6-1.3-1.1z"/></svg>',
     platine: '<svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r="1.2"/><path d="M18.5 6.5v6.5l-3 2.5"/><circle cx="18.5" cy="6.5" r=".6"/></svg>',
     live: '<svg viewBox="0 0 24 24"><path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10.5 12.5v3M13.5 11v6M12 10v8"/></svg>',
+    soirees: '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
     boutique: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
     cloche: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
     msg: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'
   };
-  const trouverRubrique = (titre) => [...document.querySelectorAll('#accueil .acc-rub')].find((r) => { const t = r.querySelector('h2'), k = titre.toLowerCase(); return (t && t.textContent.trim().toLowerCase() === k) || (r.getAttribute('aria-label') || '').toLowerCase() === k; });
+  const trouverRubrique = (titre) => [...document.querySelectorAll('#accueil .acc-rub, #accueil section[aria-label]')].find((r) => { const t = r.querySelector('h2'), k = titre.toLowerCase(); return (t && t.textContent.trim().toLowerCase() === k) || (r.getAttribute('aria-label') || '').toLowerCase() === k; });
   const allerRubrique = (titre) => {
     const viser = () => { const r = trouverRubrique(titre); if (!r) return false; verrou = Date.now() + 1500; regler(false); r.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
     const accueil = document.querySelector('#screen-live:not([hidden]) #accueil:not([hidden])');
@@ -42,6 +43,7 @@
     h.innerHTML = `<button type="button" class="bh-btn" data-bh-aller="Agenda" aria-label="Agenda">${ico.agenda}</button>
       <button type="button" class="bh-btn" data-bh-aller="Les saisons" aria-label="Les saisons">${ico.saisons}</button>
       <button type="button" class="bh-btn" data-bh-aller="Côté DJ" aria-label="Côté DJ">${ico.platine}</button>
+      <button type="button" class="bh-btn" data-bh-aller="Mes soirées" aria-label="Mes soirées">${ico.soirees}<span class="bh-pastille" id="bh-nb-soirees"></span></button>
       <button type="button" class="bh-btn" data-bh="live" aria-label="Les DJ en live">${ico.live}<span class="bh-pastille" id="bh-nb-live"></span></button>
       <button type="button" class="bh-btn" data-bh-aller="Boutique BANZIC" aria-label="Boutique">${ico.boutique}</button><span class="bh-esp"></span>
       <button type="button" class="bh-btn bh-profil" data-bh="profil" aria-label="Mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="bh-repere" id="bh-repere" hidden></span></button>`;
@@ -54,7 +56,8 @@
     // Pastilles et initiale reprises de l'appli (compteur du profil, pseudo)
     const maj = () => { try { const p = JSON.parse(localStorage.getItem('setly.profil') || 'null'); const i = document.getElementById('bh-initiale'); if (i && p && p.pseudo) i.textContent = p.pseudo.trim()[0].toUpperCase(); } catch (er) { /* */ }
       const nb = document.getElementById('nb-profil'), r = document.getElementById('bh-repere'); if (r) r.hidden = !(nb && /[1-9]/.test(nb.textContent || ''));
-      const c = document.querySelector('#accueil .cd-ban-compte'), bl = document.getElementById('bh-nb-live'); if (bl) { const n = c ? parseInt(c.textContent, 10) || 0 : 0; bl.textContent = n ? String(n) : ''; } };
+      const c = document.querySelector('#accueil .cd-ban-compte'), bl = document.getElementById('bh-nb-live'); if (bl) { const n = c ? parseInt(c.textContent, 10) || 0 : 0; bl.textContent = n ? String(n) : ''; }
+      const ms = document.querySelector('#accueil .fs-messoirees .fs-tete p'), bs = document.getElementById('bh-nb-soirees'); if (bs) { const m = ms ? parseInt(ms.textContent, 10) || 0 : 0; bs.textContent = m ? String(m) : ''; } };
     maj(); setInterval(maj, 3000);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monter); else monter();
