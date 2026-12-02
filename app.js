@@ -6412,7 +6412,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Bannière « Les DJ en live » (visuel fourni par Antonio, textes dans la police de l'appli) : un appui ouvre tous les lives disponibles
     // Accueil allégé (test) : DJ en live, DJ qui montent et Tendance regroupés en une liste de 3 lignes « Côté DJ »
     const nLive = nbVraisLives();
-    const ligneLive = `<button class="lg-ligne" data-live-tous="1" aria-label="Les DJ en live : écouter un live"><img class="lg-vign" data-photo-accueil="live-banniere.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ en live</b><small>Écoute les DJ en direct</small></span><span class="lg-meta${nLive ? ' on' : ''}">${nLive ? '<i></i>' : ''}${nLive} en live</span></button>`;
+    const ligneLive = `<button class="lg-ligne" data-live-tous="1" aria-label="Les DJ en live : écouter un live"><img class="lg-vign" data-photo-accueil="dj-live.webp" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ en live</b><small>Écoute les DJ en direct</small></span><span class="lg-meta${nLive ? ' on' : ''}">${nLive ? '<i></i>' : ''}${nLive} en live</span></button>`;
     // La rubrique « DJ live dans le monde » (titre, styles, lecteurs) est retirée de l'accueil : la bannière ci-dessus ouvre tous les lives
     // 4. Classement DJ Mag Top 100 2026, du 1er au 100e (à la place des clubs d'Ibiza)
     const TOP = window.DJMAG2026; let secTop = '';
