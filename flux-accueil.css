@@ -192,3 +192,14 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .cd-ban-agenda .cd-ban-txt { bottom: 10px; flex-direction: row; align-items: baseline; gap: 8px; }
 #accueil .cd-ban-agenda .cd-ban-txt b { font-size: 17px; }
 #accueil .cd-ban-agenda .cd-ban-txt small { font-size: 12px; }
+/* 03/12/2026 : toutes les bannières à la même taille, textes posés au-dessus */
+#accueil .cd-ban-live { height: 150px !important; margin: 2px 0 8px; }
+#accueil .cd-ban-live::after { display: none !important; }
+#accueil .cd-ban-tete { margin: 0 0 8px; align-items: center; }
+#accueil .cd-ban-tete h3 { font-size: 17px; }
+#accueil .cd-ban-tete p { margin-top: 2px; font-size: 12px; }
+#accueil .cd-ban-agenda > img:first-child { object-position: 50% 47% !important; }
+#accueil .cd-ban-live:not(.cd-ban-agenda):not(.cd-ban-cherche):not(.cd-ban-boutique) > img:first-child { object-position: 50% 66% !important; }
+#accueil .cd-ban-cherche > img:first-child, #accueil .cd-ban-boutique > img:first-child { object-position: 50% 45% !important; }
+#accueil .cd-ban-boutique { cursor: default; }
+#accueil .cd-ban-logo { width: 84px !important; }

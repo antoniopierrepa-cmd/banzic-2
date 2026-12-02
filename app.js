@@ -6395,7 +6395,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
     // Un appui ouvre l'Agenda, où l'on choisit Club, Festival, Concert…
     // Accueil allégé (test) : l'Agenda devient une ligne avec une petite vignette
-    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"><span class="cd-ban-txt"><b>Les prochaines sorties</b><small>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</small></span></button></section>`;
+    h += `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Agenda</h2></div></div><div class="fs-tete cd-ban-tete"><div><h3>Les prochaines sorties</h3><p>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</p></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
     // 2. Les saisons
     const ordreSaisons = ['miami', 'dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
     // Saisons en grandes cartes verticales (photo pleine, étiquette « En saison » ou compte à rebours, nom et dates en bas) — 01/12/2026
@@ -6442,19 +6442,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const carteLive = (d) => `<button type="button" class="fs-carte fs-dj fs-live" data-live-tous="1" aria-label="Écouter ${esc(d.nom)} en live"><span class="fs-img">${avatarDj(d.nom, 'fs-tete')}${logoLive()}</span><b>${esc(d.nom)}</b><em>En live</em></button>`;
     const carteLiveVide = `<button type="button" class="fs-carte fs-dj" data-live-tous="1" aria-label="Les DJ en live"><span class="fs-img"><img class="fs-tete" src="djlive-poster.webp" alt=""></span><b>Aucun live</b><em>Bientôt</em></button>`;
     // 02/12/2026 : « Les DJ en live » = grande bannière (affiche Banzic DJ Live) avec le compteur, puis les DJ en direct s'il y en a
-    const banLive = `<button type="button" class="cd-ban-live" data-live-tous="1" aria-label="Les DJ en live : ${nLive} en live"><img src="djlive-poster-grand.webp" alt="" loading="lazy" decoding="async"><img class="cd-ban-logo" src="logo-banzic-blanc.png" alt="Banzic"><span class="cd-ban-txt"><b>Les DJ en live</b><small>Écoute les DJ en direct</small></span><span class="cd-ban-compte${nLive ? ' on' : ''}"><i></i>${nLive} en live</span></button>`;
-    const blocLive = `<section class="fs-banniere md-rangee cd-live" aria-label="Les DJ en live">${banLive}${livesRang.length ? `<div class="fs-rang">${livesRang.map(carteLive).join('')}</div>` : ''}</section>`;
+    const banLive = `<button type="button" class="cd-ban-live" data-live-tous="1" aria-label="Les DJ en live : ${nLive} en live"><img src="djlive-poster-grand.webp" alt="" loading="lazy" decoding="async"><img class="cd-ban-logo" src="logo-banzic-blanc.png" alt="Banzic"><span class="cd-ban-compte${nLive ? ' on' : ''}"><i></i>${nLive} en live</span></button>`;
+    const blocLive = `<section class="fs-banniere md-rangee cd-live" aria-label="Les DJ en live"><div class="fs-tete cd-ban-tete"><div><h3>Les DJ en live</h3><p>Écoute les DJ en direct</p></div></div>${banLive}${livesRang.length ? `<div class="fs-rang">${livesRang.map(carteLive).join('')}</div>` : ''}</section>`;
     const rangTop = (n) => TOP ? TOP.djs.findIndex((x) => x[0] === n) + 1 : 0;
     const carteMonte = ([n, k]) => `<button type="button" class="fs-carte fs-dj" data-dj-pro="${esc(n)}" aria-label="Fiche du DJ ${esc(n)}"><span class="fs-img">${avatarDj(n, 'fs-tete')}</span><b>${esc(n)}</b><em>+${k} · ${rangTop(n)}e</em></button>`;
     const blocMonte = `<section class="fs-banniere md-rangee" aria-label="Les DJ qui montent">${teteRang('Les DJ qui montent', 'Découvre la nouvelle vague', 'data-page-montent="1"')}<div class="fs-rang">${MONTEES.slice(0, 12).map(carteMonte).join('')}</div></section>`;
     const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="md-rangees cd-rangees">${blocLive}${blocMonte}</div><div class="lg-groupe">${ligneTend}</div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
-    const secCherche = `<section class="acc-rub lg-rub"><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="fond-platine.jpg" alt="" loading="lazy" decoding="async"><img class="cd-ban-logo" src="logo-banzic-blanc.png" alt="Banzic"><span class="cd-ban-txt"><b>Tu cherches un DJ ?</b><small>Club, mariage, soirée privée, cours…</small></span></button></section>`;
-    const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="lg-groupe">
-      <div class="lg-ligne" style="cursor: default"><img class="lg-vign" data-photo-accueil="banger-casque.png" alt="" loading="lazy" decoding="async">
-        <span class="lg-txt"><b>Boutique BANZIC</b></span></div>
-    </div></section>`;
+    const secCherche = `<section class="acc-rub lg-rub"><div class="fs-tete cd-ban-tete"><div><h3>Tu cherches un DJ ?</h3><p>Club, mariage, soirée privée, cours…</p></div></div><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="cherche-dj-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
+    const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="fs-tete cd-ban-tete"><div><h3>Boutique BANZIC</h3><p>La boutique officielle</p></div></div><div class="cd-ban-live cd-ban-boutique"><img src="boutique-banzic.webp" alt="" loading="lazy" decoding="async"></div></section>`;
     h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte) + secCherche + secBoutique;
     mediasAccueil.disconnect();
     $('#accueil').innerHTML = h;

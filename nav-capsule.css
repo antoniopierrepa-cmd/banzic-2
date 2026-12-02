@@ -55,7 +55,7 @@ nav.tabs .tab.tab-profil { display: none !important; }
 #accueil .acc-rub { scroll-margin-top: calc(66px + env(safe-area-inset-top, 0px)); }
 /* Accueil : la première affiche du fil remonte au ras de la photo ; « Mes DJ » est rangé dans « Côté DJ » */
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  #accueil:has(> .acc-photo) > .dc-rub { margin-top: calc(-290px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; position: relative; z-index: 2; }
+  #accueil:has(> .acc-photo) > .dc-rub { margin-top: calc(-200px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; position: relative; z-index: 2; }
 }
 #accueil .acc-rub .md-rangees { margin: 0 0 12px !important; }
 #accueil .acc-rub .md-rangees .fs-banniere { padding-top: 0 !important; }
