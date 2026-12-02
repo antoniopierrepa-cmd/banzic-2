@@ -3354,7 +3354,7 @@
           <summary class="ck-jour-bandeau"><span class="cjb-apercu"><span class="cjb-nom">${titreJour(date)}</span><span class="cjb-resume">${resumeDepartsCheckin(lignes)}</span></span>${infos}<span class="cjb-chevron" aria-hidden="true"></span></summary>
           ${liste}
         </details>`;
-      }).join('')}<p class="aide">Mise à jour automatique. Sans horaire de fin publié, la fin est estimée à six heures après le début ; sans horaire, la soirée reste affichée jusqu’à minuit.</p>`;
+      }).join('')}<p class="aide">Mise à jour automatique. Sans heure de fin publiée, la soirée reste affichée jusqu’à 8 h du matin.</p>`;
     if (resumeActif) box.querySelector(`details[data-ck-jour="${resumeActif}"] > summary`)?.focus({ preventScroll: true });
     setTimeout(() => window.__photosCheckin && window.__photosCheckin(), 0);
   }

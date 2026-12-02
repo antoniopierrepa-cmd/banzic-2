@@ -1,26 +1,44 @@
-/* Barre du bas en capsule flottante (02/12/2026), comme la barre de YouTube :
-   arrondie, sombre et translucide, posée au-dessus du contenu, icônes seules, l'onglet actif dans une pastille claire. */
-nav.tabs { position: fixed !important; left: 14px !important; right: 14px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; z-index: 950 !important;
-  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 2px;
-  height: 64px !important; padding: 6px !important; margin: 0 !important; border-radius: 999px !important;
-  background: rgba(12, 12, 16, .78) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgba(255,255,255,.10) !important; box-shadow: 0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06) !important; }
-nav.tabs .tab { flex: 1 1 0 !important; height: 52px !important; min-width: 0; border-radius: 999px !important; font-size: 0 !important; color: #F4F1EA !important; gap: 0 !important; transition: background .2s ease; }
-nav.tabs .tab svg, nav.tabs .tab[data-tab="map"] svg, nav.tabs .tab[data-tab="checkin"] svg { width: 27px !important; height: 27px !important; stroke-width: 2 !important; }
-nav.tabs .tab.on { color: #fff !important; background: rgba(255,255,255,.16) !important; }
+/* Barres en capsule flottante (02/12/2026), dans l'esprit de YouTube : fines, sombres, translucides, posées au-dessus du contenu.
+   En bas : les onglets. En haut : BANZIC + notifications, messages, profil. Les deux s'effacent quand on descend et reviennent quand on remonte. */
+nav.tabs { position: fixed !important; left: 18px !important; right: 18px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; z-index: 950 !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0;
+  height: 52px !important; padding: 4px !important; margin: 0 !important; border-radius: 999px !important;
+  background: rgba(10, 10, 14, .62) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: .5px solid rgba(255,255,255,.14) !important; box-shadow: 0 8px 28px rgba(0,0,0,.45), inset 0 .5px 0 rgba(255,255,255,.12) !important;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease !important; }
+nav.tabs .tab { flex: 1 1 0 !important; height: 44px !important; min-width: 0; border-radius: 999px !important; font-size: 0 !important; color: rgba(244,241,234,.78) !important; gap: 0 !important; transition: background .2s ease, color .2s ease; }
+nav.tabs .tab svg, nav.tabs .tab[data-tab="map"] svg, nav.tabs .tab[data-tab="checkin"] svg { width: 23px !important; height: 23px !important; stroke-width: 1.6 !important; }
+nav.tabs .tab.on { color: #fff !important; background: rgba(255,255,255,.13) !important; }
 nav.tabs .tab:focus-visible { outline: 2px solid #FFD33D; outline-offset: -2px; }
-/* Banger : rond vert dans la capsule, sans dépasser */
-nav.tabs .tab.tab-plus.carte-banger { flex: 0 0 auto !important; width: 56px !important; height: 52px !important; background: none !important; }
-nav.tabs .cbx-carte { width: 48px !important; height: 48px !important; margin: 0 !important; border: 0 !important; font-size: 9px !important; }
-nav.tabs .tab-profil .ent-pastille { top: 6px !important; right: calc(50% - 20px) !important; }
-/* Le contenu ne passe jamais sous la capsule */
-.app > .screen, #screen-live, #screen-agenda, #screen-checkin, #screen-fav, #screen-profil { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
-/* Se cache en descendant, revient en remontant */
-nav.tabs.nav-cachee { transform: translateY(calc(100% + 30px)) !important; opacity: 0; margin-bottom: 0 !important; }
+nav.tabs .tab[data-tab="map"], nav.tabs .tab[data-tab="map"] svg { color: inherit !important; }
 nav.tabs .tab[data-tab="map"] svg > path { stroke: currentColor !important; }
-nav.tabs .tab[data-tab="map"], nav.tabs .tab[data-tab="map"] svg { color: #F4F1EA !important; }
 #nav-map-count, #nav-checkin-count { fill: currentColor !important; }
-/* Accueil : avec la capsule posée sur l'écran, « Mes DJ » remonte d'autant pour rester bien visible au-dessus */
+nav.tabs .tab.tab-plus.carte-banger { flex: 0 0 auto !important; width: 50px !important; height: 44px !important; background: none !important; }
+nav.tabs .cbx-carte { width: 40px !important; height: 40px !important; margin: 0 !important; border: 0 !important; font-size: 7.5px !important; letter-spacing: .03em !important; box-shadow: 0 0 0 3px rgba(43,212,106,.18) !important; }
+nav.tabs .tab-profil .ent-pastille { top: 4px !important; right: calc(50% - 18px) !important; }
+nav.tabs.nav-cachee { transform: translateY(calc(100% + 30px)) !important; opacity: 0 !important; margin-bottom: 0 !important; pointer-events: none; }
+
+/* Capsule du haut */
+#barre-haut { position: fixed; left: 18px; right: 18px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 950; display: flex; align-items: center; gap: 2px;
+  height: 46px; padding: 3px 4px 3px 14px; border-radius: 999px; background: rgba(10, 10, 14, .62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: .5px solid rgba(255,255,255,.14); box-shadow: 0 8px 28px rgba(0,0,0,.4), inset 0 .5px 0 rgba(255,255,255,.12);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease; }
+#barre-haut.cachee { transform: translateY(calc(-100% - 30px)); opacity: 0; pointer-events: none; }
+#barre-haut .bh-logo { display: flex; align-items: center; gap: 7px; margin-right: auto; padding: 0; border: 0; background: none; color: #F4F1EA; font: 800 16px/1 'Syne', sans-serif; letter-spacing: .06em; }
+#barre-haut .bh-logo svg { width: 20px; height: 20px; }
+#barre-haut .bh-btn { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: rgba(244,241,234,.85); }
+#barre-haut .bh-btn:active, #barre-haut .bh-btn:hover { background: rgba(255,255,255,.1); }
+#barre-haut .bh-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#barre-haut .bh-pastille { position: absolute; top: 5px; right: 5px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: #E5484D; color: #fff; font: 800 9px/15px 'DM Sans', sans-serif; text-align: center; }
+#barre-haut .bh-pastille:empty { display: none; }
+#barre-haut .bh-profil { width: 34px; height: 34px; margin-left: 4px; background: linear-gradient(135deg, #a77b35, #e8cf98); color: #1a1430; font: 800 14px/1 'DM Sans', sans-serif; }
+#barre-haut .bh-btn:focus-visible { outline: 2px solid #FFD33D; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { #barre-haut, nav.tabs { transition: none !important; } }
+/* L'ancienne ligne BANZIC + heure du haut laisse la place à la capsule ; le contenu ne passe jamais dessous */
+header.top .brand, header.top .clock { display: none !important; }
+header.top { padding-top: calc(60px + env(safe-area-inset-top, 0px)) !important; }
+.app > .screen, #screen-live, #screen-agenda, #screen-checkin, #screen-fav, #screen-profil { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Accueil : « Mes DJ » bien visible au-dessus de la capsule */
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  #accueil:has(> .acc-photo) > .md-rangees { margin-top: calc(-300px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; }
+  #accueil:has(> .acc-photo) > .md-rangees { margin-top: calc(-290px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; }
 }
