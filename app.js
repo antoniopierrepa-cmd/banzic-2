@@ -298,7 +298,7 @@
     let h = '';
     const pr = state.profil;
     { const di = DEST.ibiza, ni = di.mois[MOIS_NOW];
-      h += `<div class="dest-banniere" style="background-image:url('ibiza-carte.webp');background-position:left center"></div><div class="dest-tete"><div><h2>${esc(di.nom)}</h2><small>${esc(di.pays)} · ${T('saison')} : ${esc(di.saison)}</small></div>${pastilleMois(ni)}</div>`
+      h += `<div class="dest-banniere" style="background-image:url('ibiza-saison.webp');background-position:center"></div><div class="dest-tete"><div><h2>${esc(di.nom)}</h2><small>${esc(di.pays)} · ${T('saison')} : ${esc(di.saison)}</small></div>${pastilleMois(ni)}</div>`
         + filDest(); }
     h += blocLogosIbiza();
     h += blocDecls();
@@ -2046,7 +2046,7 @@
     const ong = state.agendaDj && state.agendaDj.dj === nom ? state.agendaDj.o : 'avenir';
     const liste = ong === 'ibiza' ? ibiza : ong === 'passe' ? passe : avenir;
     const fmtJ = (iso) => { const x = new Date(iso + 'T12:00'); return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getDay()] + ' ' + x.getDate() + ' ' + MOIS[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + x.getFullYear() : ''); };
-    const DEST_IMG = { Tulum: 'tulum-carte.webp', Mykonos: 'mykonos-carte.webp' };
+    const DEST_IMG = { Tulum: 'tulum-saison.webp', Mykonos: 'mykonos-saison.webp' };
     const img = (x) => (x.ville === 'Ibiza' ? (imgLieu(lieux[x.lieu]) || ((window.PHOTOS_LIEUX || {})[x.lieu] || {}).f) : '') || photoVille(x.ville, x.pays) || DEST_IMG[x.ville] || 'fond-platine.jpg';
     const carte = (x) => { const j = Math.round((new Date(x.date + 'T12:00') - new Date(auj + 'T12:00')) / 864e5);
       const badge = (DRAPEAU_PAYS[x.pays] || '') + ' ' + (j === 0 ? 'Ce soir' : j === 1 ? 'Demain' : j > 1 && j <= 30 ? 'Dans ' + j + ' j' : esc(x.pays));
@@ -3381,7 +3381,8 @@
   document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; state.ckRayon = CK_RAYONS[j]; store.set('ckRayon', state.ckRayon); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-ck-rayon]'); if (g) reglerCk(+g.dataset.ckRayon); });
 
-  const FOND_DEST = { ibiza: 'ibiza-carte.webp', mykonos: 'mykonos-carte.webp', tulum: 'tulum-carte.webp', miami: 'miami-carte.webp', dubai: 'dubai-carte.webp', phuket: 'phuket-carte.webp', 'santa-catarina': 'santa-catarina-carte.webp' };
+  // Photos des saisons fournies le 02/12/2026 (Miami garde la sienne)
+  const FOND_DEST = { ibiza: 'ibiza-saison.webp', mykonos: 'mykonos-saison.webp', tulum: 'tulum-saison.webp', miami: 'miami-carte.webp', dubai: 'dubai-saison.webp', phuket: 'phuket-saison.webp', 'santa-catarina': 'santa-catarina-saison.webp' };
 
   function renderDestLive() {
     const d = DEST[state.dest], m = MOIS_NOW, n = d.mois[m];
@@ -3396,7 +3397,7 @@
       return;
     }
 
-    let h = `${FOND_DEST[d.id] ? `<div class="dest-banniere" style="background-image:url('${FOND_DEST[d.id]}');background-position:left center"></div>` : ''}<div class="dest-tete"><div><h2>${esc(d.nom)}</h2><small>${esc(d.pays)} · ${T('saison')} : ${esc(d.saison)}</small>${d.zones ? `<small>${d.zones.map(esc).join(' · ')}</small>` : ''}</div>${pastilleMois(n)}</div>
+    let h = `${FOND_DEST[d.id] ? `<div class="dest-banniere" style="background-image:url('${FOND_DEST[d.id]}');background-position:center"></div>` : ''}<div class="dest-tete"><div><h2>${esc(d.nom)}</h2><small>${esc(d.pays)} · ${T('saison')} : ${esc(d.saison)}</small>${d.zones ? `<small>${d.zones.map(esc).join(' · ')}</small>` : ''}</div>${pastilleMois(n)}</div>
       ${filDest()}
       <p class="conseil"><b>${Maj(moisNom(m))}</b> : ${esc(d.notes[m] || (n < 0 ? 'hors saison.' : labelMois(n) + '.'))}${n < 0 ? ` ${T('reprise', { m: '<b>' + reprise(d, m) + '</b>' })}.` : ''}</p>`;
     h += blocLogosIbiza();
