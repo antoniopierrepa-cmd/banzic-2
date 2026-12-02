@@ -1,17 +1,12 @@
-/* Accueil : le carrousel des soirées partenaires devient un fil vertical (02/12/2026).
-   Une soirée à la fois ; on glisse vers le haut pour la suivante (pas de défilement automatique). */
-#accueil .dc-flux { position: relative; container-type: inline-size; }
-#accueil .dc-flux .dc-rail { display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important;
-  height: calc(100cqw * 1.25 + 84px) !important; overflow-x: hidden !important; overflow-y: auto !important;
-  scroll-snap-type: y mandatory !important; overscroll-behavior-y: auto; scrollbar-width: none; border-radius: 14px !important; }
-#accueil .dc-flux .dc-rail::-webkit-scrollbar { display: none; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer { flex: 0 0 100% !important; width: 100% !important; min-width: 0 !important; height: 100% !important; max-height: none !important;
-  scroll-snap-align: start !important; scroll-snap-stop: always; display: flex !important; flex-direction: column !important; margin: 0 !important; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media { flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; background: #000 !important; border-radius: 14px 14px 0 0 !important; overflow: hidden; position: relative; }
+/* Accueil : les soirées des partenaires en fil, les unes sous les autres, dans la continuité de la page (02/12/2026).
+   Pas de cadre qui défile à part : on descend avec le doigt comme dans le reste de l'accueil. */
+#accueil .dc-flux { position: relative; }
+#accueil .dc-flux .dc-rail { display: flex !important; flex-direction: column !important; gap: 18px !important; padding: 0 !important;
+  height: auto !important; max-height: none !important; overflow: visible !important; scroll-snap-type: none !important; border-radius: 0 !important; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer { flex: none !important; width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important;
+  display: flex !important; flex-direction: column !important; margin: 0 !important; scroll-snap-align: none !important; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media { flex: none !important; width: 100% !important; aspect-ratio: 4 / 5 !important; height: auto !important; min-height: 0 !important;
+  background: #000 !important; border-radius: 14px 14px 0 0 !important; overflow: hidden; position: relative; }
 #accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: center !important; }
 #accueil .dc-flux .dc-rail .dc-slide.lg-flyer .lg-etiquette { flex: none !important; }
-#accueil .dc-flux-indice { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 3; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 12px; border-radius: 999px; background: rgba(7,5,18,.72); color: #fff; font: 600 12px/1.2 'DM Sans', sans-serif; animation: dc-flux-indice 2.4s ease-in-out 3 forwards; }
-#accueil .dc-flux-indice::before { content: '↑'; font-weight: 800; }
-@keyframes dc-flux-indice { 0%, 100% { opacity: .95; transform: translate(-50%, 0); } 50% { opacity: .95; transform: translate(-50%, -6px); } 99% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #accueil .dc-flux-indice { animation: none; opacity: .9; } }
+#accueil .dc-flux-indice { display: none !important; }
