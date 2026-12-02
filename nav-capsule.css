@@ -60,3 +60,8 @@ nav.tabs .tab.tab-profil { display: none !important; }
 #accueil .acc-rub .md-rangees { margin: 0 0 12px !important; }
 #accueil .acc-rub .md-rangees .fs-banniere { padding-top: 0 !important; }
 #accueil .acc-rub .md-rangees .fs-tete h3 { font-size: 15px; }
+/* 03/12/2026 : barre du haut en petits logos */
+#barre-haut { gap: 0; }
+#barre-haut .bh-btn { width: 42px; height: 40px; }
+#barre-haut .bh-btn svg { width: 22px; height: 22px; }
+#barre-haut .bh-repere { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 2px #1c1310; }
