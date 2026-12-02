@@ -206,13 +206,17 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
     display: flex;
     flex-direction: column;
   }
-  #accueil > .acc-photo { order: -1; background: #000; }
+  #accueil > .acc-photo {
+    order: -1;
+    --bas-photo: calc(132px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(175deg, #19100c calc(100% - var(--bas-photo) - 14dvh),
+      #ba8f81 calc(100% - var(--bas-photo)), #865342 calc(100% - var(--bas-photo) + 52px), #100b09 100%);
+  }
   .compact #accueil > .acc-photo { zoom: calc(1 / .84); }
   #accueil > .acc-photo img {
     height: 100dvh;
     max-height: none;
     object-fit: cover;
-    --bas-photo: calc(132px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
     mask-image: linear-gradient(#000 calc(100% - var(--bas-photo) - 14dvh), transparent calc(100% - var(--bas-photo)));
   }
   #accueil:has(> .acc-photo) > .acc-mesdj.md-hub {
@@ -222,8 +226,8 @@ nav.tabs .tab-profil .ent-pastille { right: calc(50% - 19px); }
   }
   #accueil:has(> .acc-photo) .md-hub .md-hub-row {
     min-height: 53px !important;
-    background: #20283a !important;
-    border-color: #59647a !important;
+    background: #35251f !important;
+    border-color: #876959 !important;
     color: #fff;
   }
   #accueil:has(> .acc-photo) .md-hub .md-txt b {
