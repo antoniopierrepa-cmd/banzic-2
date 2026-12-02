@@ -6158,6 +6158,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       section.innerHTML = html;
       section.querySelectorAll('[data-photo-accueil]').forEach(node => mediasAccueil.observe(node));
       if (window.BANZIC_FLYER_LAYOUT) window.BANZIC_FLYER_LAYOUT.sync($('#accueil'));
+      verifVoirPlus();
       const nouveauRail = section.querySelector('#dc-rail');
       if (nouveauRail) nouveauRail.scrollLeft = scroll;
     }).catch(error => console.warn('Radar accueil', error));
@@ -6201,6 +6202,37 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
   }
+  // J'aime (cœur) : gardé sur le téléphone pour l'instant ; le total de tous les Bangers viendra avec une table dans la base
+  const aimees = () => store.get('soireesAimees', []);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-fp-aime]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.fpAime, l = aimees(), on = !l.includes(id); store.set('soireesAimees', on ? l.concat(id) : l.filter((x) => x !== id));
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const n = b.querySelector('.fp-nb'); if (n) n.textContent = on ? 1 : ''; }, true);
+  // « Voir plus » seulement quand le texte est coupé
+  function verifVoirPlus() { requestAnimationFrame(() => document.querySelectorAll('#accueil .fp-texte:not(.ouvert)').forEach((t) => { const b = t.querySelector('.fp-voirplus'); if (b) b.hidden = t.scrollHeight <= t.clientHeight + 2; })); }
+  // Détail complet des flyers du fil (02/12/2026) : texte, date, prix, actions
+  function descFil(x, djs) {
+    const l = x.l || {}, g = String(x.genres || '').replace(/\s*·\s*Soirée publiée au calendrier/i, '').trim();
+    const parts = [];
+    parts.push((g ? 'Soirée ' + g.toLowerCase() : x.type === 'bar' ? 'Soirée au bar' : 'Soirée club') + (l.nom ? ' au ' + l.nom : '') + (l.ville && l.ville !== l.nom ? ', ' + l.ville : '') + '.');
+    if (djs && djs.length) parts.push('Aux platines : ' + djs.join(', ') + '.');
+    if (x.scheduleNote) parts.push(String(x.scheduleNote).trim().replace(/\.?$/, '.'));
+    if (x.heure && x.heureFin) parts.push('De ' + x.heure.replace(':', 'h') + ' à ' + x.heureFin.replace(':', 'h') + '.');
+    if (x.sourceName) parts.push('Infos : ' + x.sourceName + '.');
+    return parts.join(' ');
+  }
+  function dateFil(x) {
+    const dt = new Date(x.date + 'T12:00:00');
+    return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short' }) + (x.heure ? ' ' + x.heure.replace(':', 'h') : '');
+  }
+  function prixFil(x) {
+    const p = String(x.prix || '').trim(); if (!p) return '';
+    if (/gratuit|free|entr[ée]e libre/i.test(p)) return 'Gratuit';
+    const m = p.match(/(\d+(?:[.,]\d+)?)\s*(?:€|eur)/i) || p.match(/(?:€)\s*(\d+(?:[.,]\d+)?)/);
+    if (!m) return '';
+    const n = m[1].replace('.', ',').replace(/,00$/, '');
+    return (/partir|dès|des /i.test(p) ? 'Dès ' : '') + n + ' €';
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-fp-voirplus]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const t = b.closest('.fp-texte'); const ouvert = t.classList.toggle('ouvert'); b.textContent = ouvert ? 'Voir moins' : 'Voir plus'; }, true);
   // ---------- Page d'un lieu (club, bar) depuis le rond du fil (02/12/2026) : ses prochaines soirées
   const cleClub = (l) => sansAccent(String((l && l.nom) || '') + '|' + String((l && l.ville) || '')).toLowerCase().replace(/[^a-z0-9|]+/g, '-');
   function monogramme(nom) {
@@ -6322,9 +6354,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           ${dj ? `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
         <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
-          ${djs.length ? `<p class="fp-texte">Avec ${esc(djs.slice(0, 4).join(', '))}${djs.length > 4 ? '…' : ''}</p>` : ''}
-          <p class="fp-date">${esc(jourLong)}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''} · ${esc(x.l.ville || '')} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></p>
-          <div class="fp-actions"><button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button><a href="#" class="fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; });
+          <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>
+          <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
+          <div class="fp-actions"><button type="button" class="fp-ico fp-coeur${aimees().includes(x.id) ? ' on' : ''}" data-fp-aime="${esc(x.id)}" aria-pressed="${aimees().includes(x.id)}" aria-label="J’aime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg><span class="fp-nb">${aimees().includes(x.id) ? 1 : ''}</span></button><a href="#" class="fp-ico" data-ag-fiche="${esc(cle)}" aria-label="Voir la fiche et les avis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8.5 0 1 0 5 18z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></a>
+            <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; });
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
     // Toutes les 3 affiches, une rangée : soirées, puis DJ, puis soirées…
     const rangee = (b) => banniereSuggestions(sugg.slice(b * 6, b * 6 + 6)); // seulement les soirées (les DJ suivis sont en haut, dans « Mes DJ »)
@@ -6405,6 +6438,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte) + secTop : h + secMonte) + secCherche + secBoutique;
     mediasAccueil.disconnect();
     $('#accueil').innerHTML = bandeauMesDj() + h;
+    verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
     if (window.BANZIC_HOME_FLIP) window.BANZIC_HOME_FLIP.sync($('#accueil'));
