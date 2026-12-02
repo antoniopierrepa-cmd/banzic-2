@@ -42,3 +42,14 @@ header.top { padding-top: calc(60px + env(safe-area-inset-top, 0px)) !important;
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #accueil:has(> .acc-photo) > .md-rangees { margin-top: calc(-290px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; }
 }
+
+/* Capsule du haut (v2) : petits onglets Agenda et Côté DJ à gauche, notifications, messages et profil à droite ; le profil a quitté la barre du bas */
+#barre-haut { padding: 3px 4px 3px 5px; gap: 2px; }
+#barre-haut .bh-onglet { height: 36px; padding: 0 13px; border: 0; border-radius: 999px; background: rgba(255,255,255,.08); color: #F4F1EA; font: 600 13px/1 'DM Sans', sans-serif; letter-spacing: .01em; white-space: nowrap; }
+#barre-haut .bh-onglet:active, #barre-haut .bh-onglet:hover { background: rgba(255,255,255,.16); }
+#barre-haut .bh-onglet:focus-visible { outline: 2px solid #FFD33D; outline-offset: 1px; }
+#barre-haut .bh-esp { flex: 1; }
+#barre-haut .bh-profil { width: 36px; height: 36px; margin-left: 2px; background: rgba(255,255,255,.1); color: #F4F1EA; }
+#barre-haut .bh-profil svg { width: 20px; height: 20px; }
+nav.tabs .tab.tab-profil { display: none !important; }
+#accueil .acc-rub { scroll-margin-top: calc(66px + env(safe-area-inset-top, 0px)); }
