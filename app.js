@@ -6193,15 +6193,18 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0 }))
       .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl))
       .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
-      .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 9);
+      .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
   }
   function banniereSuggestions(liste) {
-    // Petit encadré avec seulement les flyers (02/12/2026) : un appui ouvre la fiche de la soirée
+    // Encadré façon « rangée » (02/12/2026) : grand titre + sous-titre, « Voir tout », flyers carrés qu'on fait glisser,
+    // avec sous chacun le nom, une pastille de style et la date · distance
     const avecFlyer = liste.filter((x) => radarUrl(x.flyerUrl));
     if (!avecFlyer.length) return '';
-    const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl);
-      return `<button type="button" class="fs-flyer" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="${esc('Affiche — ' + x.nom)}" loading="lazy" decoding="async"></button>`; };
-    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><h3>Ces soirées peuvent t’intéresser</h3><div class="fs-flyers">${avecFlyer.slice(0, 3).map(carte).join('')}<button type="button" class="fs-flyer fs-plus" data-ag-type="tout" aria-label="Voir les autres soirées dans l'Agenda"><span aria-hidden="true">+</span><small>Plus de soirées</small></button></div></section>`;
+    const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl), dt = new Date(x.date + 'T12:00:00');
+      const st = stylesDe(x)[0], style = (STYLES_AG.find((e) => e[0] === st) || [])[1] || (x.type === 'bar' ? 'Bar' : 'Club');
+      const jour = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()] + ' ' + dt.getDate() + (x.heure ? ' · ' + x.heure.replace(':', 'h') : '');
+      return `<button type="button" class="fs-carte" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><span class="fs-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy" decoding="async"></span><b>${esc(x.nom)}</b><em>${esc(style)}</em><small>${esc(jour)} · ${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</small></button>`; };
+    return `<section class="fs-banniere" aria-label="Ces soirées peuvent t'intéresser"><div class="fs-tete"><div><h3>Ces soirées peuvent t’intéresser</h3><p>Autour de toi, tes styles d’abord</p></div><button type="button" class="fs-tout" data-ag-type="tout">Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="fs-rang">${avecFlyer.map(carte).join('')}</div></section>`;
   }
   // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
@@ -6231,7 +6234,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <span class="lg-et-km">${x.km < 1 ? 'À moins de 1 km' : 'À ' + Math.round(x.km) + ' km'}</span></span>
           <button type="button" class="dc-bang lg-et-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button></div></div>`; });
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
-    const slides = demoFlyers || cartesFil.map((html, n) => html + ((n + 1) % 3 === 0 ? banniereSuggestions(sugg.slice(((n + 1) / 3 - 1) * 3, (n + 1) / 3 * 3)) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 3)) : '');
+    const slides = demoFlyers || cartesFil.map((html, n) => html + ((n + 1) % 3 === 0 ? banniereSuggestions(sugg.slice(((n + 1) / 3 - 1) * 6, (n + 1) / 3 * 6)) : '')).join('') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : '');
     // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
