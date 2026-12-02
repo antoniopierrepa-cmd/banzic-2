@@ -6515,7 +6515,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     });
     const vinyles = enCours.slice(0, 4).map(x => `<span class="md-soiree-live" title="${esc(x.nom)} · En cours"><span class="md-soiree-disque" aria-hidden="true">${ICO_BANG}</span><i class="md-live-point"></i></span>`).join('');
     return `<section class="acc-mesdj md-illus md-fin md-static md-hub" aria-label="Mes DJ et mes soirées" style="--md-img:url('mesdj-banniere.webp')">
-      <div class="md-hub-links"><button type="button" class="md-hub-row md-ligne" data-fav-open="dj">${coeur}<span class="md-txt"><b>Mes DJ</b><small>${sous}</small></span>${avs ? `<span class="md-avs">${avs}</span>` : ''}</button>
+      <div class="md-hub-links"><button type="button" class="md-hub-row md-ligne" data-fav-open="dj"><img class="md-vign" src="mesdj-banniere.webp" alt="" loading="lazy" decoding="async"><span class="md-txt"><b>Mes DJ</b><small>${sous}</small></span>${avs ? `<span class="md-avs">${avs}</span>` : ''}</button>
       <button type="button" class="md-hub-row md-ligne md-hub-soirees" data-fav-open="soirees"><span class="md-coeur" aria-hidden="true">${ICO_BANG}</span><span class="md-txt"><b>Mes soirées</b><small>${n} soirée${n > 1 ? 's' : ''} gardée${n > 1 ? 's' : ''}${enCours.length ? ` · ${enCours.length} en cours` : ''}</small></span>${vinyles ? `<span class="md-avs" aria-label="${enCours.length} soirées en cours">${vinyles}</span>` : ''}</button></div></section>`;
   }
   // Première carte de « En direct autour de moi » : une mini-carte dessinée (ma position, les DJ déclarés, les clubs du coin).
