@@ -3124,6 +3124,7 @@
         <label class="champ"><span>Nom de la soirée</span><input class="search" name="sNom" maxlength="60" placeholder="Opening, Techno Night…"></label>
         <div class="ec-2"><label class="champ"><span>Date</span><input class="search" type="date" name="sDate" min="${iso(new Date())}" value="${iso(new Date())}"></label><label class="champ"><span>Début *</span><input class="search" type="time" name="sHeure" value="23:30" required></label><label class="champ"><span>Fin *</span><input class="search" type="time" name="sFin" value="05:00" required></label></div>
         <label class="champ"><span>Line-up <small class="aide">séparez les DJ par des virgules</small></span><input class="search" name="sDjs" maxlength="160" placeholder="DJ A, DJ B b2b DJ C"></label>
+        <label class="champ"><span>Flyer de la soirée (facultatif)</span><input type="file" name="sFlyer" accept="image/*"></label>
         ${(c.soirees || []).filter((x) => x.date >= iso(new Date())).length ? `<div class="ec-soirees">${c.soirees.filter((x) => x.date >= iso(new Date())).map((x, i) => `<div class="ecs"><b>${esc(x.nom)}</b><small>${esc(x.date)} · ${esc(x.heure)}${x.djs ? ' · ' + esc(x.djs) : ''}</small><button type="button" class="clc-x" data-club-soiree-suppr="${esc(x.id)}">Retirer</button></div>`).join('')}</div>` : ''}
         <button type="submit" class="btn-plein">Enregistrer ma fiche</button>
       </form>
@@ -3167,7 +3168,7 @@
     const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const k = Math.min(1, 320 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k;
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); MON_CLUB.logo = cv.toDataURL('image/png'); store.set('monClub', MON_CLUB); renderEspaceClub(); }; img.src = r.result; }; r.readAsDataURL(fi);
   });
-  document.addEventListener('submit', (e) => {
+  document.addEventListener('submit', async (e) => {
     if (e.target.id === 'form-club') {
       e.preventDefault(); const f = new FormData(e.target), lieu = lieuDe_json(f.get('clubLieu')), err = $('#err-club');
       const manque = !lieu ? 'Choisissez votre club' : String(f.get('nom') || '').trim().length < 2 ? 'Indiquez votre nom' : !/^\S+@\S+\.\S+$/.test(String(f.get('email') || '')) ? 'Indiquez un e-mail valide' : '';
@@ -3179,11 +3180,31 @@
     if (e.target.id === 'form-club-fiche' && MON_CLUB) {
       e.preventDefault(); const f = new FormData(e.target), hor = {};
       JOURS_CLUB.forEach(([j]) => { if (f.get('ouvert' + j)) hor[j] = { debut: f.get('debut' + j) || '23:30', fin: f.get('fin' + j) || '05:00' }; });
-      MON_CLUB.horaires = hor;
       const sNom = String(f.get('sNom') || '').trim();
+      const fichier = f.get('sFlyer');
+      if (fichier && fichier.size && !sNom) { toast('Indique le nom de la soirée pour ajouter son flyer'); return; }
       if (sNom && (!f.get('sHeure') || !f.get('sFin'))) { toast('Indique l’heure de début et l’heure de fin de la soirée'); return; }
-      if (sNom) (MON_CLUB.soirees = MON_CLUB.soirees || []).push({ id: 'club-' + Date.now(), nom: sNom, date: f.get('sDate') || iso(new Date()), heure: f.get('sHeure'), heureFin: f.get('sFin'), djs: String(f.get('sDjs') || '').trim() });
-      store.set('monClub', MON_CLUB); appliquerMonClub(); renderEspaceClub(); toast('Fiche du club enregistrée'); return;
+      const club = MON_CLUB, formulaire = e.target, bouton = formulaire.querySelector('button[type="submit"]');
+      if (bouton.disabled) return;
+      bouton.disabled = true;
+      try {
+        let flyerUrl = '', flyerFlux = '';
+        if (fichier && fichier.size) {
+          flyerFlux = await compresserFlyer(fichier, 720, 1080, 300000);
+          flyerUrl = await compresserFlyer(fichier, 1200, 1800, 650000);
+        }
+        if (MON_CLUB !== club || !formulaire.isConnected) return;
+        const soirees = [...(club.soirees || [])];
+        if (sNom) soirees.push({ id: 'club-' + Date.now(), nom: sNom, date: f.get('sDate') || iso(new Date()), heure: f.get('sHeure'), heureFin: f.get('sFin'), djs: String(f.get('sDjs') || '').trim(), flyerUrl, flyerFlux });
+        const maj = { ...club, horaires: hor, soirees };
+        localStorage.setItem('setly.monClub', JSON.stringify(maj));
+        MON_CLUB = maj;
+        appliquerMonClub(); renderEspaceClub(); toast('Fiche du club enregistrée');
+      } catch (erreur) {
+        toast(erreur.name === 'QuotaExceededError' ? 'Stockage du téléphone plein : fiche non enregistrée' : 'Enregistrement impossible. Vérifie que le flyer est une image lisible et légère.');
+      } finally {
+        bouton.disabled = false;
+      }
     }
   });
   // La fiche du club revendiqué s'applique dans l'appli : ses horaires (format OpenStreetMap), ses soirées dans le Check-in, l'agenda et la carte
@@ -3195,8 +3216,29 @@
     const d = (window.DISCOTHEQUES || []).find((c) => Math.abs(c[2] - L.lat) < 0.0014 && Math.abs(c[3] - L.lng) < 0.0019);
     if (d && Object.keys(MON_CLUB.horaires || {}).length) { d[6] = oh; d[1] = L.nom || d[1]; }
     const idL = 'monclub'; SUD.lieux[idL] = { nom: L.nom, lat: +L.lat, lng: +L.lng, ville: L.ville || '', adresse: L.ville || '', gid: L.gid };
-    SUD.soirees = SUD.soirees.filter((x) => !String(x.id).startsWith('club-')).concat((MON_CLUB.soirees || []).map((x) => ({ id: x.id, nom: x.nom, date: x.date, heure: x.heure, heureFin: x.heureFin || ((MON_CLUB.horaires || {})[new Date(x.date + 'T12:00:00').getDay()] || {}).fin || '05:00', djs: x.djs, lieu: idL, type: 'club', src: 'club' })));
+    SUD.soirees = SUD.soirees.filter((x) => !String(x.id).startsWith('club-')).concat((MON_CLUB.soirees || []).map((x) => ({ id: x.id, nom: x.nom, date: x.date, heure: x.heure, heureFin: x.heureFin || ((MON_CLUB.horaires || {})[new Date(x.date + 'T12:00:00').getDay()] || {}).fin || '05:00', djs: x.djs, flyerUrl: x.flyerUrl || '', flyerFlux: x.flyerFlux || '', lieu: idL, type: 'club', src: 'club' })));
   }
+  async function compresserFlyer(fichier, largeur, hauteur, limite) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const ratio = Math.min(1, largeur / image.naturalWidth, hauteur / image.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const qualite of [0.86, 0.78, 0.70]) {
+        const version = canvas.toDataURL('image/webp', qualite);
+        if (version.startsWith('data:image/webp;base64,') && version.length <= limite) return version;
+      }
+      throw new Error('Flyer trop lourd ou format indisponible');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   let CK_OUVERTE = null;
 
   // Flyer reviews reuse the same evening/venue/line-up sheet as Check-in.
@@ -3799,7 +3841,7 @@
     return trouver.then(zones => chargerRadar({ ids: zones }));
   }
   appliquerMonClub(); // la fiche du club revendiqué (horaires, soirées) passe par-dessus les données publiques
-  const radarUrl = (value) => { try { if (/^img\/(clubs|flyers|review-flyers)\/[\w.-]+$/.test(String(value || ''))) return value; const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch (e) { return ''; } };
+  const radarUrl = (value) => { try { if (/^data:image\/webp;base64,[a-z0-9+/]+={0,2}$/i.test(value)) return value; if (/^img\/(clubs|flyers|review-flyers)\/[\w.-]+$/.test(String(value || ''))) return value; const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch (e) { return ''; } };
   function centreGeographique() {
     if (state.villeChoisie && state.villeRecherche) return state.villeRecherche;
     return state.maPos ? [state.maPos.lat, state.maPos.lng] : DEST.local.centre;
@@ -6434,7 +6476,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       section.innerHTML = html;
       section.querySelectorAll('[data-photo-accueil]').forEach(node => mediasAccueil.observe(node));
       if (window.BANZIC_FLYER_LAYOUT) window.BANZIC_FLYER_LAYOUT.sync($('#accueil'));
-      verifVoirPlus();
       const nouveauRail = section.querySelector('#dc-rail');
       if (nouveauRail) nouveauRail.scrollLeft = scroll;
     }).catch(error => console.warn('Radar accueil', error));
@@ -6483,8 +6524,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-fp-aime]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const id = b.dataset.fpAime, l = aimees(), on = !l.includes(id); store.set('soireesAimees', on ? l.concat(id) : l.filter((x) => x !== id));
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const n = b.querySelector('.fp-nb'); if (n) n.textContent = on ? 1 : ''; }, true);
-  // « Voir plus » seulement quand le texte est coupé
-  function verifVoirPlus() { requestAnimationFrame(() => document.querySelectorAll('#accueil .fp-texte:not(.ouvert)').forEach((t) => { const b = t.querySelector('.fp-voirplus'); if (b) b.hidden = t.scrollHeight <= t.clientHeight + 2; })); }
   // Détail complet des flyers du fil (02/12/2026) : texte, date, prix, actions
   function descFil(x, djs) {
     const l = x.l || {}, g = String(x.genres || '').replace(/\s*·\s*Soirée publiée au calendrier/i, '').trim();
@@ -6508,7 +6547,24 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const n = m[1].replace('.', ',').replace(/,00$/, '');
     return (/partir|dès|des /i.test(p) ? 'Dès ' : '') + n + ' €';
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-fp-voirplus]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const t = b.closest('.fp-texte'); const ouvert = t.classList.toggle('ouvert'); b.textContent = ouvert ? 'Voir moins' : 'Voir plus'; }, true);
+  function texteFlyer(description) {
+    const lettres = Array.from(description);
+    if (lettres.length <= 110) return `<p class="fp-texte ouvert">${esc(description)}</p>`;
+    const debut = lettres.slice(0, 110).join('');
+    const coupure = debut.lastIndexOf(' ');
+    const apercu = (coupure > 80 ? debut.slice(0, coupure) : debut) + '…';
+    return `<div data-fp-description><div data-fp-apercu><p class="fp-texte ouvert">${esc(apercu)}</p></div><div data-fp-complet hidden><p class="fp-texte ouvert">${esc(description)}</p></div><button type="button" class="fp-voirplus" data-fp-voirplus aria-expanded="false" style="position:static;background:none;padding:0">Lire plus</button></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const bouton = e.target.closest('[data-fp-voirplus]');
+    if (!bouton) return;
+    const bloc = bouton.closest('[data-fp-description]');
+    const ouvert = bouton.getAttribute('aria-expanded') !== 'true';
+    bloc.querySelector('[data-fp-apercu]').hidden = ouvert;
+    bloc.querySelector('[data-fp-complet]').hidden = !ouvert;
+    bouton.setAttribute('aria-expanded', String(ouvert));
+    bouton.textContent = ouvert ? 'Lire moins' : 'Lire plus';
+  });
   // « Mes soirées » dans le fil, entre la 1re et la 2e affiche, à la même taille que « Ces soirées peuvent t'intéresser » (02/12/2026)
   function blocAgendaFil() { const rayonAg = RAYONS[state.rayonIdx];
     return `<section class="acc-rub lg-rub fil-agenda"><div class="acc-tete"><div><h2>Agenda</h2></div></div><div class="fs-tete cd-ban-tete"><div><h3>Les prochaines sorties</h3><p>Clubs, concerts et festivals · ${rayonAg >= FRANCE_KM ? esc(paysAgenda.of(state.paysAgenda)) : rayonAg + ' km'}</p></div></div><button type="button" class="cd-ban-live cd-ban-agenda" data-ag-type="tout" aria-label="Voir l'agenda : clubs, concerts et festivals"><img src="agenda-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
@@ -6656,6 +6712,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
   function logoLive() { return '<span class="bz-live" aria-label="Live : à retrouver dans le Check-in"><i></i>LIVE</span>'; }
   // Une carte flyer du fil de l'accueil, réutilisée partout où l'on fait défiler des soirées (Agenda, pages lieu et DJ) — 03/12/2026
+  function flyerPourFlux(url) {
+    // Réutilise les transformations du CDN d’origine sans modifier le visuel de la fiche.
+    return url.replace(/^(https:\/\/assets\.shotgun\.live\/image\/upload\/)c_limit,w_1200,h_630,f_jpg,q_auto\//,
+      '$1c_limit,w_720,h_960,f_webp,q_auto/');
+  }
+
   function carteFil(x) { if (x.km == null && x.l && x.l.lat != null) x = { ...x, km: distKm(centreGeographique(), [+x.l.lat, +x.l.lng]) }; if (!x.l) x = { ...x, l: SUD.lieux[x.lieu] || {} }; const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
       const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
@@ -6666,10 +6728,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       return `<article class="dc-slide lg-flyer fp-carte">
         <div class="fp-tete"><a href="#" class="fp-rond fp-club" data-page-club="${esc(cleClub(x.l))}" aria-label="Page du lieu ${esc(club)}">${monogramme(club)}</a><a href="#" class="fp-nom" data-page-club="${esc(cleClub(x.l))}">${esc(club)}</a>
           ${dj ? `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
-        <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
+        <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(radarUrl(x.flyerFlux) || flyerPourFlux(img))}" data-fallback="${esc(img)}" onerror="if(this.dataset.fallback){const secours=this.dataset.fallback;delete this.dataset.fallback;if(this.getAttribute('src')!==secours){this.src=secours;return}}this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
-          <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>
-          <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
+          ${texteFlyer(String(x.description || '').trim() || descFil(x, djs))}
+          <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))}${x.encart || x.src === 'club' ? '' : ` · <span class="lg-et-dist">${x.km < 1 ? '&lt; 1 km' : Math.round(x.km) + ' km'}</span>`}</span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
           <div class="fp-actions"><a href="#" class="fp-ico" data-ag-fiche="${esc(cle)}" aria-label="Voir la fiche et les avis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8.5 0 1 0 5 18z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></a>
             <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Garder'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
   function carrouselAccueil(centrePub) {
@@ -6780,7 +6842,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     $('#accueil').querySelectorAll('.cd-rangees').forEach((n) => remplirAvatars(n));
     limiterRangees($('#accueil'));
     iconesTitres($('#accueil'));
-    verifVoirPlus();
     document.querySelectorAll('#accueil .dc-rub, #accueil [data-photo-accueil], #accueil [data-fond-dest], #accueil .top-tete')
       .forEach(node => mediasAccueil.observe(node));
     if (window.BANZIC_HOME_FLIP) window.BANZIC_HOME_FLIP.sync($('#accueil'));
