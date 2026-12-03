@@ -2,7 +2,7 @@
 (() => {
   const derniers = new WeakMap(); let cachee = false, cumul = 0, verrou = 0;
   const nav = () => document.querySelector('nav.tabs');
-  const regler = (c) => { const n = nav(); if (!n || c === cachee) return; if (c) n.style.setProperty('--nav-h', n.offsetHeight + 'px'); cachee = c; n.classList.toggle('nav-cachee', c); const h = document.getElementById('barre-haut'); if (h) h.classList.toggle('cachee', c && !document.querySelector('#screen-live:not([hidden]) #accueil:not([hidden])')); };
+  const regler = (c) => { const n = nav(); if (!n || c === cachee) return; if (c) n.style.setProperty('--nav-h', n.offsetHeight + 'px'); cachee = c; n.classList.toggle('nav-cachee', c); const h = document.getElementById('barre-haut'); if (h) h.classList.toggle('cachee', c); };
   document.addEventListener('scroll', (e) => {
     if (Date.now() < verrou) { const t0 = e.target === document ? document.scrollingElement : e.target; if (t0 && t0.scrollTop != null) derniers.set(t0, t0.scrollTop); return; } // pendant un saut vers une rubrique, les barres restent là
     const t = e.target === document ? document.scrollingElement : e.target;
