@@ -78,3 +78,8 @@
 /* L'encart passe au-dessus des points de la carte ; DJ en rond dans l'encart (demande du 03/12) */
 #map.bz-carte-ml { isolation: isolate; }
 #bz-encart .bze-dj .avatar { border-radius: 50% !important; }
+
+/* Carte à plat (Leaflet) : mêmes points GPS néon, onde au pied du point, encart au-dessus de la carte */
+#map { isolation: isolate; }
+.leaflet-marker-icon.bz-pin-gps { background: none !important; border: 0 !important; overflow: visible; cursor: pointer; }
+.bz-pin-gps > .bz-onde { left: 23px; top: 56px; }
