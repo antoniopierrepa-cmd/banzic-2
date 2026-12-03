@@ -22,12 +22,15 @@ function harness(search = '?fiche-test=dj-pierro') {
   return {ctx, body};
 }
 const profile = {nom:'Dj pierro', ville:'Hyères', formule:'pro', confirmes:0, liens:{instagram:'https://instagram.com/example',tiktok:'https://tiktok.com/@example',youtube:'https://youtube.com/@example',soundcloud:'https://soundcloud.com/example'}};
-test('test opt-in and exact existing name are both required', () => {
+test('la fiche à trois menus : tous les DJ Pro, et Dj pierro (non Pro) seulement en essai', () => {
   const {ctx} = harness();
   assert.equal(ctx.estFicheTestPierro(profile), true);
-  for (const nom of ['Dj Pierrot', 'Nina Sol', 'Dj pierro autre']) assert.equal(ctx.estFicheTestPierro({...profile, nom}), false);
-  assert.equal(harness('').ctx.estFicheTestPierro(profile), false);
-  assert.equal(harness('?fiche-test=autre').ctx.estFicheTestPierro(profile), false);
+  for (const nom of ['Dj Pierrot', 'Nina Sol']) assert.equal(harness('').ctx.estFicheTestPierro({...profile, nom}), true); // tout DJ Pro (03/12/2026)
+  const live = {...profile, formule: 'live'};
+  assert.equal(ctx.estFicheTestPierro(live), true);
+  for (const nom of ['Dj Pierrot', 'Nina Sol', 'Dj pierro autre']) assert.equal(ctx.estFicheTestPierro({...live, nom}), false);
+  assert.equal(harness('').ctx.estFicheTestPierro(live), false);
+  assert.equal(harness('?fiche-test=autre').ctx.estFicheTestPierro(live), false);
 });
 test('paid pro alone never grants certification or Booking', () => {
   const {ctx, body} = harness();

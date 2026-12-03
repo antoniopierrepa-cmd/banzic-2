@@ -6,15 +6,16 @@ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 test('présence sur place : en essai, Bangers, DJ et bateaux limités à 10 km', () => {
   assert.match(app, /const RAYON_M = 10000;/);
   assert.match(app, /const RAYON_BATEAU_M = 10000;/);
-  assert.match(app, /rapproche-toi à 10 km maximum/);
+  assert.match(app, /const rayonSpot = \(\) => 10;/);
+  assert.match(app, /rapproche-toi du lieu pour confirmer/);
 });
 
 function context(state, soirees = [], lieux = {}) {
   const bounds = { south: 42, north: 43, west: 2, east: 3, getCenter() { return { lng: (this.west + this.east) / 2 }; }, contains([lat, lng]) { return lat >= this.south && lat <= this.north && lng >= this.west && lng <= this.east; } };
   const c = vm.createContext({ window: {}, setInterval: () => 0, document: { hidden: true }, state, bounds, map: { getBounds: () => bounds }, DEST: { local: { centre: [43.1242, 5.928] } }, SUD: { soirees, lieux }, iso: () => '2026-11-12' });
   const distance = app.match(/const distKm = .*?;\n/)[0];
-  const geo = app.slice(app.indexOf('  function centreGeographique()'), app.indexOf('  function marqueursRadar()'));
-  vm.runInContext(distance + geo, c);
+  const geo = app.slice(app.indexOf('  function centreGeographique()'), app.indexOf('  let ICONE_DISCO'));
+  vm.runInContext((geo.includes('const distKm') ? '' : distance) + geo, c);
   return c;
 }
 test('voyage : la ville choisie remplace le GPS pour la recherche, puis retour GPS', () => {

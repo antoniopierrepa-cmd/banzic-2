@@ -144,7 +144,7 @@
     tab: 'live',
     filtre: 'tout',
     q: '',
-    favs: store.get('favs', ['Black Coffee', 'Purple Disco Machine', 'Sven Väth']),
+    favs: store.get('favs', []), // un nouveau compte ne suit encore personne
     autres: store.get('autres', {}),
     mesAvis: store.get('mesAvis', {}),
     autresAvis: store.get('autresAvis', {}),
@@ -347,12 +347,12 @@
     if (!soirees) renderFavDjs();
     else {
       document.querySelectorAll('#screen-fav > :not(#fav-list):not(#fav-hub-tabs)').forEach(el => { el.hidden = true; });
-      $('#fav-list').innerHTML = `<p class="fav-hub-note">Les soirées que tu as gardées avec « Banger » · rappel le jour J</p>` + (gs.length ? `<div class="ms-liste ms-grille">${gs.map(x => {
+      $('#fav-list').innerHTML = `<p class="fav-hub-note">Les soirées marquées « Intéressé » (marque-page) · rappel le jour J</p>` + (gs.length ? `<div class="ms-liste ms-grille">${gs.map(x => {
         if (x.demo) return `<div class="ms-item"><div class="ms-open" data-review-flyer="${esc(x.id.replace('demo:review-', ''))}" role="button" tabindex="0"><img src="${esc(x.flyerUrl)}" alt=""><span class="ms-txt"><small>ESSAI · Capture fournie</small><b>${esc(x.nom)}</b><span>Fiche extraite du flyer</span></span></div><button type="button" class="ag-bang on" data-garder="${esc(x.id)}" aria-pressed="true">${ICO_BANG}<span>Intéressé</span></button></div>`;
         ficheSoireeJour(x); const dt = new Date(x.date + 'T12:00:00');
         // Mes soirées en grille de flyers (02/12/2026), comme la page d'un lieu
-        return `<div class="ms-item ms-carte"><button type="button" class="ms-open" data-ag-fiche="s:${esc(x.id)}" aria-label="Voir la soirée ${esc(x.nom)}"><span class="ms-flyer"><img src="${esc(radarUrl(x.flyerUrl) || afficheSoiree(x))}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" referrerpolicy="no-referrer"></span><b>${esc(x.nom)}</b><small>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()]} ${dt.getDate()} ${MOIS_CRT[dt.getMonth()]}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''} · ${esc(x.l.nom || x.l.ville || '')}</small></button><button type="button" class="ag-bang on ms-retirer" data-garder="${esc(x.id)}" aria-pressed="true" aria-label="Retirer ${esc(x.nom)} de mes soirées">${ICO_BANG}<span>Gardée</span></button></div>`;
-      }).join('')}</div>` : `<div class="empty">Aucune soirée gardée pour l’instant.<br>Touche « Banger » sur un flyer de l’accueil pour la retrouver ici.</div>`);
+        return `<div class="ms-item ms-carte"><button type="button" class="ms-open" data-ag-fiche="s:${esc(x.id)}" aria-label="Voir la soirée ${esc(x.nom)}"><span class="ms-flyer"><img src="${esc(radarUrl(x.flyerUrl) || afficheSoiree(x))}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" referrerpolicy="no-referrer"></span><b>${esc(x.nom)}</b><small>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][dt.getDay()]} ${dt.getDate()} ${MOIS_CRT[dt.getMonth()]}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''} · ${esc(x.l.nom || x.l.ville || '')}</small></button><button type="button" class="ag-bang on ms-retirer" data-garder="${esc(x.id)}" aria-pressed="true" aria-label="Retirer ${esc(x.nom)} de mes soirées">${ICO_GARDE}<span>Intéressé</span></button></div>`;
+      }).join('')}</div>` : `<div class="empty">Aucune soirée gardée pour l’instant.<br>Touche le marque-page sous un flyer (ou « Garder » dans l’Agenda) pour la retrouver ici.</div>`);
     }
     tabs.hidden = false;
   }
@@ -607,7 +607,7 @@
           <p class="erreur" id="err-dj" hidden>Écris le nom du DJ</p>
           <button type="submit" class="btn-plein">Signaler</button>
           <button type="button" class="lien-demo" data-annuler-signal="1">Annuler</button>
-          <p class="conseil" style="margin:0">Ton signalement apparaît tout de suite pour toi. Les autres le verront quand 2 personnes sur place l'auront confirmé.</p>
+          <p class="conseil" style="margin:0">Ton signalement apparaît tout de suite pour toi. Il est validé quand 3 Bangers sur place l'ont confirmé (toi compris).</p>
         </form>`
       : `<button class="alerte signaler" data-signaler="1">Signaler le DJ qui joue ici</button>`;
     $('#sheet-body').innerHTML = h;
@@ -1725,6 +1725,20 @@
   const sansAccent = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const decouperDjs = (txt) => txt.split(',').map((x) => x.trim()).filter(Boolean)
     .flatMap((x) => x.split(/\s+(?:B2B|b2b|feat\.)\s+/)).map((x) => x.trim()).filter(Boolean);
+  // Les vraies soirées d'un DJ (Agenda Banzic + dates annoncées par le DJ), à partir de la journée de sortie en cours (03/12/2026)
+  function soireesDuDj(nom) {
+    const k = sansAccent(String(nom || '')), auj0 = jourSortie(Date.now());
+    return (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie
+      && djsDe(x.djs).concat(decouperDjs(String(x.djs || '')), x.djBanzic || liensDjs().parId[cleSoiree(x)] || []).some((d) => sansAccent(d) === k))
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
+  }
+  const djCeSoir = (nom) => soireesDuDj(nom).filter((x) => statutSoiree(x).ceSoir);
+  function resumeDjCeSoir(nom) {
+    const xs = soireesDuDj(nom), ce = xs.find((x) => statutSoiree(x).ceSoir);
+    if (ce) return 'Ce soir · ' + esc(ce.l.nom || '') + (ce.heure ? ' · ' + esc(ce.heure) : '');
+    if (xs[0]) { const dt = new Date(xs[0].date + 'T12:00:00'); return 'Prochaine date · ' + ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()] + ' · ' + esc(xs[0].l.nom || ''); }
+    return 'Pas de date annoncée pour l’instant';
+  }
 
   function indexDjs() {
     const m = new Map();
@@ -1733,6 +1747,7 @@
     SAISON.lignes.forEach((r) => decouperDjs(r.djs).forEach(ajoute));
     (window.DJS_INDEX || []).forEach(ajoute);
     tousDjsPro().forEach((d) => ajoute(d.nom)); // les DJ inscrits sur Banzic
+    (SUD.soirees || []).forEach((x) => x.djs && djsDe(x.djs).forEach(ajoute)); // les DJ à l'affiche des soirées de l'Agenda (03/12/2026)
     return m;
   }
   let INDEX_DJ = null, NB_DATES = null;
@@ -1781,6 +1796,11 @@
     const ls = f === 'tout' || f === 'lieu' ? lieuxCherches(q) : [];
     const discos = (f === 'tout' || f === 'lieu') && k0.length >= 3 ? DISCOS.filter((c) => sansAccent(c.nom).includes(k0) || sansAccent(c.ville || '').startsWith(k0))
       .sort((a, b) => (sansAccent(b.nom).startsWith(k0) ? 1 : 0) - (sansAccent(a.nom).startsWith(k0) ? 1 : 0) || distKm(centreGeographique(), [a.lat, a.lng]) - distKm(centreGeographique(), [b.lat, b.lng])).slice(0, f === 'lieu' ? 12 : 5) : [];
+    // Les clubs, bars et restos des soirées de l'Agenda (Le Makeda, Brew Pub…) : trouvables comme lieux, pas seulement par leurs soirées
+    const vusLieux = new Set(discos.map((c) => sansAccent(c.nom)));
+    const lieuxSud = (f === 'tout' || f === 'lieu') && k0.length >= 3 ? Object.entries(SUD.lieux).filter(([, l]) => l && l.nom && l.lat != null && !l.libertin && sansAccent(l.nom).includes(k0))
+      .filter(([, l]) => { const c = cleClub(l); if (vusLieux.has(sansAccent(l.nom)) || vusLieux.has(c)) return false; vusLieux.add(c); return true; })
+      .map(([id, l]) => ({ id, l, km: distKm(centreGeographique(), [+l.lat, +l.lng]) })).sort((a, b) => a.km - b.km).slice(0, f === 'lieu' ? 12 : 5) : [];
     const djs = f === 'tout' || f === 'dj' ? suggestions(q).slice(0, f === 'dj' ? 10 : 5) : [];
     const vs = f === 'tout' || f === 'ville' ? villesCherchees(q) : [];
     const pays = (f === 'tout' || f === 'ville') && k0.length >= 3 ? codesPaysAgenda.filter((c) => sansAccent(paysAgenda.of(c) || '').startsWith(k0)).slice(0, 3) : [];
@@ -1814,10 +1834,11 @@
     if (discos.length) h += `<div class="sugg-titre">Clubs, bars et discothèques · ${discos.length}</div>` + discos.map((c) => {
       const km = Math.round(distKm(centreGeographique(), [c.lat, c.lng]));
       return `<button class="sugg" role="option" data-sugg-disco="${esc(c.id)}"><b>🪩 ${esc(c.nom)}</b><small>${esc(c.ville || '')}${c.ville ? ' · ' : ''}${km} km</small></button>`; }).join('');
+    if (lieuxSud.length) h += (discos.length ? '' : `<div class="sugg-titre">Clubs, bars et restos · ${lieuxSud.length}</div>`) + lieuxSud.map(({ id, l, km }) =>
+      `<button class="sugg" role="option" data-sugg-lieu-sud="${esc(id)}"><b>🪩 ${esc(l.nom)}</b><small>${esc(l.ville || '')}${l.ville ? ' · ' : ''}${Math.round(km)} km</small></button>`).join('');
     if (djs.length) {
       h += `<div class="sugg-titre">DJ · ${djs.length}</div>` + djs.map((nom) => {
-        const ce = passages.filter((p) => decouperDjs(p.dj).some((d) => sansAccent(d) === sansAccent(nom)));
-        const info = ce.length ? `Ce soir · ${esc(lieux[ce[0].lieu].nom)} · ${ce[0].debut}` : 'Saison 2025';
+        const info = resumeDjCeSoir(nom);
         return `<button class="sugg" role="option" data-dj="${esc(nom)}"><b>${esc(nom)}</b><small>${info}</small></button>`;
       }).join('');
     }
@@ -1911,6 +1932,8 @@
   document.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sugg-soiree]');
     if (s) { const x = SUD.soirees.find((y) => String(y.id) === s.dataset.suggSoiree); if (!x) return; fermerRecherche(); ficheSoireeJour({ ...x, l: SUD.lieux[x.lieu] }); ouvrirFicheSoiree('s:' + x.id); return; }
+    const ls = e.target.closest('[data-sugg-lieu-sud]');
+    if (ls) { const l = SUD.lieux[ls.dataset.suggLieuSud]; if (!l) return; fermerRecherche(); ouvrirPageLieu({ nom: l.nom, ville: l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }); return; }
     const d = e.target.closest('[data-sugg-disco]');
     if (d) { const c = DISCOS.find((y) => String(y.id) === d.dataset.suggDisco); if (!c) return; fermerRecherche(); ficheDisco(c); ouvrirFicheSoiree('c:' + c.id); return; }
     const p = e.target.closest('[data-sugg-pays]');
@@ -1994,7 +2017,7 @@
   }
 
   // ---- Tournée hors Ibiza : section séparée de la partie Ibiza ----
-  function blocTournee(nom) {
+  function blocTournee(nom, sansAgendaBanzic) {
     const T = window.TOURNEES || { djs: {} };
     const k = sansAccent(nom);
     const cle = Object.keys(T.djs).find((n) => sansAccent(n) === k);
@@ -2003,7 +2026,7 @@
     const titre = `<div class="section-title">Où le voir <small>sa résidence d'abord, puis ses dates pays par pays</small></div>`;
     // Dates en France, Espagne et Portugal tirées de l'agenda (soirées où il est à l'affiche)
     const PAYS_DEP = { ES: 'Espagne', PT: 'Portugal' };
-    const agenda = (SUD.soirees || []).filter((x) => x.djs && SUD.lieux[x.lieu] && decouperDjs(x.djs).some((n) => sansAccent(n) === k))
+    const agenda = (sansAgendaBanzic ? [] : SUD.soirees || []).filter((x) => x.djs && SUD.lieux[x.lieu] && decouperDjs(x.djs).some((n) => sansAccent(n) === k))
       .map((x) => { const l = SUD.lieux[x.lieu]; return { date: x.date, lieu: x.nom, ville: l.ville, pays: PAYS_DEP[l.dep] || 'France' }; });
     soireesDubai().filter((r) => decouperDjs(r.djs || '').some((n) => sansAccent(n) === k)).forEach((r) => agenda.push({ date: r.date, lieu: r.nomLieu, ville: 'Dubaï', pays: 'Émirats arabes unis' }));
     if (!cle && !agenda.length && djProParNom(nom)) return `<div class="section-title">Où le voir</div><p class="conseil">Pas encore de date annoncée. Suis-le pour être prévenu de ses prochaines soirées.</p>`;
@@ -2040,9 +2063,12 @@
   // Menu « Agenda » d'une fiche DJ (agenda-djs.js) : à venir à partir d'aujourd'hui, saison Ibiza 2026, dates passées
   const agendaDj = (nom) => { const A = window.AGENDA_DJS || {}; const k = Object.keys(A).find((n) => sansAccent(n) === sansAccent(nom)); return k ? A[k] : null; };
   function blocAgendaDj(nom) {
-    const A = agendaDj(nom); if (!A) return '';
+    const banzic = soireesDuDj(nom);
+    const A = agendaDj(nom) || (banzic.length ? { avenir: [], ibiza: [], monde: [], maj: isoAuj() } : null); if (!A) return '';
     const auj = isoAuj(), lig = (r) => ({ date: r[0], fin: r[1], lieu: r[2], ville: r[3], pays: r[4], titre: r[5], url: r[6], heure: r[7] });
-    const avenir = A.avenir.map(lig).filter((x) => (x.fin || x.date) >= auj), ibiza = A.ibiza.map(lig), passe = A.monde.map(lig).concat(ibiza).filter((x) => (x.fin || x.date) < auj).sort((a, b) => b.date.localeCompare(a.date));
+    // Les soirées de l'Agenda Banzic où il est à l'affiche s'ajoutent à ses dates (sans doublon : même jour, même ville)
+    const deBanzic = banzic.map((x) => ({ date: x.date, fin: '', lieu: x.l.nom || '', ville: x.l.ville || '', pays: x.l.dep === 'ES' ? 'Espagne' : x.l.dep === 'PT' ? 'Portugal' : x.l.country && x.l.country !== 'FR' ? x.l.country : 'France', titre: x.nom, url: '', heure: x.heure || '', fiche: enregistrerFicheAgenda(x), img: radarUrl(x.flyerUrl) }));
+    const avenir = A.avenir.map(lig).filter((x) => (x.fin || x.date) >= auj && !deBanzic.some((b) => b.date === x.date && sansAccent(b.ville) === sansAccent(x.ville || ''))).concat(deBanzic).sort((a, b) => a.date.localeCompare(b.date)), ibiza = A.ibiza.map(lig), passe = A.monde.map(lig).concat(ibiza).filter((x) => (x.fin || x.date) < auj).sort((a, b) => b.date.localeCompare(a.date));
     const ong = state.agendaDj && state.agendaDj.dj === nom ? state.agendaDj.o : 'avenir';
     const liste = ong === 'ibiza' ? ibiza : ong === 'passe' ? passe : avenir;
     const fmtJ = (iso) => { const x = new Date(iso + 'T12:00'); return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getDay()] + ' ' + x.getDate() + ' ' + MOIS[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + x.getFullYear() : ''); };
@@ -2050,7 +2076,7 @@
     const img = (x) => (x.ville === 'Ibiza' ? (imgLieu(lieux[x.lieu]) || ((window.PHOTOS_LIEUX || {})[x.lieu] || {}).f) : '') || photoVille(x.ville, x.pays) || DEST_IMG[x.ville] || 'fond-platine.jpg';
     const carte = (x) => { const j = Math.round((new Date(x.date + 'T12:00') - new Date(auj + 'T12:00')) / 864e5);
       const badge = (DRAPEAU_PAYS[x.pays] || '') + ' ' + (j === 0 ? 'Ce soir' : j === 1 ? 'Demain' : j > 1 && j <= 30 ? 'Dans ' + j + ' j' : esc(x.pays));
-      return vCarte({ tag: 'a', attr: `href="${esc(x.url)}" target="_blank" rel="noopener"`, c: '#FF8A3D', img: img(x), extra: pastilleDj(nom), badge,
+      return vCarte({ tag: x.fiche ? 'button' : 'a', attr: x.fiche ? `type="button" data-ag-fiche="${esc(x.fiche)}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`, c: '#FF8A3D', img: x.img || img(x), extra: pastilleDj(nom), badge,
         type: fmtJ(x.date) + (x.fin ? ' → ' + fmtJ(x.fin) : '') + (x.heure ? ' · ' + x.heure : ''), nom: esc(x.ville === 'Ibiza' ? nomLieu(x.lieu) : x.lieu), lieu: esc(x.ville === 'Ibiza' ? x.titre : x.ville + ' · ' + x.pays) })
         .replace('dc-carte vc', 'dc-carte vc date-pays').replace('style="--mc:#FF8A3D"', 'style="--mc:#FF8A3D;--mc2:#B23DFF"'); };
     const b = (k, l, n) => `<button class="seg ${ong === k ? 'on' : ''}" data-agenda-dj="${k}" aria-pressed="${ong === k}">${l} <small>${n}</small></button>`;
@@ -2104,8 +2130,15 @@
     return `<span class="fp-reseaux live-reseaux">${ids.map((id) => `<a class="fr-ico r-${id}" href="${esc(L[id])}" target="_blank" rel="noopener" aria-label="Le live sur ${(RESEAUX.find((r) => r.id === id) || {}).nom}">${ICO_RESEAU[id] || ''}</a>`).join('')}<em>Regarder en direct</em></span>`; };
 
   // ---------- Base partagée (Supabase) : ce que déclarent les DJ et les Bangers se voit sur tous les téléphones
+  // Compteur de Bangers d'une soirée / d'une discothèque : la base partagée quand elle répond, sinon ce téléphone
+  const BANGS_BASE = { ok: false, m: {}, moi: '' };
+  function nbBangs(cle) {
+    const t = store.get('bangSoireesMoi', {})[cle], moi = !!t && jourSortie(t) === jourSortie(Date.now());
+    if (BANGS_BASE.ok) { const e = BANGS_BASE.m[cle + '|' + jourSortie(Date.now())]; return (e ? e.size : 0) + (moi && !(e && e.has(BANGS_BASE.moi)) ? 1 : 0); }
+    return Math.max(0, Number(store.get('bangSoirees', {})[cle] || 0));
+  }
   const BDD = (() => {
-    const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {} };
+    const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {}, bangSoiree() {}, chargerBangs() {} };
     const H = { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json' };
     const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().catch(() => null)) : Promise.reject(r.status));
     async function chargerCatalogue() {
@@ -2166,6 +2199,14 @@
         .then((ok) => { if (ok === false) toast('Ce nom de DJ est déjà pris par un autre téléphone : choisis-en un autre pour être visible de tous'); }).catch(() => {}); };
     const envoyerSpot = (s) => req('spots', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: s.id, nom: (s.nom || '').slice(0, 60), type: s.type, dj: (s.dj || '').slice(0, 40), lat: s.lat, lng: s.lng,
       par: ((state.profil && state.profil.pseudo) || '').slice(0, 30), temp: s.temp, com: s.com || null }) }).catch(() => toast('Hors connexion : ton signalement reste sur ton téléphone'));
+    // Bangs sur une soirée annoncée ou une discothèque (table « bangs », voir supabase/etape3-bangs.sql) : un par téléphone et par nuit.
+    // Tant que la table n'existe pas, les appels échouent sans bruit et le compteur reste celui du téléphone.
+    const bangSoiree = (cle, dj) => req('bangs', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ cle: String(cle).slice(0, 120), appareil, dj: dj ? String(dj).slice(0, 40) : null }) }).catch(() => {});
+    const chargerBangs = () => req('bangs?select=cle,appareil&cree_le=gt.' + encodeURIComponent(iso(Date.now() - 36 * 3600000))).then((rows) => {
+      if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(r.appareil); });
+      BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil;
+      if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); }).catch(() => {});
+    setTimeout(chargerBangs, 1200); setInterval(chargerBangs, 30000);
     const banguer = (table, id, temp, com) => req('rpc/banguer', { method: 'POST', body: JSON.stringify({ p_table: table, p_id: id, p_temp: temp == null ? null : temp, p_com: com || null }) }).catch(() => {});
     // Mode test : ce que publient les faux comptes (mode-test.js) reste invisible pour les vrais utilisateurs
     const T0 = window.BANZIC_TEST || { actif: false, noms: [] }, cacheTest = (nom) => !T0.actif && T0.noms.indexOf(nom) >= 0;
@@ -2175,7 +2216,7 @@
       req('djs?select=cle,nom,profil,maj').then((rows) => { DJS_ANNUAIRE.length = 0; (rows || []).filter((r) => !cacheTest(r.nom)).forEach((r) => { const p = r.profil || {};
         DJS_ANNUAIRE.push({ id: 'a:' + r.cle, nom: r.nom, styles: p.styles || [], ville: p.ville || '', formule: p.formule === 'pro' ? 'pro' : 'live', liens: p.liens || {}, annonces: p.annonces || [], photo: p.photo || '',
           residence: p.residence || null, confirmes: p.confirmes || 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, region: p.region || '', materiel: p.materiel || [], materielAutre: p.materielAutre || '', recherche: p.recherche || null }); }); INDEX_DJ = null;
-        const essai = DJS_ANNUAIRE.find(estFicheTestPierro);
+        const essai = testPierro() && DJS_ANNUAIRE.find((d) => sansAccent(d.nom) === 'dj pierro');
         if (essai && !charger.pierroOuvert) { charger.pierroOuvert = true; ouvrirDj(essai.nom); }
       }).catch(() => {});
       Promise.all([req('declarations?select=*'), req('spots?select=*'), req('soirees?select=*&order=date')]).then(([ds, ss, so]) => {
@@ -2216,7 +2257,7 @@
     setTimeout(charger, 800); setInterval(charger, 30000);
     setTimeout(chargerNotifsDj, 1500); setInterval(chargerNotifsDj, 30000); setTimeout(publierDj, 2500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) charger(); });
-    return { envoyerDecl, envoyerLive, envoyerInteraction, chargerNotifsDj, chargerStatsDj, publierDj, envoyerSpot, banguer, charger };
+    return { envoyerDecl, envoyerLive, envoyerInteraction, chargerNotifsDj, chargerStatsDj, publierDj, envoyerSpot, banguer, charger, bangSoiree, chargerBangs };
   })();
   // Pastille « En live » sur la fiche d'un DJ : un toucher mène là où il mixe (son live YouTube, ou sa position sur la carte)
   function badgeLiveDj(pro, live) {
@@ -2249,12 +2290,13 @@
     const st0 = STATS_DJ[sansAccent(nom).slice(0, 40)];
     const abonnes = pro ? (st0 ? st0.abonnes : (pro.abonnes || (SANS_DEMO ? 0 : tier === 'pro' ? 1200 + g % 9000 : 40 + g % 400))) : 0;
     const k = (n) => n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',').replace(',0', '') + 'k' : n;
-    const sous = pro ? [pro.ville, ...(pro.residences || [])].filter(Boolean).map(esc).join(' · ') : (ceSoirN ? 'Joue ce soir' : 'Ne joue pas ce soir') + ' · ' + nbSaison + ' date' + (nbSaison > 1 ? 's' : '') + ' à Ibiza en 2025';
+    const aVenir = soireesDuDj(nom).length;
+    const sous = pro ? [pro.ville, ...(pro.residences || [])].filter(Boolean).map(esc).join(' · ') : resumeDjCeSoir(nom) + (nbSaison ? ' · ' + nbSaison + ' date' + (nbSaison > 1 ? 's' : '') + ' à Ibiza en 2025' : '');
     const styles = pro ? pro.styles : [];
     const stat = (v, t) => `<span class="fp-stat"><b>${v}</b><small>${t}</small></span>`;
     const stats = tier === 'pro' ? stat(k(abonnes), 'abonnés') + stat((pro.annonces || []).length + nbSaison, 'dates') + stat(setsConfirmes(pro), 'sets confirmés')
       : tier === 'live' ? stat(setsConfirmes(pro), 'sets confirmés') + stat(k(abonnes), 'abonnés')
-      : stat(nbSaison, 'dates 2025') + stat(ceSoirN, 'ce soir') + stat(state.favs.includes(nom) ? 'Oui' : 'Non', 'tu le suis');
+      : stat(aVenir, 'date' + (aVenir > 1 ? 's' : '') + ' à venir') + stat(ceSoirN, 'ce soir') + stat(state.favs.includes(nom) ? 'Oui' : 'Non', 'tu le suis');
     const suivi = state.favs.includes(nom), al = !!ALERTES_DJ[sansAccent(nom)];
     const TOPM = window.DJMAG2026, iTop = TOPM ? TOPM.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1;
     const mvTop = iTop >= 0 ? ({ '+': 'En hausse', '-': 'En baisse', '=': 'Stable', 'N': 'Nouveau', 'R': 'Retour' })[TOPM.djs[iTop][1]] || '' : '';
@@ -2288,7 +2330,8 @@
 
   // Essai explicite, limité à la fiche réelle « Dj pierro ». Aucun autre profil ne change.
   const testPierro = () => new URLSearchParams(location.search).get('fiche-test') === 'dj-pierro';
-  const estFicheTestPierro = (d) => testPierro() && !!d && sansAccent(d.nom) === 'dj pierro';
+  // Fiche DJ Pro à trois menus (Univers, Agenda, Mixes) : pour tous les DJ Pro (03/12/2026), plus Dj pierro en essai
+  const estFicheTestPierro = (d) => !!d && (d.formule === 'pro' || (testPierro() && sansAccent(d.nom) === 'dj pierro'));
   let ongletPierro = 'univers';
   function contenuFicheTestPierro(d) {
     const nom = d.nom, liens = d.liens || {};
@@ -2366,12 +2409,14 @@
     const nom = state.djOuvert; if (!nom) return;
     const k = sansAccent(nom), t = state.t;
     const joue = (txt) => decouperDjs(txt).some((d) => sansAccent(d) === k);
-    const ceSoir = passages.filter((p) => joue(p.dj)).sort((a, b) => a.d - b.d);
+    // Les passages de démo d'Ibiza (jeudi 1er octobre) ne comptent que dans l'espace Ibiza ; ailleurs, ce sont les vraies soirées du jour
+    const ceSoir = state.dest === 'ibiza' ? passages.filter((p) => joue(p.dj)).sort((a, b) => a.d - b.d) : [];
+    const ceSoirVrai = djCeSoir(nom);
     const saison = SAISON.lignes.filter((r) => joue(r.djs)).sort((a, b) => a.date.localeCompare(b.date));
 
     const pro = djProParNom(nom);
     if (estFicheTestPierro(pro)) { renderFicheTestPierro(pro); return; }
-    let h = ficheTeteDj(nom, pro, ceSoir.length, saison.length) + `${photoLibre(nom) && !fondAvatarDj(nom) ? `<p class="credit-photo">Photo : ${esc(photoLibre(nom).auteur || 'Wikimedia Commons')} · ${esc(photoLibre(nom).licence)} · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(photoLibre(nom).page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="credit-photo" data-credit-photo="${esc(nom)}" hidden></p>`}`;
+    let h = ficheTeteDj(nom, pro, ceSoir.length + ceSoirVrai.length, saison.length) + `${photoLibre(nom) && !fondAvatarDj(nom) ? `<p class="credit-photo">Photo : ${esc(photoLibre(nom).auteur || 'Wikimedia Commons')} · ${esc(photoLibre(nom).licence)} · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(photoLibre(nom).page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="credit-photo" data-credit-photo="${esc(nom)}" hidden></p>`}`;
     h += blocAgendaDj(nom);
     if (!pro) {
       h += `<div class="revendiquer"><span><b>Fiche créée d'après les line-ups officiels</b><small>Tu es ${esc(nom)} ? Revendique ta fiche pour la gérer : photo, bio, dates, et le badge ✓ Officiel.</small></span>
@@ -2384,10 +2429,12 @@
       h += blocMateriel(pro) + blocRecherche(pro);
       // Crédibilité retirée de la fiche (11/11/2026)
       if (pro.mien && pro.formule !== 'pro') h += `<div class="fp-verrou"><b>Fiche DJ Pro</b> : dates annoncées à l'avance, pays de tournée, lecteur de sets, liens YouTube, SoundCloud, Instagram, TikTok et bouton Booking.</div>`;
-      if (!ceSoir.length && !saison.length) { $('#dj-body').innerHTML = h + blocTournee(nom) + blocCommentaires(nom); remplirAvatars($('#dj-body')); return; }
+      if (!ceSoir.length && !ceSoirVrai.length && !saison.length) { $('#dj-body').innerHTML = h + (agendaDj(nom) ? '' : blocTournee(nom, true)) + blocCommentaires(nom); remplirAvatars($('#dj-body')); return; }
     }
 
-    h += `<div class="section-title">Ce soir <small>${D.date}</small></div>`;
+    { const auj = new Date(); h += `<div class="section-title">Ce soir <small>${Maj(['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][new Date(jourSortie(Date.now()) + 'T12:00:00').getDay()])} ${new Date(jourSortie(Date.now()) + 'T12:00:00').getDate()} ${MOIS[new Date(jourSortie(Date.now()) + 'T12:00:00').getMonth()]}</small></div>`; }
+    if (ceSoirVrai.length) h += rangCartes(ceSoirVrai.map((x) => { const cle = enregistrerFicheAgenda(x), st = statutSoiree(x);
+      return vCarte({ attr: `data-ag-fiche="${esc(cle)}"`, c: st.enCours ? '#FF3D5A' : '#FF8A3D', img: radarUrl(x.flyerUrl) || afficheSoiree(x), badge: st.enCours ? '<i></i>En cours' : esc(st.st[0]), type: esc(x.l.ville || ''), nom: esc(x.nom), lieu: esc(x.l.nom || ''), bas: [x.heure ? 'Dès ' + x.heure : 'Horaire non communiqué'] }); }));
     if (ceSoir.length) {
       ceSoir.forEach((p) => {
         const l = lieux[p.lieu];
@@ -2400,8 +2447,8 @@
           <div class="slot">${horaire(p)} ${fiab(p)}${p.note ? ' · ' + esc(p.note) : ''}</div>
           <div class="next">Voir la soirée et l'ordre de passage</div></button>`;
       });
-    } else {
-      h += `<p class="conseil">Pas de passage annoncé ce soir. Suis-le avec le cœur : l'appli te prévient dès qu'une date est publiée.</p>`;
+    } else if (!ceSoirVrai.length) {
+      h += `<p class="conseil">Pas de soirée annoncée ce soir. Touche « Suivre » ou « M'alerter » : l'appli te prévient dès qu'une date est publiée.</p>`;
     }
 
     const notes = ceSoir.filter((p) => resumeAvis(p).total);
@@ -2435,7 +2482,7 @@
         ${rangCartes(saison.map((r) => vCarte({ attr: `data-saison-jour="${r.date}"`, c: '#E5484D', img: imgLieu(lieux[r.lieu]) || ((window.PHOTOS_LIEUX || {})[r.lieu] || {}).f || '', extra: pastilleDj(nom), badge: '🇪🇸 ' + NIVEAUX[r.niveau].court, type: fmtD(r.date) + (r.type ? ' · ' + TYPES[r.type] : ''), nom: esc(nomLieu(r.lieu)), lieu: esc(r.soiree) })
           .replace('dc-carte vc', 'dc-carte vc date-pays').replace('style="--mc:#E5484D"', 'style="--mc:#E5484D;--mc2:#F2C53A"')))}`;
     }
-    if (!agendaDj(nom)) h += blocTournee(nom);
+    if (!agendaDj(nom)) h += blocTournee(nom, true);
     h += blocCommentaires(nom);
     $('#dj-body').innerHTML = h;
     remplirAvatars($('#dj-body'));
@@ -2872,17 +2919,35 @@
     ficheSoireeJour(x, cle);
     return cle;
   }
+  // Statut d'une soirée, le même partout (accueil, Check-in, carte, Agenda, recherche, Mes soirées) — 03/12/2026.
+  // Journée de sortie : elle change à 8 h du matin (à 1 h, la soirée d'hier soir est encore « aujourd'hui »).
+  function statutSoiree(x, now = Date.now()) {
+    const h = horairesCheckin(x), jours = joursCheckin(now), auj = jours[0];
+    const avant = h.debut != null ? (h.debut - now) / 60000 : null;
+    const dt = new Date(x.date + 'T12:00:00'), jourTxt = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()];
+    const nomJour = x.date === jours[1] ? 'Demain' : x.date === jours[2] ? 'Après-demain' : Maj(jourTxt);
+    const commence = h.debut != null && h.debut <= now, finie = h.fin <= now;
+    const ceSoir = x.date === auj || (x.date < auj && commence && !finie);
+    const st = finie ? ['Terminé', 'gris'] : !ceSoir && x.date > auj ? [nomJour, 'gris'] : avant == null ? ['Ce soir', 'bleu']
+      : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
+    const quand = finie ? 'terminée' : !ceSoir && x.date > auj ? nomJour.toLowerCase() + (x.heure ? ' à ' + x.heure : '')
+      : avant != null && avant > 0 ? 'commence dans ' + durTxt(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir';
+    // « Je suis sur place » : de 30 min avant l'ouverture jusqu'à la fermeture (sans heure : toute la soirée du jour)
+    const surPlacePossible = ceSoir && !finie && (h.debut == null || h.debut - now <= 30 * 60000);
+    return { h, st, quand, ceSoir, finie, enCours: commence && !finie, surPlacePossible, auj };
+  }
+  // Une seule fiche soirée pour tout Banzic : tous les écrans passent par ici (03/12/2026)
   function ficheSoireeJour(x, cle = 's:' + x.id) {
-    const l = x.l || SUD.lieux[x.lieu] || {}, now = Date.now();
-    let deb = null; if (x.heure) { const [H, M] = x.heure.split(':').map(Number); const d = new Date(x.date + 'T00:00:00'); d.setHours(H, M, 0, 0); deb = d.getTime(); }
-    const avant = deb ? (deb - now) / 60000 : null, auj = x.date === iso(new Date()), dt = new Date(x.date + 'T12:00:00');
-    const jourTxt = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()];
-    const st = !auj ? (x.date === iso(new Date(now + 86400000)) ? ['Demain', 'bleu'] : [jourTxt, 'bleu']) : avant == null ? ['Ce soir', 'bleu'] : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
+    const l = x.l || SUD.lieux[x.lieu] || {}, s = statutSoiree(x);
     const ticket = radarUrl(x.ticketUrl), info = radarUrl(x.url || (SUD.sources || {})[x.src]);
-    return CK_FICHES[cle] = { titre: x.nom, sous: [x.genres, x.prix, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert', bar: 'Bar', restaurant: 'Resto' })[x.type] || 'Soirée', st, heure: x.heure || '',
-      quand: !auj ? jourTxt + (x.heure ? ' à ' + x.heure.replace(':', 'h') : '') : avant != null && avant > 0 ? 'commence dans ' + durTxt(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
-      affiche: radarUrl(x.flyerUrl) || '', billets: ticket, source: x.sourceName || '',
-      lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: kmDeMoi(l.lat, l.lng), djs: (() => { const n = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], deja = djsDe(x.djs).map(sansAccent); return djsDe(x.djs).concat(n.filter((d) => !deja.includes(sansAccent(d)))); })(), djBanzic: x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], auj, url: ticket || info, test: x.test };
+    const djB = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], deja = djsDe(x.djs).map(sansAccent);
+    return CK_FICHES[cle] = { titre: x.nom, sous: [x.genres, prixFil(x), x.scheduleNote].filter(Boolean).join(' · '),
+      tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert', bar: 'Bar', restaurant: 'Resto' })[x.type] || 'Soirée', st: s.st, heure: x.heure || '', quand: s.quand,
+      date: x.date, dateFin: x.dateFin || '', heureFin: x.heureFin || '', debutMs: s.h.debut, finMs: s.h.fin, finEstimee: !x.heureFin,
+      affiche: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', billets: ticket, source: x.sourceName || '',
+      lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', ville: l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: kmDeMoi(l.lat, l.lng),
+      djs: djsDe(x.djs).concat(djB.filter((d) => !deja.includes(sansAccent(d)))), djBanzic: djB, auj: s.ceSoir, surPlace: s.surPlacePossible, url: ticket || info, test: x.test,
+      officiel: x.src === 'club', logo: x.src === 'club' && MON_CLUB ? MON_CLUB.logo : '' };
   }
   function ficheDeclCarte(xs) {
     const x = xs[0], l = lieuDe(x) || {}, ok = xs.some(declConfirmee), now = Date.now(), avant = (x.debut - now) / 60000, reste = (x.fin - now) / 60000;
@@ -2930,7 +2995,7 @@
   let MON_CLUB = store.get('monClub', null), clubBrouillon = null, clubPeriode = 'mois';
   function banniereClub() {
     return `<button class="ech-banniere club-banniere" data-espace-club="1"><span class="ech-med cb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M5 13h14M12 6v14M7 9c3 1.5 7 1.5 10 0M7 17c3-1.5 7-1.5 10 0M12 2v4"/></svg></span>
-      <span class="ech-txt"><small>${MON_CLUB ? 'Espace club' : 'Vous gérez un club ?'}</small><b>${MON_CLUB ? esc(MON_CLUB.lieu.nom) : 'Revendiquer ma discothèque'}</b><span>${MON_CLUB ? FORFAITS_CLUB[MON_CLUB.forfait].nom + ' · ' + esc(MON_CLUB.statut) : 'Votre fiche, votre logo, vos soirées'}</span></span>
+      <span class="ech-txt"><small>${MON_CLUB ? 'Espace club' : 'Vous gérez un club ?'}</small><b>${MON_CLUB ? esc(MON_CLUB.lieu.nom) : 'Revendiquer mon lieu'}</b><span>${MON_CLUB ? FORFAITS_CLUB[MON_CLUB.forfait].nom + ' · ' + esc(MON_CLUB.statut) : 'Votre fiche, votre logo, vos soirées'}</span></span>
       <svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   }
   function ouvrirEspaceClub(lieu) {
@@ -2950,7 +3015,7 @@
     if (!MON_CLUB) {
       const b = clubBrouillon || { lieu: null, forfait: 'officiel' };
       scr.innerHTML = retourClub + `<form id="form-club" class="profil-form ec" novalidate>
-        <div class="ec-titre"><small>Espace club</small><h2>Revendiquer ma discothèque</h2><p>Votre club est déjà sur Banzic. Revendiquez sa fiche pour y mettre votre logo, vos vrais horaires et vos soirées.</p></div>
+        <div class="ec-titre"><small>Espace club</small><h2>Revendiquer mon lieu</h2><p>Votre club est déjà sur Banzic. Revendiquez sa fiche pour y mettre votre logo, vos vrais horaires et vos soirées.</p></div>
         <div class="ps-etape">1 · Votre club</div>
         ${choixLieuHtml('club', 'Cherchez votre club', 'dans la liste Banzic, ou « Autour de moi »', b.lieu)}
         <button type="button" class="ec-google" data-club-google="1">Pas dans la liste ? Chercher sur Google Maps</button>
@@ -2964,7 +3029,7 @@
         <p class="erreur" id="err-club" hidden></p>
         <div class="ps-etape">3 · Votre forfait</div>
         <div id="ec-forfaits">${cartesForfaits(b.forfait)}</div>
-        <button type="submit" class="btn-plein">Revendiquer mon club</button>
+        <button type="submit" class="btn-plein">Revendiquer ce lieu</button>
         <p class="aide">Démo : pas de paiement pour l'instant. Votre demande est vérifiée avant que la fiche passe « Club officiel ».</p></form>`;
       return;
     }
@@ -3081,13 +3146,21 @@
     ouvrirFicheSoiree(key);
   };
 
+  // Fiche d'un lieu (discothèque, club officiel, lieu d'une soirée) → la page lieu unique
+  const infoDeFiche = (f) => { const l = f.lieu || {};
+    return { nom: l.nom || f.titre, ville: l.ville || l.adresse || '', lat: l.lat, lng: l.lng, gid: l.gid, site: f.club ? f.url : '', source: f.club ? f.source : '', officiel: !!f.officiel, logo: f.logo || '',
+      disco: f.tag === 'Discothèque', libertin: f.tag === 'Club libertin',
+      horaire: f.club && Number.isFinite(f.finMs) ? { debutMs: f.debutMs, finMs: f.finMs, estime: !!f.finEstimee, osm: /OpenStreetMap/.test(f.source || '') } : null }; };
   function ouvrirFicheSoiree(cle) {
-    const f = CK_FICHES[cle]; if (!f) return; CK_OUVERTE = cle;
+    const f = CK_FICHES[cle]; if (!f) return;
+    if (f.club && !f.review) { ouvrirPageLieu(infoDeFiche(f)); return; }
+    CK_OUVERTE = cle;
     const scr = $('#screen-soiree'); if (!scr) return;
+    state.pageLieuOuverte = null;
     const l = f.lieu || {};
     if (!f.club && l.nom && !f.lieuCle) {
       const venueKey = 'linked-venue:' + sansAccent([l.nom,l.adresse].join('|')).toLowerCase();
-      CK_FICHES[venueKey] = { titre:l.nom, sous:l.ville || l.adresse || '', tag:'Lieu', club:true, review:!!f.review, test:!!f.test, st:['Lieu de la soirée','bleu'], lieu:l, djs:[], source:f.source || '' };
+      CK_FICHES[venueKey] = { titre:l.nom, sous:l.ville || l.adresse || '', tag:'Lieu', club:true, review:!!f.review, test:!!f.test, st:['Lieu de la soirée','bleu'], lieu:l, djs:[], source:f.review ? f.source || '' : '' };
       f.lieuCle = venueKey;
     }
     const gm = l.gid ? gMapsUrl(l.gid) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([l.nom, l.adresse].filter(Boolean).join(' ') || (l.lat + ',' + l.lng));
@@ -3095,20 +3168,23 @@
     const waze = 'https://waze.com/ul?q=' + encodeURIComponent(destination) + '&navigate=yes';
     const apple = 'https://maps.apple.com/?daddr=' + encodeURIComponent(destination);
     const fK = (x) => x == null ? '' : x < 1 ? '< 1 km' : Math.round(x) + ' km';
-    // Chronologie uniquement sur des horaires réellement annoncés : aucune fermeture inventée.
-    const debutChrono = f.date && f.heure ? new Date(f.date + 'T' + f.heure).getTime() : NaN;
-    let finChrono = f.date && f.heureFin ? new Date((f.dateFin || f.date) + 'T' + f.heureFin).getTime() : NaN;
+    // Chronologie : la même que dans le Check-in. Une fermeture non annoncée est marquée « estimée » (03/12/2026).
+    const msDeF = (d, hh) => { if (!d || !hh) return NaN; const [H, M] = hh.split(':').map(Number); const x = new Date(d + 'T00:00:00'); x.setHours(H, M, 0, 0); return x.getTime(); };
+    const debutChrono = Number.isFinite(f.debutMs) ? f.debutMs : msDeF(f.date, f.heure);
+    let finChrono = Number.isFinite(f.finMs) ? f.finMs : msDeF(f.dateFin || f.date, f.heureFin);
     if (Number.isFinite(finChrono) && Number.isFinite(debutChrono) && finChrono <= debutChrono && !f.dateFin) finChrono += 86400000;
     const chronoValide = Number.isFinite(debutChrono) && Number.isFinite(finChrono) && finChrono > debutChrono;
     const chronoPct = chronoValide ? Math.max(0, Math.min(100, (Date.now() - debutChrono) / (finChrono - debutChrono) * 100)) : 0;
+    const hhF = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const etatChrono = !chronoValide ? '' : Date.now() < debutChrono ? 'À VENIR' : Date.now() >= finChrono ? 'TERMINÉE' : f.club ? 'OUVERT' : f.tag === 'DJ set' ? 'DJ SET EN COURS' : 'SOIRÉE EN COURS';
     const chronoHtml = chronoValide
-      ? `<div class="sf-bandeau-horaire" data-sf-chrono="1" data-debut="${debutChrono}" data-fin="${finChrono}" style="padding:10px 14px;margin:10px 0;border-radius:12px;background:rgba(128,128,145,.12)"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><b>${f.tag === 'DJ set' ? 'DJ SET' : 'SOIRÉE EN COURS'}</b><span data-sf-chrono-statut>${Date.now() < debutChrono ? 'À venir' : Date.now() >= finChrono ? 'Terminée' : Math.round(chronoPct) + ' %'}</span></div><div style="height:5px;background:rgba(150,150,160,.28);border-radius:5px;overflow:hidden;margin:8px 0"><div data-sf-chrono-bar style="height:100%;width:${chronoPct.toFixed(1)}%;background:linear-gradient(90deg,#ffad5c,#fa4f8c)"></div></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(f.heure)} · Ouverture</span><span>${esc(f.heureFin)} · Fermeture</span></div></div>`
+      ? `<div class="sf-bandeau-horaire" data-sf-chrono="1" data-debut="${debutChrono}" data-fin="${finChrono}" style="padding:10px 14px;margin:10px 0;border-radius:12px;background:rgba(128,128,145,.12)"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><b>${etatChrono}</b><span data-sf-chrono-statut>${Date.now() < debutChrono ? 'commence dans ' + durTxt(Math.round((debutChrono - Date.now()) / 60000)) : Date.now() >= finChrono ? '' : Math.round(chronoPct) + ' %'}</span></div><div style="height:5px;background:rgba(150,150,160,.28);border-radius:5px;overflow:hidden;margin:8px 0"><div data-sf-chrono-bar style="height:100%;width:${chronoPct.toFixed(1)}%;background:linear-gradient(90deg,#ffad5c,#fa4f8c)"></div></div><div style="display:flex;justify-content:space-between;font-size:12px"><span>${hhF(debutChrono)} · Ouverture${f.debutEstime ? ' estimée' : ''}</span><span>${hhF(finChrono)} · Fermeture${f.finEstimee ? ' estimée' : ''}</span></div></div>`
       : `<div class="sf-bandeau-horaire" style="padding:10px 14px;margin:10px 0;border-radius:12px;background:rgba(128,128,145,.12);font-size:12px">Début : ${f.heure ? esc(f.heure) : 'non communiqué'} · Fin : ${f.heureFin ? esc(f.heureFin) : 'non communiquée'}</div>`;
     scr.innerHTML = `<div class="sf-haut"><button type="button" class="sf-retour" data-soiree-fermer="1" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${({ map: 'Carte', agenda: 'Agenda', checkin: 'Check-in' })[state.tab] || 'Retour'}</button>${f.test ? '<span class="sf-test">Mode test</span>' : ''}</div>
       ${f.affiche ? `<img class="sf-affiche" src="${esc(f.affiche)}" alt="Affiche — ${esc(f.titre)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       <div class="sf-tete ck-${f.st[1]}"><span class="ck-st ck-st-${f.st[1]}"><i></i>${esc(f.st[0])}</span>${f.club ? '' : `<em class="fil-tag decl">${esc(f.tag)}</em>`}
         <h2>${esc(f.titre)}</h2>${f.sous ? `<p class="sf-sous">${esc(f.sous)}</p>` : ''}
-        <p class="sf-quand">${f.heure ? `<b>${esc(f.heure)}</b> · ` : ''}${esc(f.quand || '')}</p>
+        <p class="sf-quand">${f.heure && !String(f.quand || '').includes(f.heure) ? `<b>${esc(f.heure)}</b> · ` : ''}${esc(f.quand || '')}</p>
         ${f.temp != null ? `<p class="sf-ambiance"><span class="thermo-mini t${f.temp}"><i></i></span><span class="thermo-txt t${f.temp}">Ambiance ${['froide', 'moyenne', 'chaude'][f.temp]}</span>${f.conf ? ` · ${f.conf} Banger${f.conf > 1 ? 's' : ''} confirment` : ''}</p>` : ''}
         ${f.com ? `<p class="sf-com fil-com">« ${esc(f.com)} »</p>` : ''}</div>
       ${chronoHtml}\n      <div class="sf-bloc"><div class="sf-titre">Le lieu</div>
@@ -3116,9 +3192,9 @@
           ${f.lieuCle ? `<button type="button" class="sf-btn plein" data-linked-venue="${esc(f.lieuCle)}">${esc(l.nom || 'Lieu')} ›</button>` : `<b>${esc(l.nom || 'Lieu')}</b>`}${l.adresse ? `<small>${esc(l.adresse)}</small>` : ''}${f.km != null ? `<small>À ${fK(f.km)} de toi</small>` : ''}
           <div class="sf-actions"><button type="button" class="sf-btn plein" data-soiree-carte="${cle}">Voir sur la carte</button><button type="button" class="sf-btn" data-sf-route-toggle="1" aria-expanded="false">Itinéraire ▾</button></div><div class="sf-route-options" hidden style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="sf-btn" data-sf-gm="1" href="${gm}" target="_blank" rel="noopener">Google Maps</a><a class="sf-btn" href="${waze}" target="_blank" rel="noopener">Waze</a><a class="sf-btn" href="${apple}" target="_blank" rel="noopener">Plans Apple</a></div></div></div>
       <div class="sf-bloc"><div class="sf-titre">${f.club ? 'Soirées' : 'Line-up'}</div>
-        ${f.djs && f.djs.length ? `<div class="sf-lineup">${f.djs.map((n) => { const linked = !!djProParNom(n); return `<button type="button" class="sf-dj"${linked ? ` data-dj-pro="${esc(n)}"` : ' disabled'}><span class="sf-av">${avatarDj(n)}</span><b>${esc(n)}${(f.djBanzic || []).some((d) => sansAccent(d) === sansAccent(n)) ? '<small style="display:block;font-size:11px;font-weight:500;color:#ffa66f">Annoncé par le DJ</small>' : ''}</b><span class="sf-fleche">${linked ? '›' : 'Profil non relié'}</span></button>`; }).join('')}</div>`
-          : `<p class="aide">${f.club ? 'Aucune soirée annoncée pour l\'instant.' : 'Line-up non communiqué pour l\'instant.'}</p>`}${f.auj && !f.club ? `<button type="button" class="sf-btn plein sf-confirmer-dj" data-sf-banger="1" style="margin-top:10px;width:100%">${f.djs && f.djs.length ? 'Je suis sur place : confirmer qui joue' : 'Je suis sur place : signaler qui joue'}</button>` : ''}</div>
-      ${f.url ? `<a class="btn-plein sf-billets" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${f.club ? 'Site du club' : f.billets ? 'Billets' : 'Infos sur la soirée'}</a>` : ''}${f.club && f.officiel ? `<div class="sf-officiel">${f.logo ? `<img src="${f.logo}" alt="">` : ''}<span><b>Club officiel</b><small>Fiche tenue par le club : horaires et soirées à jour.</small></span></div>` : f.club ? `<div class="sf-revendiquer"><b>C'est votre club ?</b><p>Revendiquez cette fiche pour annoncer vos soirées et les proposer aux Bangers de votre région.</p><button type="button" class="sf-btn" data-club-revendiquer="${cle}">C'est mon club</button></div>` : ''}${f.source ? `<p class="aide sf-source">Source : ${esc(f.source)}</p>` : ''}`;
+        ${f.djs && f.djs.length ? `<div class="sf-lineup">${f.djs.map((n) => { const linked = !!djProParNom(n); return `<button type="button" class="sf-dj" data-dj-pro="${esc(n)}"><span class="sf-av">${avatarDj(n)}</span><b>${esc(n)}${(f.djBanzic || []).some((d) => sansAccent(d) === sansAccent(n)) ? '<small style="display:block;font-size:11px;font-weight:500;color:#ffa66f">Annoncé par le DJ</small>' : ''}</b><span class="sf-fleche">›</span></button>`; }).join('')}</div>`
+          : `<p class="aide">${f.club ? 'Aucune soirée annoncée pour l\'instant.' : 'Line-up non communiqué pour l\'instant.'}</p>`}${f.surPlace && !f.club ? `<button type="button" class="sf-btn plein sf-confirmer-dj" data-sf-banger="1" style="margin-top:10px;width:100%">${f.djs && f.djs.length ? 'Je suis sur place : confirmer qui joue' : 'Je suis sur place : signaler qui joue'}</button>` : ''}</div>
+      ${f.url ? `<a class="btn-plein sf-billets" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${f.club ? 'Site du club' : f.billets ? 'Billets' : 'Infos sur la soirée'}</a>` : ''}${f.club && f.officiel ? `<div class="sf-officiel">${f.logo ? `<img src="${f.logo}" alt="">` : ''}<span><b>Club officiel</b><small>Fiche tenue par le club : horaires et soirées à jour.</small></span></div>` : f.club ? `<div class="sf-revendiquer"><b>C'est votre club ?</b><p>Revendiquez cette fiche pour annoncer vos soirées et les proposer aux Bangers de votre région.</p><button type="button" class="sf-btn" data-club-revendiquer="${cle}">Revendiquer ce lieu</button></div>` : ''}${f.source ? `<p class="aide sf-source">Source : ${esc(f.source)}</p>` : ''}`;
     if (f.reviewDetails) {
       const r = f.reviewDetails, details = document.createElement('div'); details.className = 'sf-bloc';
       details.innerHTML = '<div class="sf-titre">Informations de l’annonce</div>' + [['Date',r.date],['Horaires',r.time],['Organisation',r.organizer],['Contact / réservation',r.contact],['Prix',r.price]].map(([name,value]) => '<p><b>' + esc(name) + '</b> : ' + esc(value || 'Non communiqué') + '</p>').join('') + (r.note ? '<p class="aide">' + esc(r.note) + '</p>' : '');
@@ -3238,15 +3314,13 @@
     // Les validations individuelles des BANGERS ne créent plus de bandeaux Check-in.
     // Seules les soirées annoncées alimentent ce tableau ; les compteurs restent sur leurs fiches.
     // Check-in : trois jours glissants ; carte : aujourd’hui uniquement, avec ou sans DJ.
-    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > r) return;
+    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > r && !pub) return; // une soirée du carrousel (pub) reste toujours dans le Check-in
       const { debut: deb, fin } = horairesCheckin(x), avant = deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
-      const st = x.date > auj ? [nomJour(x.date), 'gris'] : avant == null ? (now > new Date(x.date + 'T23:59:00').getTime() ? ['En cours', 'vert'] : ['Ce soir', 'bleu']) : avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['En cours', 'vert'];
-      if (st[0] === 'Terminé') return;
-      const djB = x.djBanzic || liensDjs().parId[cleSoiree(x)] || [], lineup = djsDe(x.djs).concat(djB.filter((n) => !djsDe(x.djs).map(sansAccent).includes(sansAccent(n))));
-      CK_FICHES['s:' + x.id] = { auj: x.date === auj, djBanzic: djB, date: x.date, dateFin: x.dateFin || '', heureFin: x.heureFin || '08:00', titre: x.nom, sous: [x.genres, x.scheduleNote].filter(Boolean).join(' · '), tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', st, heure: x.heure || '', quand: x.date > auj ? nomJour(x.date) + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'commence dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir',
-        lieu: { nom: l.nom, adresse: l.adresse || l.ville || '', lat: l.lat, lng: l.lng, gid: l.gid }, km: d, djs: lineup, url: radarUrl(x.ticketUrl || x.url), test: x.test, officiel: x.src === 'club', club: x.src === 'club', logo: x.src === 'club' && MON_CLUB ? MON_CLUB.logo : '' };
+      const sx = statutSoiree(x, now), st = sx.st;
+      if (sx.finie) return;
+      const fiche = ficheSoireeJour({ ...x, l }), lineup = fiche.djs;
       ligne({ pub: pub && pubEnLive(x, now), pubToujours: pub, img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
-        ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: ({ club: 'Club', festival: 'Festival', concert: 'Concert' })[x.type] || 'Soirée', attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
+        ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: fiche.tag, attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir'),
         l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '08:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
     // Discothèques ouvertes ce soir (toutes, automatiquement) : vrais horaires Google Maps quand on les a, sinon 23 h 30 - 8 h estimés.
@@ -3266,10 +3340,10 @@
       const avant = (choix.deb - now) / 60000, st = avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['Ouvert', 'vert'];
       const plage = choix.hd + ' → ' + choix.hf + (choix.estime ? ' · estimé' : '');
       const off = clubOfficiel(la, lo);
-      CK_FICHES['c:' + id] = { officiel: !!off, logo: off ? off.logo : '', titre: nom, sous: off && !choix.estime ? 'Horaires du club : ' + choix.hd + ' → ' + choix.hf : choix.estime ? 'Horaires estimés : 23 h 30 → 8 h' : 'Horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf, tag: 'Discothèque', st, date: choix.date, heure: choix.hd, heureFin: choix.hf,
+      CK_FICHES['c:' + id] = { officiel: !!off, logo: off ? off.logo : '', titre: nom, sous: off && !choix.estime ? 'Horaires du club : ' + choix.hd + ' → ' + choix.hf : choix.estime ? 'Horaires estimés : 23 h 30 → 8 h' : 'Horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf, tag: 'Discothèque', st, date: choix.date, heure: choix.hd, heureFin: choix.hf, debutMs: choix.deb, finMs: choix.fin, debutEstime: choix.estime, finEstimee: choix.estime,
         quand: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf, lieu: { nom, adresse: ville || '', lat: la, lng: lo, gid }, km: d, djs: [], url: site || '', club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' + '' };
       ligne({ ville: ville || villeProche(la, lo), ev: { id: 'c:' + id, type: 'club', nom, genres: '', l: { nom, lat: la, lng: lo, ville } }, gp: cle, img: off && off.logo ? off.logo : '', categorie: 'club', fin: choix.fin, fiche: 'c:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(auj, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Discothèque', attr: `data-ck-fiche="c:${id}"`, nom,
-        l1: (off ? '<span class="ck-officiel">Club officiel</span> ' : '') + (avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf) + ' · ' + plage, l2: [[esc(ville || nom) + ' · ' + fK(d)]] });
+        l1: (off ? '<span class="ck-officiel">Club officiel</span> ' : '') + (avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) + ' · ' + plage : 'ouvert jusqu’à ' + choix.hf + (choix.estime ? ' · estimé' : '')), l2: [[(ville || villeProche(la, lo) ? esc(ville || villeProche(la, lo)) + ' · ' : '') + fK(d)]] });
     });
     // Clubs libertins (OpenStreetMap, amenity=swingerclub) : réservés aux plus de 18 ans ; horaires OpenStreetMap, sinon 22 h → 8 h estimés
     if (!lignesSeules && !zoneCarte) (window.CLUBS_LIBERTINS || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
@@ -3285,10 +3359,10 @@
       if (!choix) return;
       const avant = (choix.deb - now) / 60000, st = avant > 120 ? ['À l\'heure', 'bleu'] : avant > 15 ? ['Embarquement', 'or'] : avant > 0 ? ['Dernier appel', 'rouge'] : ['Ouvert', 'vert'];
       const plage = choix.hd + ' → ' + choix.hf + (choix.estime ? ' · à confirmer' : ''), cle = { nom, adresse: ville || '', lat: la, lng: lo };
-      CK_FICHES['l:' + id] = { titre: nom, sous: 'Club libertin · réservé aux plus de 18 ans · ' + (choix.estime ? 'horaires à confirmer auprès du club' : 'horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf), tag: 'Club libertin', st, date: choix.date, heure: choix.hd, heureFin: choix.hf,
+      CK_FICHES['l:' + id] = { titre: nom, sous: 'Club libertin · réservé aux plus de 18 ans · ' + (choix.estime ? 'horaires à confirmer auprès du club' : 'horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf), tag: 'Club libertin', st, date: choix.date, heure: choix.hd, heureFin: choix.hf, debutMs: choix.deb, finMs: choix.fin, debutEstime: choix.estime, finEstimee: choix.estime,
         quand: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf, lieu: { nom, adresse: ville || '', lat: la, lng: lo, gid: G_IDS[cleLieuG(cle)] }, km: d, djs: [], url: site || '', club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' };
       ligne({ ville: ville || villeProche(la, lo), ev: { id: 'l:' + id, type: 'club', libertin: true, nom, genres: '', l: { nom, lat: la, lng: lo, ville, libertin: true } }, gp: cle, categorie: 'libertin', adulte: true, fin: choix.fin, fiche: 'l:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(auj, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Club', attr: `data-ck-fiche="l:${id}"`, nom,
-        l1: (avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf) + ' · ' + plage, l2: [[esc(ville || nom) + ' · ' + fK(d)]] });
+        l1: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) + ' · ' + plage : 'ouvert jusqu’à ' + choix.hf + (choix.estime ? ' · à confirmer' : ''), l2: [[(ville || villeProche(la, lo) ? esc(ville || villeProche(la, lo)) + ' · ' : '') + fK(d)]] });
     });
     // D'abord ce qui est en live en ce moment (DJ en cours, dernier appel, spots signalés), puis le reste ; dans chaque groupe, du plus proche au plus loin
     const enLive = (o) => o.k === 'spot' || o.k === 'live' || o.st[1] === 'vert';
@@ -3297,8 +3371,10 @@
     // Ordre de commencement : ce qui commence (ou a commencé) le plus tôt en premier ; à heure égale, le plus proche
     L.sort((a, b) => (a.t || 0) - (b.t || 0) || a.km - b.km);
     const vis = (nom) => nom ? visFil(nom) : '';
-    const rangee = (o) => { const nbSoiree = o.fiche ? (store.get('bangSoirees', {})[o.fiche] || 0) : 0;
-      const statutBang = o.fiche ? `<span class="bz-ck-bang ${nbSoiree < 3 ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < 3 ? `${nbSoiree} BANGER${nbSoiree !== 1 ? 'S' : ''} À CONFIRMER` : `${nbSoiree} BANGERS CONFIRMÉS · VALIDÉ`}</span>` : '';
+    const rangee = (o) => { const nbSoiree = o.fiche ? nbBangs(o.fiche) : 0;
+      // Badge Bangers : sur une soirée annoncée en cours, ou dès qu'un Banger a bangué ici (plus de « 0 Banger » clignotant sur toutes les discothèques)
+      const montrerBang = o.fiche && (nbSoiree > 0 || (String(o.fiche).startsWith('s:') && o.st[1] === 'vert'));
+      const statutBang = montrerBang ? `<span class="bz-ck-bang ${nbSoiree < SEUIL_BANGERS ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < SEUIL_BANGERS ? `${nbSoiree}/${SEUIL_BANGERS} BANGERS · À CONFIRMER` : `${nbSoiree} BANGERS · VALIDÉ`}</span>` : '';
       // Check-in : plus de pin animé à gauche (bandeau plus fin) ; on le garde dans le bandeau défilant de l'accueil
       const v = !lignesSeules ? '' : o.lieuPin ? `<span class="fil-vis fil-dj fil-pinbox"><img class="fil-pin fil-lieu" src="${o.lieuPin}" alt="">${casqueConf(nbSoiree || BANG_LIEU[o.lieuId] || 0)}</span>` : o.k === 'spot' ? (o.sp ? visSpotC(o.sp) : '') : o.vol ? visFil(o.vol, o.conf || 0, o.act || '') : '';
       // Tout ce qui est en live tourne : le DJ qui joue (son rond), le spot signalé (son épingle)
@@ -3497,6 +3573,21 @@
     const fusion = window.BANZIC_AGENDA_MATCH.mergeFeeds(locales, soireesDistantes, SUD.lieux);
     SUD.soirees = fusion.events;
     soireesAvantSupabase = fusion.originals;
+    SUD.soirees.forEach(normaliserSoiree);
+    INDEX_DJ = null;
+  }
+  // Infos écrites seulement dans le texte de la source (« DJ résidents : A, B · ouvert de 17 h à 1 h ») :
+  // on les range dans les vrais champs, pour que la fiche, le Check-in et la carte disent la même chose (03/12/2026)
+  function normaliserSoiree(x) {
+    if (!x || x.__norm) return; x.__norm = true;
+    const note = String(x.scheduleNote || '');
+    if (!String(x.djs || '').trim()) {
+      const m = note.match(/(?:DJ\s+)?r[ée]sidents?(?:\s+du\s+[^:·]+)?\s*:\s*([^·]+)/i);
+      if (m) x.djs = m[1].trim();
+    }
+    const hh = (h, mn) => String(Math.min(23, +h)).padStart(2, '0') + ':' + String(mn || '00').padStart(2, '0');
+    const o = note.match(/ouvert\s+de\s+(\d{1,2})\s*h\s*(\d{2})?\s*à\s*(\d{1,2})\s*h\s*(\d{2})?/i);
+    if (o) { if (!x.heure) x.heure = hh(o[1], o[2]); if (!x.heureFin) x.heureFin = hh(o[3], o[4]); }
   }
   async function chargerRadar(critere) {
     if (location.protocol === 'file:') {
@@ -3587,13 +3678,22 @@
   }
   // Discothèques de France (OpenStreetMap, © les contributeurs OpenStreetMap, licence ODbL) : toujours sur la carte, en bleu néon.
   // Toucher un club : la bulle avec sa photo Google, puis sa fiche. Le club pourra revendiquer sa fiche pour annoncer ses soirées.
-  const DISCOS = (window.DISCOTHEQUES || []).map(([id, nom, lat, lng, ville, site]) => ({ id, nom, lat, lng, ville, site }));
+  const DISCOS = (window.DISCOTHEQUES || []).map(([id, nom, lat, lng, ville, site, oh]) => ({ id, nom, lat, lng, ville, site, oh }));
+  // Prochaine ouverture d'une discothèque : horaires OpenStreetMap, sinon 23 h 30 → 8 h estimés les nuits de sortie (même règle que le Check-in)
+  function ouvertureDisco(oh, now = Date.now()) {
+    const base = new Date(now - HEURE_NOUVEAU_JOUR * 3600000); base.setHours(0, 0, 0, 0);
+    for (let n = -1; n <= 7; n++) { const d = new Date(base); d.setDate(d.getDate() + n); const date = iso(d);
+      const h = horaireOSM(oh, date); if (h === false) continue; if (!h && !nuitDeSortie(date)) continue;
+      const hd = h ? h.debut : '23:30', hf = h ? h.fin : '08:00', at = (hh) => { const [H, M] = hh.split(':').map(Number); const x = new Date(date + 'T00:00:00'); x.setHours(H, M, 0, 0); return x.getTime() + (h && h.lendemain ? 864e5 : 0); };
+      const deb = at(hd); let fin = at(hf); if (fin <= deb) fin += 864e5;
+      if (fin > now) return { date, hd, hf, deb, fin, estime: !h }; }
+    return null;
+  }
   function ficheDisco(c) {
-    const auj = iso(new Date()), soir = SUD.soirees.find((x) => x.date >= auj && SUD.lieux[x.lieu] && distKm([c.lat, c.lng], [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) < 0.08);
-    const off = clubOfficiel(c.lat, c.lng);
-    return CK_FICHES['c:' + c.id] = { officiel: !!off, logo: off ? off.logo : '', titre: c.nom, sous: c.ville || '', tag: 'Discothèque', st: soir ? ['Soirée annoncée', 'vert'] : ['Discothèque', 'bleu'], heure: '',
-      quand: soir ? 'prochaine soirée : ' + soir.nom : 'aucune soirée annoncée pour l’instant', lieu: { nom: c.nom, adresse: c.ville || '', lat: c.lat, lng: c.lng }, km: kmDeMoi(c.lat, c.lng),
-      djs: soir ? djsDe(soir.djs) : [], url: c.site || '', siteClub: !!c.site, club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' };
+    const off = clubOfficiel(c.lat, c.lng), o = ouvertureDisco(c.oh);
+    return CK_FICHES['c:' + c.id] = { officiel: !!off, logo: off ? off.logo : '', titre: c.nom, sous: c.ville || '', tag: 'Discothèque', st: ['Discothèque', 'bleu'], heure: o ? o.hd : '', heureFin: o ? o.hf : '', date: o ? o.date : '',
+      debutMs: o ? o.deb : null, finMs: o ? o.fin : null, finEstimee: o ? o.estime : true, quand: '', lieu: { nom: c.nom, adresse: c.ville || '', ville: c.ville || '', lat: c.lat, lng: c.lng }, km: kmDeMoi(c.lat, c.lng),
+      djs: [], url: c.site || '', siteClub: !!c.site, club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' };
   }
   let ICONE_DISCO = null;
   function marqueursDiscotheques() {
@@ -3621,8 +3721,7 @@
     return Number(x.ageMin) >= 18 || lieuAdulte(x.l || SUD.lieux[x.lieu]) || /libertin|adult.only|18\\+/i.test([x.restriction,x.nom,x.genres].join(' '));
   }
   function compteurSoiree(x) {
-    const local = store.get('bangSoirees', {});
-    return Math.max(0, Number(local['s:' + x.id] || 0));
+    return nbBangs('s:' + x.id);
   }
   // Nombre de soirées qui tournent en ce moment (celles que la carte montre) : c'est le compteur de l'onglet Carte
   function nbEnCoursCarte() {
@@ -3919,7 +4018,8 @@
     'quand|weekend': (x) => x.date >= debutWeekend() && x.date <= finWeekend(), 'quand|semaine': (x) => x.date < auJour(7),
     'mesdj|oui': (x) => !!x.djs && state.favs.some((f) => sansAccent(x.djs).includes(sansAccent(f)))
   };
-  state.rayonIdx = Math.max(0, Math.min(RAYONS.length - 1, Number(store.get('rayonIdx', 2)) || 0));
+  // Rayon par défaut : 100 km, comme l'accueil et le Check-in (03/12/2026)
+  state.rayonIdx = Math.max(0, Math.min(RAYONS.length - 1, Number(store.get('rayonIdx', 4)) || 0));
   // L'Agenda ne suit que ta vraie position (GPS), jamais la ville choisie sur la carte ou dans le Check-in, et ne la change pas non plus
   function centreAgenda() { return state.agVille ? state.agVille.c : state.maPos ? [state.maPos.lat, state.maPos.lng] : DEST.local.centre; }
   // ---------- Dates annoncées par les DJ Banzic
@@ -4011,7 +4111,7 @@
   // Bouton sur le flyer : « Banger » ; une fois appuyé (soirée gardée), il devient « Intéressé »
   function agendaInteresse(x) {
     const garde = mesSoirees().includes(x.id);
-    return `<button type="button" class="ag-interesse ag-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Intéressé : retirer de mes soirées' : 'Banger : garder cette soirée'}">${ICO_BANG}<span>${garde ? 'Intéressé' : 'Banger'}</span></button>`;
+    return `<button type="button" class="ag-interesse ag-bang${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Intéressé : retirer de mes soirées' : 'Garder cette soirée dans mes soirées'}">${ICO_GARDE}<span>${garde ? 'Intéressé' : 'Garder'}</span></button>`;
   }
 
   // Agenda : on fait glisser les flyers du jour de gauche à droite (format Instagram 4:5), le bouton Banger est sur chaque flyer
@@ -4455,7 +4555,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const n = s.note || 0, c = s.conf || 0, v = n >= 4 && c >= 3 ? ['Ça vaut le coup', 'top'] : n >= 3 || c >= 2 ? ['Sympa', 'bien'] : ['À vérifier', 'bof'];
     return entreeBulle({ k: 'spot', lieu: esc(s.nom || TYPES_SPOT[s.type]), etat: 'Spot', tete: `<span class="pb-ico spot">${TYPES_SPOT[s.type].slice(0, 1)}</span>`, t: s.dj || 'DJ inconnu',
       heure: `Signalé à ${hm(s.t)} par @${esc(s.par || 'un Banger')}`,
-      bang: spotPublic(s) ? `${tetesBangers(c, s.id)}<span><b>${c} Bangers</b> y sont${n ? ' · ' + '★'.repeat(n) : ''}</span><span class="pb-vaut ${v[1]}">${v[0]}</span>` : `<span><b>${s.mien ? 'Ton signalement' : 'À confirmer'}</b> · en attente ${Math.min(c, SEUIL_SPOT)}/${SEUIL_SPOT}${s.mien ? '' : ' · tu y es ? confirme'}</span>`,
+      bang: spotPublic(s) ? `${tetesBangers(c + 1, s.id)}<span><b>${c + 1} Bangers</b> y sont${n ? ' · ' + '★'.repeat(n) : ''}</span><span class="pb-vaut ${v[1]}">${v[0]}</span>` : `<span><b>${s.mien ? 'Ton signalement' : 'À confirmer'}</b> · en attente ${Math.min(c, SEUIL_SPOT) + 1}/${SEUIL_SPOT + 1} Bangers${s.mien ? '' : ' · tu y es ? confirme'}</span>`,
       actions: `${s.gid ? `<div class="g-bulle" data-gphoto="${esc(s.gid)}"></div>` : ''}<div class="pb-actions"><button class="pb-btn plein" data-spot-ok="${s.id}">${s.type === 'bateau' ? 'Je suis à bord' : 'J\'y suis : il joue'}</button></div>${s.mien && !spotPublic(s) ? `<button class="lien-demo" data-spot-autre="${s.id}">Démo : un autre utilisateur confirme</button>` : ''}` });
   }
   function marqueursSpots() {
@@ -4485,8 +4585,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const xs = [];
     D.lieux.forEach((l) => l.lat != null && xs.push({ id: l.id, nom: l.nom, lat: l.lat, lng: l.lng, type: l.type, zone: l.zone, src: 'ibiza', dest: 'ibiza' }));
     Object.values(LIEUX_DEST).forEach((l) => l.lat != null && xs.push({ id: l.id, nom: l.nom, lat: l.lat, lng: l.lng, type: l.type, zone: l.zone || '', style: l.style, src: 'dest', dest: l.dest }));
-    Object.entries(SUD.lieux || {}).forEach(([id, l]) => l.lat != null && xs.push({ id, nom: l.nom, lat: l.lat, lng: l.lng, type: 'club', zone: l.ville || '', src: 'sud', dest: 'local' }));
-    const vus = new Set(); return xs.filter((l) => { const k = sansAccent(l.nom).toLowerCase() + Math.round(l.lat * 1000); if (vus.has(k)) return false; vus.add(k); return true; });
+    // Type d'un lieu de l'Agenda d'après ses soirées (bar, resto, salle de concert…), pour une étiquette juste dans la liste Banger
+    const typeSoirees = {}; (SUD.soirees || []).forEach((x) => { if (!typeSoirees[x.lieu]) typeSoirees[x.lieu] = x.type; });
+    const LIB_TYPE = { club: ['club', 'Club'], bar: ['bar', 'Bar'], restaurant: ['bar', 'Restaurant'], concert: ['club', 'Salle de concert'], festival: ['club', 'Festival'] };
+    Object.entries(SUD.lieux || {}).forEach(([id, l]) => { if (l.lat == null) return; const t = LIB_TYPE[typeSoirees[id]] || ['club', 'Lieu de soirée'];
+      xs.push({ id, nom: l.nom, lat: l.lat, lng: l.lng, type: t[0], genre: t[0], lib: t[1], zone: l.ville || '', src: 'sud', dest: 'local' }); });
+    DISCOS.forEach((c) => xs.push({ id: 'c:' + c.id, nom: c.nom, lat: c.lat, lng: c.lng, type: 'club', genre: 'club', lib: 'Discothèque', zone: c.ville || '', src: 'osm', dest: 'local' }));
+    // Un même lieu peut venir de l'Agenda et de la liste des discothèques (« La Chrysalide » / « Chrysalide ») : un seul exemplaire, à 3 km près
+    const nomCourt = (n) => sansAccent(String(n || '')).toLowerCase().replace(/^(le|la|les|l')\s*|\b(club|discotheque|bar)\b/g, '').replace(/[^a-z0-9]/g, '');
+    const gardes = []; return xs.filter((l) => { const k = nomCourt(l.nom);
+      if (gardes.some((g) => g.k === k && distKm([g.lat, g.lng], [l.lat, l.lng]) < 3)) return false; gardes.push({ k, lat: l.lat, lng: l.lng }); return true; });
   }
   // Rayon : 100 m autour de la vraie position GPS ; 1,5 km en démo (sans GPS, position = centre de la carte)
   const rayonSpot = () => 10; // essai : 10 km pour pouvoir banguer de loin (à remettre à 100 m plus tard)
@@ -4616,7 +4724,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
             <small class="aide">Éphémère : il s'efface à la fin du set, quand la barre de progression arrive au bout.</small></label>
           <p class="bz-bang-aide">↑ Appuie sur le gros bouton BANGER pour confirmer ta présence</p><button type="submit" class="bz-bang-submit-cache">Confirmer ma présence</button></div>
           <button type="button" class="alerte ps-retour" data-spot-fermer="1">← Annuler</button>
-          <p class="aide">Seulement dans un lieu public (bar, resto, club, beach club). Lieux : Banzic, Google Maps et OpenStreetMap. Visible tout de suite pour toi ; les autres le verront quand 2 personnes à côté l'auront confirmé.</p>
+          <p class="aide">Seulement dans un lieu public (bar, resto, club, beach club). Lieux : Banzic, Google Maps et OpenStreetMap. Visible tout de suite pour toi ; validé pour tous quand 3 Bangers sur place l'auront confirmé.</p>
         </form>`;
         majDjIci();
       };
@@ -4693,7 +4801,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (x && d) { z.hidden = false; z.innerHTML = `<span class="pdi-av">${avatarDj(d.nom)}</span><span><small>Déjà annoncé ici</small><b>${esc(d.nom)} joue ici</b></span>`; c.hidden = true; ch.hidden = true; f.querySelector('[type=submit]').textContent = 'Confirmer ma présence'; }
     else { z.hidden = true; c.hidden = false; f.querySelector('[type=submit]').textContent = 'Confirmer ma présence'; }
     const sp = !x && spotIci(posSpot.connu);
-    if (sp) { z.hidden = false; z.innerHTML = `<span class="pdi-av">${avatarDj(sp.dj || '?')}</span><span><small>Déjà signalé ici par @${esc(sp.par || 'un Banger')} · ${spotPublic(sp) ? 'validé' : 'en attente ' + Math.min(sp.conf || 0, SEUIL_SPOT) + '/' + SEUIL_SPOT}</small><b>${esc(sp.dj || 'DJ inconnu')} joue ici</b></span>`; c.hidden = true; ch.hidden = true; f.querySelector('[type=submit]').textContent = 'Je confirme, j\'y suis'; }
+    if (sp) { z.hidden = false; z.innerHTML = `<span class="pdi-av">${avatarDj(sp.dj || '?')}</span><span><small>Déjà signalé ici par @${esc(sp.par || 'un Banger')} · ${spotPublic(sp) ? 'validé' : 'en attente ' + (Math.min(sp.conf || 0, SEUIL_SPOT) + 1) + '/' + (SEUIL_SPOT + 1) + ' Bangers'}</small><b>${esc(sp.dj || 'DJ inconnu')} joue ici</b></span>`; c.hidden = true; ch.hidden = true; f.querySelector('[type=submit]').textContent = 'Je confirme, j\'y suis'; }
   }
   let photoSpot = '';
   document.addEventListener('change', (e) => {
@@ -4711,10 +4819,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.preventDefault();
     const f = new FormData(e.target), dj = String(f.get('dj') || '').trim(), note = f.get('note') ? +f.get('note') : null;
     const { lat, lng, src, connu } = posSpot || {};
-    if (src !== 'gps' || !connu || !Number.isFinite(Number(connu.lat)) || !Number.isFinite(Number(connu.lng)) || distKm([lat, lng], [Number(connu.lat), Number(connu.lng)]) > 10) {
-      toast('Active le GPS et rapproche-toi à 10 km maximum du lieu pour confirmer.'); return;
-    }
     if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return; }
+    if (src !== 'gps' || !Number.isFinite(Number(connu.lat)) || !Number.isFinite(Number(connu.lng)) || distKm([lat, lng], [Number(connu.lat), Number(connu.lng)]) > rayonSpot()) {
+      toast('Active le GPS et rapproche-toi du lieu pour confirmer ta présence.'); return;
+    }
     $('#panel-spot').hidden = true;
     { const x = declIci(connu); if (x) { x.conf = (x.conf || 0) + 1; const com = String(f.get('com') || '').trim().slice(0, 80), tp = f.get('temp') != null ? +f.get('temp') : 1;
       (x.avisSoir = x.avisSoir || []).push({ temp: tp, com, t: Date.now() }); x.temp = tp; if (com) x.com = com; sauverDecls(); BDD.banguer('declarations', x.id, tp, com);
@@ -4725,7 +4833,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       deja[sp.id] = Date.now(); store.set('spotsConfirmes', deja);
       const tp = f.get('temp') != null ? +f.get('temp') : null, com = String(f.get('com') || '').trim().slice(0, 80);
       sp.conf = (sp.conf || 0) + 1; sp.maj = Date.now(); sauverSpots(); BDD.banguer('spots', sp.id, tp, com || null);
-      renderMap(); toast(spotPublic(sp) ? 'Banguérisé : soirée validée, elle est visible par tous' : 'Merci : confirmation ' + Math.min(sp.conf, SEUIL_SPOT) + '/' + SEUIL_SPOT + ', encore ' + (SEUIL_SPOT - sp.conf) + ' pour la valider'); return; } }
+      renderMap(); toast(spotPublic(sp) ? 'Banguérisé : soirée validée, elle est visible par tous' : 'Merci : ' + (Math.min(sp.conf, SEUIL_SPOT) + 1) + '/' + (SEUIL_SPOT + 1) + ' Bangers, encore ' + (SEUIL_SPOT - sp.conf) + ' pour la valider'); return; } }
     // Un bang sur une soirée déjà annoncée alimente son compteur, sans créer
     // une nouvelle ligne « Spot » dans le Check-in.
     const soireeDuLieu = soireeIci(connu);
@@ -4738,6 +4846,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const counts = store.get('bangSoirees', {});
       counts[key] = (counts[key] || 0) + 1;
       store.set('bangSoirees', counts);
+      BDD.bangSoiree(key + '|' + jourSortie(Date.now()), dj); setTimeout(BDD.chargerBangs, 800);
       if (dj) { const pl = store.get('auxPlatines', {}); pl[key] = { nom: dj, t: Date.now() }; store.set('auxPlatines', pl); } // le DJ touché dans le line-up
       sonBanger();
       renderCheckin();
@@ -4747,7 +4856,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Bang dans une discothèque sans soirée annoncée : il compte pour son bandeau du Check-in (« BANGERS À CONFIRMER »)
     { const cl = (window.DISCOTHEQUES || []).find((c) => distKm([+connu.lat, +connu.lng], [c[2], c[3]]) < 0.15);
       if (cl) { const key = 'c:' + cl[0], votes = store.get('bangSoireesMoi', {});
-        if (!votes[key] || Date.now() - votes[key] > 12 * 3600000) { votes[key] = Date.now(); store.set('bangSoireesMoi', votes); const counts = store.get('bangSoirees', {}); counts[key] = (counts[key] || 0) + 1; store.set('bangSoirees', counts); } } }
+        if (!votes[key] || Date.now() - votes[key] > 12 * 3600000) { votes[key] = Date.now(); store.set('bangSoireesMoi', votes); const counts = store.get('bangSoirees', {}); counts[key] = (counts[key] || 0) + 1; store.set('bangSoirees', counts); BDD.bangSoiree(key + '|' + jourSortie(Date.now()), dj); } } }
     if (connu.src === 'ibiza' && lieux[connu.id]) { signaler(connu.id, dj || 'DJ inconnu'); renderMap(); return; }
     const s = { id: 'sp' + Date.now(), dest: (connu && connu.dest) || state.dest, type: connu ? (connu.type === 'plage' ? 'plage' : connu.genre === 'bar' ? 'bar' : 'club') : (f.get('type') || 'bar'),
       nom: connu ? connu.nom : String(f.get('nom') || '').trim(), dj, lat: connu ? connu.lat : lat, lng: connu ? connu.lng : lng,
@@ -4755,7 +4864,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     SPOTS.push(s); sauverSpots(); BDD.envoyerSpot(s);
     renderMap(); rappelCompte && rappelCompte();
     if (connu) { BANG_LIEU[connu.id] = (BANG_LIEU[connu.id] || 0) + 1; store.set('bangLieu', BANG_LIEU); }
-    toast(src === 'gps' || connu ? 'Banguérisé : tu es là, un DJ joue · visible pour toi, en attente de 2 confirmations' : 'Démo : spot placé au centre de la carte (déplace la carte avant de signaler)');
+    toast(src === 'gps' || connu ? 'Banguérisé : tu es là, un DJ joue · 1/3 Bangers, validé à 3' : 'Démo : spot placé au centre de la carte (déplace la carte avant de signaler)');
   });
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btn-spot')) { formSpot(); return; }
@@ -4780,7 +4889,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (au) {
       const s = SPOTS.find((x) => x.id === au.dataset.spotAutre); if (!s) return;
       s.conf += 1; s.maj = Date.now(); sauverSpots(); map.closePopup(); renderMap();
-      toast(spotPublic(s) ? 'Validé : ton spot est maintenant visible par tous' : 'Un autre utilisateur a confirmé (1/2)');
+      toast(spotPublic(s) ? 'Validé : ton spot est maintenant visible par tous' : 'Un autre Banger a confirmé (' + Math.min(s.conf + 1, SEUIL_SPOT + 1) + '/' + (SEUIL_SPOT + 1) + ')');
       return;
     }
     const v = e.target.closest('[data-spot-voir]');
@@ -5011,7 +5120,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const now = Date.now(), debut = Number(x.debut);
     return Number.isFinite(debut) && declActive(x) && (debut <= now || iso(new Date(debut)) === iso(new Date(now)));
   }
-  const declConfirmee = (x) => x.conf >= 2;
+  const SEUIL_BANGERS = 3; // règle unique : validé quand 3 Bangers sur place l'ont confirmé
+  const declConfirmee = (x) => x.conf >= SEUIL_BANGERS;
   // Sets confirmés d'un DJ : ses déclarations confirmées par au moins 2 Bangers (gardé sur sa fiche publiée)
   const setsConfirmes = (pro) => !pro ? 0 : Math.max(pro.confirmes || 0, DECLS.filter((x) => declConfirmee(x) && (pro.mien ? x.mien : sansAccent((djDe(x) || {}).nom || '') === sansAccent(pro.nom))).length);
   const declsVisibles = () => DECLS.filter((x) => x.dest === state.dest && declActive(x) && djDe(x));
@@ -5428,7 +5538,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="mixe-liens">${['youtube', 'instagram', 'tiktok', 'twitch', 'spotify', 'soundcloud', 'mixcloud'].map((id) => { const r = RESEAUX.find((x) => x.id === id); const deja = MON_DJ.liens && MON_DJ.liens[id] ? esc(MON_DJ.liens[id]) : ''; return `<label class="champ mixe-lien" data-mixe-champ="${id}" hidden><span>${r.nom}</span><input class="search" name="live_${id}" inputmode="url" placeholder="${r.ex}" value="${deja}"></label>`; }).join('')}</div></div>
       <button type="submit" class="btn-plein">Je mixe : me mettre sur la carte</button>
       <button type="button" class="alerte" data-djpro-annuler="1">Annuler</button>
-      <p class="aide">Ta position confirme que tu es bien sur place. Tu apparais tout de suite « Déclaré par le DJ » ; après 2 confirmations des Bangers, ça devient « Live confirmé ».</p>
+      <p class="aide">Ta position confirme que tu es bien sur place. Tu apparais tout de suite « Déclaré par le DJ » ; après 3 confirmations des Bangers, ça devient « Live confirmé ».</p>
     </form>`;
   }
   document.addEventListener('click', (e) => {
@@ -5538,7 +5648,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         sauverMonDj(); verifierOfficiel();
       }
       sauverDecls(); render();
-      toast(x.conf >= 2 ? 'Live confirmé par les Bangers : +1 set confirmé pour ta crédibilité' : 'Une personne sur place a confirmé (1/2)');
+      toast(x.conf >= SEUIL_BANGERS ? 'Live confirmé par les Bangers : +1 set confirmé pour ta crédibilité' : 'Un Banger sur place a confirmé (' + x.conf + '/' + SEUIL_BANGERS + ')');
       return;
     }
     if (e.target.closest('[data-verif-demo]') && MON_DJ) {
@@ -6063,12 +6173,14 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   let dcPause = 0;
   const ICO_BANG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
   const mesSoirees = () => store.get('mesSoirees', []);
+  // Garder une soirée = le marque-page, partout (accueil, Agenda, Mes soirées) ; « Banger » = être sur place ou aimer (03/12/2026)
+  const ICO_GARDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-garder]'); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     const id = b.dataset.garder, l = mesSoirees(), garde = !l.includes(id);
     store.set('mesSoirees', garde ? l.concat(id) : l.filter((y) => y !== id));
-    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = garde ? 'Intéressé' : 'Banger'; });
+    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = garde ? 'Intéressé' : 'Garder'; });
     if (b.classList.contains('dc-bang')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
@@ -6082,7 +6194,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   });
   function htmlMesSoirees() {
     const gs = soireesAvecKm().filter((x) => mesSoirees().includes(x.id)), n = gs.length;
-    return `<section class="acc-rub ms-rub"><button class="ligne-acc la-mes" data-mes-soirees="1"><span class="la-ico" aria-hidden="true">${ICO_BANG}</span><span class="la-txt"><b>Mes soirées</b><small>${n ? `<em>${n}</em> soirée${n > 1 ? 's' : ''} gardée${n > 1 ? 's' : ''} · rappel le jour J` : 'Touche « Banger » sur un flyer pour la garder ici'}</small></span>${n ? `<span class="ms-vignettes">${gs.slice(0, 5).map((x) => `<img src="${esc(radarUrl(x.flyerUrl) || afficheSoiree(x))}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" referrerpolicy="no-referrer">`).join('')}</span>` : ''}<span class="la-btn">${n ? 'Voir →' : ''}</span></button></section>`;
+    return `<section class="acc-rub ms-rub"><button class="ligne-acc la-mes" data-mes-soirees="1"><span class="la-ico" aria-hidden="true">${ICO_GARDE}</span><span class="la-txt"><b>Mes soirées</b><small>${n ? `<em>${n}</em> soirée${n > 1 ? 's' : ''} gardée${n > 1 ? 's' : ''} · rappel le jour J` : 'Touche le marque-page sous un flyer pour la garder ici'}</small></span>${n ? `<span class="ms-vignettes">${gs.slice(0, 5).map((x) => `<img src="${esc(radarUrl(x.flyerUrl) || afficheSoiree(x))}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="" referrerpolicy="no-referrer">`).join('')}</span>` : ''}<span class="la-btn">${n ? 'Voir →' : ''}</span></button></section>`;
   }
   // Rappel le jour J : à l'ouverture de l'appli (et toutes les 30 min), une notification par soirée gardée qui a lieu aujourd'hui
   let verifRappels;
@@ -6140,6 +6252,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       majCompteursAccueil = 0;
       if (state.tab !== 'live') return;
       renderCheckin(false, false, true);
+      // Le compteur doit être le même que dans le Check-in : on charge les mêmes soirées (3 jours, même rayon) puis on recompte
+      if (!compterAccueil.charge) { compterAccueil.charge = true; const now = Date.now();
+        chargerRadar(radarAutour(centreGeographique(), state.ckRayon || 100, [iso(new Date(now - 86400000)), ...joursCheckin(now)])).then((ch) => { if (ch && state.tab === 'live') compterAccueil(); }).catch(() => {}); }
       const counter = $('#nav-checkin-count'), n = state.ckTotalCount || 0;
       if (counter) {
         counter.setAttribute('font-size', n > 99 ? '6' : '8');
@@ -6194,13 +6309,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // tes styles d'abord, glissées de temps en temps entre les affiches du fil d'accueil.
   function suggestionsFil(centre, dejaIds) {
     const auj0 = jourSortie(Date.now()), now0 = Date.now(), pref = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
-    const vus = new Set();
+    const vus = new Set(), suivis = new Set(clubsSuivis()); // les lieux suivis passent en premier
     return SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu] && !dejaIds.has(x.id) && !estLibertin(x))
-      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0 }))
+      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0, suivi: suivis.has(cleClub(SUD.lieux[x.lieu])) ? 1 : 0 }))
       // Algorithme du Banger (02/12/2026) : seulement les soirées des styles cochés dans son profil, à 100 km ;
       // tant qu'il n'a choisi aucun style, toutes les soirées autour de lui
-      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl) && (!pref.length || x.gout))
-      .sort((a, b) => b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
+      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl) && (!pref.length || x.gout || x.suivi))
+      .sort((a, b) => b.suivi - a.suivi || b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
       .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
   }
   // J'aime (cœur) : gardé sur le téléphone pour l'instant ; le total de tous les Bangers viendra avec une table dans la base
@@ -6214,7 +6329,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function descFil(x, djs) {
     const l = x.l || {}, g = String(x.genres || '').replace(/\s*·\s*Soirée publiée au calendrier/i, '').trim();
     const parts = [];
-    parts.push((g ? 'Soirée ' + g.toLowerCase() : x.type === 'bar' ? 'Soirée au bar' : 'Soirée club') + (l.nom ? ' au ' + l.nom : '') + (l.ville && l.ville !== l.nom ? ', ' + l.ville : '') + '.');
+    parts.push((g ? 'Soirée ' + g.toLowerCase() : x.type === 'bar' ? 'Soirée au bar' : 'Soirée club') + (l.nom ? ' ' + (/^le\s/i.test(l.nom) ? 'au ' + l.nom.slice(3) : /^les\s/i.test(l.nom) ? 'aux ' + l.nom.slice(4) : /^(la\s|l['’])/i.test(l.nom) ? 'à ' + l.nom : 'au ' + l.nom) : '') + (l.ville && l.ville !== l.nom ? ', ' + l.ville : '') + '.');
     if (djs && djs.length) parts.push('Aux platines : ' + djs.join(', ') + '.');
     if (x.scheduleNote) parts.push(String(x.scheduleNote).trim().replace(/\.?$/, '.'));
     if (x.heure && x.heureFin) parts.push('De ' + x.heure.replace(':', 'h') + ' à ' + x.heureFin.replace(':', 'h') + '.');
@@ -6256,48 +6371,85 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Page du lieu façon profil (02/12/2026) : couverture, grand rond, soirées / abonnés, catégorie, Suivre, Revendiquer,
   // horaires, adresse, Instagram, onglets (affiches / agenda) et la grille des affiches
   const clubsSuivis = () => store.get('clubsSuivis', []);
-  function renderPageClub() {
-    const k = state.pageClub, auj0 = jourSortie(Date.now()), centre = centreCarrouselAccueil(), now = Date.now();
-    const liste = SUD.soirees.filter((x) => SUD.lieux[x.lieu] && cleClub(SUD.lieux[x.lieu]) === k && x.date >= auj0).sort((a, b) => a.date.localeCompare(b.date)).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
-    const l = liste[0] ? liste[0].l : null, nom = l ? l.nom : 'Lieu', km = l ? distKm(centre, [l.lat, l.lng]) : null;
-    state.pageClubLieu = l ? { id: 'club-' + k, nom: l.nom, ville: l.ville, lat: l.lat, lng: l.lng } : null;
-    const suivi = clubsSuivis().includes(k), abonnes = suivi ? 1 : 0, vue = state.pageClubVue || 'grille';
-    const types = [...new Set(liste.map((x) => (x.type === 'bar' ? 'Bar' : x.type === 'festival' ? 'Festival' : 'Club')))];
+  // Une seule page pour un lieu (club, bar, resto, discothèque), quel que soit le chemin pour y arriver (03/12/2026) :
+  // rond du club dans le fil, bouton du lieu dans une fiche soirée, Check-in, carte, recherche.
+  // info = { cle, nom, ville, lat, lng, gid, site, source, officiel, logo, horaire: { debutMs, finMs, estime, osm } }
+  function soireesDuLieu(info) {
+    const auj0 = jourSortie(Date.now());
+    return SUD.soirees.filter((x) => { const l = SUD.lieux[x.lieu]; if (!l || x.date < auj0 || statutSoiree(x).finie) return false;
+      return (info.cle && cleClub(l) === info.cle) || (info.lat != null && l.lat != null && distKm([+info.lat, +info.lng], [+l.lat, +l.lng]) < 0.12 && sansAccent(String(l.nom || '')).slice(0, 4) === sansAccent(String(info.nom || '')).slice(0, 4)); })
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
+  }
+  function pageLieuHtml(info, retourAttr) {
+    const k = info.cle || cleClub(info), now = Date.now(), centre = centreGeographique();
+    const liste = soireesDuLieu({ ...info, cle: k });
+    const l0 = liste[0] ? liste[0].l : null, nom = info.nom || (l0 && l0.nom) || 'Lieu', ville = info.ville || (l0 && l0.ville) || '';
+    const lat = info.lat != null ? info.lat : l0 && l0.lat, lng = info.lng != null ? info.lng : l0 && l0.lng;
+    const km = lat != null ? distKm(centre, [+lat, +lng]) : null;
+    state.pageClubLieu = { id: 'club-' + k, nom, ville, lat, lng, gid: info.gid };
+    const suivi = clubsSuivis().includes(k), vue = state.pageClubVue || 'grille';
+    const types = [...new Set(liste.map((x) => (x.type === 'bar' ? 'Bar' : x.type === 'festival' ? 'Festival' : x.type === 'restaurant' ? 'Resto' : 'Club')))];
+    const cat = info.libertin ? 'Club libertin · 18+' : types.join(' & ') || (info.disco ? 'Discothèque' : 'Lieu');
     const insta = (liste.find((x) => /instagram\.com/.test(x.url || '')) || {}).url || '';
-    const prochaine = liste[0], h = prochaine ? horairesCheckin(prochaine) : null;
     const hh = (ms) => { const d = new Date(ms); return d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
-    const ouvert = h && h.debut != null && h.debut <= now && h.fin > now;
-    const jourCourt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-    const plage = h && h.debut != null ? hh(h.debut) + ' – ' + hh(h.fin) : '';
-    const horaire = !prochaine ? 'Pas de soirée annoncée' : ouvert ? 'Ouvert maintenant' + (plage ? ', ' + plage : '') : 'Fermé maintenant · prochaine soirée ' + jourCourt(prochaine.date) + (plage ? ', ' + plage : '');
+    // Horaires : d'abord la soirée annoncée, sinon les horaires du lieu (club officiel, OpenStreetMap, ou estimés)
+    const encours = liste.find((x) => statutSoiree(x, now).enCours), prochaine = encours || liste[0];
+    const hs = prochaine ? statutSoiree(prochaine, now).h : null;
+    const ho = info.horaire && Number.isFinite(info.horaire.finMs) ? info.horaire : null;
+    const plage = (d, f, est) => d != null ? hh(d) + ' – ' + hh(f) + (est ? ' (estimé)' : '') : '';
+    let horaire, ouvert = false;
+    if (encours) { ouvert = true; horaire = 'Ouvert maintenant · ' + esc(encours.nom) + (hs.debut != null ? ', ' + plage(hs.debut, hs.fin, !encours.heureFin) : ''); }
+    else if (ho && ho.debutMs <= now && ho.finMs > now) { ouvert = true; horaire = 'Ouvert maintenant, ' + plage(ho.debutMs, ho.finMs, ho.estime) + (ho.osm && !ho.estime ? ' · horaires OpenStreetMap' : ''); }
+    else if (prochaine) horaire = 'Prochaine soirée ' + new Date(prochaine.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + (hs && hs.debut != null ? ', ' + plage(hs.debut, hs.fin, !prochaine.heureFin) : '');
+    else if (ho) horaire = 'Ouvre ' + (ho.debutMs - now < 864e5 ? 'à ' : 'le ' + new Date(ho.debutMs).toLocaleDateString('fr-FR', { weekday: 'short' }) + ' à ') + hh(ho.debutMs) + ' · ' + plage(ho.debutMs, ho.finMs, ho.estime);
+    else horaire = 'Pas de soirée annoncée pour l’instant';
     const couverture = prochaine ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : '';
     const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(String(x.djs || x.l.ville || '').toUpperCase())}</small></button>`; };
     const ligneAgenda = (x) => { const cle = enregistrerFicheAgenda(x), dt = new Date(x.date + 'T12:00:00');
       return `<button type="button" class="pc-ag" data-ag-fiche="${esc(cle)}"><span class="pc-ag-date"><b>${dt.getDate()}</b><small>${esc(dt.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="pc-ag-txt"><b>${esc(x.nom)}</b><small>${esc(['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()])}${x.heure ? ' · ' + esc(x.heure.replace(':', 'h')) : ''}</small></span></button>`; };
     const ico = { grille: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' };
-    $('#accueil').innerHTML = `<div class="pc-page pc-profil">
-      <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" data-club-retour="1" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
-      <div class="pc-stats"><div><b>${liste.length}</b><span>soirées</span></div><span class="pc-logo">${monogramme(nom)}</span><div><b>${abonnes}</b><span>abonnés</span></div></div>
-      <p class="pc-cat">${esc(types.join(' & ') || 'Club')}</p>
-      <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button><button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button></div>
-      <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(horaire)}</span></p>
-      ${l ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.lat + ',' + l.lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, l.ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}
+    const vide = '<p class="aide">Pas de soirée annoncée pour l’instant.</p>';
+    return `<div class="pc-page pc-profil">
+      <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" ${retourAttr} aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
+      <div class="pc-stats"><div><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span></div><span class="pc-logo">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><div><b>${km == null ? '–' : km < 1 ? '< 1' : Math.round(km)}</b><span>km</span></div></div>
+      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}</p>
+      <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${info.officiel ? '' : '<button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button>'}</div>
+      <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
+      ${lat != null ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}
+      ${info.site ? `<a class="pc-info" href="${esc(info.site)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Site du lieu</span></a>` : ''}
       ${insta ? `<a class="pc-insta" href="${esc(insta)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg></a>` : ''}
+      ${ouvert ? '<button type="button" class="sf-btn plein sf-confirmer-dj" data-sf-banger="1" style="margin:10px 0;width:100%">Je suis sur place : signaler qui joue</button>' : ''}
       <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-club-vue="${o}">${ico[o]}</button>`).join('')}</div>
-      ${vue === 'grille' ? `<div class="pc-grille">${liste.map(carte).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div>` : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || '<p class="aide">Pas de soirée annoncée pour l’instant.</p>'}</div>`}</div>`;
+      ${vue === 'grille' ? `<div class="pc-grille">${liste.map(carte).join('') || vide}</div>` : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || vide}</div>`}
+      ${info.source ? `<p class="aide sf-source">Source : ${esc(info.source)}</p>` : ''}</div>`;
+  }
+  // Depuis le fil de l'accueil (rond du club) : la page s'affiche dans l'accueil
+  function renderPageClub() {
+    const info = state.pageClubInfo && (state.pageClubInfo.cle || cleClub(state.pageClubInfo)) === state.pageClub ? state.pageClubInfo : { cle: state.pageClub };
+    $('#accueil').innerHTML = pageLieuHtml(info, 'data-club-retour="1"');
     $('#accueil').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
   }
+  // Depuis partout ailleurs : la page s'ouvre par-dessus l'écran en cours, le bouton retour y ramène
+  function ouvrirPageLieu(info) {
+    const scr = $('#screen-soiree'); if (!scr || !info) return;
+    state.pageLieuOuverte = info; CK_OUVERTE = null;
+    scr.innerHTML = pageLieuHtml(info, 'data-soiree-fermer="1"');
+    scr.querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
+    document.querySelectorAll('.app > .screen').forEach((x) => { x.hidden = x !== scr; });
+    scr.hidden = false; scr.scrollTop = 0; window.scrollTo(0, 0);
+  }
+  const rafraichirPageLieu = () => { const scr = $('#screen-soiree'); if (state.pageLieuOuverte && scr && !scr.hidden && scr.querySelector('.pc-page')) ouvrirPageLieu(state.pageLieuOuverte); else renderPageClub(); };
   document.addEventListener('click', (e) => {
     const s = e.target.closest('[data-club-suivre]'), v = e.target.closest('[data-club-vue]'), r = e.target.closest('[data-club-revendiquer-page]');
-    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(); store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : tu verras ses soirées en premier'); renderPageClub(); }
-    if (v) { state.pageClubVue = v.dataset.clubVue; renderPageClub(); }
+    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(); store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : ses soirées passent en premier dans tes suggestions'); rafraichirPageLieu(); }
+    if (v) { state.pageClubVue = v.dataset.clubVue; rafraichirPageLieu(); }
     if (r) ouvrirEspaceClub(state.pageClubLieu);
   });
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-page-club]'), d = e.target.closest('[data-fil-dj]'), p = e.target.closest('[data-fil-partage]'), r = e.target.closest('[data-club-retour]');
     if (!c && !d && !p && !r) return; e.preventDefault();
-    if (c) { state.pageClub = c.dataset.pageClub; renderPageClub(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
+    if (c) { state.pageClub = c.dataset.pageClub; state.pageClubInfo = null; renderPageClub(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
     if (r) { state.pageClub = null; renderAccueil(); return; }
     if (d) { ouvrirDj(d.dataset.filDj); return; }
     if (p) { const t = p.dataset.titre + ' — sur Banzic', u = location.origin + location.pathname; if (navigator.share) navigator.share({ title: t, url: u }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t + ' ' + u); toast('Lien copié'); } }
@@ -6814,17 +6966,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // Banguériser : juste « je suis là avec ce DJ » (plus de note) : +1 au compteur vert du DJ et du lieu
     if (!state.notesDj[x.id]) { state.notesDj[x.id] = 1; store.set('notesDj', state.notesDj); x.conf = (x.conf || 0) + 1; state.votesDecl[x.id] = 'ok'; store.set('votesDecl', state.votesDecl);
       if (x.lieu) { BANG_LIEU[x.lieu] = (BANG_LIEU[x.lieu] || 0) + 1; store.set('bangLieu', BANG_LIEU); }
-      try { sauverDecls(); } catch (err) { /* démo */ } sonBanger(); if (navigator.vibrate) navigator.vibrate(30); toast('Banguérisé avec ' + djDe(x).nom + ' : +1 Banger sur place'); }
-    fermerPlus(); render(); return;
-    const n = 0;
-    const d = djDe(x), avant = state.notesDj[x.id];
-    // La note compte dans la crédibilité du DJ : 5 = top, 3-4 = bien, 1-2 = bof
-    const cat = (k) => k >= 5 ? 'top' : k >= 3 ? 'bien' : 'bof';
-    d.avis = d.avis || { top: 0, bien: 0, bof: 0 };
-    if (avant) d.avis[cat(avant)] = Math.max(0, d.avis[cat(avant)] - 1);
-    d.avis[cat(n)] += 1; if (d.mien) store.set('djPro', d);
-    state.notesDj[x.id] = n; store.set('notesDj', state.notesDj);
-    fermerPlus(); toast(`Merci ! ${d.nom} : ${n}/5 · ${NOTE_MOTS[n]}`); render();
+      try { sauverDecls(); } catch (err) { /* démo */ } BDD.banguer('declarations', x.id); sonBanger(); if (navigator.vibrate) navigator.vibrate(30); toast('Banguérisé avec ' + djDe(x).nom + ' : +1 Banger sur place'); }
+    fermerPlus(); render();
   });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-nd-autre]')) { e.preventDefault(); fermerPlus(); setTimeout(ouvrirPlus, 230); return; }
