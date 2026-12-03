@@ -30,7 +30,7 @@
 .bz-carte-ml .bz-tige i { position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #F1E8FF; box-shadow: 0 0 8px 3px rgba(181,140,255,.9); }
 
 /* Point GPS violet néon des soirées, photo de l'organisateur dedans */
-.bz-carte-ml .bz-pin-gps { position: relative; background: none; border: 0; }
+.bz-carte-ml .bz-pin-gps { background: none; border: 0; } /* pas de position ici : MapLibre place chaque point en absolu */
 .bz-pin-goutte { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
   background: linear-gradient(135deg, #E2CCFF, #9B6BFF 55%, #6D3BEB); box-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(139,92,246,.6); }
 .bz-pin-photo { position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1A0F2E; border: 2px solid #1A0F2E; }
