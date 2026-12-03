@@ -1,5 +1,5 @@
 -- Banzic · étape 3 : les bangs des Bangers sur les soirées et les discothèques, partagés entre tous les téléphones.
--- À N'APPLIQUER QU'APRÈS ACCORD D'ANTONIO (03/12/2026).
+-- Appliquée sur Supabase le 03/12/2026 avec l’accord d’Antonio.
 -- Sans cette table, l'appli marche quand même : chaque téléphone ne voit que son propre bang.
 --
 -- cle = « s:<id de la soirée>|<journée de sortie> » ou « c:<id de la discothèque>|<journée de sortie> »
@@ -22,4 +22,5 @@ create policy "lire bangs" on public.bangs for select using (cree_le > now() - i
 drop policy if exists "ajouter bang" on public.bangs;
 create policy "ajouter bang" on public.bangs for insert
   with check (cree_le > now() - interval '5 minutes' and cree_le < now() + interval '5 minutes');
--- Pas de modification ni de suppression depuis l'appli.
+grant select, insert on public.bangs to anon, authenticated;
+-- Pas de modification ni de suppression depuis l’appli.
