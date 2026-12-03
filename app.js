@@ -467,9 +467,8 @@
   let chargementCarte, styleCarte;
   function chargerCarte() {
     if (!chargementCarte) {
-      // Carte MapLibre (globe + vue en biais) ; lib/carte-maplibre.js recrée l'API Leaflet utilisée ici
-      styleCarte ||= chargerRessource('lib/maplibre-gl-5.24.0.css', true).catch(error => { styleCarte = null; throw error; });
-      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=10')), styleCarte])
+      styleCarte ||= chargerRessource('leaflet.css', true).catch(error => { styleCarte = null; throw error; });
+      chargementCarte = Promise.all([window.L || chargerRessource('leaflet.js'), styleCarte])
         .then(() => personnaliserLeaflet())
         .catch(error => { chargementCarte = null; throw error; });
     }
@@ -479,20 +478,22 @@
     if (map || typeof L === 'undefined') return;
     map = L.map('map', { zoomControl: false, attributionControl: true }).setView(DEST[state.dest].centre, DEST[state.dest].zoom);
     map.on('popupopen', (ev) => remplirPhotosGoogle(ev.popup.getElement()));
-    // Fond « nuit » : la carte noire de MapLibre (CARTO Dark Matter, chargée par lib/carte-maplibre.js). Satellite : imagerie Esri par-dessus.
+    // Deux fonds Esri (acceptent les pages ouvertes depuis un fichier local) : nuit et satellite
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     FONDS = {
-      nuit: L.layerGroup([]),
+      nuit: L.layerGroup([
+        L.tileLayer(esri + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Fond de carte &copy; Esri' }),
+        L.tileLayer(esri + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })
+      ]),
       satellite: L.layerGroup([
         L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagerie &copy; Esri' }),
         L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 })
       ])
     };
     // Si le fond de carte ne charge pas (aperçu dans Claude, réseau coupé) : fond dessiné de secours + petit mot
-    let fondOk = false;
-    map.on('fondok', () => { fondOk = true; $('#map').classList.remove('sans-fond'); });
-    map.on('fondko', () => { if (!fondOk) $('#map').classList.add('sans-fond'); });
-    setTimeout(() => { if (!fondOk) $('#map').classList.add('sans-fond'); }, 6000);
+    let tuilesOk = 0, tuilesKo = 0;
+    Object.values(FONDS).forEach((g) => g.eachLayer((t) => { t.on('tileload', () => { tuilesOk++; $('#map').classList.remove('sans-fond'); }); t.on('tileerror', () => { tuilesKo++; if (!tuilesOk && tuilesKo >= 4) $('#map').classList.add('sans-fond'); }); }));
+    setTimeout(() => { if (!tuilesOk) $('#map').classList.add('sans-fond'); }, 4000);
     choisirFond(store.get('fond', 'nuit'));
     L.control.zoom({ position: 'topright' }).addTo(map);
     layer = L.layerGroup().addTo(map);
@@ -534,7 +535,6 @@
       layer.clearLayers();
       marqueursDecls(true);
       marqueursRadar(lignes.filter(row => map.getBounds().contains(row.point)));
-      villesAuSol(lignes);
       return;
     }
     radarPourCarte();
@@ -550,7 +550,6 @@
     // Seuls les vinyles des soirées portent le compteur de présences.
     marqueursDecls();
     marqueursRadar();
-    villesAuSol();
     // Plus de petits repères bleus pour toutes les discothèques (01/12/2026) : la carte ne montre que les soirées et les DJ
   }
 
@@ -3893,12 +3892,14 @@
     return (off && radarUrl(off.logo)) || radarUrl(l.visuel) || radarUrl(x.flyerUrl) || '';
   }
   const initialesOrga = (t) => String(t || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join('').toUpperCase() || '?';
+  // Soirée en cours : onde de choc au pied du point (animation CSS légère), boum… boum
+  const ONDE_PIN = '<span class="bz-onde" aria-hidden="true"><i></i><i></i><b></b></span>';
   function iconePinSoiree(x) {
     const n = compteurSoiree(x), adulte = soireeAdulte(x), img = photoOrga(x), l = x.l || SUD.lieux[x.lieu] || {};
     const tete = img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(initialesOrga(l.nom || x.nom))}'}))">` : `<b>${esc(initialesOrga(l.nom || x.nom))}</b>`;
     return L.divIcon({
       className: 'bz-pin-gps' + (soireeEnCoursCarte(x) ? ' bz-pin-live' : ''), iconSize: [46, 56], iconAnchor: [23, 56],
-      html: `<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo">${tete}</span><span class="bz-pin-compte ${n < 3 ? 'bz-vinyle-attente' : 'bz-vinyle-valide'}" title="${n < 3 ? 'BANGER à confirmer' : 'BANGER confirmé · validé'}">${n}</span>${adulte ? '<span class="bz-vinyle-adulte">18+</span>' : ''}`
+      html: `${soireeEnCoursCarte(x) ? ONDE_PIN : ''}<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo">${tete}</span><span class="bz-pin-compte ${n < 3 ? 'bz-vinyle-attente' : 'bz-vinyle-valide'}" title="${n < 3 ? 'BANGER à confirmer' : 'BANGER confirmé · validé'}">${n}</span>${adulte ? '<span class="bz-vinyle-adulte">18+</span>' : ''}`
     });
   }
   function iconeVinyle(x) {
@@ -4028,13 +4029,6 @@
     const now = Date.now();
     return (state.ckTodayRows || []).filter((row) => row.fiche && !(Number.isFinite(row.fin) && row.fin <= now));
   }
-  // Essai « sol nu » : le nom de la ville écrit à plat sur le sol, là où il y a des soirées
-  function villesAuSol(lignes = lignesCarte()) {
-    const v = {};
-    lignes.forEach((row) => { const [lat, lng] = row.point, nom = (row.gp && row.gp.ville) || villeProche(lat, lng); if (!nom) return;
-      const k = sansAccent(nom).toLowerCase(); (v[k] ||= { nom, lat: 0, lng: 0, n: 0 }); v[k].lat += lat; v[k].lng += lng; v[k].n++; });
-    Object.values(v).forEach((x) => L.marker([x.lat / x.n, x.lng / x.n], { icon: L.divIcon({ className: 'bz-ville-sol', iconSize: [0, 0], html: `<span>${esc(String(x.nom).replace(/ arrondissement$/i, ''))}</span>` }), keyboard: false, zIndexOffset: -400 }).addTo(layer));
-  }
   function marqueursRadar(lignes = lignesCarte()) {
     const size = map.getSize(), proche = map.getZoom() >= 16;
     const rows = lignes.map(row => {
@@ -4067,7 +4061,7 @@
       if (g.length === 1 || proche) { g.forEach(o => poser(o, g.length > 1)); return; }
       const pts = g.map(o => o.row.point), lat = pts.reduce((s, q) => s + q[0], 0) / pts.length, lng = pts.reduce((s, q) => s + q[1], 0) / pts.length;
       const icon = L.divIcon({ className: 'bz-pin-gps bz-pin-groupe' + (g.some((o) => soireeEnCoursCarte(o.x)) ? ' bz-pin-live' : ''), iconSize: [46, 56], iconAnchor: [23, 56],
-        html: `<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo"><b>${g.length}</b></span><span class="bz-pin-nb">${g.length} soirées</span>` });
+        html: `${g.some((o) => soireeEnCoursCarte(o.x)) ? ONDE_PIN : ''}<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo"><b>${g.length}</b></span><span class="bz-pin-nb">${g.length} soirées</span>` });
       const m = L.marker([lat, lng], { icon, title: g.length + ' soirées ici', alt: g.length + ' soirées', zIndexOffset: 1100 });
       m.on('click', () => { const b = L.latLngBounds(pts); if (b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(), Math.max(map.getZoom() + 3, 16)); else map.fitBounds(b, { padding: [60, 60], maxZoom: 17 }); });
       m.addTo(layer);
