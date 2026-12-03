@@ -22,3 +22,9 @@
 .bz-carte-ml .maplibregl-ctrl-attrib { background: rgba(10,10,18,.75); color: var(--dim, #8a8498); }
 .bz-carte-ml .maplibregl-ctrl-attrib a { color: var(--muted, #b7b1c2); }
 .bz-carte-ml .maplibregl-ctrl-attrib-button { filter: invert(1); }
+
+/* Soirées : bulle en l'air sur une tige lumineuse, posée sur le point de la soirée (le visuel de la soirée est dans la bulle) */
+.bz-carte-ml .bz-en-l-air { overflow: visible; }
+.bz-carte-ml .bz-en-l-air .bz-vinyle-disque { box-shadow: 0 0 0 2px #B58CFF, 0 0 18px rgba(181,140,255,.75); border-radius: 50%; }
+.bz-carte-ml .bz-tige { position: absolute; left: 50%; top: 100%; width: 2px; height: 34px; margin-left: -1px; background: linear-gradient(#D9C4FF, rgba(181,140,255,.25)); box-shadow: 0 0 6px rgba(181,140,255,.8); pointer-events: none; }
+.bz-carte-ml .bz-tige i { position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #F1E8FF; box-shadow: 0 0 8px 3px rgba(181,140,255,.9); }
