@@ -51,3 +51,20 @@ html, body, .app, .app > .screen, .sheet, #barre-haut, header.top { background-c
 .pc-fil { padding: 0 16px; }
 .fil-cartes .dc-flux { position: relative; }
 .fil-cartes .dc-flux .dc-rail { display: flex !important; flex-direction: column !important; gap: 18px !important; padding: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; scroll-snap-type: none !important; border-radius: 0 !important; }
+
+/* 03/12/2026 : pages lieu (partenaires) et fiches DJ en plein écran, comme le fil : la couverture monte jusqu'en haut,
+   sous la barre flottante qui se cache en descendant (plus de bande en haut ni en bas) */
+#screen-soiree:has(.pc-page), #screen-soiree:has(.fx) { padding-top: 0 !important; }
+#sheet-dj.pc-mode { padding-top: 0 !important; padding-bottom: 0 !important; }
+#sheet-dj.pc-mode .sheet-body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+#screen-soiree .pc-couv, #dj-body .pc-couv { height: calc(210px + env(safe-area-inset-top, 0px)) !important; }
+#screen-soiree .pc-retour, #dj-body .pc-retour { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+#screen-soiree .pc-couv h1, #dj-body .pc-couv h1 { top: calc(72px + env(safe-area-inset-top, 0px)) !important; }
+#screen-soiree .fx { margin-top: 0 !important; }
+#screen-soiree .fx-rond { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+#screen-soiree .fx-menu-liste { top: calc(126px + env(safe-area-inset-top, 0px)) !important; }
+
+/* Agenda : la page reste alignée, elle ne glisse plus de gauche à droite (seule la rangée des dates défile sur le côté) */
+html, body { overflow-x: hidden; }
+#screen-agenda, #agenda-liste, .fil-cartes { overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y; }
+#screen-agenda .ag-date-rail { touch-action: pan-x; overscroll-behavior-x: contain; }
