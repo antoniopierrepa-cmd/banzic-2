@@ -2332,18 +2332,23 @@
   // Fiche DJ Pro à trois menus (Univers, Agenda, Mixes) : pour tous les DJ Pro (03/12/2026), plus Dj pierro en essai
   const estFicheTestPierro = (d) => !!d && (d.formule === 'pro' || (testPierro() && sansAccent(d.nom) === 'dj pierro'));
   let ongletPierro = 'univers';
+  // Fiche d'un DJ pas encore inscrit sur Banzic : construite d'après ses soirées (styles, dates), à revendiquer
+  function ficheDjLibre(nom) {
+    const styles = [...new Set(soireesDuDj(nom).flatMap((x) => String(x.genres || '').split(/[,·/]/).map((g) => g.trim()).filter(Boolean)))].slice(0, 6);
+    return { nom, id: null, ville: '', styles, bio: '', liens: {}, libre: true };
+  }
   function contenuFicheTestPierro(d) {
     const nom = d.nom, liens = d.liens || {};
     const reseaux = RESEAUX.filter((r) => urlPropre(liens[r.id]));
     const lien = (r) => `<a class="pt-reseau r-${r.id}" href="${esc(urlPropre(liens[r.id]))}" target="_blank" rel="noopener">${ICO_RESEAU[r.id]}<span>${r.nom}</span></a>`;
-    const univers = `${d.bio ? `<p class="pt-bio">${esc(d.bio)}</p>` : '<p class="pt-vide">Sa présentation arrive bientôt.</p>'}${(d.styles || []).length ? `<div class="pt-styles">${d.styles.map((s) => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${d.residence && d.residence.nom ? `<button class="fp-residence" data-carte-ll="${d.residence.lat},${d.residence.lng}"><span>Résident · ${esc(d.residence.nom)}</span><em>Voir sur la carte ›</em></button>` : ''}`;
-    const agenda = blocAgendaDj(nom) + blocAnnonces(d, false) || '<p class="pt-vide">Aucune date annoncée pour le moment.</p>';
+    const univers = `${d.bio ? `<p class="pt-bio">${esc(d.bio)}</p>` : '<p class="pt-vide">Sa présentation arrive bientôt.</p>'}${d.libre ? `<div class="revendiquer"><span><b>Fiche créée d'après les line-ups</b><small>Tu es ${esc(nom)} ? Revendique ta fiche pour la gérer : photo, bio, dates, mixes et le badge ✓ Officiel.</small></span><button class="alerte" data-revendiquer="${esc(nom)}">Revendiquer</button></div>` : ''}${(d.styles || []).length ? `<div class="pt-styles">${d.styles.map((s) => `<span>${esc(s)}</span>`).join('')}</div>` : ''}${d.residence && d.residence.nom ? `<button class="fp-residence" data-carte-ll="${d.residence.lat},${d.residence.lng}"><span>Résident · ${esc(d.residence.nom)}</span><em>Voir sur la carte ›</em></button>` : ''}`;
+    const agenda = blocAgendaDj(nom) + (d.libre ? '' : blocAnnonces(d, false)) + (agendaDj(nom) ? '' : blocTournee(nom, true)) || '<p class="pt-vide">Aucune date annoncée pour le moment.</p>';
     const mixes = reseaux.filter((r) => ['youtube', 'soundcloud', 'mixcloud'].includes(r.id));
     return ongletPierro === 'agenda' ? agenda : ongletPierro === 'mixes' ? `<p class="pt-vide">Les sélections de ${esc(nom)}</p><div class="pt-mixes">${mixes.map(lien).join('') || '<p class="pt-vide">Aucun mix ajouté pour le moment.</p>'}</div>` : univers;
   }
   function contenuLiveTestPierro(d) {
-    const live = DECLS.filter((x) => x.dj === d.id && declActive(x));
-    let direct = lecteurStream(d);
+    const live = d.id ? DECLS.filter((x) => x.dj === d.id && declActive(x)) : [];
+    let direct = d.libre ? '' : lecteurStream(d);
     if (!direct && live.length) direct = live.map((x) => `<div class="pt-live-actif"><b>Mixe en ce moment</b><p>${esc(lieuDe(x).nom || 'Spot')} · depuis ${hm(x.debut)}</p>${badgeLiveDj(d, [x])}${liensLiveHtml(x)}</div>`).join('');
     if (!direct) direct = '<p class="pt-vide"><i class="pt-point"></i>Pas de live en cours.</p>';
     return direct;
@@ -2363,17 +2368,17 @@
     }
     const nom = d.nom, liens = d.liens || {}, certifie = d.formule === 'pro' && d.officiel === true;
     const contact = urlPropre(liens.instagram || liens.soundcloud || liens.youtube || '');
-    const live = DECLS.filter((x) => x.dj === d.id && declActive(x));
+    const live = d.id ? DECLS.filter((x) => x.dj === d.id && declActive(x)) : [];
     const stats = STATS_DJ[sansAccent(nom).slice(0, 40)];
     const suivi = state.favs.includes(nom), alerte = !!ALERTES_DJ[sansAccent(nom)];
     const reseaux = RESEAUX.filter((r) => urlPropre(liens[r.id]));
     const lien = (r) => `<a class="pt-reseau r-${r.id}" href="${esc(urlPropre(liens[r.id]))}" target="_blank" rel="noopener">${ICO_RESEAU[r.id]}<span>${r.nom}</span></a>`;
     const contenu = contenuFicheTestPierro(d);
     const direct = contenuLiveTestPierro(d);
-    $('#dj-body').innerHTML = `<article class="pierro-test" aria-label="Fiche test de ${esc(nom)}">
+    $('#dj-body').innerHTML = `<article class="pierro-test" aria-label="Fiche de ${esc(nom)}">
       <div class="pt-cover"><img src="mesdj-banniere.webp" alt="" decoding="async"><span class="pt-marque">BANZIC</span></div>
-      <header class="pt-identite"><div class="pt-avatar">${avatarDj(nom)}</div><div class="pt-nom"><h2>${esc(nom)}</h2><p>${esc(d.ville || '')}</p>${certifie ? '<span class="pt-certifie" title="Validé par la communauté Bangers">✓ Pro certifié</span>' : ''}</div>${boutonCasque(nom)}</header>
-      <div class="pt-actions">${contact ? `<a class="pt-contact" href="${esc(contact)}" target="_blank" rel="noopener" aria-label="Contacter ${esc(nom)} sur ${liens.instagram ? 'Instagram' : liens.soundcloud ? 'SoundCloud' : 'YouTube'}">Contacter</a>` : '<button class="pt-contact" disabled>Contact non renseigné</button>'}${certifie && contact ? `<a class="pt-booking" href="${esc(contact)}" target="_blank" rel="noopener">Booking</a>` : ''}</div>
+      <header class="pt-identite"><div class="pt-avatar">${avatarDj(nom)}</div><div class="pt-nom"><h2>${esc(nom)}</h2><p>${esc(d.ville || resumeDjCeSoir(nom))}</p>${(() => { const T = window.DJMAG2026, i = T ? T.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1; return i >= 0 ? `<button class="fp-top100 ${i < 10 ? 'or' : i < 50 ? 'argent' : 'bronze'}" data-top-info="${i + 1}" aria-label="Classé ${i + 1}e au Top 100 DJ Mag 2026"><small>TOP</small><b>${i + 1}</b></button>` : ''; })()}${certifie ? '<span class="pt-certifie" title="Validé par la communauté Bangers">✓ Pro certifié</span>' : ''}</div>${boutonCasque(nom)}</header>
+      <div class="pt-actions">${d.libre ? `<button class="pt-contact" data-revendiquer="${esc(nom)}">Tu es ${esc(nom)} ? Revendique ta fiche</button>` : contact ? `<a class="pt-contact" href="${esc(contact)}" target="_blank" rel="noopener" aria-label="Contacter ${esc(nom)} sur ${liens.instagram ? 'Instagram' : liens.soundcloud ? 'SoundCloud' : 'YouTube'}">Contacter</a>` : '<button class="pt-contact" disabled>Contact non renseigné</button>'}${certifie && contact ? `<a class="pt-booking" href="${esc(contact)}" target="_blank" rel="noopener">Booking</a>` : ''}</div>
       <div class="pt-suivi"><button data-fav="${esc(nom)}">${suivi ? 'Suivi ✓' : 'Suivre +'}</button><button data-alerte-dj="${esc(nom)}">${alerte ? 'Alerte activée' : "M’alerter"}</button><span class="fp-stat"><b>${stats ? stats.abonnes : d.abonnes || 0}</b> <small>abonnés</small></span><span>${setsConfirmes(d)} sets confirmés</span></div>
       <div class="pt-onglets" role="tablist" aria-label="Découvrir ${esc(nom)}">${[['univers','Univers'],['agenda','Agenda'],['mixes','Mixes']].map(([id,txt]) => `<button type="button" role="tab" id="pt-tab-${id}" data-pierro-tab="${id}" aria-controls="pt-contenu" aria-selected="${ongletPierro === id}" tabindex="${ongletPierro === id ? 0 : -1}">${txt}</button>`).join('')}</div>
       <section class="pt-contenu" id="pt-contenu" role="tabpanel" tabindex="0" aria-labelledby="pt-tab-${ongletPierro}">${contenu}</section>
@@ -2413,7 +2418,10 @@
     const saison = SAISON.lignes.filter((r) => joue(r.djs)).sort((a, b) => a.date.localeCompare(b.date));
 
     const pro = djProParNom(nom);
-    if (estFicheTestPierro(pro)) { renderFicheTestPierro(pro); return; }
+    // 03/12/2026 : toutes les fiches DJ ont le modèle des DJ partenaires (photo, Univers / Agenda / Mixes), inscrits ou non
+    const dFiche = pro || ficheDjLibre(nom);
+    if (state.djFicheVue !== nom) { state.djFicheVue = nom; ongletPierro = dFiche.bio || (dFiche.styles || []).length > 0 && !dFiche.libre ? 'univers' : 'agenda'; }
+    renderFicheTestPierro(dFiche); return;
     let h = ficheTeteDj(nom, pro, ceSoir.length + ceSoirVrai.length, saison.length) + `${photoLibre(nom) && !fondAvatarDj(nom) ? `<p class="credit-photo">Photo : ${esc(photoLibre(nom).auteur || 'Wikimedia Commons')} · ${esc(photoLibre(nom).licence)} · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(photoLibre(nom).page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="credit-photo" data-credit-photo="${esc(nom)}" hidden></p>`}`;
     h += blocAgendaDj(nom);
     if (!pro) {
