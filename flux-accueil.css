@@ -215,7 +215,7 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .rang-plus-haut { flex: 0 0 auto; width: 110px; }
 #accueil .rang-plus-haut .rp-boite { aspect-ratio: auto; height: 100%; min-height: 220px; border-radius: 16px; }
 /* 03/12/2026 : petit logo devant les titres (le même que la barre du haut) */
-#accueil .titre-ico { width: .95em; height: .95em; margin-right: 8px; vertical-align: -0.1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+#accueil .titre-ico { width: 1.15em; height: 1.15em; margin-right: 8px; vertical-align: -0.1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; opacity: 1; }
 /* 03/12/2026 : l'Agenda dans le fil, après les 2 premières affiches */
 #accueil .fil-agenda { align-self: stretch; width: 100%; box-sizing: border-box; margin: 6px 0 14px; padding: 12px 0 4px; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); }
 #accueil .fs-tete h3 .titre-ico { width: .9em; height: .9em; margin-right: 6px; }

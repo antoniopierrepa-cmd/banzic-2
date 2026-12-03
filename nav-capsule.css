@@ -3,8 +3,8 @@
 nav.tabs { position: fixed !important; left: 18px !important; right: 18px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; z-index: 950 !important;
   display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0;
   height: 52px !important; padding: 4px !important; margin: 0 !important; border-radius: 999px !important;
-  background: rgba(10, 10, 14, .62) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  border: .5px solid rgba(255,255,255,.14) !important; box-shadow: 0 8px 28px rgba(0,0,0,.45), inset 0 .5px 0 rgba(255,255,255,.12) !important;
+  background: rgba(10, 10, 14, .42) !important; -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
+  border: .5px solid rgba(255,255,255,.18) !important; box-shadow: 0 8px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18) !important;
   transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease !important; }
 nav.tabs .tab { flex: 1 1 0 !important; height: 44px !important; min-width: 0; border-radius: 999px !important; font-size: 0 !important; color: rgba(244,241,234,.78) !important; gap: 0 !important; transition: background .2s ease, color .2s ease; }
 nav.tabs .tab svg, nav.tabs .tab[data-tab="map"] svg, nav.tabs .tab[data-tab="checkin"] svg { width: 23px !important; height: 23px !important; stroke-width: 1.6 !important; }
@@ -20,8 +20,8 @@ nav.tabs.nav-cachee { transform: translateY(calc(100% + 30px)) !important; opaci
 
 /* Capsule du haut */
 #barre-haut { position: fixed; left: 18px; right: 18px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 950; display: flex; align-items: center; gap: 2px;
-  height: 46px; padding: 3px 4px 3px 14px; border-radius: 999px; background: rgba(10, 10, 14, .62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  border: .5px solid rgba(255,255,255,.14); box-shadow: 0 8px 28px rgba(0,0,0,.4), inset 0 .5px 0 rgba(255,255,255,.12);
+  height: 46px; padding: 3px 4px 3px 14px; border-radius: 999px; background: rgba(10, 10, 14, .42); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
+  border: .5px solid rgba(255,255,255,.18); box-shadow: 0 8px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);
   transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease; }
 #barre-haut.cachee { transform: translateY(calc(-100% - 30px)); opacity: 0; pointer-events: none; }
 #barre-haut .bh-logo { display: flex; align-items: center; gap: 7px; margin-right: auto; padding: 0; border: 0; background: none; color: #F4F1EA; font: 800 16px/1 'Syne', sans-serif; letter-spacing: .06em; }
