@@ -78,3 +78,14 @@
 /* L'encart passe au-dessus des points de la carte ; DJ en rond dans l'encart (demande du 03/12) */
 #map.bz-carte-ml { isolation: isolate; }
 #bz-encart .bze-dj .avatar { border-radius: 50% !important; }
+
+/* Onde de choc au sol des soirées en cours : boum… boum (CSS seulement, la carte n'est pas redessinée) */
+.bz-onde { position: absolute; width: 0; height: 0; z-index: -1; pointer-events: none; transform: scaleY(var(--bz-ecrase, 1)); }
+.bz-onde i { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; border: 2.5px solid #B58CFF; box-sizing: border-box;
+  box-shadow: 0 0 10px rgba(181,140,255,.7), inset 0 0 10px rgba(181,140,255,.35); transform: scale(.08); opacity: 0; will-change: transform, opacity;
+  animation: bz-boum 1.3s cubic-bezier(.2,.6,.3,1) infinite; }
+.bz-onde i:nth-child(2) { animation-delay: .35s; }
+.bz-onde b { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(#F1E8FF, #B58CFF 45%, rgba(181,140,255,0) 72%); animation: bz-coeur 1.3s ease-out infinite; }
+@keyframes bz-boum { 0% { transform: scale(.08); opacity: .95; } 78% { opacity: 0; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes bz-coeur { 0% { transform: scale(1.6); } 14% { transform: scale(1); } 27% { transform: scale(1.45); } 42%, 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bz-onde i, .bz-onde b { animation: none; } .bz-onde i:first-child { transform: scale(.6); opacity: .6; } }
