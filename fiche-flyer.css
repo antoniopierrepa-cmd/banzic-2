@@ -83,3 +83,8 @@
 #screen-soiree .fx-suivre { flex: none; min-height: 46px; padding: 0 22px; border: 1.5px solid rgba(255,255,255,.3); border-radius: 999px; background: #2a1d18; color: #fff; font: 600 16px/1 'DM Sans', sans-serif; }
 #screen-soiree .fx-suivre.on { border-color: #E7C27D; color: #E7C27D; }
 #screen-soiree .fx .sf-source { margin-top: 24px; }
+
+/* Fiches DJ (modèle partenaire pour tous) : médaille Top 100 sous le nom, casque des Bangers bien visible */
+#dj-body .pierro-test .pt-nom .fp-top100 { position: static !important; display: inline-flex; align-items: baseline; gap: 4px; width: auto; height: auto; margin-top: 6px; padding: 3px 10px; border-radius: 999px; transform: none !important; font-size: 12px; box-shadow: none; }
+#dj-body .pierro-test .pt-nom .fp-top100 small, #dj-body .pierro-test .pt-nom .fp-top100 b { font-size: 12px; line-height: 1; }
+#dj-body .pierro-test .pt-identite .casque-like { flex: none; transform: scale(1.15); transform-origin: right center; }
