@@ -469,7 +469,7 @@
     if (!chargementCarte) {
       // Carte MapLibre (globe + vue en biais) ; lib/carte-maplibre.js recrée l'API Leaflet utilisée ici
       styleCarte ||= chargerRessource('lib/maplibre-gl-5.24.0.css', true).catch(error => { styleCarte = null; throw error; });
-      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=1')), styleCarte])
+      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=2')), styleCarte])
         .then(() => personnaliserLeaflet())
         .catch(error => { chargementCarte = null; throw error; });
     }
@@ -479,22 +479,20 @@
     if (map || typeof L === 'undefined') return;
     map = L.map('map', { zoomControl: false, attributionControl: true }).setView(DEST[state.dest].centre, DEST[state.dest].zoom);
     map.on('popupopen', (ev) => remplirPhotosGoogle(ev.popup.getElement()));
-    // Deux fonds Esri (acceptent les pages ouvertes depuis un fichier local) : nuit et satellite
+    // Fond « nuit » : la carte noire de MapLibre (CARTO Dark Matter, chargée par lib/carte-maplibre.js). Satellite : imagerie Esri par-dessus.
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     FONDS = {
-      nuit: L.layerGroup([
-        L.tileLayer(esri + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Fond de carte &copy; Esri' }),
-        L.tileLayer(esri + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })
-      ]),
+      nuit: L.layerGroup([]),
       satellite: L.layerGroup([
         L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagerie &copy; Esri' }),
         L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 })
       ])
     };
     // Si le fond de carte ne charge pas (aperçu dans Claude, réseau coupé) : fond dessiné de secours + petit mot
-    let tuilesOk = 0, tuilesKo = 0;
-    Object.values(FONDS).forEach((g) => g.eachLayer((t) => { t.on('tileload', () => { tuilesOk++; $('#map').classList.remove('sans-fond'); }); t.on('tileerror', () => { tuilesKo++; if (!tuilesOk && tuilesKo >= 4) $('#map').classList.add('sans-fond'); }); }));
-    setTimeout(() => { if (!tuilesOk) $('#map').classList.add('sans-fond'); }, 4000);
+    let fondOk = false;
+    map.on('fondok', () => { fondOk = true; $('#map').classList.remove('sans-fond'); });
+    map.on('fondko', () => { if (!fondOk) $('#map').classList.add('sans-fond'); });
+    setTimeout(() => { if (!fondOk) $('#map').classList.add('sans-fond'); }, 6000);
     choisirFond(store.get('fond', 'nuit'));
     L.control.zoom({ position: 'topright' }).addTo(map);
     layer = L.layerGroup().addTo(map);
