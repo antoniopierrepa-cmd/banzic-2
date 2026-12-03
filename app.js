@@ -469,7 +469,7 @@
     if (!chargementCarte) {
       // Carte MapLibre (globe + vue en biais) ; lib/carte-maplibre.js recrée l'API Leaflet utilisée ici
       styleCarte ||= chargerRessource('lib/maplibre-gl-5.24.0.css', true).catch(error => { styleCarte = null; throw error; });
-      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=3')), styleCarte])
+      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=4')), styleCarte])
         .then(() => personnaliserLeaflet())
         .catch(error => { chargementCarte = null; throw error; });
     }
@@ -498,6 +498,7 @@
     layer = L.layerGroup().addTo(map);
     moiLayer = L.layerGroup().addTo(map);
     map.on('moveend', () => { if (state.tab === 'map') renderMap(); });
+    map.on('click', () => fermerEncartCarte());
     dessinerMoi();
   }
   function renderGalerie() {
@@ -3020,28 +3021,46 @@
       lieu: { nom: sp.nom || TYPES_SPOT[sp.type] || 'Spot', adresse: '', lat: sp.lat, lng: sp.lng, gid: sp.gid }, km: kmDeMoi(sp.lat, sp.lng), djs: sp.dj ? [sp.dj] : [], temp: sp.temp, com: sp.com, conf: sp.conf || 0 };
   }
   // Toucher un point de la carte : une bulle grandit, avec la photo Google du lieu et le DJ qui mixe. Toucher la bulle ouvre la fiche.
+  // Toucher un point de la carte : un encart néon s'ouvre en bas (organisateur, flyer, date, heure, prix, DJ). Toucher l'encart ouvre la fiche.
   let bullePt = null;
+  const MOIS_ENCART = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], JOURS_ENCART = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const dateEncart = (d) => { if (!/^\d{4}-\d{2}-\d{2}/.test(d || '')) return ''; const x = new Date(d.slice(0, 10) + 'T12:00:00'); return JOURS_ENCART[x.getDay()] + ' ' + x.getDate() + ' ' + MOIS_ENCART[x.getMonth()]; };
+  function fermerEncartCarte() { const e = $('#bz-encart'); if (e) e.hidden = true; bullePt = null; }
   function ouvrirBulleCarte(cle, ll) {
     const f = CK_FICHES[cle]; if (!f || !map) return;
-    const l = f.lieu || {}, djs = f.djs || [];
-    const html = `<button type="button" class="bc-bulle" data-bulle-fiche="${cle}">
-      <span class="bcb-photo" data-bcb-photo="1"><span class="bcb-st ck-st ck-st-${f.st[1]}"><i></i>${esc(f.st[0])}</span></span>
-      <span class="bcb-txt"><b class="bcb-lieu">${esc(l.nom || f.titre)}</b>${f.titre && f.titre !== l.nom ? `<small class="bcb-soiree">${esc(f.titre)}</small>` : ''}
-        <span class="bcb-djs">${djs.length ? `<small>${f.tag === 'Live' || f.st[1] === 'vert' ? 'Aux platines' : 'Line-up'}</small>${djs.slice(0, 3).map((n) => `<span class="bcb-dj">${avatarDj(n)}<em>${esc(n)}</em></span>`).join('')}${djs.length > 3 ? `<span class="bcb-plus">+${djs.length - 3}</span>` : ''}` : `<small>${f.club ? 'Aucune soirée annoncée' : 'DJ pas encore annoncé'}</small>`}</span>
-        <span class="bcb-bas">${f.heure ? esc(f.heure) + ' · ' : ''}${f.club ? esc(f.lieu.adresse || '') : esc(f.quand || '')}<span class="bcb-voir">${f.club ? 'Voir le club ›' : 'Voir la soirée ›'}</span></span></span></button>`;
-    if (bullePt) map.closePopup(bullePt);
-    bullePt = L.popup({ className: 'pop-grandit', closeButton: false, maxWidth: 270, minWidth: 250, offset: [0, -14], autoPanPaddingTopLeft: [16, 84], autoPanPaddingBottomRight: [16, 120] }).setLatLng(ll).setContent(html).openOn(map);
-    (l.gid ? Promise.resolve(l.gid) : gidPour(l)).then((gid) => { if (!gid) return; l.gid = gid; return photoGoogle(gid).then((p) => {
-      const z = bullePt && bullePt.getElement() && bullePt.getElement().querySelector('[data-bulle-fiche="' + cle + '"] [data-bcb-photo]');
-      if (z && p) { z.style.backgroundImage = `url("${gPhotoUrl(p, 520)}")`; z.classList.add('a-photo'); z.insertAdjacentHTML('beforeend', `<span class="bcb-credit">${gAuteur(p) ? esc(gAuteur(p).displayName || '') + ' · ' : ''}Google Maps</span>`); } }); });
+    const l = f.lieu || {}, djs = (f.djs || []).slice(0, 4), orga = f.logo || '';
+    const flyer = f.affiche || '', titre = f.titre || l.nom || '';
+    const genre = (f.genres || '').split(/[,·/]/)[0].trim() || f.tag || 'Soirée';
+    const heure = f.heure ? f.heure + (f.heureFin ? ' – ' + f.heureFin : '') : 'Horaire à confirmer';
+    const prix = f.prix || (f.club ? '' : '');
+    let e = $('#bz-encart');
+    if (!e) { e = document.createElement('div'); e.id = 'bz-encart'; e.className = 'bz-encart'; e.hidden = true; $('#screen-map').appendChild(e); }
+    e.innerHTML = `<div class="bze-tete"><span class="bze-orga" data-bze-orga="1">${orga ? `<img src="${esc(orga)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(initialesOrga(l.nom || titre))}</b>`}</span>
+        <span class="bze-pilule"><b>${esc(l.nom || titre)}</b><small>${f.club ? 'Club' : 'Organisateur'}</small></span></div>
+      <button type="button" class="bze-fermer" data-bze-fermer="1" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" class="bze-corps" data-bulle-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(titre)}">
+        <span class="bze-flyer" data-bcb-photo="1">${flyer ? `<img src="${esc(flyer)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="bze-st ck-st ck-st-${esc(f.st ? f.st[1] : 'bleu')}"><i></i>${esc(f.st ? f.st[0] : '')}</span></span>
+        <span class="bze-txt"><span class="bze-sur">${esc(genre)}</span>${dateEncart(f.date) ? `<span class="bze-sur">${esc(dateEncart(f.date))}</span>` : ''}
+          <b class="bze-titre">${esc(titre)}</b>
+          <span class="bze-info">${esc(heure)}${prix ? ` · <b>${esc(prix)}</b>` : ''}</span>
+          ${djs.length ? `<span class="bze-djs">${djs.map((n) => `<span class="bze-dj">${avatarDj(n, 'bze-av')}<em>${esc(n)}</em></span>`).join('')}${(f.djs || []).length > 4 ? `<span class="bze-plus">+${f.djs.length - 4}</span>` : ''}</span>` : ''}
+          <span class="bze-voir">${f.club ? 'Voir le club' : 'Voir la soirée'} ›</span></span>
+      </button>`;
+    e.hidden = false; bullePt = cle;
+    // Pas de logo d'organisateur ou de flyer : la photo Google du lieu prend la place
+    if ((!orga || !flyer) && (l.gid || l.nom)) (l.gid ? Promise.resolve(l.gid) : gidPour(l)).then((gid) => { if (!gid) return; l.gid = gid; return photoGoogle(gid).then((p) => {
+      if (!p || bullePt !== cle) return; const url = gPhotoUrl(p, 520);
+      const o = e.querySelector('[data-bze-orga]'); if (!orga && o) o.innerHTML = `<img src="${url}" alt="">`;
+      const z = e.querySelector('[data-bcb-photo]'); if (!flyer && z) { z.style.backgroundImage = `url("${url}")`; z.classList.add('a-photo'); } }); }).catch(() => {});
   }
+  document.addEventListener('click', (ev) => { if (ev.target.closest('[data-bze-fermer]')) fermerEncartCarte(); });
   window.__bulleCarte = ouvrirBulleCarte;
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-club-revendiquer]'); if (!b) return; const f = CK_FICHES[b.dataset.clubRevendiquer];
     ouvrirEspaceClub(f && f.lieu ? { id: b.dataset.clubRevendiquer, nom: f.lieu.nom, ville: f.lieu.adresse || '', lat: f.lieu.lat, lng: f.lieu.lng } : null); });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-espace-club]')) ouvrirEspaceClub(null); });
   // Agenda : toute la bannière d'une soirée ouvre sa fiche (les boutons Billets / Infos gardent leur lien)
   document.addEventListener('click', (e) => { const z = e.target.closest('[data-ag-fiche]'); if (!z || e.target.closest('a')) return; e.preventDefault(); ouvrirFicheSoiree(z.dataset.agFiche); });
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-bulle-fiche]'); if (!b) return; e.preventDefault(); const k = b.dataset.bulleFiche; if (map && bullePt) map.closePopup(bullePt); ouvrirFicheSoiree(k); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-bulle-fiche]'); if (!b) return; e.preventDefault(); const k = b.dataset.bulleFiche; fermerEncartCarte(); ouvrirFicheSoiree(k); });
   // ================= Espace club : revendiquer sa discothèque, choisir un forfait, remplir sa fiche =================
   // Démo : tout reste sur ce téléphone (store 'monClub') ; plus tard, base partagée + paiement.
   const FORFAITS_CLUB = {
@@ -3866,6 +3885,20 @@
     const l = x.l || SUD.lieux[x.lieu] || {}, off = l.lat != null ? clubOfficiel(l.lat, l.lng) : null;
     return radarUrl(x.flyerUrl) || radarUrl(l.visuel) || (off && radarUrl(off.logo)) || '';
   }
+  // Carte : point GPS violet néon, avec dedans la photo de l'organisateur (logo du club, visuel du lieu, sinon le flyer)
+  function photoOrga(x) {
+    const l = x.l || SUD.lieux[x.lieu] || {}, off = l.lat != null ? clubOfficiel(l.lat, l.lng) : null;
+    return (off && radarUrl(off.logo)) || radarUrl(l.visuel) || radarUrl(x.flyerUrl) || '';
+  }
+  const initialesOrga = (t) => String(t || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join('').toUpperCase() || '?';
+  function iconePinSoiree(x) {
+    const n = compteurSoiree(x), adulte = soireeAdulte(x), img = photoOrga(x), l = x.l || SUD.lieux[x.lieu] || {};
+    const tete = img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(initialesOrga(l.nom || x.nom))}'}))">` : `<b>${esc(initialesOrga(l.nom || x.nom))}</b>`;
+    return L.divIcon({
+      className: 'bz-pin-gps' + (soireeEnCoursCarte(x) ? ' bz-pin-live' : ''), iconSize: [46, 56], iconAnchor: [23, 56],
+      html: `<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo">${tete}</span><span class="bz-pin-compte ${n < 3 ? 'bz-vinyle-attente' : 'bz-vinyle-valide'}" title="${n < 3 ? 'BANGER à confirmer' : 'BANGER confirmé · validé'}">${n}</span>${adulte ? '<span class="bz-vinyle-adulte">18+</span>' : ''}`
+    });
+  }
   function iconeVinyle(x) {
     const n = compteurSoiree(x), adulte = soireeAdulte(x), img = visuelVinyle(x);
     const centre = img
@@ -4006,10 +4039,10 @@
     const poser = (o, ecarter) => {
       const origin = o.p, pos = ecarter ? positionVinyle(origin, occupied, size) : origin;
       occupied.push(pos);
-      const icon = iconeVinyle(o.x);
+      const icon = iconePinSoiree(o.x);
       if (o.row.couleur) icon.options.className += ' carte-monde-' + o.row.couleur;
       if (!pos.equals(origin)) {
-        icon.options.iconAnchor = [19 + origin.x - pos.x, 19 + origin.y - pos.y];
+        icon.options.iconAnchor = [23 + origin.x - pos.x, 56 + origin.y - pos.y];
         L.polyline([o.row.point, map.containerPointToLatLng(pos)], { interactive: false, color: '#3dd6c6', weight: 1.5, opacity: .7 }).addTo(layer);
       }
       const statut = JOURS_CARTE_MONDE[o.row.jourMonde]?.[0];
@@ -4024,9 +4057,8 @@
     groupes.forEach(g => {
       if (g.length === 1 || proche) { g.forEach(o => poser(o, g.length > 1)); return; }
       const pts = g.map(o => o.row.point), lat = pts.reduce((s, q) => s + q[0], 0) / pts.length, lng = pts.reduce((s, q) => s + q[1], 0) / pts.length;
-      const img = g.map(o => visuelVinyle(o.x)).find(Boolean) || '';
-      const icon = L.divIcon({ className: 'bz-vinyle-marker bz-vinyle-petit bz-vinyle-groupe' + (g.some((o) => soireeEnCoursCarte(o.x)) ? ' bz-vinyle-en-cours' : '') + (img ? ' bz-vinyle-avec-img' : ''), iconSize: [38, 38], iconAnchor: [19, 19],
-        html: `<span class="bz-vinyle-disque" aria-hidden="true">${img ? `<img class="bz-vinyle-img" src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="bz-vinyle-nb">${g.length}</span>` });
+      const icon = L.divIcon({ className: 'bz-pin-gps bz-pin-groupe' + (g.some((o) => soireeEnCoursCarte(o.x)) ? ' bz-pin-live' : ''), iconSize: [46, 56], iconAnchor: [23, 56],
+        html: `<span class="bz-pin-goutte" aria-hidden="true"></span><span class="bz-pin-photo"><b>${g.length}</b></span><span class="bz-pin-nb">${g.length} soirées</span>` });
       const m = L.marker([lat, lng], { icon, title: g.length + ' soirées ici', alt: g.length + ' soirées', zIndexOffset: 1100 });
       m.on('click', () => { const b = L.latLngBounds(pts); if (b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(), Math.max(map.getZoom() + 3, 16)); else map.fitBounds(b, { padding: [60, 60], maxZoom: 17 }); });
       m.addTo(layer);

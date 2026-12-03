@@ -28,3 +28,53 @@
 .bz-carte-ml .bz-en-l-air .bz-vinyle-disque { box-shadow: 0 0 0 2px #B58CFF, 0 0 18px rgba(181,140,255,.75); border-radius: 50%; }
 .bz-carte-ml .bz-tige { position: absolute; left: 50%; top: 100%; width: 2px; height: 34px; margin-left: -1px; background: linear-gradient(#D9C4FF, rgba(181,140,255,.25)); box-shadow: 0 0 6px rgba(181,140,255,.8); pointer-events: none; }
 .bz-carte-ml .bz-tige i { position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #F1E8FF; box-shadow: 0 0 8px 3px rgba(181,140,255,.9); }
+
+/* Point GPS violet néon des soirées, photo de l'organisateur dedans */
+.bz-carte-ml .bz-pin-gps { position: relative; background: none; border: 0; }
+.bz-pin-goutte { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: linear-gradient(135deg, #E2CCFF, #9B6BFF 55%, #6D3BEB); box-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(139,92,246,.6); }
+.bz-pin-photo { position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1A0F2E; border: 2px solid #1A0F2E; }
+.bz-pin-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bz-pin-photo b { font: 700 12px/1 'DM Sans', sans-serif; color: #EBDDFF; letter-spacing: .02em; }
+.bz-pin-compte { position: absolute; right: -5px; top: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; color: #fff; font: 700 10px/1 'DM Sans', sans-serif; box-shadow: 0 1px 4px #000b; box-sizing: border-box; }
+.bz-pin-gps .bz-vinyle-adulte { position: absolute; left: -6px; top: -6px; }
+.bz-carte-ml .leaflet-marker-icon.zoom.bz-pin-gps .bz-pin-goutte, .bz-carte-ml .leaflet-marker-icon.zoom.bz-pin-gps .bz-pin-photo { filter: brightness(1.15); }
+
+/* Encart néon en bas de la carte quand on touche un point */
+.bz-encart { position: absolute; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 700; max-width: 460px; margin: 0 auto; padding: 44px 14px 14px; border-radius: 24px;
+  background: linear-gradient(160deg, #1D1036, #120A22 60%); border: 1px solid #B58CFF; color: #F4EEFF; font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 0 0 1px rgba(181,140,255,.25), 0 0 22px rgba(181,140,255,.55), 0 18px 40px rgba(0,0,0,.6), inset 0 0 22px rgba(181,140,255,.1); animation: bze-entree .22s ease-out; }
+.bz-encart[hidden] { display: none; }
+@keyframes bze-entree { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bze-tete { position: absolute; left: 14px; top: -30px; right: 60px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.bze-orga { flex: none; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #1A0F2E; border: 2px solid #C9A6FF; box-shadow: 0 0 14px rgba(181,140,255,.85); }
+.bze-orga img { width: 100%; height: 100%; object-fit: cover; }
+.bze-orga b { font: 700 18px 'DM Sans', sans-serif; color: #EBDDFF; }
+.bze-pilule { min-width: 0; display: grid; padding: 7px 16px; border-radius: 22px; background: #1A0F2E; border: 1px solid rgba(201,166,255,.7); box-shadow: 0 0 10px rgba(181,140,255,.45); }
+.bze-pilule b { font: 700 16px/1.2 'DM Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bze-pilule small { font-size: 13px; color: #CBB6FF; }
+.bze-fermer { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: #D9C8FF; cursor: pointer; }
+.bze-fermer svg { width: 22px; height: 22px; }
+.bze-corps { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.bze-flyer { position: relative; width: 112px; height: 140px; border-radius: 16px; overflow: hidden; background: #2A1748 center / cover no-repeat; box-shadow: 0 0 0 1px rgba(181,140,255,.35); }
+.bze-flyer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bze-st { position: absolute; left: 6px; bottom: 6px; font-size: 10px; }
+.bze-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bze-sur { font: 700 12px/1.3 'DM Sans', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #E2CCFF; text-shadow: 0 0 8px rgba(181,140,255,.9); }
+.bze-titre { margin-top: 2px; font: 700 19px/1.2 Georgia, 'Times New Roman', serif; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bze-info { font-size: 14px; color: #BFB3D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bze-info b { color: #fff; }
+.bze-djs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.bze-dj { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 9px 2px 2px; border-radius: 16px; background: rgba(181,140,255,.12); border: 1px solid rgba(181,140,255,.35); }
+.bze-dj .avatar, .bze-dj .bze-av { width: 26px !important; height: 26px !important; border-radius: 50% !important; object-fit: cover; flex: none; box-shadow: 0 0 0 1.5px #C9A6FF; }
+.bze-dj em { font: 600 12px 'DM Sans', sans-serif; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+.bze-plus { align-self: center; font: 700 12px 'DM Sans', sans-serif; color: #CBB6FF; }
+.bze-voir { margin-top: auto; padding-top: 4px; font: 700 13px 'DM Sans', sans-serif; color: #D7B8FF; }
+.bze-corps:focus-visible, .bze-fermer:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .bz-encart { animation: none; } }
+.bz-pin-groupe .bz-pin-photo b { font-size: 15px; color: #fff; }
+.bz-pin-nb { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); padding: 2px 8px; border-radius: 10px; background: #1A0F2E; border: 1px solid rgba(201,166,255,.7); color: #EBDDFF; font: 700 11px/1.3 'DM Sans', sans-serif; white-space: nowrap; box-shadow: 0 0 8px rgba(181,140,255,.5); }
+.bze-dj > :first-child { width: 26px !important; height: 26px !important; min-width: 26px; border-radius: 50% !important; overflow: hidden; flex: none; font-size: 10px; display: grid; place-items: center; }
+/* L'encart passe au-dessus des points de la carte ; DJ en rond dans l'encart (demande du 03/12) */
+#map.bz-carte-ml { isolation: isolate; }
+#bz-encart .bze-dj .avatar { border-radius: 50% !important; }
