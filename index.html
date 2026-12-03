@@ -12,15 +12,14 @@
 <title>Banzic</title>
 <script>document.documentElement.classList.add('compact', 'essai-bannieres')</script>
 <style>/* Écran de chargement Banzic : s'affiche tout de suite, disparaît quand l'accueil est prêt */
-#bz-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#2a1450 0,#0b0718 55%,#05040a 100%);transition:opacity .35s ease,visibility .35s}
+#bz-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(135deg,#16105c 0%,#24107a 45%,#4c18ba 100%);transition:opacity .35s ease,visibility .35s}
 #bz-splash.fini{opacity:0;visibility:hidden}
-#bz-splash .bzs-c{display:grid;justify-items:center;gap:26px}
-#bz-splash img{width:min(56vw,240px);height:auto;filter:drop-shadow(0 0 10px rgba(181,140,255,.9)) drop-shadow(0 0 26px rgba(139,92,246,.6));animation:bzs-pouls 1.3s ease-in-out infinite}
-#bz-splash .bzs-barre{width:min(40vw,160px);height:3px;border-radius:3px;background:rgba(181,140,255,.18);overflow:hidden}
-#bz-splash .bzs-barre i{display:block;width:40%;height:100%;border-radius:3px;background:#B58CFF;box-shadow:0 0 10px #B58CFF;animation:bzs-charge 1.1s ease-in-out infinite}
-@keyframes bzs-pouls{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.04);opacity:1}}
+#bz-splash .bzs-c{display:grid;justify-items:center;gap:34px}
+#bz-splash img{width:min(78vw,340px);height:auto;display:block}
+#bz-splash .bzs-barre{width:min(46vw,180px);height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#bz-splash .bzs-barre i{display:block;width:40%;height:100%;border-radius:4px;background:#fff;animation:bzs-charge 1.1s ease-in-out infinite}
 @keyframes bzs-charge{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-@media(prefers-reduced-motion:reduce){#bz-splash img,#bz-splash .bzs-barre i{animation:none}}
+@media(prefers-reduced-motion:reduce){#bz-splash .bzs-barre i{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -218,7 +217,7 @@
 </style>
 </head>
 <body>
-<div id="bz-splash" role="status" aria-label="Chargement de Banzic"><div class="bzs-c"><img src="logo-banzic-blanc.png" alt="Banzic"><span class="bzs-barre"><i></i></span></div></div>
+<div id="bz-splash" role="status" aria-label="Chargement de Banzic"><div class="bzs-c"><img src="img/banzic-mot.png" alt="Banzic" width="900" height="445"><span class="bzs-barre"><i></i></span></div></div>
 <script>/* Retire l'écran de chargement quand la page est prête (dès que l'accueil est construit, au plus tard après 4 s) */
 (function(){var t0=Date.now(),fait=false;function fin(){if(fait)return;fait=true;var e=document.getElementById('bz-splash');if(!e)return;setTimeout(function(){e.classList.add('fini');setTimeout(function(){e.remove()},400)},Math.max(0,500-(Date.now()-t0)))}if(document.readyState!=='loading')fin();else document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(fin)});setTimeout(fin,4000)})();</script>
 <div class="app">
