@@ -56,14 +56,34 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @property --y { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
 .faux::after { content: "Clip d'exemple"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 13px 'DM Sans'; color: rgba(255,255,255,.45); letter-spacing: .1em; text-transform: uppercase; }
 .heure { position: absolute; z-index: 3; left: 14px; top: calc(70px + env(safe-area-inset-top)); padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.55); font: 800 14px 'DM Sans'; }
-.baro { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); padding: 12px 14px; border-radius: 18px;
-  background: rgba(18,10,34,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(181,140,255,.45); box-shadow: 0 0 18px rgba(181,140,255,.35); }
-.baro-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
-.baro-l b { display: block; font: 800 20px 'DM Sans'; white-space: nowrap; }
-.baro-l small { font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
-.thermo { margin-top: 10px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--froid), var(--moyen), var(--chaud)); position: relative; }
-.thermo i { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; }
-.baro-bas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--dim); }
+.voile { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(#0000, rgba(8,4,18,.55) 45%, rgba(8,4,18,.92)); pointer-events: none; }
+.ambiance { position: absolute; z-index: 3; left: 16px; right: 84px; bottom: calc(92px + env(safe-area-inset-bottom)); }
+.auteur { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; margin-bottom: 12px; }
+.auteur .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: #1A0F2E; border: 2px solid var(--violet); box-shadow: 0 0 10px rgba(181,140,255,.7); }
+.auteur small { font-weight: 500; color: var(--dim); font-size: 13px; }
+.chiffres { display: flex; gap: 22px; align-items: flex-end; }
+.chiffre b { display: block; font: 800 34px/1 'Syne', sans-serif; color: #fff; text-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(123,77,255,.7); white-space: nowrap; }
+.chiffre small { display: block; margin-top: 4px; font: 700 11px 'DM Sans'; letter-spacing: .18em; text-transform: uppercase; color: #E2CCFF; }
+.egaliseur { display: flex; align-items: flex-end; gap: 3px; height: 22px; margin-top: 12px; }
+.egaliseur i { width: 4px; border-radius: 2px; background: linear-gradient(var(--violet), #FF4FA3); box-shadow: 0 0 6px rgba(181,140,255,.8); animation: eq .9s ease-in-out infinite alternate; }
+@keyframes eq { from { height: 20%; } to { height: 100%; } }
+.rail { position: absolute; z-index: 4; right: 10px; bottom: calc(100px + env(safe-area-inset-bottom)); display: grid; gap: 16px; justify-items: center; }
+.rail button { display: grid; justify-items: center; gap: 2px; font: 700 12px 'DM Sans'; text-shadow: 0 1px 4px #000; }
+.rail svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); transition: transform .15s; }
+.rail .aime svg path { fill: #FF4F8B; }
+.rail .aime svg { color: #FF4F8B; filter: drop-shadow(0 0 10px rgba(255,79,139,.9)); }
+.rail .aime.pop svg { animation: pop .35s ease-out; }
+@keyframes pop { 50% { transform: scale(1.35); } }
+.feuille { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; max-height: 62vh; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; background: #140A26; border-top: 1px solid var(--violet); box-shadow: 0 -10px 30px rgba(181,140,255,.3); padding-bottom: env(safe-area-inset-bottom); }
+.feuille[hidden] { display: none; }
+.feuille h3 { padding: 14px 18px 8px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+.coms { overflow-y: auto; padding: 0 18px; flex: 1; }
+.com { display: flex; gap: 10px; padding: 8px 0; }
+.com .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 11px 'DM Sans'; background: #2A1748; }
+.com b { font-size: 13.5px; } .com p { font-size: 14.5px; color: var(--ink); } .com small { color: var(--dim); font-size: 12px; }
+.ecrire { display: flex; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid rgba(181,140,255,.2); }
+.ecrire input { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(181,140,255,.4); background: #1D1036; color: var(--ink); font: 16px 'DM Sans'; }
+.ecrire button { min-width: 44px; padding: 0 14px; border-radius: 22px; background: var(--violet2); font-weight: 800; }
 .flammes { color: var(--chaud); letter-spacing: 1px; font-size: 15px; }
 .f-bas { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; background: linear-gradient(#0000, #000c); }
 .f-aide { flex: 1; font-size: 12.5px; color: #ccc; }
@@ -100,8 +120,9 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .noter button { width: 48px; height: 48px; font-size: 30px; filter: grayscale(1) opacity(.45); transition: transform .15s, filter .15s; }
 .noter button.on { filter: none; transform: scale(1.08); }
 .n-txt { text-align: center; font-size: 13px; color: var(--dim); margin-bottom: 14px; }
+.r-chiffres { padding: 6px 2px 2px; } .r-chiffres .egaliseur { margin-top: 10px; }
 .r-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: #1A0F2E; border: 1px solid var(--violet); font-size: 14px; font-weight: 700; max-width: 90vw; text-align: center; }
+.toast { position: fixed; z-index: 50; left: 50%; top: calc(76px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: #1A0F2E; border: 1px solid var(--violet); font-size: 14px; font-weight: 700; max-width: 90vw; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .faux, .rec i { animation: none; } }
 </style>
 </head>
@@ -151,21 +172,24 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   <video id="r-video" playsinline muted loop autoplay></video>
   <button class="r-fermer" id="r-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <div class="panneau">
-    <h2>Ton relevé</h2>
-    <div class="baro" style="position:static;margin:4px 0 0" id="r-baro"></div>
+    <h2>Ton relevé · 10 s</h2>
+    <div class="r-chiffres" id="r-baro"></div>
     <div class="noter" id="noter" role="group" aria-label="Note de la soirée"></div>
     <p class="n-txt" id="n-txt">Note l'ambiance de la soirée</p>
     <div class="r-actions"><button class="btn btn-ligne" id="partager">⤓ Partager</button><button class="btn btn-neon" id="publier">Publier</button></div>
   </div>
 </section>
 
+<div class="feuille" id="feuille" hidden role="dialog" aria-label="Commentaires"><h3>Commentaires <button id="com-fermer" aria-label="Fermer" style="width:44px;height:44px">✕</button></h3><div class="coms" id="coms"></div>
+  <form class="ecrire" id="ecrire"><input id="com-txt" maxlength="140" placeholder="Ton ressenti sur l'ambiance…" autocomplete="off"><button type="submit">Envoyer</button></form></div>
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const LOGO = new Image(); LOGO.src = '../img/banzic-mot.png';
   const COUL = [['#7B4DFF', '#FF4FA3'], ['#3D8BFF', '#B58CFF'], ['#FF8A3D', '#7B4DFF'], ['#B58CFF', '#3DD6C6'], ['#FF4FA3', '#FFB547']];
-  const clip = (h, db, bpm, danse, note, par, i) => ({ h, db, bpm, danse, note, par, c: COUL[i % COUL.length] });
+  const COMS = [['nico_83', 'Le son est énorme ce soir 🔥'], ['julie.m', 'On arrive dans 20 min !'], ['sam', 'Le DJ est en feu'], ['lou', "C'est blindé ?"]];
+  const clip = (h, db, bpm, danse, note, par, i) => ({ h, db, bpm, danse, note, par, c: COUL[i % COUL.length], likes: 3 + (i * 7) % 19, aime: false, coms: COMS.slice(0, i % 4).map(([a, t]) => ({ a, t })) });
   // Soirées et clips d'exemple (la montée de la soirée : le son et la danse grimpent)
   const SOIREES = [
     { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda · Marseille', init: 'TN', clips: [clip('23:12', 88, 118, 22, 3, 'lea_b', 0), clip('23:58', 94, 124, 48, 4, 'max13', 1), clip('00:41', 99, 126, 71, 4, 'sofia.k', 2), clip('01:27', 103, 128, 88, 5, 'djfan83', 3)] },
@@ -176,12 +200,15 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
   const montrer = (id) => document.querySelectorAll('.ecran').forEach((e) => { e.hidden = e.id !== id; });
   const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
-  const niveau = (c) => Math.max(0, Math.min(100, (c.db - 75) * 2.2 * .5 + c.danse * .5));
-  const etiquette = (v) => v >= 66 ? ['Chaud', 'var(--chaud)'] : v >= 33 ? ['Moyen', 'var(--moyen)'] : ['Froid', 'var(--froid)'];
-  const baroHtml = (c) => { const v = niveau(c), [lib, col] = etiquette(v);
-    return `<div class="baro-l"><div><b>${c.db} dB</b><small>Volume</small></div><div><b>${c.bpm}</b><small>BPM</small></div><div><b>${c.danse} %</b><small>Danse</small></div></div>
-      <div class="thermo"><i style="left:${v}%"></i></div><div class="baro-bas"><span style="color:${col};font-weight:800">${lib}</span>${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}${c.par ? `<span>@${esc(c.par)}</span>` : ''}</div>`; };
-
+  const initiales = (p) => String(p || '?').replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || '?';
+  const egaliseur = (c) => '<div class="egaliseur" aria-hidden="true">' + Array.from({ length: 14 }, (_, k) => `<i style="animation-duration:${(.45 + ((k * 37) % 9) / 14 * (130 - c.bpm / 2) / 60).toFixed(2)}s;animation-delay:-${(k * .13).toFixed(2)}s"></i>`).join('') + '</div>';
+  const chiffresHtml = (c) => `<div class="chiffres"><span class="chiffre"><b>${c.db}</b><small>dB</small></span><span class="chiffre"><b>${c.bpm}</b><small>BPM</small></span><span class="chiffre"><b>${c.danse}%</b><small>Danse</small></span></div>${egaliseur(c)}`;
+  const auteurHtml = (c) => `<div class="auteur"><span class="av">${esc(initiales(c.par))}</span>@${esc(c.par)}${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}<small>${esc(c.h || '')}</small></div>`;
+  const ICO = { coeur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    bulle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    partage: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
+  const railHtml = (c, i) => `<div class="rail"><button class="${c.aime ? 'aime' : ''}" data-aimer="${i}" aria-pressed="${!!c.aime}" aria-label="J'aime">${ICO.coeur}<span>${c.likes}</span></button>
+    <button data-commenter="${i}" aria-label="Commentaires">${ICO.bulle}<span>${c.coms.length}</span></button>${c.url ? `<button data-partager="${i}" aria-label="Partager">${ICO.partage}<span>Partager</span></button>` : ''}</div>`;
   // --- Check-in
   function liste() {
     $('liste').innerHTML = SOIREES.map((s) => `<button class="ligne" data-s="${s.id}"><span class="rond${s.clips.length ? '' : ' vide'}"><span>${esc(s.init)}</span>${s.clips.length ? `<em>${s.clips.length}</em>` : ''}</span>
@@ -195,14 +222,30 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     $('f-init').textContent = soiree.init; $('f-nom').textContent = soiree.nom; $('f-lieu').textContent = soiree.lieu;
     const cs = soiree.clips;
     $('piste').innerHTML = cs.length ? cs.map((c, i) => `<div class="clip" data-i="${i}">${c.url ? `<video src="${c.url}" playsinline muted loop autoplay></video>` : `<div class="faux" style="--c1:${c.c[0]};--c2:${c.c[1]}"></div>`}
-      <span class="heure">${esc(c.h)}</span><div class="baro">${baroHtml(c)}</div></div>`).join('')
-      : `<div class="clip"><div class="faux" style="--c1:#2a1450;--c2:#1a0f2e"></div><div class="baro" style="text-align:center">Pas encore de vidéo pour cette soirée.<br>Sois le premier à filmer l'ambiance !</div></div>`;
+      <div class="voile"></div><div class="ambiance">${auteurHtml(c)}${chiffresHtml(c)}</div>${railHtml(c, i)}</div>`).join('')
+      : `<div class="clip"><div class="faux" style="--c1:#2a1450;--c2:#1a0f2e"></div><div class="ambiance" style="text-align:center;right:16px"><b style="font:800 22px Syne,sans-serif">Pas encore de vidéo</b><p style="color:var(--dim)">Sois le premier à filmer l'ambiance !</p></div></div>`;
     $('barres').innerHTML = cs.map(() => '<i></i>').join('');
     montrer('flux');
     const p = $('piste'); p.scrollLeft = dernier ? p.scrollWidth : 0; majBarres();
   }
   function majBarres() { const p = $('piste'), i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); $('barres').querySelectorAll('i').forEach((b, k) => b.classList.toggle('on', k <= i)); }
   $('piste').addEventListener('scroll', majBarres, { passive: true });
+  $('piste').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-aimer]'), m = e.target.closest('[data-commenter]'), pt = e.target.closest('[data-partager]');
+    if (a) { const c = soiree.clips[+a.dataset.aimer]; c.aime = !c.aime; c.likes += c.aime ? 1 : -1;
+      a.classList.toggle('aime', c.aime); a.setAttribute('aria-pressed', c.aime); a.querySelector('span').textContent = c.likes;
+      if (c.aime) { a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); if (c.par !== 'toi') toast(`@${c.par} saura que sa story t'a plu`); } }
+    if (m) ouvrirComs(+m.dataset.commenter);
+    if (pt) partager();
+  });
+  let comIdx = -1;
+  function ouvrirComs(i) { comIdx = i; const c = soiree.clips[i];
+    $('coms').innerHTML = c.coms.length ? c.coms.map((x) => `<div class="com"><span class="av">${esc(initiales(x.a))}</span><div><b>@${esc(x.a)}</b><p>${esc(x.t)}</p></div></div>`).join('') : '<p style="color:var(--dim);padding:8px 0 14px">Pas encore de commentaire. Donne ton ressenti !</p>';
+    $('feuille').hidden = false; }
+  $('com-fermer').onclick = () => { $('feuille').hidden = true; };
+  $('ecrire').addEventListener('submit', (e) => { e.preventDefault(); const t = $('com-txt').value.trim(); if (!t || comIdx < 0) return;
+    const c = soiree.clips[comIdx]; c.coms.push({ a: 'toi', t }); $('com-txt').value = ''; ouvrirComs(comIdx);
+    const n = $('piste').querySelector(`[data-commenter="${comIdx}"] span`); if (n) n.textContent = c.coms.length; });
   $('f-fermer').onclick = () => { liste(); montrer('checkin'); };
   $('f-filmer').onclick = () => montrer('accord');
   $('annuler').onclick = () => montrer('flux');
@@ -291,24 +334,25 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   function resultat() {
     montrer('resultat');
     const rv = $('r-video'); if (urlClip) { rv.src = urlClip; rv.play().catch(() => {}); } else rv.removeAttribute('src');
-    note = 0; dessinerNote(); $('r-baro').innerHTML = baroHtml(mesure);
+    note = 0; dessinerNote(); $('r-baro').innerHTML = chiffresHtml(mesure);
   }
   function dessinerNote() {
     $('noter').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="${n <= note ? 'on' : ''}" data-n="${n}" aria-label="${n} sur 5" aria-pressed="${n <= note}">🔥</button>`).join('');
     $('n-txt').textContent = note ? ['', 'Calme', 'Ça démarre', 'Bonne ambiance', 'Ça chauffe', 'Soirée de feu !'][note] : "Note l'ambiance de la soirée";
   }
-  $('noter').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; note = +b.dataset.n; mesure.note = note; dessinerNote(); $('r-baro').innerHTML = baroHtml(mesure); });
+  $('noter').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; note = +b.dataset.n; mesure.note = note; dessinerNote(); $('r-baro').innerHTML = chiffresHtml(mesure); });
   $('publier').onclick = () => {
     if (!note) { toast("Donne d'abord une note à l'ambiance"); return; }
-    const h = new Date(); soiree.clips.push({ ...mesure, h: String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'), url: urlClip, c: COUL[0] });
+    const h = new Date(); soiree.clips.push({ ...mesure, likes: 0, aime: false, coms: [], h: String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'), url: urlClip, c: COUL[0] });
     toast('Publié dans le flux de la soirée'); ouvrir(soiree.id, true);
   };
-  $('partager').onclick = async () => {
+  async function partager() {
     if (!fichier) { toast('Pas de vidéo en mode sans caméra : filme un vrai clip pour la partager'); return; }
     const ext = /mp4/.test(fichier.type) ? 'mp4' : 'webm', f = new File([fichier], `banzic-${(soiree ? soiree.nom : 'soiree').replace(/\W+/g, '-').toLowerCase()}.${ext}`, { type: fichier.type });
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Banzic', text: 'Ambiance en direct sur Banzic' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = urlClip; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vidéo enregistrée');
-  };
+  }
+  $('partager').onclick = partager;
   $('r-fermer').onclick = () => ouvrir(soiree.id, true);
 
   liste();
