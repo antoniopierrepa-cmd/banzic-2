@@ -67,3 +67,13 @@ nav.tabs .tab.tab-profil { display: none !important; }
 #barre-haut .bh-repere { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 2px #1c1310; }
 #barre-haut .bh-btn { width: 38px; }
 #accueil .fs-messoirees, #accueil .fil-agenda { scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px)); }
+
+/* 03/12/2026 : les fiches (DJ, DJ en live, lieu d'Ibiza) s'ouvrent entre les deux barres :
+   la barre du haut et la barre du bas (avec Accueil) restent toujours visibles et touchables. */
+#barre-haut, nav.tabs { z-index: 1100 !important; }
+.sheet { padding-top: calc(66px + env(safe-area-inset-top, 0px)); padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+/* La barre du bas ne se cache plus en descendant : le bouton Accueil est toujours là */
+nav.tabs.nav-cachee { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+#barre-haut.cachee { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+.fav-retour { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; padding: 8px 14px 8px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.06); color: #F4F1EA; font: 600 14px/1 'DM Sans', sans-serif; }
+.fav-retour svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
