@@ -1,0 +1,28 @@
+/* Vue 3D de la Carte (vue-3d.js) : globe + vue en biais par-dessus la carte 2D */
+.btn-3d { height: 36px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(14,13,18,.9); color: #fff; font: 700 12.5px 'DM Sans', sans-serif; cursor: pointer; }
+.btn-3d svg { width: 17px; height: 17px; color: #3DD6C6; }
+.btn-3d:focus-visible, #vue3d button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+#vue3d { position: fixed; inset: 0; z-index: 5000; background: radial-gradient(circle at 50% 40%, #151532 0, #07070c 70%); }
+#vue3d[hidden] { display: none; }
+.vue3d-ouverte, .vue3d-ouverte body { overflow: hidden; }
+#vue3d .v3-carte { position: absolute; inset: 0; height: auto; }
+.v3-haut { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px; background: linear-gradient(#07070ccc, #07070c00); pointer-events: none; }
+.v3-haut > * { pointer-events: auto; }
+.v3-retour { height: 40px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(14,13,18,.9); color: #fff; font: 700 13px 'DM Sans', sans-serif; cursor: pointer; }
+.v3-retour svg { width: 20px; height: 20px; }
+.v3-vues { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(14,13,18,.9); border: 1px solid rgba(255,255,255,.12); }
+.v3-vues .seg { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.v3-aide { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; font: 500 12.5px 'DM Sans', sans-serif; color: rgba(255,255,255,.7); text-shadow: 0 1px 4px #000; pointer-events: none; }
+.v3-msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; border-radius: 12px; background: rgba(14,13,18,.9); color: #fff; font: 600 14px 'DM Sans', sans-serif; text-align: center; }
+.v3-vinyle { width: 38px; height: 38px; padding: 0; cursor: pointer; position: relative; }
+.v3-moi { width: 22px; height: 22px; position: relative; }
+.v3-fiche { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); width: min(92vw, 340px); display: grid; gap: 4px;
+  padding: 14px 16px; border-radius: 16px; background: rgba(14,13,18,.94); border: 1px solid rgba(255,255,255,.16); color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.v3-fiche[hidden] { display: none; }
+.v3-fiche b { font: 700 17px 'Syne', sans-serif; }
+.v3-fiche small { color: rgba(255,255,255,.7); font-size: 13.5px; }
+.v3-bas { display: flex; gap: 10px; align-items: center; font-size: 13px; color: rgba(255,255,255,.8); }
+.v3-voir { justify-self: start; margin-top: 6px; height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #3DD6C6; color: #0a0a10; font: 700 13.5px 'DM Sans', sans-serif; cursor: pointer; }
+#vue3d .maplibregl-ctrl-attrib { font-size: 10px; }
