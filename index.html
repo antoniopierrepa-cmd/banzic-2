@@ -26,10 +26,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261202-polices1">
 <link rel="stylesheet" href="accueil-leger.css?v=23">
-<link rel="stylesheet" href="flux-accueil.css?v=42">
+<link rel="stylesheet" href="flux-accueil.css?v=43">
 <link rel="stylesheet" href="checkin-filtres.css?v=15">
 <link rel="stylesheet" href="nav-leger.css?v=3">
-<link rel="stylesheet" href="nav-capsule.css?v=11">
+<link rel="stylesheet" href="nav-capsule.css?v=12">
 <link rel="stylesheet" href="fiche-flyer.css?v=2">
 <link rel="stylesheet" href="fond-accueil.css?v=6">
 <link rel="stylesheet" href="saisons-leger.css?v=3">
@@ -433,7 +433,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
   <script defer src="photos-lieux-ibiza.js?v=3"></script>
 <script defer src="djmag2026.js?v=1"></script>
 <script defer src="photos-top100.js?v=1"></script>
-<script defer src="nav-auto.js?v=9"></script>
+<script defer src="nav-auto.js?v=10"></script>
 <script defer src="djs-index.js?v=1"></script>
 <script defer src="google-config.js?v=1"></script>
 <script defer src="flyer-demo.js?v=7"></script>
@@ -454,6 +454,27 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#accueil [data-ag-type="tout"]')?.click();
   document.querySelector('#screen-agenda [data-ag-panneau="filtres"][aria-expanded="false"]')?.click();
 }, { once: true });
+</script>
+
+<script>
+(() => {
+  const logo = '/img/banzic-saisons-logo.webp';
+  const remplacer = () => document.querySelectorAll('#accueil h2').forEach((titre) => {
+    if (titre.textContent.trim().toLocaleLowerCase('fr-FR') !== 'les saisons') return;
+    const ancien = titre.querySelector('.titre-ico');
+    if (!ancien || ancien.tagName.toLowerCase() === 'img') return;
+    const image = document.createElement('img');
+    image.className = 'titre-ico'; image.src = logo; image.alt = ''; image.setAttribute('aria-hidden', 'true');
+    ancien.replaceWith(image);
+  });
+  const demarrer = () => {
+    const accueil = document.getElementById('accueil');
+    if (!accueil) return;
+    new MutationObserver(remplacer).observe(accueil, { childList: true, subtree: true });
+    remplacer();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer, { once: true }); else demarrer();
+})();
 </script>
 </body>
 </html>

@@ -221,3 +221,6 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .fs-tete h3 .titre-ico { width: .9em; height: .9em; margin-right: 6px; }
 #accueil .fil-agenda .cd-ban-live { width: 100%; }
 #accueil .fp-garde-txt, .fil-cartes .fp-garde-txt { font: 600 13px/1 "DM Sans", sans-serif; }
+
+/* Logo palmier-avion du titre « Les saisons » */
+#accueil img.titre-ico { width: 1.55em; height: 1.15em; object-fit: contain; filter: brightness(0) invert(1); }
