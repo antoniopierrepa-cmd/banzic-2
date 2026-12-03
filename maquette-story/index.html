@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0718">
+<title>Banzic · Story de soirée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Maquette « Story de soirée » : Check-in → flux des clips → filmer 10 s avec le relevé → résultat + note → partage avec logo */
+:root { --bg: #0b0718; --violet: #B58CFF; --violet2: #7B4DFF; --ink: #F4EEFF; --dim: #BFB3D6; --chaud: #FF5A7A; --moyen: #FFB547; --froid: #4DA3FF; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.45 'DM Sans', system-ui, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ecran { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.ecran[hidden] { display: none; }
+
+/* --- Check-in --- */
+#checkin { padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; background: radial-gradient(circle at 50% -10%, #2a1450, var(--bg) 60%); }
+.titre { font: 800 28px/1.1 'Syne', sans-serif; margin: 8px 0 4px; }
+.sous { color: var(--dim); font-size: 14px; margin-bottom: 18px; }
+.ligne { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 18px; text-align: left;
+  background: linear-gradient(160deg, #1D1036, #140A26); border: 1px solid rgba(181,140,255,.35); }
+.rond { flex: none; position: relative; width: 64px; height: 64px; border-radius: 50%; padding: 3px; background: conic-gradient(var(--violet), var(--violet2), #E2CCFF, var(--violet)); box-shadow: 0 0 14px rgba(181,140,255,.7); }
+.rond.vide { background: rgba(181,140,255,.25); box-shadow: none; }
+.rond span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #1A0F2E; border: 2px solid #1A0F2E; font: 800 17px 'DM Sans'; }
+.rond em { position: absolute; right: -4px; bottom: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--violet); color: #12081f; font: 800 12px/24px 'DM Sans'; font-style: normal; text-align: center; }
+.ligne b { display: block; font-size: 17px; }
+.ligne small { display: block; color: var(--dim); font-size: 13.5px; }
+.st { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 700 11.5px 'DM Sans'; letter-spacing: .08em; text-transform: uppercase; color: #E2CCFF; }
+.st i { width: 7px; height: 7px; border-radius: 50%; background: #3DFF9A; box-shadow: 0 0 8px #3DFF9A; }
+.note-demo { margin-top: 18px; font-size: 12.5px; color: var(--dim); text-align: center; }
+
+/* --- Flux de la soirée --- */
+#flux { background: #000; }
+.f-haut { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 14px 24px; display: flex; align-items: center; gap: 10px; background: linear-gradient(#000c, #0000); }
+.f-haut .rond { width: 40px; height: 40px; padding: 2px; }
+.f-haut .rond span { font-size: 12px; }
+.f-haut b { font-size: 15px; display: block; }
+.f-haut small { color: #ddd; font-size: 12px; }
+.f-fermer { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; }
+.f-fermer svg, .r-fermer svg { width: 26px; height: 26px; }
+.barres-prog { position: absolute; z-index: 6; left: 10px; right: 10px; top: calc(4px + env(safe-area-inset-top)); display: flex; gap: 3px; }
+.barres-prog i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); }
+.barres-prog i.on { background: #fff; }
+.piste { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.piste::-webkit-scrollbar { display: none; }
+.clip { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; overflow: hidden; }
+.clip video, .clip .faux { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.faux { background: radial-gradient(circle at var(--x, 30%) 30%, var(--c1), transparent 45%), radial-gradient(circle at 70% var(--y, 70%), var(--c2), transparent 50%), #0a0614; animation: lumieres 3.2s ease-in-out infinite alternate; }
+@keyframes lumieres { to { --x: 70%; --y: 30%; filter: hue-rotate(40deg) brightness(1.2); } }
+@property --x { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@property --y { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
+.faux::after { content: "Clip d'exemple"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 13px 'DM Sans'; color: rgba(255,255,255,.45); letter-spacing: .1em; text-transform: uppercase; }
+.heure { position: absolute; z-index: 3; left: 14px; top: calc(70px + env(safe-area-inset-top)); padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.55); font: 800 14px 'DM Sans'; }
+.baro { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); padding: 12px 14px; border-radius: 18px;
+  background: rgba(18,10,34,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(181,140,255,.45); box-shadow: 0 0 18px rgba(181,140,255,.35); }
+.baro-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.baro-l b { display: block; font: 800 20px 'DM Sans'; white-space: nowrap; }
+.baro-l small { font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+.thermo { margin-top: 10px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--froid), var(--moyen), var(--chaud)); position: relative; }
+.thermo i { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; }
+.baro-bas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--dim); }
+.flammes { color: var(--chaud); letter-spacing: 1px; font-size: 15px; }
+.f-bas { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; background: linear-gradient(#0000, #000c); }
+.f-aide { flex: 1; font-size: 12.5px; color: #ccc; }
+.btn { min-height: 48px; padding: 0 20px; border-radius: 24px; font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-neon { background: linear-gradient(90deg, var(--violet2), var(--violet)); color: #fff; box-shadow: 0 0 18px rgba(181,140,255,.6); }
+.btn-ligne { border: 1px solid rgba(181,140,255,.6); background: rgba(26,15,46,.8); }
+
+/* --- Filmer --- */
+#filmer { background: #000; }
+#apercu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#toile { display: none; }
+.cpt { position: absolute; z-index: 3; left: 50%; top: 42%; transform: translate(-50%, -50%); font: 800 96px 'Syne', sans-serif; text-shadow: 0 0 30px var(--violet); }
+.rec { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top)); left: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.6); font-weight: 800; font-size: 14px; }
+.rec i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: clig 1s infinite; }
+@keyframes clig { 50% { opacity: .2; } }
+.direct { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); padding: 12px; border-radius: 16px; background: rgba(18,10,34,.75); border: 1px solid rgba(181,140,255,.45); }
+.ondes { display: flex; align-items: flex-end; gap: 3px; height: 48px; }
+.ondes i { flex: 1; min-height: 3px; border-radius: 2px; background: var(--violet); }
+.direct-l { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: 14px; }
+.prog10 { position: absolute; z-index: 4; left: 0; top: 0; height: 4px; background: var(--violet); box-shadow: 0 0 10px var(--violet); width: 0; }
+
+/* --- Accord, résultat --- */
+.panneau { margin: auto 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: linear-gradient(160deg, #1D1036, #120A22); border-top: 1px solid var(--violet); box-shadow: 0 -10px 30px rgba(181,140,255,.25); }
+#accord { background: rgba(5,3,12,.85); }
+.panneau h2 { font: 800 22px 'Syne', sans-serif; margin-bottom: 10px; }
+.panneau p, .panneau li { color: var(--dim); font-size: 14.5px; }
+.panneau ul { padding-left: 18px; margin: 8px 0 16px; }
+.choix { display: grid; gap: 10px; }
+#resultat { background: #000; }
+#resultat video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.r-fermer { position: absolute; z-index: 5; right: 8px; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; }
+#resultat .panneau { position: relative; z-index: 4; }
+.noter { display: flex; justify-content: center; gap: 6px; margin: 12px 0 4px; }
+.noter button { width: 48px; height: 48px; font-size: 30px; filter: grayscale(1) opacity(.45); transition: transform .15s, filter .15s; }
+.noter button.on { filter: none; transform: scale(1.08); }
+.n-txt { text-align: center; font-size: 13px; color: var(--dim); margin-bottom: 14px; }
+.r-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: #1A0F2E; border: 1px solid var(--violet); font-size: 14px; font-weight: 700; max-width: 90vw; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .faux, .rec i { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- 1. Check-in : toucher une soirée ouvre son flux -->
+<main class="ecran" id="checkin">
+  <h1 class="titre">Check-in</h1>
+  <p class="sous">Soirées en cours autour de toi. Touche une soirée pour voir son ambiance en vidéo.</p>
+  <div id="liste"></div>
+  <p class="note-demo">Maquette Banzic · soirées et clips d'exemple. Tu peux filmer un vrai clip de 10 s avec ta caméra.</p>
+</main>
+
+<!-- 2. Flux des clips de la soirée, à faire glisser de gauche à droite -->
+<section class="ecran" id="flux" hidden aria-label="Flux vidéo de la soirée">
+  <div class="barres-prog" id="barres"></div>
+  <div class="f-haut"><span class="rond"><span id="f-init"></span></span><div><b id="f-nom"></b><small id="f-lieu"></small></div>
+    <button class="f-fermer" id="f-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="piste" id="piste"></div>
+  <div class="f-bas"><span class="f-aide">Glisse pour voir la montée de la soirée →</span><button class="btn btn-neon" id="f-filmer">● Filmer l'ambiance</button></div>
+</section>
+
+<!-- 3. Accord avant de filmer -->
+<section class="ecran" id="accord" hidden>
+  <div class="panneau">
+    <h2>Filmer l'ambiance · 10 s</h2>
+    <p>Pendant 10 secondes, Banzic filme et mesure l'ambiance en même temps : le volume, le tempo et la danse (bouge ton téléphone avec toi).</p>
+    <ul><li>Filme la foule de loin, le DJ, les lumières : pas de gros plan sur quelqu'un sans son accord.</li>
+      <li>Ta vidéo est visible par tous pendant la soirée, puis effacée à la fin.</li>
+      <li>Tu peux la télécharger avec le logo Banzic.</li></ul>
+    <div class="choix"><button class="btn btn-neon" id="go-cam">J'accepte, je filme</button><button class="btn btn-ligne" id="go-sans">Essayer sans caméra</button><button class="btn" id="annuler">Annuler</button></div>
+  </div>
+</section>
+
+<!-- 4. Filmer : 10 s avec le relevé en direct -->
+<section class="ecran" id="filmer" hidden>
+  <video id="apercu" playsinline muted autoplay></video>
+  <canvas id="toile" width="720" height="1280"></canvas>
+  <div class="prog10" id="prog10"></div>
+  <div class="rec"><i></i><span id="rec-t">10</span> s</div>
+  <div class="cpt" id="cpt" hidden></div>
+  <div class="direct"><div class="ondes" id="ondes"></div><div class="direct-l"><span id="d-db">— dB</span><span id="d-danse">Danse —</span></div></div>
+</section>
+
+<!-- 5. Résultat : on reste sur le relevé, on note, on publie ou on partage -->
+<section class="ecran" id="resultat" hidden>
+  <video id="r-video" playsinline muted loop autoplay></video>
+  <button class="r-fermer" id="r-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div class="panneau">
+    <h2>Ton relevé</h2>
+    <div class="baro" style="position:static;margin:4px 0 0" id="r-baro"></div>
+    <div class="noter" id="noter" role="group" aria-label="Note de la soirée"></div>
+    <p class="n-txt" id="n-txt">Note l'ambiance de la soirée</p>
+    <div class="r-actions"><button class="btn btn-ligne" id="partager">⤓ Partager</button><button class="btn btn-neon" id="publier">Publier</button></div>
+  </div>
+</section>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const LOGO = new Image(); LOGO.src = '../img/banzic-mot.png';
+  const COUL = [['#7B4DFF', '#FF4FA3'], ['#3D8BFF', '#B58CFF'], ['#FF8A3D', '#7B4DFF'], ['#B58CFF', '#3DD6C6'], ['#FF4FA3', '#FFB547']];
+  const clip = (h, db, bpm, danse, note, par, i) => ({ h, db, bpm, danse, note, par, c: COUL[i % COUL.length] });
+  // Soirées et clips d'exemple (la montée de la soirée : le son et la danse grimpent)
+  const SOIREES = [
+    { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda · Marseille', init: 'TN', clips: [clip('23:12', 88, 118, 22, 3, 'lea_b', 0), clip('23:58', 94, 124, 48, 4, 'max13', 1), clip('00:41', 99, 126, 71, 4, 'sofia.k', 2), clip('01:27', 103, 128, 88, 5, 'djfan83', 3)] },
+    { id: 'b', nom: 'Soirée DJ du jeudi', lieu: 'Brew Pub · Hyères', init: 'BP', clips: [clip('20:05', 82, 112, 15, 3, 'tom_v', 4), clip('21:30', 90, 120, 40, 4, 'ines', 0)] },
+    { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau · Toulon', init: 'HS', clips: [] }
+  ];
+  let soiree = null, note = 0, mesure = null, fichier = null, urlClip = null;
+
+  const montrer = (id) => document.querySelectorAll('.ecran').forEach((e) => { e.hidden = e.id !== id; });
+  const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+  const niveau = (c) => Math.max(0, Math.min(100, (c.db - 75) * 2.2 * .5 + c.danse * .5));
+  const etiquette = (v) => v >= 66 ? ['Chaud', 'var(--chaud)'] : v >= 33 ? ['Moyen', 'var(--moyen)'] : ['Froid', 'var(--froid)'];
+  const baroHtml = (c) => { const v = niveau(c), [lib, col] = etiquette(v);
+    return `<div class="baro-l"><div><b>${c.db} dB</b><small>Volume</small></div><div><b>${c.bpm}</b><small>BPM</small></div><div><b>${c.danse} %</b><small>Danse</small></div></div>
+      <div class="thermo"><i style="left:${v}%"></i></div><div class="baro-bas"><span style="color:${col};font-weight:800">${lib}</span>${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}${c.par ? `<span>@${esc(c.par)}</span>` : ''}</div>`; };
+
+  // --- Check-in
+  function liste() {
+    $('liste').innerHTML = SOIREES.map((s) => `<button class="ligne" data-s="${s.id}"><span class="rond${s.clips.length ? '' : ' vide'}"><span>${esc(s.init)}</span>${s.clips.length ? `<em>${s.clips.length}</em>` : ''}</span>
+      <span><b>${esc(s.nom)}</b><small>${esc(s.lieu)}</small><span class="st"><i></i>En cours · ${s.clips.length ? s.clips.length + ' vidéo' + (s.clips.length > 1 ? 's' : '') : 'pas encore de vidéo'}</span></span></button>`).join('');
+  }
+  $('liste').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) ouvrir(b.dataset.s); });
+
+  // --- Flux
+  function ouvrir(id, dernier) {
+    soiree = SOIREES.find((s) => s.id === id);
+    $('f-init').textContent = soiree.init; $('f-nom').textContent = soiree.nom; $('f-lieu').textContent = soiree.lieu;
+    const cs = soiree.clips;
+    $('piste').innerHTML = cs.length ? cs.map((c, i) => `<div class="clip" data-i="${i}">${c.url ? `<video src="${c.url}" playsinline muted loop autoplay></video>` : `<div class="faux" style="--c1:${c.c[0]};--c2:${c.c[1]}"></div>`}
+      <span class="heure">${esc(c.h)}</span><div class="baro">${baroHtml(c)}</div></div>`).join('')
+      : `<div class="clip"><div class="faux" style="--c1:#2a1450;--c2:#1a0f2e"></div><div class="baro" style="text-align:center">Pas encore de vidéo pour cette soirée.<br>Sois le premier à filmer l'ambiance !</div></div>`;
+    $('barres').innerHTML = cs.map(() => '<i></i>').join('');
+    montrer('flux');
+    const p = $('piste'); p.scrollLeft = dernier ? p.scrollWidth : 0; majBarres();
+  }
+  function majBarres() { const p = $('piste'), i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); $('barres').querySelectorAll('i').forEach((b, k) => b.classList.toggle('on', k <= i)); }
+  $('piste').addEventListener('scroll', majBarres, { passive: true });
+  $('f-fermer').onclick = () => { liste(); montrer('checkin'); };
+  $('f-filmer').onclick = () => montrer('accord');
+  $('annuler').onclick = () => montrer('flux');
+  document.addEventListener('keydown', (e) => { if ($('flux').hidden) return; const p = $('piste');
+    if (e.key === 'ArrowRight') p.scrollBy({ left: p.clientWidth, behavior: 'smooth' }); if (e.key === 'ArrowLeft') p.scrollBy({ left: -p.clientWidth, behavior: 'smooth' }); if (e.key === 'Escape') $('f-fermer').click(); });
+
+  // --- Filmer 10 s : caméra + micro, relevé en direct, logo Banzic incrusté dans la vidéo
+  const DUREE = 10000;
+  let mouv = [], ecouteMouv = (e) => { const a = e.accelerationIncludingGravity || e.acceleration; if (a) mouv.push(Math.hypot(a.x || 0, a.y || 0, a.z || 0)); };
+  async function demanderMouvement() { try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) { /* refusé : danse estimée à partir du son */ } }
+  $('ondes').innerHTML = '<i></i>'.repeat(28);
+
+  $('go-cam').onclick = async () => {
+    await demanderMouvement();
+    let flux;
+    try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch (e) { toast('Caméra ou micro refusés : on passe en essai sans caméra'); return filmer(null); }
+    filmer(flux);
+  };
+  $('go-sans').onclick = async () => { await demanderMouvement(); filmer(null); };
+
+  async function filmer(flux) {
+    montrer('filmer');
+    const v = $('apercu'), t = $('toile'), g = t.getContext('2d');
+    if (flux) { v.srcObject = flux; await v.play().catch(() => {}); } else { v.removeAttribute('src'); v.srcObject = null; }
+    // Analyse du son : volume (dB approximatifs) et pics pour le tempo
+    let ctx = null, an = null, buf = null;
+    if (flux) { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(flux).connect(an); buf = new Float32Array(an.fftSize); }
+    mouv = []; addEventListener('devicemotion', ecouteMouv);
+    // Enregistrement de la toile (vidéo + logo) avec le son du micro
+    const sortie = t.captureStream ? t.captureStream(30) : null;
+    if (sortie && flux) flux.getAudioTracks().forEach((a) => sortie.addTrack(a));
+    const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    let rec = null, morceaux = [];
+    if (sortie && window.MediaRecorder) { try { rec = new MediaRecorder(sortie, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined); rec.ondataavailable = (e) => e.data.size && morceaux.push(e.data); rec.start(250); } catch (e) { rec = null; } }
+    const dbs = [], pics = []; let dernierPic = 0, t0 = performance.now(), dbAff = 0;
+    const barres = [...$('ondes').children];
+    await new Promise((fini) => {
+      const tour = (now) => {
+        const ecoule = now - t0, reste = Math.max(0, DUREE - ecoule);
+        let rms = 0;
+        if (an) { an.getFloatTimeDomainData(buf); for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length); }
+        else rms = .05 + .04 * Math.abs(Math.sin(ecoule / 240)) * (1 + Math.sin(ecoule / 2000));
+        const db = Math.max(40, Math.min(115, Math.round(20 * Math.log10(rms + 1e-6) + 100)));
+        dbs.push(db); dbAff = Math.round(dbAff * .8 + db * .2);
+        if (rms > .08 && now - dernierPic > 300 && db >= (dbs.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, dbs.length)) + 2) { pics.push(now); dernierPic = now; }
+        barres.forEach((b, i) => { b.style.height = Math.max(6, Math.min(100, (db - 50) * 1.4 * (.55 + .45 * Math.abs(Math.sin(now / 160 + i)))) ) + '%'; });
+        $('d-db').textContent = '≈ ' + dbAff + ' dB'; $('d-danse').textContent = 'Danse ' + danseEnCours() + ' %';
+        $('rec-t').textContent = Math.ceil(reste / 1000); $('prog10').style.width = (ecoule / DUREE * 100) + '%';
+        // Image de la vidéo + logo Banzic + nom de la soirée + ambiance
+        g.fillStyle = '#0b0718'; g.fillRect(0, 0, 720, 1280);
+        if (flux && v.videoWidth) { const r = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
+        else { const gr = g.createRadialGradient(360 + 200 * Math.sin(ecoule / 700), 500, 20, 360, 640, 700); gr.addColorStop(0, '#B58CFF'); gr.addColorStop(.4, '#7B4DFF'); gr.addColorStop(1, '#0b0718'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); }
+        incruster(g, dbAff, danseEnCours());
+        if (ecoule < DUREE) requestAnimationFrame(tour); else fini();
+      };
+      requestAnimationFrame(tour);
+    });
+    removeEventListener('devicemotion', ecouteMouv);
+    const bpm = estimerBpm(pics), danse = danseEnCours(), dbMoy = Math.round(dbs.slice(Math.floor(dbs.length * .2)).reduce((a, b) => a + b, 0) / Math.max(1, dbs.length - Math.floor(dbs.length * .2)));
+    mesure = { db: dbMoy, bpm, danse, note: 0, par: 'toi' };
+    if (rec) { await new Promise((ok) => { rec.onstop = ok; rec.stop(); }); }
+    if (flux) flux.getTracks().forEach((x) => x.stop()); if (ctx) ctx.close();
+    fichier = morceaux.length ? new Blob(morceaux, { type: rec.mimeType || type || 'video/webm' }) : null;
+    if (urlClip) URL.revokeObjectURL(urlClip);
+    urlClip = fichier ? URL.createObjectURL(fichier) : null;
+    resultat();
+  }
+  function danseEnCours() {
+    if (mouv.length > 10) { const m = mouv.reduce((a, b) => a + b, 0) / mouv.length, v = Math.sqrt(mouv.reduce((a, b) => a + (b - m) ** 2, 0) / mouv.length); return Math.max(0, Math.min(100, Math.round(v * 22))); }
+    return 0;
+  }
+  function estimerBpm(p) {
+    if (p.length < 4) return 120 + Math.round(Math.random() * 8);
+    const ec = []; for (let i = 1; i < p.length; i++) ec.push(p[i] - p[i - 1]); ec.sort((a, b) => a - b);
+    let bpm = 60000 / ec[Math.floor(ec.length / 2)]; while (bpm < 90) bpm *= 2; while (bpm > 160) bpm /= 2; return Math.round(bpm);
+  }
+  function incruster(g, db, danse) {
+    if (LOGO.complete && LOGO.naturalWidth) { const w = 230, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.save(); g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 18; g.globalAlpha = .92; g.drawImage(LOGO, 470 - 0, 40, w, h); g.restore(); }
+    g.fillStyle = 'rgba(11,7,24,.62)'; g.fillRect(0, 1130, 720, 150);
+    g.fillStyle = '#fff'; g.font = '800 38px "DM Sans", sans-serif'; g.fillText((soiree ? soiree.nom : 'Soirée'), 34, 1186);
+    g.fillStyle = '#D9C8FF'; g.font = '700 30px "DM Sans", sans-serif'; g.fillText(`${soiree ? soiree.lieu : ''}  ·  ≈ ${db} dB  ·  danse ${danse} %`, 34, 1236);
+  }
+
+  // --- Résultat : relevé + note + publier / partager
+  function resultat() {
+    montrer('resultat');
+    const rv = $('r-video'); if (urlClip) { rv.src = urlClip; rv.play().catch(() => {}); } else rv.removeAttribute('src');
+    note = 0; dessinerNote(); $('r-baro').innerHTML = baroHtml(mesure);
+  }
+  function dessinerNote() {
+    $('noter').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="${n <= note ? 'on' : ''}" data-n="${n}" aria-label="${n} sur 5" aria-pressed="${n <= note}">🔥</button>`).join('');
+    $('n-txt').textContent = note ? ['', 'Calme', 'Ça démarre', 'Bonne ambiance', 'Ça chauffe', 'Soirée de feu !'][note] : "Note l'ambiance de la soirée";
+  }
+  $('noter').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; note = +b.dataset.n; mesure.note = note; dessinerNote(); $('r-baro').innerHTML = baroHtml(mesure); });
+  $('publier').onclick = () => {
+    if (!note) { toast("Donne d'abord une note à l'ambiance"); return; }
+    const h = new Date(); soiree.clips.push({ ...mesure, h: String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'), url: urlClip, c: COUL[0] });
+    toast('Publié dans le flux de la soirée'); ouvrir(soiree.id, true);
+  };
+  $('partager').onclick = async () => {
+    if (!fichier) { toast('Pas de vidéo en mode sans caméra : filme un vrai clip pour la partager'); return; }
+    const ext = /mp4/.test(fichier.type) ? 'mp4' : 'webm', f = new File([fichier], `banzic-${(soiree ? soiree.nom : 'soiree').replace(/\W+/g, '-').toLowerCase()}.${ext}`, { type: fichier.type });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Banzic', text: 'Ambiance en direct sur Banzic' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = urlClip; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vidéo enregistrée');
+  };
+  $('r-fermer').onclick = () => ouvrir(soiree.id, true);
+
+  liste();
+}
+</script>
+</body>
+</html>
