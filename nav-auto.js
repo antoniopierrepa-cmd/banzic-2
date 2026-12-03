@@ -21,7 +21,7 @@
   // Capsule du haut : BANZIC, notifications, messages, profil (02/12/2026)
   const ico = {
     agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>',
-    saisons: '<img class="bh-saisons-logo" src="/img/banzic-saisons-logo.webp" alt="" aria-hidden="true">',
+    saisons: '<img class="bh-saisons-logo" src="/img/banzic-saisons-logo-v2.webp" alt="" aria-hidden="true">',
     platine: '<svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r="1.2"/><path d="M18.5 6.5v6.5l-3 2.5"/><circle cx="18.5" cy="6.5" r=".6"/></svg>',
     live: '<svg viewBox="0 0 24 24"><path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M10.5 12.5v3M13.5 11v6M12 10v8"/></svg>',
     soirees: '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
