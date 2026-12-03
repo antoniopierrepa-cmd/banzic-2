@@ -467,8 +467,9 @@
   let chargementCarte, styleCarte;
   function chargerCarte() {
     if (!chargementCarte) {
-      styleCarte ||= chargerRessource('leaflet.css', true).catch(error => { styleCarte = null; throw error; });
-      chargementCarte = Promise.all([window.L || chargerRessource('leaflet.js'), styleCarte])
+      // Carte MapLibre (globe + vue en biais) ; lib/carte-maplibre.js recrée l'API Leaflet utilisée ici
+      styleCarte ||= chargerRessource('lib/maplibre-gl-5.24.0.css', true).catch(error => { styleCarte = null; throw error; });
+      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=1')), styleCarte])
         .then(() => personnaliserLeaflet())
         .catch(error => { chargementCarte = null; throw error; });
     }
@@ -3037,23 +3038,6 @@
       if (z && p) { z.style.backgroundImage = `url("${gPhotoUrl(p, 520)}")`; z.classList.add('a-photo'); z.insertAdjacentHTML('beforeend', `<span class="bcb-credit">${gAuteur(p) ? esc(gAuteur(p).displayName || '') + ' · ' : ''}Google Maps</span>`); } }); });
   }
   window.__bulleCarte = ouvrirBulleCarte;
-  // Vue 3D (vue-3d.js) : ce qu'affiche la carte 2D en ce moment (centre, ma position, vinyles des soirées)
-  window.__carte3d = () => {
-    if (!map) return null;
-    const c = map.getCenter(), now = Date.now();
-    const lignes = state.carteMonde ? lignesCarteMonde(now) : lignesCarte();
-    return {
-      lat: c.lat, lng: c.lng, zoom: map.getZoom(), moi: state.maPos || null,
-      points: lignes.map((row) => {
-        const f = CK_FICHES[row.fiche] || {}, enCours = row.__enCours ?? !!(row.t && row.t <= now && (!Number.isFinite(row.fin) || row.fin > now));
-        const ic = iconeVinyle({ ...row.ev, nom: row.nom, date: f.date || row.ev.date, heure: f.heure || row.ev.heure, heureFin: f.heureFin || row.ev.heureFin, l: row.gp, __enCours: enCours }).options;
-        return { fiche: row.fiche, lat: row.point[0], lng: row.point[1], cls: ic.className + (row.couleur ? ' carte-monde-' + row.couleur : ''), html: ic.html,
-          titre: f.titre || row.nom || '', lieu: (f.lieu && f.lieu.nom) || '', heure: f.heure || '', st: f.st || null };
-      }),
-      retour: (lat, lng, zoom) => map.setView([lat, lng], zoom),
-      ouvrir: (cle) => ouvrirFicheSoiree(cle)
-    };
-  };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-club-revendiquer]'); if (!b) return; const f = CK_FICHES[b.dataset.clubRevendiquer];
     ouvrirEspaceClub(f && f.lieu ? { id: b.dataset.clubRevendiquer, nom: f.lieu.nom, ville: f.lieu.adresse || '', lat: f.lieu.lat, lng: f.lieu.lng } : null); });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-espace-club]')) ouvrirEspaceClub(null); });

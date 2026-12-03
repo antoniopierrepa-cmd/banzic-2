@@ -1,0 +1,24 @@
+/* Carte MapLibre (lib/carte-maplibre.js) : reprend l'allure de l'ancienne carte Leaflet */
+#map.bz-carte-ml { background: #0b1222; }
+.bz-carte-ml .leaflet-marker-icon { cursor: pointer; }
+.bz-carte-ml .leaflet-marker-icon:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+
+/* Bulles : même structure que Leaflet, sans le cadre blanc de MapLibre */
+.leaflet-popup.maplibregl-popup { z-index: 2000; }
+.leaflet-popup .maplibregl-popup-content { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.leaflet-popup .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; }
+.leaflet-popup .leaflet-popup-content { margin: 13px 20px; line-height: 1.4; font-size: 13px; }
+.leaflet-popup .maplibregl-popup-tip { border-top-color: rgba(15,21,38,.94); }
+.leaflet-popup.pop-grandit .maplibregl-popup-tip { border-top-color: #0F1526; }
+.leaflet-popup.pop-banzic .maplibregl-popup-tip { border-top-color: rgba(12,17,32,.96); }
+.leaflet-popup.pop-blanc .maplibregl-popup-tip { border-top-color: #FBF8F2; }
+
+/* Boutons zoom / boussole, au même endroit que les anciens + et − */
+#screen-map .maplibregl-ctrl-top-right { margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.galerie-on .maplibregl-ctrl-top-right, .verrouille .maplibregl-ctrl-top-right { display: none !important; }
+#screen-map:has(#panel-spot:not([hidden])) .maplibregl-ctrl-top-right { visibility: hidden; }
+#screen-map:has(.map-cartes.avec-fil:not([hidden])) .maplibregl-ctrl-bottom-right { bottom: 102px; }
+.bz-carte-ml .maplibregl-ctrl-group button { width: 34px; height: 34px; }
+.bz-carte-ml .maplibregl-ctrl-attrib { background: rgba(10,10,18,.75); color: var(--dim, #8a8498); }
+.bz-carte-ml .maplibregl-ctrl-attrib a { color: var(--muted, #b7b1c2); }
+.bz-carte-ml .maplibregl-ctrl-attrib-button { filter: invert(1); }
