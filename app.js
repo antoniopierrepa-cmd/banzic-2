@@ -2346,6 +2346,59 @@
     const mixes = reseaux.filter((r) => ['youtube', 'soundcloud', 'mixcloud'].includes(r.id));
     return ongletPierro === 'agenda' ? agenda : ongletPierro === 'mixes' ? `<p class="pt-vide">Les sélections de ${esc(nom)}</p><div class="pt-mixes">${mixes.map(lien).join('') || '<p class="pt-vide">Aucun mix ajouté pour le moment.</p>'}</div>` : univers;
   }
+  // 03/12/2026 : la fiche DJ a exactement la page des lieux partenaires (couverture, rond central, Suivre / Revendiquer,
+  // affiches et agenda), plus le petit casque des Bangers ; fond de l'accueil
+  function renderPageDj(d) {
+    const nom = d.nom, liens = d.liens || {}, now = Date.now();
+    const sheet = $('#sheet-dj'); if (sheet) sheet.classList.add('pc-mode');
+    const soirees = soireesDuDj(nom);
+    const A = agendaDj(nom), auj = isoAuj();
+    const ailleurs = A ? A.avenir.map((r) => ({ date: r[0], fin: r[1], lieu: r[2], ville: r[3], pays: r[4], titre: r[5], url: r[6], heure: r[7] }))
+      .filter((x) => (x.fin || x.date) >= auj && !soirees.some((b) => b.date === x.date)) : [];
+    const nbDates = soirees.length + ailleurs.length + (d.libre ? 0 : annoncesAVenir(d).length);
+    const ceSoir = soirees.find((x) => statutSoiree(x, now).ceSoir), prochaine = ceSoir || soirees[0];
+    const suivi = state.favs.includes(nom), alerte = !!ALERTES_DJ[sansAccent(nom)], vue = state.djVue || 'grille';
+    const certifie = d.formule === 'pro' && d.officiel === true;
+    const T = window.DJMAG2026, iTop = T ? T.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1;
+    const styles = (d.styles || []).slice(0, 4);
+    const cat = ['DJ' + (d.formule === 'pro' ? ' Pro' : ''), ...styles].join(' · ');
+    const contact = urlPropre(liens.instagram || liens.soundcloud || liens.youtube || '');
+    const couverture = prochaine ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : (avatarIllusDj(nom) || 'mesdj-banniere.webp');
+    const hh = (h) => String(h || '').replace(':', 'h');
+    const jour = (x) => new Date(x.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    const horaire = ceSoir ? 'Ce soir · ' + esc(ceSoir.l.nom || '') + (ceSoir.heure ? ', ' + hh(ceSoir.heure) : '')
+      : prochaine ? 'Prochaine date ' + jour(prochaine) + ' · ' + esc(prochaine.l.nom || '') : ailleurs[0] ? 'Prochaine date ' + jour(ailleurs[0]) + ' · ' + esc(ailleurs[0].lieu || ailleurs[0].ville || '') : 'Pas de date annoncée pour l’instant';
+    const ville = d.ville || (prochaine && prochaine.l.ville) || '';
+    const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+      return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(String(x.l.nom || '').toUpperCase())}</small></button>`; };
+    const ligne = (x) => { const dt = new Date(x.date + 'T12:00:00'), fiche = x.l ? enregistrerFicheAgenda(x) : '';
+      const corps = `<span class="pc-ag-date"><b>${dt.getDate()}</b><small>${esc(dt.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="pc-ag-txt"><b>${esc(x.l ? x.l.nom || x.nom : x.lieu || x.titre || '')}</b><small>${esc(['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()])}${x.heure ? ' · ' + esc(hh(x.heure)) : ''}${(x.l ? x.l.ville : x.ville) ? ' · ' + esc(x.l ? x.l.ville : x.ville) : ''}</small></span>`;
+      return fiche ? `<button type="button" class="pc-ag" data-ag-fiche="${esc(fiche)}">${corps}</button>` : `<a class="pc-ag" href="${esc(x.url || '#')}" target="_blank" rel="noopener">${corps}</a>`; };
+    const toutes = soirees.concat(ailleurs).sort((a, b) => a.date.localeCompare(b.date));
+    const reseaux = RESEAUX.filter((r) => urlPropre(liens[r.id]));
+    const ico = { grille: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' };
+    const vide = '<p class="aide">Pas de date annoncée pour l’instant. Touche « Suivre » : l’appli te prévient dès qu’une date est publiée.</p>';
+    const live = d.libre ? '' : contenuLiveTestPierro(d);
+    $('#dj-body').innerHTML = `<div class="pc-page pc-profil pc-dj">
+      <div class="pc-couv" style="--pc-couv:url('${esc(couverture)}')"><button class="pc-retour" data-dj-fermer="1" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
+      <div class="pc-stats"><div><b>${nbDates}</b><span>date${nbDates > 1 ? 's' : ''}</span></div><span class="pc-logo pc-logo-dj">${avatarDj(nom)}</span><div class="pc-casque">${boutonCasque(nom)}</div></div>
+      <p class="pc-cat">${esc(cat)}${certifie ? ' · <b>✓ Pro certifié</b>' : ''}${iTop >= 0 ? ` · <button type="button" class="pc-top" data-top-info="${iTop + 1}">Top 100 · ${iTop + 1}e</button>` : ''}</p>
+      <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-fav="${esc(nom)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${d.libre ? `<button type="button" class="pc-revendiquer" data-revendiquer="${esc(nom)}">Revendiquer ma fiche</button>` : contact ? `<a class="pc-revendiquer" href="${esc(contact)}" target="_blank" rel="noopener">${certifie ? 'Booking' : 'Contacter'}</a>` : `<button type="button" class="pc-revendiquer" data-alerte-dj="${esc(nom)}">${alerte ? 'Alerte activée' : 'M’alerter'}</button>`}</div>
+      ${d.bio ? `<p class="pc-info pc-bio"><span>${esc(d.bio)}</span></p>` : ''}
+      <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
+      ${ville || (d.residence && d.residence.nom) ? `<p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([d.residence && d.residence.nom ? 'Résident · ' + d.residence.nom : '', ville].filter(Boolean).join(' · '))}</span></p>` : ''}
+      ${reseaux.length ? `<div class="pc-reseaux">${reseaux.map((r) => `<a class="pc-insta" href="${esc(urlPropre(liens[r.id]))}" target="_blank" rel="noopener" aria-label="${r.nom}">${ICO_RESEAU[r.id]}</a>`).join('')}</div>` : ''}
+      ${live && !/Pas de live en cours/.test(live) ? `<div class="pc-live">${live}</div>` : ''}
+      <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-dj-vue="${o}">${ico[o]}</button>`).join('')}</div>
+      ${vue === 'grille' ? `<div class="pc-grille">${soirees.map(carte).join('') || (toutes.length ? `<div class="pc-agenda">${toutes.map(ligne).join('')}</div>` : vide)}</div>` : `<div class="pc-agenda">${toutes.map(ligne).join('') || vide}</div>`}
+      <section class="pc-commentaires">${blocCommentaires(nom)}</section></div>`;
+    $('#dj-body').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
+    remplirAvatars($('#dj-body'));
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-dj-fermer]')) { fermerDj(); return; }
+    const v = e.target.closest('[data-dj-vue]'); if (v) { state.djVue = v.dataset.djVue; renderDj(); }
+  });
   function contenuLiveTestPierro(d) {
     const live = d.id ? DECLS.filter((x) => x.dj === d.id && declActive(x)) : [];
     let direct = d.libre ? '' : lecteurStream(d);
@@ -2421,7 +2474,7 @@
     // 03/12/2026 : toutes les fiches DJ ont le modèle des DJ partenaires (photo, Univers / Agenda / Mixes), inscrits ou non
     const dFiche = pro || ficheDjLibre(nom);
     if (state.djFicheVue !== nom) { state.djFicheVue = nom; ongletPierro = dFiche.bio || (dFiche.styles || []).length > 0 && !dFiche.libre ? 'univers' : 'agenda'; }
-    renderFicheTestPierro(dFiche); return;
+    renderPageDj(dFiche); return;
     let h = ficheTeteDj(nom, pro, ceSoir.length + ceSoirVrai.length, saison.length) + `${photoLibre(nom) && !fondAvatarDj(nom) ? `<p class="credit-photo">Photo : ${esc(photoLibre(nom).auteur || 'Wikimedia Commons')} · ${esc(photoLibre(nom).licence)} · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(photoLibre(nom).page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : `<p class="credit-photo" data-credit-photo="${esc(nom)}" hidden></p>`}`;
     h += blocAgendaDj(nom);
     if (!pro) {
@@ -6416,7 +6469,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // ---------- Page d'un lieu (club, bar) depuis le rond du fil (02/12/2026) : ses prochaines soirées
   const cleClub = (l) => sansAccent(String((l && l.nom) || '') + '|' + String((l && l.ville) || '')).toLowerCase().replace(/[^a-z0-9|]+/g, '-');
   function monogramme(nom) {
-    const mots = String(nom || '').replace(/^(le|la|les|l'|club|bar)\s+/i, '').split(/\s+/).filter(Boolean);
+    const mots = String(nom || '').replace(/^(le|la|les|l'|club|bar)\s+/i, '').split(/\s+/).filter((m) => m && !/^(de|du|des|d'|la|le|les|et|&|–|-)$/i.test(m)); // « BÔBAR de secours » → BÔBAR SECOURS
     const parts = (mots.length > 1 ? mots.slice(0, 2) : [String(mots[0] || nom || '?')]).map((m) => esc(m.slice(0, 9).toUpperCase()));
     return `<span class="fp-mono${parts.some((m) => m.length > 6) ? ' fp-mono-petit' : ''}">${parts.join('<br>')}</span>`;
   }

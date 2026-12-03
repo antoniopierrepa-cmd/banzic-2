@@ -1,0 +1,33 @@
+/* 03/12/2026 : le même fond que l'accueil partout (Check-in, Agenda, carte, profil, fiches) */
+:root { --fond-banzic: #1c1310; }
+html, body, .app, .app > .screen, .sheet, #barre-haut, header.top { background-color: var(--fond-banzic) !important; }
+.app, .sheet, .galerie-lieux { background-image: none !important; }
+#barre-haut { background: rgba(28,19,16,.92) !important; }
+
+/* Fiche DJ = page des lieux partenaires + le casque des Bangers */
+#sheet-dj.pc-mode .sheet-top { display: none; }
+#sheet-dj.pc-mode .sheet-body { padding: 0 16px 28px; }
+#dj-body .pc-profil { margin: 0 -16px; }
+#dj-body .pc-logo-dj { overflow: hidden; }
+#dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; font-size: 40px; }
+#dj-body .pc-casque { display: grid; justify-items: center; }
+#dj-body .pc-casque .casque-like { transform: scale(1.25); }
+#dj-body .pc-top { padding: 0; border: 0; background: none; color: #E7C27D; font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; }
+#dj-body .pc-bio span { color: #D9D2C7; }
+#dj-body .pc-reseaux { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 12px 0; }
+#dj-body .pc-reseaux .pc-insta { margin: 0; }
+#dj-body .pc-reseaux svg { width: 26px; height: 26px; }
+#dj-body .pc-live { margin: 10px 16px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.06); }
+#dj-body .pc-commentaires { margin: 20px 16px 0; }
+#dj-body .pc-grille > .pc-agenda { grid-column: 1 / -1; }
+
+/* 03/12/2026 : les DJ en carré (avec leur photo), les lieux partenaires en rond — partout (fiche, fil, rangées) */
+.avatar:not(.fav-vinyle .avatar):not(.fp-disque .avatar) { border-radius: 22% !important; }
+#accueil .fp-dj, .md-hub .md-dj-thumb, .acc-mesdj.md-hub .md-dj-thumb .md-av,
+.sf-av, .pdi-av, .vc-av, .psi-av, .nd-av, .fil-rond, .mt-av, .bcb-dj, .fp-av, .pt-avatar, .top-tete .avatar,
+#screen-soiree .fx-dj .sf-av, #dj-body .pc-logo-dj, #dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 22% !important; }
+#accueil .fp-dj { width: 56px; height: 56px; overflow: hidden; }
+#accueil .fp-dj i { bottom: 2px; }
+#dj-body .pc-logo-dj { border-radius: 26px !important; }
+#dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 20px !important; }
+.fs-dj .fs-img, .fs-dj .fs-img .avatar { border-radius: 22% !important; }
