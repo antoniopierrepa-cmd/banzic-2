@@ -93,13 +93,28 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* --- Filmer --- */
 #filmer { background: #000; }
-#apercu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#toile { display: none; }
+#apercu { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+#toile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.filtres { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(118px + env(safe-area-inset-bottom)); display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.filtres::-webkit-scrollbar { display: none; }
+.filtres button { flex: none; display: grid; justify-items: center; gap: 6px; font: 700 12px 'DM Sans'; text-shadow: 0 1px 4px #000; }
+.filtres button i { width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: var(--f); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.filtres button.on i { border-color: var(--violet); box-shadow: 0 0 0 2px var(--violet), 0 0 16px rgba(181,140,255,.9); }
+.declic { position: absolute; z-index: 4; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: 78px; height: 78px; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center; font: 800 15px 'DM Sans'; box-shadow: 0 0 20px rgba(181,140,255,.8); }
+.declic::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: linear-gradient(135deg, #FF4FA3, var(--violet2)); z-index: -1; }
+.f-annuler { position: absolute; z-index: 4; right: 8px; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; text-shadow: 0 1px 4px #000; }
+.pret .rec, .pret .direct, .pret .prog10 { display: none; }
+.enregistre .filtres, .enregistre .f-annuler { display: none; }
+.declic { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0); border: 0; }
+.declic::before { inset: 5px; }
+.enregistre .declic { transform: translateX(-50%) scale(1.18); }
+.declic-aide { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(232px + env(safe-area-inset-bottom)); text-align: center; font: 700 13px 'DM Sans'; text-shadow: 0 1px 4px #000; }
+.pret .declic-aide { bottom: calc(196px + env(safe-area-inset-bottom)); }
 .cpt { position: absolute; z-index: 3; left: 50%; top: 42%; transform: translate(-50%, -50%); font: 800 96px 'Syne', sans-serif; text-shadow: 0 0 30px var(--violet); }
 .rec { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top)); left: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.6); font-weight: 800; font-size: 14px; }
 .rec i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: clig 1s infinite; }
 @keyframes clig { 50% { opacity: .2; } }
-.direct { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); padding: 12px; border-radius: 16px; background: rgba(18,10,34,.75); border: 1px solid rgba(181,140,255,.45); }
+.direct { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(128px + env(safe-area-inset-bottom)); padding: 12px; border-radius: 16px; background: rgba(18,10,34,.75); border: 1px solid rgba(181,140,255,.45); }
 .ondes { display: flex; align-items: flex-end; gap: 3px; height: 48px; }
 .ondes i { flex: 1; min-height: 3px; border-radius: 2px; background: var(--violet); }
 .direct-l { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: 14px; }
@@ -148,8 +163,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 <!-- 3. Accord avant de filmer -->
 <section class="ecran" id="accord" hidden>
   <div class="panneau">
-    <h2>Filmer l'ambiance · 10 s</h2>
-    <p>Pendant 10 secondes, Banzic filme et mesure l'ambiance en même temps : le volume, le tempo et la danse (bouge ton téléphone avec toi).</p>
+    <h2>Filmer l'ambiance</h2>
+    <p>Reste appuyé pour filmer, jusqu'à 10 secondes. Pendant que tu filmes, Banzic mesure l'ambiance en même temps : le volume, le tempo et la danse (bouge ton téléphone avec toi).</p>
     <ul><li>Filme la foule de loin, le DJ, les lumières : pas de gros plan sur quelqu'un sans son accord.</li>
       <li>Ta vidéo est visible par tous pendant la soirée, puis effacée à la fin.</li>
       <li>Tu peux la télécharger avec le logo Banzic.</li></ul>
@@ -162,8 +177,12 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   <video id="apercu" playsinline muted autoplay></video>
   <canvas id="toile" width="720" height="1280"></canvas>
   <div class="prog10" id="prog10"></div>
-  <div class="rec"><i></i><span id="rec-t">10</span> s</div>
+  <div class="rec"><i></i><span id="rec-t">0.0</span> s / 10</div>
   <div class="cpt" id="cpt" hidden></div>
+  <button class="f-annuler" id="f-annuler" aria-label="Annuler">✕</button>
+  <div class="filtres" id="filtres" role="group" aria-label="Filtres"></div>
+  <button class="declic" id="declic" aria-label="Reste appuyé pour filmer, 10 secondes maximum">●</button>
+  <p class="declic-aide" id="declic-aide">Reste appuyé pour filmer · 10 s max</p>
   <div class="direct"><div class="ondes" id="ondes"></div><div class="direct-l"><span id="d-db">— dB</span><span id="d-danse">Danse —</span></div></div>
 </section>
 
@@ -172,7 +191,7 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   <video id="r-video" playsinline muted loop autoplay></video>
   <button class="r-fermer" id="r-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   <div class="panneau">
-    <h2>Ton relevé · 10 s</h2>
+    <h2>Ton relevé</h2>
     <div class="r-chiffres" id="r-baro"></div>
     <div class="noter" id="noter" role="group" aria-label="Note de la soirée"></div>
     <p class="n-txt" id="n-txt">Note l'ambiance de la soirée</p>
@@ -267,21 +286,75 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   };
   $('go-sans').onclick = async () => { await demanderMouvement(); filmer(null); };
 
+  // Filtres : appliqués sur l'image enregistrée (marchent aussi sur iPhone), choisis avant de filmer
+  const FILTRES = [
+    { id: 'normal', nom: 'Normal', apercu: 'linear-gradient(135deg,#888,#444)' },
+    { id: 'neon', nom: 'Néon', apercu: 'linear-gradient(135deg,#FF4FA3,#7B4DFF)' },
+    { id: 'club', nom: 'Club', apercu: 'linear-gradient(135deg,#0b0718,#3D8BFF)' },
+    { id: 'sunset', nom: 'Sunset', apercu: 'linear-gradient(135deg,#FFB547,#FF4F8B)' },
+    { id: 'nb', nom: 'Noir & blanc', apercu: 'linear-gradient(135deg,#eee,#111)' },
+    { id: 'vhs', nom: 'VHS', apercu: 'repeating-linear-gradient(0deg,#2a2a40 0 3px,#4a3a70 3px 6px)' }
+  ];
+  let filtre = 'neon';
+  $('filtres').innerHTML = FILTRES.map((f) => `<button data-f="${f.id}" class="${f.id === filtre ? 'on' : ''}" aria-pressed="${f.id === filtre}" style="--f:${f.apercu}"><i></i>${f.nom}</button>`).join('');
+  $('filtres').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f;
+    $('filtres').querySelectorAll('[data-f]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+  function appliquerFiltre(g, t) {
+    const W = 720, H = 1280; g.save();
+    if (filtre === 'neon') { g.globalCompositeOperation = 'overlay'; const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#FF4FA3'); gr.addColorStop(1, '#7B4DFF'); g.fillStyle = gr; g.globalAlpha = .75; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = .18; g.fillStyle = '#B58CFF'; g.fillRect(0, 0, W, H); }
+    else if (filtre === 'club') { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#3a4bd0'; g.globalAlpha = .55; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen'; const x = W / 2 + Math.sin(t / 400) * 260, gr = g.createRadialGradient(x, 300, 10, x, 300, 420); gr.addColorStop(0, 'rgba(61,214,198,.55)'); gr.addColorStop(1, 'rgba(61,214,198,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    else if (filtre === 'sunset') { g.globalCompositeOperation = 'soft-light'; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FFB547'); gr.addColorStop(1, '#FF4F8B'); g.fillStyle = gr; g.globalAlpha = .85; g.fillRect(0, 0, W, H); }
+    else if (filtre === 'nb') { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'soft-light'; g.fillStyle = '#ffffff'; g.globalAlpha = .25; g.fillRect(0, 0, W, H); }
+    else if (filtre === 'vhs') { g.globalCompositeOperation = 'overlay'; g.fillStyle = '#6a3cff'; g.globalAlpha = .25; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16; g.fillStyle = '#000'; for (let y = (t / 30) % 4; y < H; y += 4) g.fillRect(0, y, W, 2);
+      g.globalAlpha = .5; g.fillStyle = '#fff'; g.font = '700 34px monospace'; g.fillText('▶ PLAY', 36, 220); }
+    g.restore();
+  }
+  function dessinerImage(g, v, flux, t) {
+    g.fillStyle = '#0b0718'; g.fillRect(0, 0, 720, 1280);
+    if (flux && v.videoWidth) { const r = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
+    else { const gr = g.createRadialGradient(360 + 200 * Math.sin(t / 700), 500, 20, 360, 640, 700); gr.addColorStop(0, '#f2e6ff'); gr.addColorStop(.4, '#8a7aa8'); gr.addColorStop(1, '#141020'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); }
+    appliquerFiltre(g, t);
+  }
+
+  let fluxCam = null, apercuActif = false;
   async function filmer(flux) {
-    montrer('filmer');
+    fluxCam = flux; montrer('filmer');
+    const ecr = $('filmer'); ecr.classList.add('pret'); ecr.classList.remove('enregistre');
     const v = $('apercu'), t = $('toile'), g = t.getContext('2d');
-    if (flux) { v.srcObject = flux; await v.play().catch(() => {}); } else { v.removeAttribute('src'); v.srcObject = null; }
+    if (flux) { v.srcObject = flux; await v.play().catch(() => {}); } else { v.srcObject = null; }
+    // Aperçu avec le filtre choisi, en attendant d'appuyer sur « 10 s »
+    apercuActif = true;
+    const apercu = (now) => { if (!apercuActif) return; dessinerImage(g, v, flux, now); incruster(g, null, null); requestAnimationFrame(apercu); };
+    requestAnimationFrame(apercu);
+  }
+  $('f-annuler').onclick = () => { apercuActif = false; if (fluxCam) fluxCam.getTracks().forEach((x) => x.stop()); fluxCam = null; montrer('flux'); };
+  // Comme Snapchat : on filme tant que le doigt reste appuyé, 10 secondes maximum
+  let arret = false, enCoursRec = false;
+  $('declic').addEventListener('pointerdown', (e) => { e.preventDefault(); if (enCoursRec) return; try { $('declic').setPointerCapture(e.pointerId); } catch (x) {} arret = false; apercuActif = false; enregistrer(fluxCam); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => $('declic').addEventListener(ev, () => { arret = true; }));
+  $('declic').addEventListener('contextmenu', (e) => e.preventDefault());
+  $('declic').addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !enCoursRec) { e.preventDefault(); arret = false; apercuActif = false; enregistrer(fluxCam); } });
+  $('declic').addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') arret = true; });
+
+  async function enregistrer(flux) {
+    enCoursRec = true;
+    const ecr = $('filmer'); ecr.classList.remove('pret'); ecr.classList.add('enregistre');
+    const v = $('apercu'), t = $('toile'), g = t.getContext('2d');
     // Analyse du son : volume (dB approximatifs) et pics pour le tempo
     let ctx = null, an = null, buf = null;
     if (flux) { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(flux).connect(an); buf = new Float32Array(an.fftSize); }
     mouv = []; addEventListener('devicemotion', ecouteMouv);
-    // Enregistrement de la toile (vidéo + logo) avec le son du micro
-    const sortie = t.captureStream ? t.captureStream(30) : null;
+    // Enregistrement de la toile (vidéo filtrée + logo) avec le son du micro
+    let sortie = null; try { sortie = t.captureStream ? t.captureStream(30) : null; } catch (e) { sortie = null; /* image non enregistrable : le relevé continue */ }
     if (sortie && flux) flux.getAudioTracks().forEach((a) => sortie.addTrack(a));
     const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
     let rec = null, morceaux = [];
     if (sortie && window.MediaRecorder) { try { rec = new MediaRecorder(sortie, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined); rec.ondataavailable = (e) => e.data.size && morceaux.push(e.data); rec.start(250); } catch (e) { rec = null; } }
-    const dbs = [], pics = []; let dernierPic = 0, t0 = performance.now(), dbAff = 0;
+    const dbs = [], pics = []; let dernierPic = 0, t0 = performance.now(), dbAff = 0, duree = 0;
     const barres = [...$('ondes').children];
     await new Promise((fini) => {
       const tour = (now) => {
@@ -292,23 +365,21 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         const db = Math.max(40, Math.min(115, Math.round(20 * Math.log10(rms + 1e-6) + 100)));
         dbs.push(db); dbAff = Math.round(dbAff * .8 + db * .2);
         if (rms > .08 && now - dernierPic > 300 && db >= (dbs.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, dbs.length)) + 2) { pics.push(now); dernierPic = now; }
-        barres.forEach((b, i) => { b.style.height = Math.max(6, Math.min(100, (db - 50) * 1.4 * (.55 + .45 * Math.abs(Math.sin(now / 160 + i)))) ) + '%'; });
+        barres.forEach((b, i) => { b.style.height = Math.max(6, Math.min(100, (db - 50) * 1.4 * (.55 + .45 * Math.abs(Math.sin(now / 160 + i))))) + '%'; });
         $('d-db').textContent = '≈ ' + dbAff + ' dB'; $('d-danse').textContent = 'Danse ' + danseEnCours() + ' %';
-        $('rec-t').textContent = Math.ceil(reste / 1000); $('prog10').style.width = (ecoule / DUREE * 100) + '%';
-        // Image de la vidéo + logo Banzic + nom de la soirée + ambiance
-        g.fillStyle = '#0b0718'; g.fillRect(0, 0, 720, 1280);
-        if (flux && v.videoWidth) { const r = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
-        else { const gr = g.createRadialGradient(360 + 200 * Math.sin(ecoule / 700), 500, 20, 360, 640, 700); gr.addColorStop(0, '#B58CFF'); gr.addColorStop(.4, '#7B4DFF'); gr.addColorStop(1, '#0b0718'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); }
-        incruster(g, dbAff, danseEnCours());
-        if (ecoule < DUREE) requestAnimationFrame(tour); else fini();
+        $('rec-t').textContent = (ecoule / 1000).toFixed(1); $('prog10').style.width = (ecoule / DUREE * 100) + '%'; $('declic').style.setProperty('--p', Math.min(100, ecoule / DUREE * 100));
+        $('declic-aide').textContent = 'Relâche pour arrêter';
+        dessinerImage(g, v, flux, now); incruster(g, dbAff, danseEnCours());
+        if (ecoule < DUREE && !(arret && ecoule > 400)) requestAnimationFrame(tour); else { duree = ecoule; fini(); }
       };
       requestAnimationFrame(tour);
     });
     removeEventListener('devicemotion', ecouteMouv);
     const bpm = estimerBpm(pics), danse = danseEnCours(), dbMoy = Math.round(dbs.slice(Math.floor(dbs.length * .2)).reduce((a, b) => a + b, 0) / Math.max(1, dbs.length - Math.floor(dbs.length * .2)));
-    mesure = { db: dbMoy, bpm, danse, note: 0, par: 'toi' };
+    mesure = { db: dbMoy, bpm, danse, note: 0, par: 'toi', filtre, duree: Math.round(duree / 100) / 10 };
+    enCoursRec = false; $('declic').style.setProperty('--p', 0); $('declic-aide').textContent = 'Reste appuyé pour filmer · 10 s max';
     if (rec) { await new Promise((ok) => { rec.onstop = ok; rec.stop(); }); }
-    if (flux) flux.getTracks().forEach((x) => x.stop()); if (ctx) ctx.close();
+    if (flux) flux.getTracks().forEach((x) => x.stop()); fluxCam = null; if (ctx) ctx.close();
     fichier = morceaux.length ? new Blob(morceaux, { type: rec.mimeType || type || 'video/webm' }) : null;
     if (urlClip) URL.revokeObjectURL(urlClip);
     urlClip = fichier ? URL.createObjectURL(fichier) : null;
@@ -323,12 +394,17 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     const ec = []; for (let i = 1; i < p.length; i++) ec.push(p[i] - p[i - 1]); ec.sort((a, b) => a - b);
     let bpm = 60000 / ec[Math.floor(ec.length / 2)]; while (bpm < 90) bpm *= 2; while (bpm > 160) bpm /= 2; return Math.round(bpm);
   }
+  // Logo et texte gardés à l'intérieur de la zone visible sur tous les téléphones (le bord gauche/droit est rogné sur les écrans longs)
   function incruster(g, db, danse) {
-    if (LOGO.complete && LOGO.naturalWidth) { const w = 230, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.save(); g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 18; g.globalAlpha = .92; g.drawImage(LOGO, 470 - 0, 40, w, h); g.restore(); }
-    g.fillStyle = 'rgba(11,7,24,.62)'; g.fillRect(0, 1130, 720, 150);
-    g.fillStyle = '#fff'; g.font = '800 38px "DM Sans", sans-serif'; g.fillText((soiree ? soiree.nom : 'Soirée'), 34, 1186);
-    g.fillStyle = '#D9C8FF'; g.font = '700 30px "DM Sans", sans-serif'; g.fillText(`${soiree ? soiree.lieu : ''}  ·  ≈ ${db} dB  ·  danse ${danse} %`, 34, 1236);
+    const M = 92;
+    if (LOGO.complete && LOGO.naturalWidth) { const w = 190, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.save(); g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 16; g.globalAlpha = .95; g.drawImage(LOGO, 720 - M - w, 70, w, h); g.restore(); }
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 8;
+    g.fillStyle = '#fff'; g.font = '800 32px "DM Sans", sans-serif'; g.fillText((soiree ? soiree.nom : 'Soirée'), M, 96);
+    g.fillStyle = '#E2CCFF'; g.font = '700 24px "DM Sans", sans-serif'; g.fillText(soiree ? soiree.lieu.split('·')[0].trim() : '', M, 130);
+    if (db != null) g.fillText(`≈ ${db} dB · danse ${danse} %`, M, 162);
+    g.restore();
   }
+
 
   // --- Résultat : relevé + note + publier / partager
   function resultat() {
