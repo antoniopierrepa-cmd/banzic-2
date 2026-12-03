@@ -346,7 +346,7 @@
     $('#fav-list').setAttribute('aria-labelledby', soirees ? 'fav-tab-soirees' : 'fav-tab-dj');
     if (!soirees) renderFavDjs();
     else {
-      document.querySelectorAll('#screen-fav > :not(#fav-list):not(#fav-hub-tabs)').forEach(el => { el.hidden = true; });
+      document.querySelectorAll('#screen-fav > :not(#fav-list):not(#fav-hub-tabs):not(.fav-retour)').forEach(el => { el.hidden = true; });
       $('#fav-list').innerHTML = `<p class="fav-hub-note">Les soirées marquées « Intéressé » (marque-page) · rappel le jour J</p>` + (gs.length ? `<div class="ms-liste ms-grille">${gs.map(x => {
         if (x.demo) return `<div class="ms-item"><div class="ms-open" data-review-flyer="${esc(x.id.replace('demo:review-', ''))}" role="button" tabindex="0"><img src="${esc(x.flyerUrl)}" alt=""><span class="ms-txt"><small>ESSAI · Capture fournie</small><b>${esc(x.nom)}</b><span>Fiche extraite du flyer</span></span></div><button type="button" class="ag-bang on" data-garder="${esc(x.id)}" aria-pressed="true">${ICO_BANG}<span>Intéressé</span></button></div>`;
         ficheSoireeJour(x); const dt = new Date(x.date + 'T12:00:00');
@@ -398,7 +398,7 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-annuaire-region]'); if (!b) return; state.annuaireRegion = b.dataset.annuaireRegion || null; renderFavDjs(); const t = $('#annuaire-dj'); if (t) t.scrollIntoView({ block: 'start' }); });
   function renderFavDjs() {
     const ibiza = state.dest === 'ibiza';
-    document.querySelectorAll('#screen-fav > :not(#fav-list):not(#fav-hub-tabs)').forEach((el) => { el.hidden = !ibiza; });
+    document.querySelectorAll('#screen-fav > :not(#fav-list):not(#fav-hub-tabs):not(.fav-retour)').forEach((el) => { el.hidden = !ibiza; });
     if (!ibiza && !state.favs.length) { $('#fav-list').innerHTML = `<div class="empty">${esc(T('lineups_bientot', { d: DEST[state.dest].nom }))}</div>` + annuaireRegions(); remplirAvatars($('#fav-list')); return; }
     const t = state.t;
     if (!state.favs.length) {
