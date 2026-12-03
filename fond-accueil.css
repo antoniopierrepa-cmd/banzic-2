@@ -31,3 +31,15 @@ html, body, .app, .app > .screen, .sheet, #barre-haut, header.top { background-c
 #dj-body .pc-logo-dj { border-radius: 26px !important; }
 #dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 20px !important; }
 .fs-dj .fs-img, .fs-dj .fs-img .avatar { border-radius: 22% !important; }
+
+/* 03/12/2026 (après-midi) : même configuration que l'accueil sur toutes les pages.
+   Plus d'ancienne bande d'en-tête (la « barre noire ») : seule la barre flottante du haut, qui se cache en descendant
+   et revient en remontant, comme la barre du bas. La recherche s'ouvre seule sous la barre. */
+.app > header.top:not(.cherche) { display: none !important; }
+.app > header.top.cherche > :not(.recherche) { display: none !important; }
+.app > header.top.cherche { position: fixed; left: 0; right: 0; top: calc(62px + env(safe-area-inset-top, 0px)); z-index: 1050; padding: 6px 16px !important; background: transparent !important; }
+.app > .screen:not(#screen-live) { padding-top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+#screen-live:not(:has(#accueil:not([hidden]) .acc-photo)) { padding-top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+#screen-map { padding-top: 0 !important; }
+#screen-map .haut-carte, #screen-map .leaflet-top.leaflet-right { margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.ck-relocaliser { margin-left: 6px; padding: 2px 8px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: none; color: inherit; font: inherit; }

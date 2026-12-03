@@ -3103,7 +3103,7 @@
           <input class="search" type="time" name="debut${j}" value="${x ? x.debut : '23:30'}" aria-label="${nom} ouverture"><span>→</span><input class="search" type="time" name="fin${j}" value="${x ? x.fin : '05:00'}" aria-label="${nom} fermeture"></div>`; }).join('')}</div>
         <div class="ps-etape">Annoncer une soirée</div>
         <label class="champ"><span>Nom de la soirée</span><input class="search" name="sNom" maxlength="60" placeholder="Opening, Techno Night…"></label>
-        <div class="ec-2"><label class="champ"><span>Date</span><input class="search" type="date" name="sDate" min="${iso(new Date())}" value="${iso(new Date())}"></label><label class="champ"><span>Heure</span><input class="search" type="time" name="sHeure" value="23:30"></label></div>
+        <div class="ec-2"><label class="champ"><span>Date</span><input class="search" type="date" name="sDate" min="${iso(new Date())}" value="${iso(new Date())}"></label><label class="champ"><span>Début *</span><input class="search" type="time" name="sHeure" value="23:30" required></label><label class="champ"><span>Fin *</span><input class="search" type="time" name="sFin" value="05:00" required></label></div>
         <label class="champ"><span>Line-up <small class="aide">séparez les DJ par des virgules</small></span><input class="search" name="sDjs" maxlength="160" placeholder="DJ A, DJ B b2b DJ C"></label>
         ${(c.soirees || []).filter((x) => x.date >= iso(new Date())).length ? `<div class="ec-soirees">${c.soirees.filter((x) => x.date >= iso(new Date())).map((x, i) => `<div class="ecs"><b>${esc(x.nom)}</b><small>${esc(x.date)} · ${esc(x.heure)}${x.djs ? ' · ' + esc(x.djs) : ''}</small><button type="button" class="clc-x" data-club-soiree-suppr="${esc(x.id)}">Retirer</button></div>`).join('')}</div>` : ''}
         <button type="submit" class="btn-plein">Enregistrer ma fiche</button>
@@ -3162,7 +3162,8 @@
       JOURS_CLUB.forEach(([j]) => { if (f.get('ouvert' + j)) hor[j] = { debut: f.get('debut' + j) || '23:30', fin: f.get('fin' + j) || '05:00' }; });
       MON_CLUB.horaires = hor;
       const sNom = String(f.get('sNom') || '').trim();
-      if (sNom) (MON_CLUB.soirees = MON_CLUB.soirees || []).push({ id: 'club-' + Date.now(), nom: sNom, date: f.get('sDate') || iso(new Date()), heure: f.get('sHeure') || '23:30', djs: String(f.get('sDjs') || '').trim() });
+      if (sNom && (!f.get('sHeure') || !f.get('sFin'))) { toast('Indique l’heure de début et l’heure de fin de la soirée'); return; }
+      if (sNom) (MON_CLUB.soirees = MON_CLUB.soirees || []).push({ id: 'club-' + Date.now(), nom: sNom, date: f.get('sDate') || iso(new Date()), heure: f.get('sHeure'), heureFin: f.get('sFin'), djs: String(f.get('sDjs') || '').trim() });
       store.set('monClub', MON_CLUB); appliquerMonClub(); renderEspaceClub(); toast('Fiche du club enregistrée'); return;
     }
   });
@@ -3175,7 +3176,7 @@
     const d = (window.DISCOTHEQUES || []).find((c) => Math.abs(c[2] - L.lat) < 0.0014 && Math.abs(c[3] - L.lng) < 0.0019);
     if (d && Object.keys(MON_CLUB.horaires || {}).length) { d[6] = oh; d[1] = L.nom || d[1]; }
     const idL = 'monclub'; SUD.lieux[idL] = { nom: L.nom, lat: +L.lat, lng: +L.lng, ville: L.ville || '', adresse: L.ville || '', gid: L.gid };
-    SUD.soirees = SUD.soirees.filter((x) => !String(x.id).startsWith('club-')).concat((MON_CLUB.soirees || []).map((x) => ({ id: x.id, nom: x.nom, date: x.date, heure: x.heure, heureFin: ((MON_CLUB.horaires || {})[new Date(x.date + 'T12:00:00').getDay()] || {}).fin || '05:00', djs: x.djs, lieu: idL, type: 'club', src: 'club' })));
+    SUD.soirees = SUD.soirees.filter((x) => !String(x.id).startsWith('club-')).concat((MON_CLUB.soirees || []).map((x) => ({ id: x.id, nom: x.nom, date: x.date, heure: x.heure, heureFin: x.heureFin || ((MON_CLUB.horaires || {})[new Date(x.date + 'T12:00:00').getDay()] || {}).fin || '05:00', djs: x.djs, lieu: idL, type: 'club', src: 'club' })));
   }
   let CK_OUVERTE = null;
 
@@ -3390,6 +3391,8 @@
     // Une ville cherchée ou une destination (Miami, Ibiza…) ne déplace pas le Check-in.
     const gps = state.maPos ? [state.maPos.lat, state.maPos.lng] : null;
     const r = Math.min(100, state.ckRayon || 100), c = gps || centreGeographique(), now = Date.now();
+    // Position fraîche à chaque ouverture du Check-in (plus de 2 min : on redemande au téléphone)
+    if (gps && !zoneCarte && !lignesSeules && !compteursSeuls && state.tab === 'checkin' && now - (state.maPos.t || 0) > 120000 && now - (renderCheckin.relance || 0) > 60000) { renderCheckin.relance = now; localiser(false); }
     if (!gps && !zoneCarte) {
       state.ckTotalCount = 0; const cpt = document.getElementById('nav-checkin-count'); if (cpt) cpt.textContent = '';
       if (lignesSeules || compteursSeuls || !box) return;
@@ -3417,6 +3420,8 @@
     // Seules les soirées annoncées alimentent ce tableau ; les compteurs restent sur leurs fiches.
     // Check-in : trois jours glissants ; carte : aujourd’hui uniquement, avec ou sans DJ.
     SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > (pub ? 100 : r)) return; // une soirée du carrousel (pub) reste dans le Check-in, mais jamais au-delà de 100 km de toi
+      // 03/12/2026 : dans le Check-in (et la carte du jour), seulement les soirées avec une heure de début ET une heure de fin
+      if (!x.heure || !x.heureFin) return;
       const { debut: deb, fin } = horairesCheckin(x), avant = deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
       const sx = statutSoiree(x, now), st = sx.st;
       if (sx.finie) return;
@@ -3434,7 +3439,7 @@
       let choix = null;
       for (const date of [veilleCk, auj]) {
         const h = horaireOSM(oh, date); if (h === false) continue; // horaires OpenStreetMap (gratuits) ; fermé ce soir : pas affiché
-        if (!h && !nuitDeSortie(date)) continue; // jours d'ouverture inconnus : seulement vendredi, samedi et veille de jour férié
+        if (!h) continue; // 03/12/2026 : sans horaires connus (début et fin), pas de Check-in
         const hd = h ? h.debut : '23:30', hf = h ? h.fin : '08:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
         if (fin > now) { choix = { date, hd, hf, deb, fin, estime: !h }; break; }
       }
@@ -3454,7 +3459,7 @@
       let choix = null;
       for (const date of [veilleCk, auj]) {
         const h = horaireOSM(oh, date); if (h === false) continue;
-        if (!h && !nuitDeSortie(date)) continue;
+        if (!h) continue; // sans horaires connus, pas de Check-in
         const hd = h ? h.debut : '22:00', hf = h ? h.fin : '08:00', deb = msDe(date, hd) + (h && h.lendemain ? 864e5 : 0); let fin = msDe(date, hf) + (h && h.lendemain ? 864e5 : 0); if (fin <= deb) fin += 864e5;
         if (fin > now) { choix = { date, hd, hf, deb, fin, estime: !h }; break; }
       }
@@ -3512,7 +3517,7 @@
     const barreFiltres = touchesFamilles('ck');
     const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), filtresOuverts = !!state.ckFiltresOuverts;
     box.innerHTML = `<div class="ck-entete"><div class="ck-tete"><div><h2>Check-in</h2></div><span class="ck-horloge">${flap(hm(now), 5)}</span></div>
-      <div class="ck-ligne-outils"><small class="ck-sous">📍 Autour de toi${villeProche(c[0], c[1]) ? ' (' + esc(villeProche(c[0], c[1])) + ')' : ''} · ${r} km · ${visibles.length} départ${visibles.length === 1 ? '' : 's'}</small>
+      <div class="ck-ligne-outils"><small class="ck-sous">📍 <span id="ck-adresse">${esc(adresseGps(c[0], c[1]) || villeProche(c[0], c[1]) || 'Ta position')}</span> · ${r} km · ${visibles.length} départ${visibles.length === 1 ? '' : 's'} <button type="button" class="ck-relocaliser" data-ck-gps="1" aria-label="Actualiser ma position">↻</button></small>
         <span class="ck-outils"><button type="button" class="ck-btn-filtres${nbFiltres ? ' actif' : ''}" data-ck-panneau="filtres" aria-controls="ck-pan-filtres" aria-expanded="${filtresOuverts}">Filtres${nbFiltres ? ' · ' + nbFiltres : ''}</button></span></div>
       <div class="ck-panneau" id="ck-pan-filtres"${filtresOuverts ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
         <input type="range" id="fader-ck" min="0" max="${CK_RAYONS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_RAYONS.length - 1) * 100}%" aria-label="Distance autour de toi : ${r} km">
@@ -3540,6 +3545,20 @@
     if (e.target.matches('details[data-ck-jour][open]')) window.__photosCheckin?.();
   }, true);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-ck-gps]')) localiser(true); });
+  // Adresse de la position GPS (OpenStreetMap, gratuit), affichée en haut du Check-in
+  const ADR_GPS = {};
+  function adresseGps(lat, lng) {
+    const k = lat.toFixed(3) + ',' + lng.toFixed(3);
+    if (k in ADR_GPS) return ADR_GPS[k];
+    ADR_GPS[k] = '';
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=fr&lat=' + lat + '&lon=' + lng).then((r) => r.ok ? r.json() : null).then((j) => {
+      const a = j && j.address; if (!a) return;
+      const rue = [a.house_number, a.road || a.pedestrian || a.square].filter(Boolean).join(' ');
+      ADR_GPS[k] = [rue, a.village || a.town || a.city || a.municipality].filter(Boolean).join(', ');
+      const el = document.getElementById('ck-adresse'); if (el && ADR_GPS[k]) el.textContent = ADR_GPS[k];
+    }).catch(() => {});
+    return '';
+  }
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#ck-hyeres')) return;
     state.villeChoisie = true;
@@ -4152,7 +4171,7 @@
       const l = lieuConnu(a.lieu); if (!l) return;
       const id = 'dj-' + sansAccent(a.dj).replace(/[^a-z0-9]+/g, '-') + '-' + a.date + '-' + l;
       if (extra[id]) return;
-      extra[id] = { id, date: a.date, heure: a.heure || '', nom: a.texte || 'Soirée avec ' + a.dj, djs: a.dj, lieu: l, type: 'club', src: 'dj', url: a.billet || '', djBanzic: [a.dj] }; });
+      extra[id] = { id, date: a.date, heure: a.heure || '', heureFin: a.heureFin || '', nom: a.texte || 'Soirée avec ' + a.dj, djs: a.dj, lieu: l, type: 'club', src: 'dj', url: a.billet || '', djBanzic: [a.dj] }; });
     return (_liensDj = { cle, parId, extra: Object.values(extra) });
   }
   function soireesAvecKm(centre = centreGeographique()) {
@@ -5617,7 +5636,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return `<form id="form-annonce" class="profil-form" novalidate>
       <div class="section-title">Annoncer une date</div>
       <label class="champ"><span>Date</span><input class="search" type="date" name="date" value="${demain}" min="${new Date().toISOString().slice(0, 10)}"></label>
-      <label class="champ"><span>Heure</span><input class="search" type="time" name="heure" value="23:00"></label>
+      <div class="ec-2"><label class="champ"><span>Début *</span><input class="search" type="time" name="heure" value="23:00" required></label><label class="champ"><span>Fin *</span><input class="search" type="time" name="heureFin" value="04:00" required></label></div>
+      <p class="erreur" id="err-heures" hidden>Indique l’heure de début et l’heure de fin</p>
       <label class="champ"><span>Lieu</span><input class="search" name="lieu" maxlength="50" list="liste-lieux-annonce" autocomplete="off" placeholder="Club, bar, ville…"></label>
       <datalist id="liste-lieux-annonce">${(() => { const c = centreGeographique(), vus = new Set(); return Object.values(SUD.lieux || {}).filter((l) => l.lat != null && l.nom).map((l) => [l.nom, distKm(c, [l.lat, l.lng])]).sort((a, b) => a[1] - b[1]).filter(([n]) => !vus.has(n) && vus.add(n)).slice(0, 300).map(([n]) => `<option value="${esc(n)}">`).join(''); })()}</datalist>
       <p class="erreur" id="err-lieu" hidden>Indique le lieu</p>
@@ -5685,8 +5705,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       e.preventDefault();
       const f = new FormData(e.target), lieu = String(f.get('lieu') || '').trim();
       if (lieu.length < 2) { $('#err-lieu').hidden = false; return; }
+      if (!f.get('heure') || !f.get('heureFin')) { $('#err-heures').hidden = false; return; }
       const date = f.get('date'), existe = soireeExistante(date, lieu);
-      MON_DJ.annonces = (MON_DJ.annonces || []).concat([{ date, heure: f.get('heure') || (existe && existe.heure) || '', lieu: existe ? SUD.lieux[existe.lieu].nom : lieu, texte: String(f.get('texte') || '').trim(), billet: urlPropre(f.get('billet')),
+      MON_DJ.annonces = (MON_DJ.annonces || []).concat([{ date, heure: f.get('heure'), heureFin: f.get('heureFin'), lieu: existe ? SUD.lieux[existe.lieu].nom : lieu, texte: String(f.get('texte') || '').trim(), billet: urlPropre(f.get('billet')),
         soiree: existe ? { id: cleSoiree(existe), nom: existe.nom } : null }]);
       sauverMonDj(); state.vueDj = null; renderProfil();
       toast(existe ? 'Date reliée à la soirée « ' + existe.nom + ' » : tu es ajouté à son line-up' : lieuConnu(lieu) ? 'Date publiée sur ta fiche et dans l\'Agenda' : 'Date publiée sur ta fiche');
