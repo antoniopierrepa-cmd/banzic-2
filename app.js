@@ -6401,7 +6401,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (encours) { ouvert = true; horaire = 'Ouvert maintenant · ' + esc(encours.nom) + (hs.debut != null ? ', ' + plage(hs.debut, hs.fin, !encours.heureFin) : ''); }
     else if (ho && ho.debutMs <= now && ho.finMs > now) { ouvert = true; horaire = 'Ouvert maintenant, ' + plage(ho.debutMs, ho.finMs, ho.estime) + (ho.osm && !ho.estime ? ' · horaires OpenStreetMap' : ''); }
     else if (prochaine) horaire = 'Prochaine soirée ' + new Date(prochaine.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + (hs && hs.debut != null ? ', ' + plage(hs.debut, hs.fin, !prochaine.heureFin) : '');
-    else if (ho) horaire = 'Ouvre ' + (ho.debutMs - now < 864e5 ? 'à ' : 'le ' + new Date(ho.debutMs).toLocaleDateString('fr-FR', { weekday: 'short' }) + ' à ') + hh(ho.debutMs) + ' · ' + plage(ho.debutMs, ho.finMs, ho.estime);
+    else if (ho) horaire = 'Ouvre ' + (ho.debutMs - now < 864e5 ? 'à ' : 'le ' + new Date(ho.debutMs).toLocaleDateString('fr-FR', { weekday: 'long' }) + ' à ') + hh(ho.debutMs) + ', ferme à ' + hh(ho.finMs) + (ho.estime ? ' (estimé)' : ho.osm ? ' · horaires OpenStreetMap' : '');
     else horaire = 'Pas de soirée annoncée pour l’instant';
     const couverture = prochaine ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : '';
     const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x);

@@ -53,45 +53,45 @@
 #accueil .fp-mono-petit { font-size: 8.5px; letter-spacing: 0; }
 
 /* Page du lieu façon profil (02/12/2026) */
-#accueil .pc-profil { margin: 0 -16px; padding-bottom: 20px; background: #0d1226; min-height: 100vh; color: #F4F1EA; }
-#accueil .pc-couv { position: relative; height: 150px; background: linear-gradient(180deg, rgba(13,18,38,.15), #0d1226), var(--pc-couv, linear-gradient(135deg, #2a1d45, #0d1226)) center / cover; }
-#accueil .pc-retour { position: absolute; top: 12px; left: 14px; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); background: rgba(13,18,38,.55); color: #fff; display: grid; place-items: center; }
-#accueil .pc-retour svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#accueil .pc-couv h1 { position: absolute; left: 74px; right: 16px; top: 14px; margin: 0; font: 600 28px/1.15 Georgia, 'Times New Roman', serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-#accueil .pc-stats { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: -70px; padding: 0 12px; position: relative; }
-#accueil .pc-stats > div { text-align: center; }
-#accueil .pc-stats b { display: block; font: 500 40px/1 Georgia, serif; color: #fff; }
-#accueil .pc-stats span { font-size: 15px; color: #CFCADB; }
-#accueil .pc-logo { display: grid; place-items: center; width: 130px; height: 130px; border-radius: 50%; background: #000; border: 5px solid #0d1226; box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
-#accueil .pc-logo .fp-mono { font-size: 20px; color: #fff; }
-#accueil .pc-logo .fp-mono-petit { font-size: 15px; }
-#accueil .pc-cat { margin: 18px 0 14px; text-align: center; letter-spacing: .28em; font-weight: 700; font-size: 15px; color: #B8B3C8; text-transform: uppercase; }
-#accueil .pc-boutons { display: flex; justify-content: center; gap: 12px; padding: 0 16px; }
-#accueil .pc-suivre { min-width: 150px; min-height: 50px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #f3dcae, #c9a15c); color: #1a1430; font: 700 18px/1 'DM Sans', sans-serif; }
-#accueil .pc-suivre.on { background: #2a2540; color: #f3dcae; box-shadow: inset 0 0 0 1.5px #c9a15c; }
-#accueil .pc-revendiquer { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); background: none; color: #fff; font: 600 14px/1 'DM Sans', sans-serif; }
-#accueil .pc-info { display: flex; align-items: center; gap: 14px; margin: 18px 16px 0; color: #F4F1EA; font-size: 17px; line-height: 1.35; text-decoration: none; }
-#accueil .pc-info svg { flex: none; width: 26px; height: 26px; fill: none; stroke: #B8B3C8; stroke-width: 1.6; }
-#accueil .pc-insta { display: grid; place-items: center; width: 56px; height: 56px; margin: 18px auto 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3); color: #fff; }
-#accueil .pc-insta svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-#accueil .pc-onglets { display: flex; gap: 8px; margin: 22px 0 14px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.14); }
-#accueil .pc-onglets button { width: 64px; height: 52px; border: 0; background: none; color: #B8B3C8; border-bottom: 3px solid transparent; }
-#accueil .pc-onglets button[aria-selected="true"] { color: #fff; border-bottom-color: #f3dcae; }
-#accueil .pc-onglets svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-#accueil .pc-onglets button[aria-selected="true"] svg rect { fill: currentColor; }
-#accueil .pc-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; padding: 0 16px; }
-#accueil .pc-soiree { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: #F4F1EA; text-align: left; cursor: pointer; min-width: 0; }
-#accueil .pc-img { display: block; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: #000; }
-#accueil .pc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#accueil .pc-soiree b { margin-top: 6px; font: 600 18px/1.2 Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#accueil .pc-soiree small { color: #B8B3C8; font-size: 13px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#accueil .pc-agenda { display: grid; gap: 10px; padding: 0 16px; }
-#accueil .pc-ag { display: flex; align-items: center; gap: 14px; padding: 10px; border: 0; border-radius: 14px; background: #161c36; color: #F4F1EA; text-align: left; }
-#accueil .pc-ag-date { flex: none; width: 52px; text-align: center; }
-#accueil .pc-ag-date b { display: block; font: 600 24px/1 Georgia, serif; }
-#accueil .pc-ag-date small { color: #f3dcae; text-transform: uppercase; font-size: 12px; }
-#accueil .pc-ag-txt b { display: block; font-size: 16px; }
-#accueil .pc-ag-txt small { color: #B8B3C8; font-size: 13px; }
+#accueil .pc-profil, #screen-soiree .pc-profil { margin: 0 -16px; padding-bottom: 20px; background: #0d1226; min-height: 100vh; color: #F4F1EA; }
+#accueil .pc-couv, #screen-soiree .pc-couv { position: relative; height: 150px; background: linear-gradient(180deg, rgba(13,18,38,.15), #0d1226), var(--pc-couv, linear-gradient(135deg, #2a1d45, #0d1226)) center / cover; }
+#accueil .pc-retour, #screen-soiree .pc-retour { position: absolute; top: 12px; left: 14px; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); background: rgba(13,18,38,.55); color: #fff; display: grid; place-items: center; }
+#accueil .pc-retour svg, #screen-soiree .pc-retour svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#accueil .pc-couv h1, #screen-soiree .pc-couv h1 { position: absolute; left: 74px; right: 16px; top: 14px; margin: 0; font: 600 28px/1.15 Georgia, 'Times New Roman', serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+#accueil .pc-stats, #screen-soiree .pc-stats { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: -70px; padding: 0 12px; position: relative; }
+#accueil .pc-stats > div, #screen-soiree .pc-stats > div { text-align: center; }
+#accueil .pc-stats b, #screen-soiree .pc-stats b { display: block; font: 500 40px/1 Georgia, serif; color: #fff; }
+#accueil .pc-stats span, #screen-soiree .pc-stats span { font-size: 15px; color: #CFCADB; }
+#accueil .pc-logo, #screen-soiree .pc-logo { display: grid; place-items: center; width: 130px; height: 130px; border-radius: 50%; background: #000; border: 5px solid #0d1226; box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
+#accueil .pc-logo .fp-mono, #screen-soiree .pc-logo .fp-mono { font-size: 20px; color: #fff; }
+#accueil .pc-logo .fp-mono-petit, #screen-soiree .pc-logo .fp-mono-petit { font-size: 15px; }
+#accueil .pc-cat, #screen-soiree .pc-cat { margin: 18px 0 14px; text-align: center; letter-spacing: .28em; font-weight: 700; font-size: 15px; color: #B8B3C8; text-transform: uppercase; }
+#accueil .pc-boutons, #screen-soiree .pc-boutons { display: flex; justify-content: center; gap: 12px; padding: 0 16px; }
+#accueil .pc-suivre, #screen-soiree .pc-suivre { min-width: 150px; min-height: 50px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #f3dcae, #c9a15c); color: #1a1430; font: 700 18px/1 'DM Sans', sans-serif; }
+#accueil .pc-suivre.on, #screen-soiree .pc-suivre.on { background: #2a2540; color: #f3dcae; box-shadow: inset 0 0 0 1.5px #c9a15c; }
+#accueil .pc-revendiquer, #screen-soiree .pc-revendiquer { min-height: 50px; padding: 0 20px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); background: none; color: #fff; font: 600 14px/1 'DM Sans', sans-serif; }
+#accueil .pc-info, #screen-soiree .pc-info { display: flex; align-items: center; gap: 14px; margin: 18px 16px 0; color: #F4F1EA; font-size: 17px; line-height: 1.35; text-decoration: none; }
+#accueil .pc-info svg, #screen-soiree .pc-info svg { flex: none; width: 26px; height: 26px; fill: none; stroke: #B8B3C8; stroke-width: 1.6; }
+#accueil .pc-insta, #screen-soiree .pc-insta { display: grid; place-items: center; width: 56px; height: 56px; margin: 18px auto 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3); color: #fff; }
+#accueil .pc-insta svg, #screen-soiree .pc-insta svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#accueil .pc-onglets, #screen-soiree .pc-onglets { display: flex; gap: 8px; margin: 22px 0 14px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.14); }
+#accueil .pc-onglets button, #screen-soiree .pc-onglets button { width: 64px; height: 52px; border: 0; background: none; color: #B8B3C8; border-bottom: 3px solid transparent; }
+#accueil .pc-onglets button[aria-selected="true"], #screen-soiree .pc-onglets button[aria-selected="true"] { color: #fff; border-bottom-color: #f3dcae; }
+#accueil .pc-onglets svg, #screen-soiree .pc-onglets svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#accueil .pc-onglets button[aria-selected="true"] svg rect, #screen-soiree .pc-onglets button[aria-selected="true"] svg rect { fill: currentColor; }
+#accueil .pc-grille, #screen-soiree .pc-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; padding: 0 16px; }
+#accueil .pc-soiree, #screen-soiree .pc-soiree { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: #F4F1EA; text-align: left; cursor: pointer; min-width: 0; }
+#accueil .pc-img, #screen-soiree .pc-img { display: block; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: #000; }
+#accueil .pc-img img, #screen-soiree .pc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#accueil .pc-soiree b, #screen-soiree .pc-soiree b { margin-top: 6px; font: 600 18px/1.2 Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .pc-soiree small, #screen-soiree .pc-soiree small { color: #B8B3C8; font-size: 13px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .pc-agenda, #screen-soiree .pc-agenda { display: grid; gap: 10px; padding: 0 16px; }
+#accueil .pc-ag, #screen-soiree .pc-ag { display: flex; align-items: center; gap: 14px; padding: 10px; border: 0; border-radius: 14px; background: #161c36; color: #F4F1EA; text-align: left; }
+#accueil .pc-ag-date, #screen-soiree .pc-ag-date { flex: none; width: 52px; text-align: center; }
+#accueil .pc-ag-date b, #screen-soiree .pc-ag-date b { display: block; font: 600 24px/1 Georgia, serif; }
+#accueil .pc-ag-date small, #screen-soiree .pc-ag-date small { color: #f3dcae; text-transform: uppercase; font-size: 12px; }
+#accueil .pc-ag-txt b, #screen-soiree .pc-ag-txt b { display: block; font-size: 16px; }
+#accueil .pc-ag-txt small, #screen-soiree .pc-ag-txt small { color: #B8B3C8; font-size: 13px; }
 /* Mes DJ : petite photo carrée à gauche, comme les autres lignes de l'accueil (02/12/2026) */
 .md-hub .md-vign { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; display: block; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
 /* Rangée « Ces DJ peuvent t'intéresser » : la tête du DJ en carré */
