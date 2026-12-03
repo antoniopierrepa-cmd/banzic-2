@@ -7,12 +7,12 @@ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 function harness(search = '?fiche-test=dj-pierro') {
   const body = {innerHTML: ''};
   const ctx = vm.createContext({
-    URLSearchParams, location: {search}, sansAccent: s => s.toLowerCase(),
+    URLSearchParams, location: {search}, window: {}, sansAccent: s => s.toLowerCase(),
     document: {getElementById: () => ({}), addEventListener() {}},
     $: () => body, djProParNom: () => null, state: {favs: []}, DECLS: [], STATS_DJ: {}, ALERTES_DJ: {},
     RESEAUX: [{id:'instagram', nom:'Instagram'}, {id:'tiktok', nom:'TikTok'}, {id:'youtube', nom:'YouTube'}, {id:'soundcloud', nom:'SoundCloud'}],
     ICO_RESEAU: {}, urlPropre: s => s || '', esc: s => String(s),
-    blocAgendaDj: () => '', blocAnnonces: () => '', lecteurStream: () => '',
+    blocAgendaDj: () => '', agendaDj: () => null, blocTournee: () => '', resumeDjCeSoir: () => '', blocAnnonces: () => '', lecteurStream: () => '',
     avatarDj: () => '<span>DP</span>', boutonCasque: () => '<button>Casque</button>',
     setsConfirmes: d => d.confirmes || 0,
     blocCommentaires: nom => `<form class="form-com" data-com-cle="${nom.toLowerCase()}"></form><p>Commentaire conservé</p>`
