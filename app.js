@@ -3892,8 +3892,8 @@
     return (off && radarUrl(off.logo)) || radarUrl(l.visuel) || radarUrl(x.flyerUrl) || '';
   }
   const initialesOrga = (t) => String(t || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join('').toUpperCase() || '?';
-  // Soirée en cours : onde de choc au pied du point (animation CSS légère), boum… boum
-  const ONDE_PIN = '<span class="bz-onde" aria-hidden="true"><i></i><i></i><b></b></span>';
+  // Onde de choc au sol retirée (03/12/2026, demande d'Antonio) : on remet ici le HTML de l'onde pour la réactiver
+  const ONDE_PIN = '';
   function iconePinSoiree(x) {
     const n = compteurSoiree(x), adulte = soireeAdulte(x), img = photoOrga(x), l = x.l || SUD.lieux[x.lieu] || {};
     const tete = img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${esc(initialesOrga(l.nom || x.nom))}'}))">` : `<b>${esc(initialesOrga(l.nom || x.nom))}</b>`;
