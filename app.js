@@ -1598,7 +1598,7 @@
     const onglets = `<div class="onglets-profil" role="tablist">
       <button class="op-carte ${og === 'banger' ? 'on' : ''}" role="tab" aria-selected="${og === 'banger'}" data-onglet-profil="banger"><small class="op-kick">Mode</small><b>Banger</b><small>${esc(nomNiveau(n))} · ${pt.total} pts</small></button>
       <button class="op-carte dj ${og === 'dj' ? 'on' : ''}" role="tab" aria-selected="${og === 'dj'}" data-onglet-profil="dj"><small class="op-kick">${MON_DJ ? 'Mode' : 'Tu mixes ?'}</small><b>${MON_DJ ? 'DJ' : 'Devenir DJ'}</b><small>${MON_DJ ? esc(MON_DJ.nom) + ' · ' + formuleDe(MON_DJ).nom : 'DJ Live ou DJ Pro'}</small></button></div>`;
-    const accesCarte = estManuCarteMonde(p.pseudo) || estPierrotCarteMonde(MON_DJ?.nom) ? lienCarteMonde : '';
+    const accesCarte = ''; // lien « Carte mondiale en direct » retiré à la demande d'Antonio (03/12/2026)
     if (og === 'dj') h = onglets + accesCarte + `<div class="espace-dj-avant">${blocEspaceDj()}</div>
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
     else h = onglets + accesCarte + h;
@@ -2306,7 +2306,6 @@
         <div class="fp-id"><div class="fp-nom">${esc(nom)}</div><div class="fp-sous">${sous}</div></div>
         ${boutonCasque(nom)}</div>
       <div class="fp-corps">
-        ${pro?.mien && estPierrotCarteMonde(nom) ? lienCarteMonde : ''}
         <div class="fp-badges">${pro ? '<span class="fp-badge b-djbanger"><i class="djb-ico" aria-hidden="true"></i>DJ Banger</span>' : ''}${badgeLiveDj(pro, live)}${tier === 'pro' ? '<span class="fp-badge b-pro">DJ Pro</span>' : tier === 'live' ? '<span class="fp-badge b-live">DJ Live</span>' : '<span class="fp-badge b-std">Fiche line-ups</span>'}${iTop >= 0 ? `<span class="fp-badge b-top">Top 100 · ${iTop ? iTop + 1 + 'e' : '1er'}${mvTop ? ' · ' + mvTop : ''}</span>` : ''}${pro && pro.officiel ? '<span class="fp-badge b-off">Officiel</span>' : ''}</div>
         ${styles.length ? `<div class="fp-puces">${styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('')}</div>` : ''}
         ${pro && pro.residence && pro.residence.nom ? `<button type="button" class="fp-residence" data-carte-ll="${pro.residence.lat},${pro.residence.lng}"><span class="clc-pin" aria-hidden="true"></span><span><small>Résident</small><b>${esc(pro.residence.nom)}</b>${pro.residence.ville ? `<small>${esc(pro.residence.ville)}</small>` : ''}</span><em>Voir sur la carte ›</em></button>` : ''}
@@ -2374,7 +2373,6 @@
     $('#dj-body').innerHTML = `<article class="pierro-test" aria-label="Fiche test de ${esc(nom)}">
       <div class="pt-cover"><img src="mesdj-banniere.webp" alt="" decoding="async"><span class="pt-marque">BANZIC</span></div>
       <header class="pt-identite"><div class="pt-avatar">${avatarDj(nom)}</div><div class="pt-nom"><h2>${esc(nom)}</h2><p>${esc(d.ville || '')}</p>${certifie ? '<span class="pt-certifie" title="Validé par la communauté Bangers">✓ Pro certifié</span>' : ''}</div>${boutonCasque(nom)}</header>
-      ${d.mien ? lienCarteMonde : ''}
       <div class="pt-actions">${contact ? `<a class="pt-contact" href="${esc(contact)}" target="_blank" rel="noopener" aria-label="Contacter ${esc(nom)} sur ${liens.instagram ? 'Instagram' : liens.soundcloud ? 'SoundCloud' : 'YouTube'}">Contacter</a>` : '<button class="pt-contact" disabled>Contact non renseigné</button>'}${certifie && contact ? `<a class="pt-booking" href="${esc(contact)}" target="_blank" rel="noopener">Booking</a>` : ''}</div>
       <div class="pt-suivi"><button data-fav="${esc(nom)}">${suivi ? 'Suivi ✓' : 'Suivre +'}</button><button data-alerte-dj="${esc(nom)}">${alerte ? 'Alerte activée' : "M’alerter"}</button><span class="fp-stat"><b>${stats ? stats.abonnes : d.abonnes || 0}</b> <small>abonnés</small></span><span>${setsConfirmes(d)} sets confirmés</span></div>
       <div class="pt-onglets" role="tablist" aria-label="Découvrir ${esc(nom)}">${[['univers','Univers'],['agenda','Agenda'],['mixes','Mixes']].map(([id,txt]) => `<button type="button" role="tab" id="pt-tab-${id}" data-pierro-tab="${id}" aria-controls="pt-contenu" aria-selected="${ongletPierro === id}" tabindex="${ongletPierro === id ? 0 : -1}">${txt}</button>`).join('')}</div>
