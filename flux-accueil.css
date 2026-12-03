@@ -3,12 +3,12 @@
 #accueil .dc-flux { position: relative; }
 #accueil .dc-flux .dc-rail { display: flex !important; flex-direction: column !important; gap: 18px !important; padding: 0 !important;
   height: auto !important; max-height: none !important; overflow: visible !important; scroll-snap-type: none !important; border-radius: 0 !important; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer { flex: none !important; width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important;
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer { flex: none !important; width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important;
   display: flex !important; flex-direction: column !important; margin: 0 !important; scroll-snap-align: none !important; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media { flex: none !important; width: 100% !important; aspect-ratio: 4 / 5 !important; height: auto !important; min-height: 0 !important;
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media { flex: none !important; width: 100% !important; aspect-ratio: 4 / 5 !important; height: auto !important; min-height: 0 !important;
   background: #000 !important; border-radius: 14px 14px 0 0 !important; overflow: hidden; position: relative; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: center !important; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .lg-etiquette { flex: none !important; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media img, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer .dc-media img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: center !important; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer .lg-etiquette, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer .lg-etiquette { flex: none !important; }
 #accueil .dc-flux-indice { display: none !important; }
 /* Encadré « Ces soirées peuvent t'intéresser » façon rangée : titre, sous-titre, Voir tout, flyers carrés à faire glisser */
 #accueil .fs-banniere { width: 100%; box-sizing: border-box; padding: 18px 0 16px; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); }
@@ -28,29 +28,29 @@
 #accueil .fs-carte:focus-visible .fs-img { outline: 2px solid #FFD33D; outline-offset: 2px; }
 
 /* Fil façon réseau social (02/12/2026) : rond du lieu + son nom, rond du DJ, affiche, titre, texte, date, actions */
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte { position: relative !important; padding-top: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; border-radius: 0 !important; }
-#accueil .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte .dc-media { position: relative !important; z-index: 1; border-radius: 18px !important; }
-#accueil .dc-flux .fp-tete { position: relative !important; top: 0 !important; left: 0; right: 0; margin: 0 0 -34px !important; padding: 0 6px; transform: none !important; z-index: 6; display: flex; align-items: center; gap: 8px; pointer-events: none; }
-#accueil .fp-tete a { pointer-events: auto; text-decoration: none; }
-#accueil .fp-rond { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: visible; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
-#accueil .fp-club { background: radial-gradient(circle at 35% 30%, #d8b26a, #a77b35); border: 3px solid #e8cf98; outline: 2px solid #0c0a18; }
-#accueil .fp-mono { color: #fff8e8; font: 900 11px/1.05 Georgia, 'Times New Roman', serif; text-align: center; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
-#accueil .fp-nom { max-width: 52%; margin-left: -2px; padding: 9px 16px; border-radius: 999px; background: rgba(12,14,30,.92); border: 1.5px solid rgba(255,255,255,.28); color: #fff; font: 700 14px/1.2 'DM Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#accueil .fp-dj { margin-left: auto; width: 54px; height: 54px; border: 3px solid #FFD33D; background: #1a1430; }
-#accueil .fp-dj .avatar { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: 800 15px/1 'DM Sans', sans-serif; color: #fff; background: #3a2a5c; }
-#accueil .fp-dj i { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: #FFD33D; color: #180E24; font: 800 10px/1.4 'DM Sans', sans-serif; font-style: normal; }
-#accueil .fp-carte .dc-media { border-radius: 18px !important; cursor: pointer; }
-#accueil .fp-corps { padding: 12px 2px 4px; display: grid; gap: 6px; }
-#accueil .fp-titre { font: 600 21px/1.25 Georgia, 'Times New Roman', serif; color: #F4F1EA; cursor: pointer; }
-#accueil .fp-texte { margin: 0; color: #B8B3C8; font-size: 15px; line-height: 1.4; }
-#accueil .fp-date { margin: 0; color: #CFCADB; font-size: 14px; }
-#accueil .fp-date .lg-et-dist { margin-left: 2px; }
-#accueil .fp-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-#accueil .fp-actions .lg-et-bang { position: static !important; }
-#accueil .fp-partage { display: grid; place-items: center; width: 44px; height: 44px; color: #F4F1EA; }
-#accueil .fp-partage svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#accueil .fp-rond:focus-visible, #accueil .fp-nom:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
-#accueil .fp-mono-petit { font-size: 8.5px; letter-spacing: 0; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte { position: relative !important; padding-top: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; border-radius: 0 !important; }
+#accueil .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte .dc-media, .fil-cartes .dc-flux .dc-rail .dc-slide.lg-flyer.fp-carte .dc-media { position: relative !important; z-index: 1; border-radius: 18px !important; }
+#accueil .dc-flux .fp-tete, .fil-cartes .dc-flux .fp-tete { position: relative !important; top: 0 !important; left: 0; right: 0; margin: 0 0 -34px !important; padding: 0 6px; transform: none !important; z-index: 6; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#accueil .fp-tete a, .fil-cartes .fp-tete a { pointer-events: auto; text-decoration: none; }
+#accueil .fp-rond, .fil-cartes .fp-rond { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: visible; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+#accueil .fp-club, .fil-cartes .fp-club { background: radial-gradient(circle at 35% 30%, #d8b26a, #a77b35); border: 3px solid #e8cf98; outline: 2px solid #0c0a18; }
+#accueil .fp-mono, .fil-cartes .fp-mono { color: #fff8e8; font: 900 11px/1.05 Georgia, 'Times New Roman', serif; text-align: center; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+#accueil .fp-nom, .fil-cartes .fp-nom { max-width: 52%; margin-left: -2px; padding: 9px 16px; border-radius: 999px; background: rgba(12,14,30,.92); border: 1.5px solid rgba(255,255,255,.28); color: #fff; font: 700 14px/1.2 'DM Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#accueil .fp-dj, .fil-cartes .fp-dj { margin-left: auto; width: 54px; height: 54px; border: 3px solid #FFD33D; background: #1a1430; }
+#accueil .fp-dj .avatar, .fil-cartes .fp-dj .avatar { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: 800 15px/1 'DM Sans', sans-serif; color: #fff; background: #3a2a5c; }
+#accueil .fp-dj i, .fil-cartes .fp-dj i { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: #FFD33D; color: #180E24; font: 800 10px/1.4 'DM Sans', sans-serif; font-style: normal; }
+#accueil .fp-carte .dc-media, .fil-cartes .fp-carte .dc-media { border-radius: 18px !important; cursor: pointer; }
+#accueil .fp-corps, .fil-cartes .fp-corps { padding: 12px 2px 4px; display: grid; gap: 6px; }
+#accueil .fp-titre, .fil-cartes .fp-titre { font: 600 21px/1.25 Georgia, 'Times New Roman', serif; color: #F4F1EA; cursor: pointer; }
+#accueil .fp-texte, .fil-cartes .fp-texte { margin: 0; color: #B8B3C8; font-size: 15px; line-height: 1.4; }
+#accueil .fp-date, .fil-cartes .fp-date { margin: 0; color: #CFCADB; font-size: 14px; }
+#accueil .fp-date .lg-et-dist, .fil-cartes .fp-date .lg-et-dist { margin-left: 2px; }
+#accueil .fp-actions, .fil-cartes .fp-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+#accueil .fp-actions .lg-et-bang, .fil-cartes .fp-actions .lg-et-bang { position: static !important; }
+#accueil .fp-partage, .fil-cartes .fp-partage { display: grid; place-items: center; width: 44px; height: 44px; color: #F4F1EA; }
+#accueil .fp-partage svg, .fil-cartes .fp-partage svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#accueil .fp-rond:focus-visible, .fil-cartes .fp-rond:focus-visible, #accueil .fp-nom:focus-visible, .fil-cartes .fp-nom:focus-visible { outline: 2px solid #FFD33D; outline-offset: 2px; }
+#accueil .fp-mono-petit, .fil-cartes .fp-mono-petit { font-size: 8.5px; letter-spacing: 0; }
 
 /* Page du lieu façon profil (02/12/2026) */
 #accueil .pc-profil, #screen-soiree .pc-profil, #dj-body .pc-profil { margin: 0 -16px; padding-bottom: 20px; background: #1c1310; min-height: 100vh; color: #F4F1EA; }
@@ -63,8 +63,8 @@
 #accueil .pc-stats b, #screen-soiree .pc-stats b, #dj-body .pc-stats b { display: block; font: 500 40px/1 Georgia, serif; color: #fff; }
 #accueil .pc-stats span, #screen-soiree .pc-stats span, #dj-body .pc-stats span { font-size: 15px; color: #CFCADB; }
 #accueil .pc-logo, #screen-soiree .pc-logo, #dj-body .pc-logo { display: grid; place-items: center; width: 130px; height: 130px; border-radius: 50%; background: #000; border: 5px solid #1c1310; box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
-#accueil .pc-logo .fp-mono, #screen-soiree .pc-logo .fp-mono, #dj-body .pc-logo .fp-mono { font-size: 20px; color: #fff; }
-#accueil .pc-logo .fp-mono-petit, #screen-soiree .pc-logo .fp-mono-petit, #dj-body .pc-logo .fp-mono-petit { font-size: 15px; }
+#accueil .pc-logo .fp-mono, .fil-cartes .pc-logo .fp-mono, #screen-soiree .pc-logo .fp-mono, #dj-body .pc-logo .fp-mono { font-size: 20px; color: #fff; }
+#accueil .pc-logo .fp-mono-petit, .fil-cartes .pc-logo .fp-mono-petit, #screen-soiree .pc-logo .fp-mono-petit, #dj-body .pc-logo .fp-mono-petit { font-size: 15px; }
 #accueil .pc-cat, #screen-soiree .pc-cat, #dj-body .pc-cat { margin: 18px 0 14px; text-align: center; letter-spacing: .28em; font-weight: 700; font-size: 15px; color: #B8B3C8; text-transform: uppercase; }
 #accueil .pc-boutons, #screen-soiree .pc-boutons, #dj-body .pc-boutons { display: flex; justify-content: center; gap: 12px; padding: 0 16px; }
 #accueil .pc-suivre, #screen-soiree .pc-suivre, #dj-body .pc-suivre { min-width: 150px; min-height: 50px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #f3dcae, #c9a15c); color: #1a1430; font: 700 18px/1 'DM Sans', sans-serif; }
@@ -110,7 +110,7 @@
 #accueil .md-rangees .fs-banniere { border-top: 0; padding-top: 10px; }
 #accueil .md-rangees .fs-banniere + .fs-banniere { border-top: 1px solid rgba(255,255,255,.12); }
 #accueil .fs-img { position: relative; }
-#accueil .fs-img .bz-live { position: absolute; top: 8px; left: 8px; }
+#accueil .fs-img .bz-live, .fil-cartes .fs-img .bz-live { position: absolute; top: 8px; left: 8px; }
 #accueil .fs-carte.fs-dj .fs-img { border-radius: 18px; }
 /* Mes DJ / Mes soirées : encarts réduits de moitié et collés sous la photo principale (02/12/2026) */
 #accueil .md-rangees { margin: 0 0 4px !important; position: relative; z-index: 2; gap: 0; }
@@ -129,32 +129,32 @@
 #accueil .md-rangees .fs-carte b { margin: 0; font: 600 12px/1.2 'DM Sans', sans-serif; }
 #accueil .md-rangees .fs-carte em { padding: 1px 7px; font-size: 10px; border-width: 1px; }
 #accueil .md-rangees .fs-carte small { display: none; }
-#accueil .md-rangees .fs-img .bz-live { top: 4px; left: 4px; padding: 2px 5px; font-size: 9px; }
+#accueil .md-rangees .fs-img .bz-live, .fil-cartes .md-rangees .fs-img .bz-live { top: 4px; left: 4px; padding: 2px 5px; font-size: 9px; }
 /* Détail complet sous les flyers du fil (02/12/2026) */
-#accueil .fp-texte { position: relative; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; color: #B8B3C8; font-size: 15px; line-height: 1.45; padding-right: 2px; }
-#accueil .fp-texte.ouvert { display: block; -webkit-line-clamp: unset; }
-#accueil .fp-voirplus { position: absolute; right: 0; bottom: 0; padding: 0 0 0 26px; border: 0; background: linear-gradient(90deg, transparent, #4f3a31 22px); color: #F2D9A0; font: 700 15px/1.45 'DM Sans', sans-serif; cursor: pointer; }
-#accueil .fp-texte.ouvert .fp-voirplus { position: static; background: none; padding-left: 6px; }
-#accueil .fp-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
-#accueil .fp-ligne .fp-date { color: #CFCADB; font-size: 14px; }
-#accueil .fp-prix { flex: none; color: #fff; font: 700 15px/1.2 'DM Sans', sans-serif; }
-#accueil .fp-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.12); }
-#accueil .fp-esp { flex: 1; }
-#accueil .fp-ico { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; justify-content: center; padding: 0 4px; border: 0; background: none; color: #E9E4F2; text-decoration: none; cursor: pointer; font: 600 15px/1 'DM Sans', sans-serif; }
-#accueil .fp-ico svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#accueil .fp-coeur.on { color: #FF5A6E; }
-#accueil .fp-coeur.on svg, #accueil .fp-garde.on svg { fill: currentColor; }
-#accueil .fp-garde.on { color: #F2D9A0; }
-#accueil .fp-voirplus[hidden] { display: none; }
+#accueil .fp-texte, .fil-cartes .fp-texte { position: relative; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; color: #B8B3C8; font-size: 15px; line-height: 1.45; padding-right: 2px; }
+#accueil .fp-texte.ouvert, .fil-cartes .fp-texte.ouvert { display: block; -webkit-line-clamp: unset; }
+#accueil .fp-voirplus, .fil-cartes .fp-voirplus { position: absolute; right: 0; bottom: 0; padding: 0 0 0 26px; border: 0; background: linear-gradient(90deg, transparent, #4f3a31 22px); color: #F2D9A0; font: 700 15px/1.45 'DM Sans', sans-serif; cursor: pointer; }
+#accueil .fp-texte.ouvert .fp-voirplus, .fil-cartes .fp-texte.ouvert .fp-voirplus { position: static; background: none; padding-left: 6px; }
+#accueil .fp-ligne, .fil-cartes .fp-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+#accueil .fp-ligne .fp-date, .fil-cartes .fp-ligne .fp-date { color: #CFCADB; font-size: 14px; }
+#accueil .fp-prix, .fil-cartes .fp-prix { flex: none; color: #fff; font: 700 15px/1.2 'DM Sans', sans-serif; }
+#accueil .fp-actions, .fil-cartes .fp-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.12); }
+#accueil .fp-esp, .fil-cartes .fp-esp { flex: 1; }
+#accueil .fp-ico, .fil-cartes .fp-ico { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; justify-content: center; padding: 0 4px; border: 0; background: none; color: #E9E4F2; text-decoration: none; cursor: pointer; font: 600 15px/1 'DM Sans', sans-serif; }
+#accueil .fp-ico svg, .fil-cartes .fp-ico svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#accueil .fp-coeur.on, .fil-cartes .fp-coeur.on { color: #FF5A6E; }
+#accueil .fp-coeur.on svg, .fil-cartes .fp-coeur.on svg, #accueil .fp-garde.on svg, .fil-cartes .fp-garde.on svg { fill: currentColor; }
+#accueil .fp-garde.on, .fil-cartes .fp-garde.on { color: #F2D9A0; }
+#accueil .fp-voirplus[hidden], .fil-cartes .fp-voirplus[hidden] { display: none; }
 /* Logo Banger à la place du cœur (j'aime) */
-#accueil .fp-bang { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.7px solid currentColor; }
-#accueil .fp-bang svg { width: 20px !important; height: 20px !important; stroke-width: 2.2 !important; fill: none !important; }
-#accueil .fp-coeur.on { color: #2BE07A; }
-#accueil .fp-coeur.on .fp-bang { background: rgba(43,224,122,.15); }
-#accueil .fs-messoirees { border-top: 0; }
+#accueil .fp-bang, .fil-cartes .fp-bang { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.7px solid currentColor; }
+#accueil .fp-bang svg, .fil-cartes .fp-bang svg { width: 20px !important; height: 20px !important; stroke-width: 2.2 !important; fill: none !important; }
+#accueil .fp-coeur.on, .fil-cartes .fp-coeur.on { color: #2BE07A; }
+#accueil .fp-coeur.on .fp-bang, .fil-cartes .fp-coeur.on .fp-bang { background: rgba(43,224,122,.15); }
+#accueil .fs-messoirees, .fil-cartes .fs-messoirees { border-top: 0; }
 /* 02/12/2026 : fond de l'accueil beaucoup plus foncé, Mes DJ remonté, têtes des DJ plus aérées */
 #screen-live:has(#accueil:not([hidden]) .acc-photo) { --fond-accueil: #1c1310 !important; --brun: #140d0b !important; }
-#accueil .fp-voirplus { background: linear-gradient(90deg, transparent, var(--fond-accueil, #1c1310) 22px); }
+#accueil .fp-voirplus, .fil-cartes .fp-voirplus { background: linear-gradient(90deg, transparent, var(--fond-accueil, #1c1310) 22px); }
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #accueil:has(> .acc-photo) > .md-rangees { margin-top: calc(-215px - (env(safe-area-inset-bottom, 0px) + env(safe-area-inset-top, 0px)) / .84) !important; }
 }
@@ -220,4 +220,4 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .fil-agenda { align-self: stretch; width: 100%; box-sizing: border-box; margin: 6px 0 14px; padding: 12px 0 4px; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); }
 #accueil .fs-tete h3 .titre-ico { width: .9em; height: .9em; margin-right: 6px; }
 #accueil .fil-agenda .cd-ban-live { width: 100%; }
-#accueil .fp-garde-txt { font: 600 13px/1 "DM Sans", sans-serif; }
+#accueil .fp-garde-txt, .fil-cartes .fp-garde-txt { font: 600 13px/1 "DM Sans", sans-serif; }

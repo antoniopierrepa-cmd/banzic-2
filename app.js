@@ -2390,7 +2390,7 @@
       ${reseaux.length ? `<div class="pc-reseaux">${reseaux.map((r) => `<a class="pc-insta" href="${esc(urlPropre(liens[r.id]))}" target="_blank" rel="noopener" aria-label="${r.nom}">${ICO_RESEAU[r.id]}</a>`).join('')}</div>` : ''}
       ${live && !/Pas de live en cours/.test(live) ? `<div class="pc-live">${live}</div>` : ''}
       <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-dj-vue="${o}">${ico[o]}</button>`).join('')}</div>
-      ${vue === 'grille' ? `<div class="pc-grille">${soirees.map(carte).join('') || (toutes.length ? `<div class="pc-agenda">${toutes.map(ligne).join('')}</div>` : vide)}</div>` : `<div class="pc-agenda">${toutes.map(ligne).join('') || vide}</div>`}
+      ${vue === 'grille' ? (soirees.length ? `<div class="fil-cartes pc-fil"><div class="dc-flux"><div class="dc-rail">${soirees.map((x) => carteFil(x)).join('')}</div></div></div>` : toutes.length ? `<div class="pc-agenda">${toutes.map(ligne).join('')}</div>` : vide) : `<div class="pc-agenda">${toutes.map(ligne).join('') || vide}</div>`}
       <section class="pc-commentaires">${blocCommentaires(nom)}</section></div>`;
     $('#dj-body').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
     remplirAvatars($('#dj-body'));
@@ -4361,15 +4361,15 @@
     }
     agendaSoireesDuJour = dateCarrousel ? liste : [];
     let h = '';
-    if (liste.length && dateCarrousel) {
-      h = `<section id="ag-carrousel-jour" aria-label="Soirées du jour">${agendaCarrousel(liste)}</section>`;
-    } else if (liste.length) {
-      h = liste.map(x => carteAgenda(x)).join('');
+    if (liste.length) {
+      // 03/12/2026 : les soirées défilent de haut en bas, avec exactement les cartes du fil de l'accueil
+      h = `<section class="fil-cartes ag-fil" aria-label="Soirées"><div class="dc-flux"><div class="dc-rail">${liste.map((x) => carteFil(x.l ? x : { ...x, l: SUD.lieux[x.lieu] || {} })).join('')}</div></div></section>`;
     } else {
       h = `<div class="empty">${state.agGardees ? 'Aucune soirée gardée avec ces filtres.' : 'Aucune soirée pour cette date et ces filtres.'}</div>`;
     }
     $('#agenda-liste').innerHTML = h;
     photosAgenda();
+    $('#agenda-liste').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
 
   }
   document.addEventListener('change', (e) => {
@@ -6547,7 +6547,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       ${insta ? `<a class="pc-insta" href="${esc(insta)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg></a>` : ''}
       ${ouvert ? '<button type="button" class="sf-btn plein sf-confirmer-dj" data-sf-banger="1" style="margin:10px 0;width:100%">Je suis sur place : signaler qui joue</button>' : ''}
       <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-club-vue="${o}">${ico[o]}</button>`).join('')}</div>
-      ${vue === 'grille' ? `<div class="pc-grille">${liste.map(carte).join('') || vide}</div>` : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || vide}</div>`}
+      ${vue === 'grille' ? (liste.length ? `<div class="fil-cartes pc-fil"><div class="dc-flux"><div class="dc-rail">${liste.map((x) => carteFil(x)).join('')}</div></div></div>` : vide) : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || vide}</div>`}
       ${info.source ? `<p class="aide sf-source">Source : ${esc(info.source)}</p>` : ''}</div>`;
   }
   // Depuis le fil de l'accueil (rond du club) : la page s'affiche dans l'accueil
@@ -6575,6 +6575,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-page-club]'), d = e.target.closest('[data-fil-dj]'), p = e.target.closest('[data-fil-partage]'), r = e.target.closest('[data-club-retour]');
     if (!c && !d && !p && !r) return; e.preventDefault();
+    if (c && !c.closest('#accueil')) { if (state.djOuvert) fermerDj(); ouvrirPageLieu({ cle: c.dataset.pageClub }); return; } // hors de l'accueil : la page lieu s'ouvre par-dessus
     if (c) { state.pageClub = c.dataset.pageClub; state.pageClubInfo = null; renderPageClub(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
     if (r) { state.pageClub = null; renderAccueil(); return; }
     if (d) { ouvrirDj(d.dataset.filDj); return; }
@@ -6620,20 +6621,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Une soirée du carrousel qui a lieu aujourd'hui (ou est en cours) : petit logo « Live » sur le flyer et dans le Check-in
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
   function logoLive() { return '<span class="bz-live" aria-label="Live : à retrouver dans le Check-in"><i></i>LIVE</span>'; }
-  function carrouselAccueil(centrePub) {
-    // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
-    // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
-    // sauf si le Banger active « Selon mes styles ». Les clubs libertins n'y sont jamais.
-    // Les flyers des soirées à venir à moins de 50 km du Banger (sa position, ou la ville qu'il a choisie ; Hyères tant qu'on ne la connaît pas).
-    // Les encarts payés par les clubs, bars et DJ du coin (champ « encart » de la soirée) passent en premier, marqués « À la une ».
-    const auj0 = iso(new Date());
-    const nomCentrePub = state.villeChoisie ? (state.zoneGeo && state.zoneGeo.nom) || 'ta ville' : state.maPos ? 'toi' : 'Hyères';
-    const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
-    const selonStyles = false; // carrousel publicitaire : tous les styles, sans choix du Banger
-    const pubs = pubsCarrousel(centrePub); // un festival de plusieurs jours : une seule affiche
-    const demoFlyers = '';
-    const sugg = suggestionsFil(centrePub, new Set(pubs.map((x) => x.id)));
-    const cartesFil = demoFlyers ? [] : pubs.map((x) => { const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+  // Une carte flyer du fil de l'accueil, réutilisée partout où l'on fait défiler des soirées (Agenda, pages lieu et DJ) — 03/12/2026
+  function carteFil(x) { if (x.km == null && x.l && x.l.lat != null) x = { ...x, km: distKm(centreGeographique(), [+x.l.lat, +x.l.lng]) }; if (!x.l) x = { ...x, l: SUD.lieux[x.lieu] || {} }; const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
       const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
       const club = x.l.nom || x.l.ville || 'Le lieu', djs = String(x.djs || '').split(/\s*[,&+\/]\s*|\s+b2b\s+/i).map((d) => d.replace(/\(.*?\)/g, '').trim()).filter((d) => d && d.length < 40);
@@ -6648,7 +6637,21 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>
           <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
           <div class="fp-actions"><a href="#" class="fp-ico" data-ag-fiche="${esc(cle)}" aria-label="Voir la fiche et les avis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8.5 0 1 0 5 18z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></a>
-            <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Garder'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; });
+            <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Garder'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
+  function carrouselAccueil(centrePub) {
+    // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
+    // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
+    // sauf si le Banger active « Selon mes styles ». Les clubs libertins n'y sont jamais.
+    // Les flyers des soirées à venir à moins de 50 km du Banger (sa position, ou la ville qu'il a choisie ; Hyères tant qu'on ne la connaît pas).
+    // Les encarts payés par les clubs, bars et DJ du coin (champ « encart » de la soirée) passent en premier, marqués « À la une ».
+    const auj0 = iso(new Date());
+    const nomCentrePub = state.villeChoisie ? (state.zoneGeo && state.zoneGeo.nom) || 'ta ville' : state.maPos ? 'toi' : 'Hyères';
+    const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
+    const selonStyles = false; // carrousel publicitaire : tous les styles, sans choix du Banger
+    const pubs = pubsCarrousel(centrePub); // un festival de plusieurs jours : une seule affiche
+    const demoFlyers = '';
+    const sugg = suggestionsFil(centrePub, new Set(pubs.map((x) => x.id)));
+    const cartesFil = demoFlyers ? [] : pubs.map((x) => carteFil(x));
     // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
     // Toutes les 3 affiches, une rangée : soirées, puis DJ, puis soirées…
     const rangee = (b) => banniereSuggestions(sugg.slice(b * 6, b * 6 + 6)); // seulement les soirées (les DJ suivis sont en haut, dans « Mes DJ »)

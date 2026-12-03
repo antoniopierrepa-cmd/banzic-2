@@ -23,11 +23,9 @@ html, body, .app, .app > .screen, .sheet, #barre-haut, header.top { background-c
 
 /* 03/12/2026 : les DJ en carré (avec leur photo), les lieux partenaires en rond — partout (fiche, fil, rangées) */
 .avatar:not(.fav-vinyle .avatar):not(.fp-disque .avatar) { border-radius: 22% !important; }
-#accueil .fp-dj, .md-hub .md-dj-thumb, .acc-mesdj.md-hub .md-dj-thumb .md-av,
-.sf-av, .pdi-av, .vc-av, .psi-av, .nd-av, .fil-rond, .mt-av, .bcb-dj, .fp-av, .pt-avatar, .top-tete .avatar,
-#screen-soiree .fx-dj .sf-av, #dj-body .pc-logo-dj, #dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 22% !important; }
-#accueil .fp-dj { width: 56px; height: 56px; overflow: hidden; }
-#accueil .fp-dj i { bottom: 2px; }
+#accueil .fp-dj, .fil-cartes .fp-dj, .md-hub .md-dj-thumb, .acc-mesdj.md-hub .md-dj-thumb .md-av, .sf-av, .pdi-av, .vc-av, .psi-av, .nd-av, .fil-rond, .mt-av, .bcb-dj, .fp-av, .pt-avatar, .top-tete .avatar, #screen-soiree .fx-dj .sf-av, #dj-body .pc-logo-dj, #dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 22% !important; }
+#accueil .fp-dj, .fil-cartes .fp-dj { width: 56px; height: 56px; overflow: hidden; }
+#accueil .fp-dj i, .fil-cartes .fp-dj i { bottom: 2px; }
 #dj-body .pc-logo-dj { border-radius: 26px !important; }
 #dj-body .pc-logo-dj > *, #dj-body .pc-logo-dj img { border-radius: 20px !important; }
 .fs-dj .fs-img, .fs-dj .fs-img .avatar { border-radius: 22% !important; }
@@ -43,3 +41,13 @@ html, body, .app, .app > .screen, .sheet, #barre-haut, header.top { background-c
 #screen-map { padding-top: 0 !important; }
 #screen-map .haut-carte, #screen-map .leaflet-top.leaflet-right { margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
 .ck-relocaliser { margin-left: 6px; padding: 2px 8px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: none; color: inherit; font: inherit; }
+
+/* Agenda aux couleurs de l'accueil (03/12/2026) */
+#screen-agenda .ag-entete { background: #1c1310 !important; }
+#screen-agenda .ag-date-rail button, #screen-agenda .ag-commandes button { background: #2a1d18 !important; border-color: rgba(255,255,255,.16) !important; }
+#screen-agenda .ag-date-rail [aria-pressed="true"] { background: #ffd33d !important; color: #180e24 !important; }
+/* Les cartes du fil, partout où l'on fait défiler des soirées */
+.fil-cartes { --fond-accueil: #1c1310; display: grid; gap: 6px; }
+.pc-fil { padding: 0 16px; }
+.fil-cartes .dc-flux { position: relative; }
+.fil-cartes .dc-flux .dc-rail { display: flex !important; flex-direction: column !important; gap: 18px !important; padding: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; scroll-snap-type: none !important; border-radius: 0 !important; }

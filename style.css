@@ -3734,22 +3734,22 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 #screen-fav .ms-item .ag-bang { max-width: 90px; white-space: normal; }
 
 /* Trois rubriques d'accueil : proportions et typographie communes. */
-#accueil .ag-banniere:is(.live-banniere,.mt-banniere,.td-banniere,.sorties-banniere) {
+#accueil .ag-banniere:is(.live-banniere, .mt-banniere, .td-banniere, .sorties-banniere) {
   aspect-ratio: 800 / 288 !important;
   height: auto !important;
   border-radius: 16px;
 }
-#accueil .ag-banniere:is(.live-banniere,.mt-banniere,.td-banniere,.sorties-banniere) .ag-txt {
+#accueil .ag-banniere:is(.live-banniere, .mt-banniere, .td-banniere, .sorties-banniere) .ag-txt {
   left: 5%; top: 0; bottom: 0; width: 55%;
   display: flex; flex-direction: column; justify-content: center;
   align-items: flex-start; gap: 4px; z-index: 2;
 }
-#accueil .ag-banniere:is(.live-banniere,.mt-banniere,.td-banniere,.sorties-banniere) .ag-titre {
+#accueil .ag-banniere:is(.live-banniere, .mt-banniere, .td-banniere, .sorties-banniere) .ag-titre {
   margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 23px;
   font-weight: 800; line-height: 1; letter-spacing: -.01em;
   font-style: normal; text-transform: none; color: #fff;
 }
-#accueil .ag-banniere:is(.live-banniere,.mt-banniere,.td-banniere,.sorties-banniere) .ag-sous {
+#accueil .ag-banniere:is(.live-banniere, .mt-banniere, .td-banniere, .sorties-banniere) .ag-sous {
   margin: 0; font: 500 11.5px/1.25 'DM Sans', sans-serif; color: #A9B1CC;
 }
 
@@ -3771,15 +3771,15 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
   overflow: hidden;
 }
 
-#accueil .ag-banniere.sorties-banniere .ag-txt{top:6%;bottom:6%;width:68%;max-width:72%;padding:6px 10px;gap:3px}
-#accueil .ag-banniere.sorties-banniere .ag-titre{font-size:clamp(15px,5.3vw,23px);line-height:.95}
-#accueil .sorties-banniere .ag-kick{font-size:8px}
-#accueil .sorties-rubriques{display:flex;align-items:center;gap:8px;color:#f02e84;font-size:15px}
-#accueil .sorties-rubriques>span{display:flex;align-items:center;gap:4px}
-#accueil .sorties-rubriques>span+span{border-left:1px solid #ffffff60;padding-left:8px}
-#accueil .sorties-rubriques small{font:700 7px/1.05 'DM Sans',sans-serif;color:white}
-#accueil .ag-banniere.sorties-banniere .ag-sous{font-size:9px}
-#accueil .sorties-distance{font:500 8px/1.1 'DM Sans',sans-serif;color:#d4d7e2}
+#accueil .ag-banniere.sorties-banniere .ag-txt {top:6%;bottom:6%;width:68%;max-width:72%;padding:6px 10px;gap:3px}
+#accueil .ag-banniere.sorties-banniere .ag-titre {font-size:clamp(15px,5.3vw,23px);line-height:.95}
+#accueil .sorties-banniere .ag-kick {font-size:8px}
+#accueil .sorties-rubriques {display:flex;align-items:center;gap:8px;color:#f02e84;font-size:15px}
+#accueil .sorties-rubriques>span {display:flex;align-items:center;gap:4px}
+#accueil .sorties-rubriques>span+span {border-left:1px solid #ffffff60;padding-left:8px}
+#accueil .sorties-rubriques small {font:700 7px/1.05 'DM Sans',sans-serif;color:white}
+#accueil .ag-banniere.sorties-banniere .ag-sous {font-size:9px}
+#accueil .sorties-distance {font:500 8px/1.1 'DM Sans',sans-serif;color:#d4d7e2}
 
 /* Agenda : cartouche plus discret et pictogrammes compacts. */
 #accueil .ag-banniere.sorties-banniere .ag-txt {
