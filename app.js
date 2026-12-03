@@ -469,7 +469,7 @@
     if (!chargementCarte) {
       // Carte MapLibre (globe + vue en biais) ; lib/carte-maplibre.js recrée l'API Leaflet utilisée ici
       styleCarte ||= chargerRessource('lib/maplibre-gl-5.24.0.css', true).catch(error => { styleCarte = null; throw error; });
-      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=9')), styleCarte])
+      chargementCarte = Promise.all([window.L || (window.maplibregl ? Promise.resolve() : chargerRessource('lib/maplibre-gl-5.24.0.js')).then(() => chargerRessource('lib/carte-maplibre.js?v=10')), styleCarte])
         .then(() => personnaliserLeaflet())
         .catch(error => { chargementCarte = null; throw error; });
     }
@@ -534,6 +534,7 @@
       layer.clearLayers();
       marqueursDecls(true);
       marqueursRadar(lignes.filter(row => map.getBounds().contains(row.point)));
+      villesAuSol(lignes);
       return;
     }
     radarPourCarte();
@@ -549,6 +550,7 @@
     // Seuls les vinyles des soirées portent le compteur de présences.
     marqueursDecls();
     marqueursRadar();
+    villesAuSol();
     // Plus de petits repères bleus pour toutes les discothèques (01/12/2026) : la carte ne montre que les soirées et les DJ
   }
 
@@ -4025,6 +4027,13 @@
   function lignesCarte() {
     const now = Date.now();
     return (state.ckTodayRows || []).filter((row) => row.fiche && !(Number.isFinite(row.fin) && row.fin <= now));
+  }
+  // Essai « sol nu » : le nom de la ville écrit à plat sur le sol, là où il y a des soirées
+  function villesAuSol(lignes = lignesCarte()) {
+    const v = {};
+    lignes.forEach((row) => { const [lat, lng] = row.point, nom = (row.gp && row.gp.ville) || villeProche(lat, lng); if (!nom) return;
+      const k = sansAccent(nom).toLowerCase(); (v[k] ||= { nom, lat: 0, lng: 0, n: 0 }); v[k].lat += lat; v[k].lng += lng; v[k].n++; });
+    Object.values(v).forEach((x) => L.marker([x.lat / x.n, x.lng / x.n], { icon: L.divIcon({ className: 'bz-ville-sol', iconSize: [0, 0], html: `<span>${esc(String(x.nom).replace(/ arrondissement$/i, ''))}</span>` }), keyboard: false, zIndexOffset: -400 }).addTo(layer));
   }
   function marqueursRadar(lignes = lignesCarte()) {
     const size = map.getSize(), proche = map.getZoom() >= 16;

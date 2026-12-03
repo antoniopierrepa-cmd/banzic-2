@@ -89,3 +89,8 @@
 @keyframes bz-boum { 0% { transform: scale(.08); opacity: .95; } 78% { opacity: 0; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 @keyframes bz-coeur { 0% { transform: scale(1.6); } 14% { transform: scale(1); } 27% { transform: scale(1.45); } 42%, 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .bz-onde i, .bz-onde b { animation: none; } .bz-onde i:first-child { transform: scale(.6); opacity: .6; } }
+
+/* Essai « sol nu » : nom de la ville couché sur le sol */
+.bz-carte-ml .bz-ville-sol { width: auto !important; height: auto !important; pointer-events: none; cursor: default; }
+.bz-ville-sol span { display: block; transform: translateY(46px); font: 800 30px/1 'Syne', 'DM Sans', sans-serif; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  color: rgba(226,204,255,.55); text-shadow: 0 0 14px rgba(181,140,255,.8), 0 0 2px rgba(181,140,255,.9); }
