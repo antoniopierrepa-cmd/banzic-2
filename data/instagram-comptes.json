@@ -1054,6 +1054,127 @@
    "ville": "",
    "dep": "",
    "pays": "FR"
+  },
+  {
+   "compte": "lenova.toulon",
+   "type": "lieu",
+   "lieu": "Le Nova",
+   "ville": "Toulon",
+   "dep": "83",
+   "pays": "FR",
+   "lat": 43.1242,
+   "lng": 5.928,
+   "position": "ville"
+  },
+  {
+   "compte": "badaboumtoulon",
+   "type": "lieu",
+   "lieu": "Badaboum",
+   "ville": "Toulon",
+   "dep": "83",
+   "pays": "FR",
+   "lat": 43.1242,
+   "lng": 5.928,
+   "position": "ville"
+  },
+  {
+   "compte": "wallstreetpub.mourillon",
+   "type": "lieu",
+   "lieu": "Wall Street Pub",
+   "ville": "Toulon",
+   "dep": "83",
+   "pays": "FR",
+   "lat": 43.1242,
+   "lng": 5.928,
+   "position": "ville"
+  },
+  {
+   "compte": "lemiamiclub",
+   "type": "lieu",
+   "lieu": "Miami Club",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "opium.lavalentine",
+   "type": "lieu",
+   "lieu": "Opium La Valentine",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "owarm.marseille",
+   "type": "lieu",
+   "lieu": "O'Warm",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "lesvoutesvirgo",
+   "type": "lieu",
+   "lieu": "Les Voûtes Virgo",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "le_nucleaire_marseille",
+   "type": "lieu",
+   "lieu": "Le Nucléaire",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "absolem.bar",
+   "type": "lieu",
+   "lieu": "Absolem",
+   "ville": "Marseille",
+   "dep": "13",
+   "pays": "FR",
+   "lat": 43.2965,
+   "lng": 5.3698,
+   "position": "ville"
+  },
+  {
+   "compte": "levelup.experiences",
+   "type": "lieu",
+   "lieu": "Level Up",
+   "ville": "Le Pradet",
+   "dep": "83",
+   "pays": "FR",
+   "lat": 43.1063,
+   "lng": 6.0237,
+   "position": "ville"
+  },
+  {
+   "compte": "lepartagemougins",
+   "type": "lieu",
+   "lieu": "Le Partage",
+   "ville": "Mougins",
+   "dep": "06",
+   "pays": "FR",
+   "lat": 43.6,
+   "lng": 6.995,
+   "position": "ville"
   }
  ]
 }
