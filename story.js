@@ -19,6 +19,15 @@
   function toast(t) { if (!B) return; B.querySelectorAll('.toast-st').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast-st'; d.setAttribute('role', 'status'); d.textContent = t; B.appendChild(d); clearTimeout(minuterieToast); minuterieToast = setTimeout(() => d.remove(), 2600); }
   const avDj = (d, cls) => { const c = couleurDj(d.nom); return d.photo ? `<span class="av ${cls || ''}" style="background-image:url('${esc(d.photo)}')"></span>` : `<span class="av ${cls || ''}" style="--c1:${c[0]};--c2:${c[1]}">${esc(init(d.nom))}</span>`; };
   const API = () => window.BZ_BANGER;
+  // Stories publiées : la liste (24 h) dans le téléphone, les vidéos dans sa base locale. En ligne plus tard (stockage partagé).
+  const CLE = 'setly.stories', JOUR = 24 * 3600000;
+  const lireMeta = () => { try { return (JSON.parse(localStorage.getItem(CLE)) || []).filter((x) => x.t > Date.now() - JOUR); } catch (e) { return []; } };
+  const ecrireMeta = (xs) => { try { localStorage.setItem(CLE, JSON.stringify(xs)); } catch (e) { /* plein */ } };
+  let baseP = null;
+  const base = () => baseP || (baseP = new Promise((ok, ko) => { const r = indexedDB.open('banzic-stories', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => ok(r.result); r.onerror = () => { baseP = null; ko(r.error); }; }));
+  const ecrireClip = (k, v) => base().then((db) => new Promise((ok, ko) => { const tx = db.transaction('clips', 'readwrite'); tx.objectStore('clips').put(v, k); tx.oncomplete = ok; tx.onerror = () => ko(tx.error); }));
+  const lireClip = (k) => base().then((db) => new Promise((ok) => { const rq = db.transaction('clips').objectStore('clips').get(k); rq.onsuccess = () => ok(rq.result || null); rq.onerror = () => ok(null); })).catch(() => null);
+  const purgerClips = (garder) => base().then((db) => { const st = db.transaction('clips', 'readwrite').objectStore('clips'), rq = st.getAllKeys(); rq.onsuccess = () => rq.result.forEach((k) => { if (!garder.includes(k)) st.delete(k); }); }).catch(() => {});
 
   const FILTRES = [{ id: 'normal', nom: 'Normal', f: 'linear-gradient(135deg,#888,#444)' }, { id: 'neon', nom: 'Néon', f: 'linear-gradient(135deg,#FF4FA3,#7B4DFF)' }, { id: 'club', nom: 'Club', f: 'linear-gradient(135deg,#0b0718,#3D8BFF)' },
     { id: 'sunset', nom: 'Sunset', f: 'linear-gradient(135deg,#FFB547,#FF4F8B)' }, { id: 'nb', nom: 'Noir & blanc', f: 'linear-gradient(135deg,#eee,#111)' }, { id: 'vhs', nom: 'VHS', f: 'repeating-linear-gradient(0deg,#2a2a40 0 3px,#4a3a70 3px 6px)' }];
@@ -387,16 +396,22 @@
     if (!blob) { blob = brut; toast('Retouches non incrustées sur ce téléphone : vidéo d\'origine'); }
     rendu = { sig, blob }; return blob;
   }
-  // Publier : le bang est validé (mêmes règles que le formulaire), puis on propose de garder la vidéo
-  function publier() {
+  // Publier : le bang est validé (mêmes règles que le formulaire), la story finale est fabriquée puis rangée dans le Check-in du lieu (24 h)
+  async function publier() {
     if (occupe || etat !== 'edit' || !API()) return;
     planPublie = construirePlan();
     const com = (B.querySelector('.objet.texte .val') || {}).textContent || '';
     const n = niveau(ambi), ok = API().valider({ pos: pos || {}, lieu: lieu.l, dj: dj && dj.nom ? dj.nom : '', note: n, temp: n <= 2 ? 0 : n === 3 ? 1 : 2, com: com.slice(0, 80) });
     if (!ok) return;
     $('r-video').pause(); etat = 'fini';
-    $('fin-txt').textContent = `Ta présence au ${lieu.nom} est comptée${dj && dj.nom ? ' avec ' + dj.nom + ' aux platines' : ''}. Bientôt, tes stories seront visibles par les autres Bangers.`;
-    $('fin-garder').hidden = !brut; $('fin').hidden = false;
+    let blob = null; if (brut) { occupe = true; blob = await finaliser(planPublie); occupe = false; }
+    const meta = { id: 'st' + Date.now(), t: Date.now(), nom: lieu.nom, sous: lieu.sous, lat: +lieu.l.lat, lng: +lieu.l.lng, dj: dj && dj.nom ? dj.nom : '', djPhoto: dj && dj.photo ? dj.photo : '',
+      bouge, note: n, db: mesure ? mesure.db : null, bpm: mesure ? mesure.bpm : null, par: 'toi', video: false };
+    if (blob) { try { await ecrireClip(meta.id, blob); meta.video = true; } catch (e) { meta.video = false; } }
+    const xs = lireMeta(); xs.push(meta); ecrireMeta(xs); purgerClips(xs.map((x) => x.id));
+    if (API().rafraichir) API().rafraichir();
+    $('fin-txt').textContent = `Ta Banger story est dans le Check-in du ${lieu.nom} pendant 24 h${dj && dj.nom ? ', avec ' + dj.nom + ' aux platines' : ''}. Pour l'instant, elle se voit sur ton téléphone ; bientôt, tous les Bangers la verront.`;
+    $('fin-garder').hidden = !blob; $('fin').hidden = false;
   }
   async function garder(apresPublication) {
     if (occupe) return; if (!brut) { toast('Pas de vidéo : autorise la caméra pour filmer'); return; }
@@ -407,5 +422,46 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vidéo enregistrée');
   }
 
-  window.BzStory = { ouvrir, fermer };
+  // ---------- Lecteur : les Banger stories d'un lieu, à faire défiler à l'horizontale
+  let V = null, urlsV = [];
+  const hm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const distKm = (a, b) => { const R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180, x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+  function fermerVue() { if (!V) return; V.hidden = true; V.querySelectorAll('video').forEach((v) => v.pause()); urlsV.forEach((u) => URL.revokeObjectURL(u)); urlsV = []; document.documentElement.style.overflow = ''; }
+  async function voir(o) {
+    if (!V) {
+      V = document.createElement('section'); V.id = 'bz-sv'; V.hidden = true; V.setAttribute('role', 'dialog'); V.setAttribute('aria-label', 'Banger stories');
+      V.innerHTML = '<div class="sv-barres"></div><div class="sv-haut"><span class="sv-titre"><b></b><small></small></span><button type="button" class="sv-fiche">Fiche</button><button type="button" class="sv-x" aria-label="Fermer">✕</button></div><div class="sv-piste"></div>';
+      document.body.appendChild(V);
+      V.querySelector('.sv-x').onclick = fermerVue;
+      V.querySelector('.sv-fiche').onclick = () => { const f = V.dataset.fiche; fermerVue(); if (API() && API().ouvrirFiche) API().ouvrirFiche(f); };
+      const piste = V.querySelector('.sv-piste');
+      piste.addEventListener('scroll', () => { const i = Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth)); V.querySelectorAll('.sv-barres i').forEach((b, k) => b.classList.toggle('on', k <= i));
+        V.querySelectorAll('.sv-clip').forEach((c, k) => { const v = c.querySelector('video'); if (v) { if (k === i) v.play().catch(() => {}); else v.pause(); } }); }, { passive: true });
+      piste.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-sv-aime]'); if (a) { a.classList.toggle('aime'); a.setAttribute('aria-pressed', a.classList.contains('aime')); return; }
+        const v = e.target.closest('.sv-clip') && e.target.closest('.sv-clip').querySelector('video'); if (v) { v.muted = !v.muted; toastVue(v.muted ? 'Son coupé' : 'Son activé'); }
+      });
+      document.addEventListener('keydown', (e) => { if (V && !V.hidden && e.key === 'Escape') fermerVue(); });
+    }
+    const xs = lireMeta().filter((x) => distKm([o.lat, o.lng], [x.lat, x.lng]) <= 0.15).sort((a, b) => a.t - b.t);
+    V.dataset.fiche = o.fiche || ''; V.querySelector('.sv-fiche').hidden = !o.fiche;
+    V.querySelector('.sv-titre b').textContent = o.titre || (xs[0] && xs[0].nom) || 'Banger stories';
+    V.querySelector('.sv-titre small').textContent = xs.length + ' Banger stor' + (xs.length > 1 ? 'ies validées' : 'y validée') + ' · 24 h';
+    V.querySelector('.sv-barres').innerHTML = xs.map((x, k) => `<i class="${k ? '' : 'on'}"></i>`).join('');
+    const piste = V.querySelector('.sv-piste'); piste.innerHTML = ''; urlsV.forEach((u) => URL.revokeObjectURL(u)); urlsV = [];
+    for (const x of xs) {
+      const blob = x.video ? await lireClip(x.id) : null, url = blob ? URL.createObjectURL(blob) : ''; if (url) urlsV.push(url);
+      const c = document.createElement('div'); c.className = 'sv-clip';
+      c.innerHTML = (url ? `<video src="${url}" playsinline muted loop></video>` : `<div class="sv-faux"></div><div class="sv-infos">${x.dj ? `<b>${esc(x.dj)}</b><small>aux platines</small>` : ''}<span>${x.db != null ? x.db + ' dB · ' : ''}${x.bpm ? x.bpm + ' BPM · ' : ''}${x.bouge}% ça bouge · ${x.note}/5 ambiance</span></div>`)
+        + `<div class="sv-auteur"><span class="av" style="--c1:#2A1748;--c2:#4a2a80">${esc(init(x.par || 'B'))}</span>@${esc(x.par || 'banger')}<small>${hm(x.t)}</small></div>`
+        + `<button type="button" class="sv-aime" data-sv-aime="1" aria-pressed="false" aria-label="J'aime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>`;
+      piste.appendChild(c);
+    }
+    if (!xs.length) piste.innerHTML = '<div class="sv-clip"><div class="sv-faux"></div><div class="sv-infos"><b>Plus de story ici</b><small>Elles s\'effacent au bout de 24 h</small></div></div>';
+    V.hidden = false; document.documentElement.style.overflow = 'hidden'; piste.scrollLeft = 0;
+    const v0 = piste.querySelector('video'); if (v0) v0.play().catch(() => {});
+  }
+  let tV = 0; function toastVue(t) { const d = document.createElement('div'); d.className = 'sv-toast'; d.textContent = t; V.appendChild(d); clearTimeout(tV); tV = setTimeout(() => d.remove(), 1400); }
+
+  window.BzStory = { ouvrir, fermer, voir };
 })();

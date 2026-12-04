@@ -3404,6 +3404,20 @@
     if (house) resume.push(`dont ${house} house`);
     return resume.join(' · ');
   }
+  // Banger stories publiées (24 h) : la liste est tenue par story.js ; on compte celles faites à moins de 150 m d'un lieu
+  function storiesPres(gp) {
+    if (!gp || gp.lat == null || gp.lng == null) return 0;
+    let xs = []; try { xs = JSON.parse(localStorage.getItem('setly.stories')) || []; } catch (e) { return 0; }
+    const lim = Date.now() - 24 * 3600000;
+    return xs.filter((x) => x.t > lim && distKm([+gp.lat, +gp.lng], [x.lat, x.lng]) <= 0.15).length;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ck-stories]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const [lat, lng] = b.dataset.ckStories.split(',').map(Number);
+    if (window.BzStory) window.BzStory.voir({ lat, lng, titre: b.dataset.titre, fiche: b.dataset.fiche });
+  }, true);
+  document.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('[data-ck-stories]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } }, true);
   function renderCheckin(lignesSeules, zoneCarte = false, compteursSeuls = false) {
     const box = $('#screen-checkin'); if (!box && !lignesSeules) return;
     // Check-in : toujours autour de la vraie position GPS du Banger, 100 km maximum (03/12/2026).
@@ -3501,6 +3515,8 @@
       // Badge Bangers : sur une soirée annoncée en cours, ou dès qu'un Banger a bangué ici (plus de « 0 Banger » clignotant sur toutes les discothèques)
       const montrerBang = o.fiche && (nbSoiree > 0 || (String(o.fiche).startsWith('s:') && o.st[1] === 'vert'));
       const statutBang = montrerBang ? `<span class="bz-ck-bang ${nbSoiree < SEUIL_BANGERS ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < SEUIL_BANGERS ? `${nbSoiree}/${SEUIL_BANGERS} BANGERS · À CONFIRMER` : `${nbSoiree} BANGERS · VALIDÉ`}</span>` : '';
+      // Banger stories validées dans ce lieu (dernières 24 h) : un badge à toucher, qui ouvre l'encart des stories
+      const nbSt = storiesPres(o.gp), statutStory = nbSt ? `<span class="bz-ck-story" role="button" tabindex="0" data-ck-stories="${esc(o.gp.lat + ',' + o.gp.lng)}" data-titre="${esc(o.nom)}" data-fiche="${esc(o.fiche || '')}" aria-label="Voir les ${nbSt} Banger stories de ${esc(o.nom)}"><i aria-hidden="true">▶</i>${nbSt} BANGER STOR${nbSt > 1 ? 'IES' : 'Y'} · VALIDÉE${nbSt > 1 ? 'S' : ''}</span>` : '';
       // Check-in : plus de pin animé à gauche (bandeau plus fin) ; on le garde dans le bandeau défilant de l'accueil
       const v = !lignesSeules ? '' : o.lieuPin ? `<span class="fil-vis fil-dj fil-pinbox"><img class="fil-pin fil-lieu" src="${o.lieuPin}" alt="">${casqueConf(nbSoiree || BANG_LIEU[o.lieuId] || 0)}</span>` : o.k === 'spot' ? (o.sp ? visSpotC(o.sp) : '') : o.vol ? visFil(o.vol, o.conf || 0, o.act || '') : '';
       // Tout ce qui est en live tourne : le DJ qui joue (son rond), le spot signalé (son épingle)
@@ -3511,7 +3527,7 @@
       const puces = !lignesSeules && o.djs && o.djs.length ? `<div class="ck-lineup"><small>Line-up</small>${o.djs.slice(0, 8).map((n) => `<button type="button" class="ck-dj" data-dj-pro="${esc(n)}">${esc(n)}</button>`).join('')}${o.djs.length > 8 ? `<span class="ck-dj plus">+${o.djs.length - 8}</span>` : ''}</div>` : '';
       return `<div ${o.fiche ? `data-ck-fiche="${o.fiche}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
-        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
+        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStory}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
     if (lignesSeules) return L.map(rangee);
     const visibles = L.filter(o => o.pubToujours || passeFamilles(o.ev, 'ck'));
@@ -5056,6 +5072,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     },
     photoLieu: (gid) => photoGoogle(gid).then((p) => p ? gPhotoUrl(p, 520) : null).catch(() => null),
     photoDj: (nom) => srcImg(avatarDj(nom)),
+    rafraichir() { try { renderCheckin(); } catch (e) { /* écran pas encore ouvert */ } },
+    ouvrirFiche(cle) { if (!cle) return false; try { ouvrirFicheSoiree(cle); return true; } catch (e) { return false; } },
     valider(o) { posSpot = { lat: o.pos.lat, lng: o.pos.lng, src: o.pos.src, connu: o.lieu, proches: [] }; return validerBang({ dj: o.dj, note: o.note, temp: o.temp, com: o.com }) !== false; }
   };
   document.addEventListener('click', (e) => {
