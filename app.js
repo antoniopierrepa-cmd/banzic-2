@@ -4974,11 +4974,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'form-spot') return;
     e.preventDefault();
-    const f = new FormData(e.target), dj = String(f.get('dj') || '').trim(), note = f.get('note') ? +f.get('note') : null;
+    const fd = new FormData(e.target);
+    validerBang({ dj: String(fd.get('dj') || '').trim(), note: fd.get('note') ? +fd.get('note') : null, temp: fd.get('temp'), com: fd.get('com'), nom: fd.get('nom'), type: fd.get('type') });
+  });
+  // Valider un bang (formulaire BANGER ou story BANGER) : mêmes règles, mêmes compteurs. Renvoie false si refusé.
+  function validerBang(o) {
+    const f = { get: (k) => (o[k] == null ? null : o[k]) }, dj = String(o.dj || '').trim(), note = o.note || null;
     const { lat, lng, src, connu } = posSpot || {};
-    if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return; }
+    if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return false; }
     if (src !== 'gps' || !Number.isFinite(Number(connu.lat)) || !Number.isFinite(Number(connu.lng)) || distKm([lat, lng], [Number(connu.lat), Number(connu.lng)]) > rayonSpot()) {
-      toast('Active le GPS et rapproche-toi du lieu pour confirmer ta présence.'); return;
+      toast('Active le GPS et rapproche-toi du lieu pour confirmer ta présence.'); return false;
     }
     $('#panel-spot').hidden = true;
     { const x = declIci(connu); if (x) { x.conf = (x.conf || 0) + 1; const com = String(f.get('com') || '').trim().slice(0, 80), tp = f.get('temp') != null ? +f.get('temp') : 1;
@@ -5022,7 +5027,37 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     renderMap(); rappelCompte && rappelCompte();
     if (connu) { BANG_LIEU[connu.id] = (BANG_LIEU[connu.id] || 0) + 1; store.set('bangLieu', BANG_LIEU); }
     toast(src === 'gps' || connu ? 'Banguérisé : tu es là, un DJ joue · 1/3 Bangers, validé à 3' : 'Démo : spot placé au centre de la carte (déplace la carte avant de signaler)');
-  });
+  }
+  // Story BANGER (story.js) : les lieux autour, le line-up du lieu, puis la validation avec les mêmes règles que le formulaire
+  const srcImg = (html) => { const m = /src="([^"]+)"/.exec(html || ''); return m ? m[1] : ''; };
+  window.BZ_BANGER = {
+    rayonKm: () => rayonSpot(),
+    chercher(cb) {
+      const avec = (lat, lng, src) => {
+        const R = rayonSpot(), pos = { lat, lng, src };
+        const base = lieuxPublics().map((l) => ({ l, km: distKm([lat, lng], [l.lat, l.lng]) })).filter((o) => o.km <= R);
+        posSpot = { lat, lng, src, connu: null, proches: base };
+        cb(base.slice(), pos, true);
+        lieuxGoogle(lat, lng, Math.round(Math.min(R, 2) * 1000)).then((g) => g.length ? g : lieuxOsm(lat, lng, Math.round(Math.min(R, 2) * 1000))).then((osm) => {
+          const tous = base.slice();
+          osm.forEach((l) => { const km = distKm([lat, lng], [l.lat, l.lng]); if (km > R) return; if (tous.some((o) => sansAccent(o.l.nom).toLowerCase() === sansAccent(l.nom).toLowerCase() && o.km < .3)) return; tous.push({ l, km }); });
+          cb(tous, pos, false);
+        }).catch(() => cb(base.slice(), pos, false));
+      };
+      const repli = () => { if (state.maPos && Date.now() - state.maPos.t < 120000) avec(state.maPos.lat, state.maPos.lng, 'gps'); else { const c = (DEST[state.dest] || {}).centre || [43.12, 5.93]; avec(c[0], c[1], 'centre'); } };
+      if (!navigator.geolocation) { repli(); return; }
+      navigator.geolocation.getCurrentPosition((p) => { state.maPos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; try { dessinerMoi(); } catch (e) { /* carte pas encore ouverte */ } avec(p.coords.latitude, p.coords.longitude, 'gps'); },
+        repli, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    },
+    infos(l) {
+      const sv = soireeIci(l), x = declIci(l), sp = !x && spotIci(l);
+      return { soiree: sv ? { nom: sv.nom, flyer: radarUrl(sv.flyerUrl) || afficheSoiree(sv) } : null, lineup: sv ? djsDe(sv.djs) : [],
+        ici: x ? ((djDe(x) || {}).nom || '') : sp ? (sp.dj || '') : '', image: l.genre ? 'pins-lieux/' + l.genre + '.png' : pinLieu(l), gid: l.gid || null };
+    },
+    photoLieu: (gid) => photoGoogle(gid).then((p) => p ? gPhotoUrl(p, 520) : null).catch(() => null),
+    photoDj: (nom) => srcImg(avatarDj(nom)),
+    valider(o) { posSpot = { lat: o.pos.lat, lng: o.pos.lng, src: o.pos.src, connu: o.lieu, proches: [] }; return validerBang({ dj: o.dj, note: o.note, temp: o.temp, com: o.com }) !== false; }
+  };
   document.addEventListener('click', (e) => {
     if (e.target.closest('#btn-spot')) { formSpot(); return; }
     if (e.target.closest('[data-spot-ici]')) { if (map) map.closePopup(); formSpot(); return; }
@@ -7140,6 +7175,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => {
     // BANGER : un Banger n'a qu'une action, « Un DJ joue ici » ; seul un DJ inscrit (formule DJ Live ou DJ Pro) a aussi « Je mixe maintenant »
     if (e.target.closest('#tab-plus')) {
+      // BANGER ouvre la story : lieu, DJ, ambiance, vidéo de 10 s ; la publication valide le bang
+      if (window.BzStory && !(MON_DJ && (state.ongletProfil || 'dj') === 'dj')) { window.BzStory.ouvrir(); return; }
       const formBang = document.querySelector('#form-spot');
       if (formBang && !document.querySelector('#panel-spot').hidden) { formBang.requestSubmit(); return; }
       const ici = djIci(); if (ici) { ouvrirNoteDj(ici); return; }
