@@ -55,7 +55,7 @@ function lieuDuPost(p) {
 }
 async function main() {
   if (!TOKEN && !process.env.IG_SNAPSHOT) { console.log('Pas de clé BRIGHTDATA_TOKEN : import Instagram sauté.'); return; }
-  const comptes = JSON.parse(await readFile('data/instagram-comptes.json', 'utf8')).comptes.filter((c) => c.compte && (c.type === 'orga' || (c.lat != null && c.lng != null)));
+  const comptes = JSON.parse(await readFile('data/instagram-comptes.json', 'utf8')).comptes.filter((c) => c.compte && (c.type === 'orga' || (c.lat != null && c.lng != null))).slice(0, +(process.env.IG_MAX || 1e9));
   if (!comptes.length) { console.log('Aucun compte Instagram à suivre.'); return; }
   const parCompte = Object.fromEntries(comptes.map((c) => [c.compte.toLowerCase(), c]));
   let ancien = { events: [] }; try { ancien = JSON.parse(await readFile('data/radar-instagram.json', 'utf8')); } catch {}
