@@ -238,7 +238,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 <body>
 
 <!-- 1. Check-in -->
-<main class="ecran" id="checkin">
+<main class="ecran" id="checkin" hidden>
   <h1 class="titre">Check-in</h1>
   <p class="sous">Soirées en cours autour de toi. Touche une soirée pour voir son ambiance en vidéo.</p>
   <div id="liste"></div>
@@ -365,7 +365,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
       if (c.aime) { a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); if (c.par !== 'toi') toast(`@${c.par} saura que sa story t'a plu`); } }
     if (m) ouvrirComs(+m.dataset.commenter);
   });
-  $('f-fermer').onclick = () => { soireeFlux = null; liste(); montrer('checkin'); };
+  $('f-fermer').onclick = () => { soireeFlux = null; demarrerBanger(); };
   document.addEventListener('keydown', (e) => { if ($('flux').hidden) return; const p = $('piste'); if (e.key === 'ArrowRight') p.scrollBy({ left: p.clientWidth, behavior: 'smooth' }); if (e.key === 'ArrowLeft') p.scrollBy({ left: -p.clientWidth, behavior: 'smooth' }); if (e.key === 'Escape') $('f-fermer').click(); });
   let comIdx = -1;
   function ouvrirComs(i) { comIdx = i; const c = soireeFlux.clips[i];
@@ -418,7 +418,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   function couper() { etat = 'ferme'; cancelAnimationFrame(anim); arreterCamera(); $('r-video').pause(); }
   $('b-fermer').onclick = () => {
     if (etat === 'edit') { demarrerBanger(true); return; } // on refait la vidéo, mêmes infos
-    couper(); if (soireeFlux) ouvrirFlux(soireeFlux.id, true); else { liste(); montrer('checkin'); }
+    // pas de page d'accueil : la croix remet le choix à zéro (lieu, DJ, mesures)
+    clearTimeout(attente); dj = null; bouge = 0; ambi = 0; lieu = null; allerA('lieu');
   };
 
   // Ce qui est montré à chaque étape
@@ -732,7 +733,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vidéo enregistrée');
   };
 
-  liste();
+  // L'appli s'ouvre directement sur la story (caméra BANGER)
+  document.addEventListener('pointerdown', () => { if (ctxSon && ctxSon.state === 'suspended') ctxSon.resume(); }, true);
+  demarrerBanger();
 }
 </script>
 </body>
