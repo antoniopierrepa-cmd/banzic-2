@@ -96,7 +96,8 @@
     $('commande').hidden = !(e === 'mesures' || e === 'pret' || e === 'edit');
     $('declic').classList.toggle('cache', e === 'mesures'); $('declic').classList.toggle('pop', !!pop);
     $('logo-b').hidden = !(e === 'pret' || e === 'edit');
-    $('outils').hidden = e !== 'edit'; $('publier').hidden = e !== 'edit';
+    $('outils').hidden = e !== 'edit'; $('publier').hidden = true;
+    $('declic').querySelector('span').textContent = e === 'edit' ? 'PUBLIER' : 'BANGER'; $('declic').setAttribute('aria-label', e === 'edit' ? 'Publier la story' : 'Reste appuyé sur BANGER pour filmer, 10 secondes maximum');
     $('b-fermer').setAttribute('aria-label', e === 'edit' ? 'Refaire la vidéo' : 'Fermer');
     B.classList.toggle('edit', e === 'edit');
     if (e !== 'edit') { fermerPanneaux(); [$('ban'), $('dj-pris')].forEach((el) => { el.style.transform = ''; el.dataset.x = 0; el.dataset.y = 0; }); }
@@ -230,10 +231,11 @@
   const typeVideo = () => ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
   function brancherTournage() {
     const declic = $('declic');
+    declic.addEventListener('click', () => { if (etat === 'edit') publier(); }); // après le tournage, le rond devient « PUBLIER »
     declic.addEventListener('pointerdown', (e) => { e.preventDefault(); if (enCours || etat !== 'pret') return; try { declic.setPointerCapture(e.pointerId); } catch (x) {} arret = false; enregistrer(); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => declic.addEventListener(ev, () => { arret = true; }));
     declic.addEventListener('contextmenu', (e) => e.preventDefault());
-    declic.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (e.repeat || enCours || etat !== 'pret') return; arret = false; enregistrer(); });
+    declic.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (etat === 'edit') { if (!e.repeat) publier(); return; } if (e.repeat || enCours || etat !== 'pret') return; arret = false; enregistrer(); });
     declic.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') arret = true; });
   }
   async function enregistrer() {
@@ -339,7 +341,7 @@
     $('commande').querySelectorAll('.donnee').forEach((d) => { const k = getComputedStyle(d).getPropertyValue('--k').trim(), nom = ['son', 'bpm', 'bg', 'amb'].find((n) => d.classList.contains(n));
       ops.push({ k: 'rond', r: conv(d.querySelector('.ico')), fill: 'rgba(12,7,24,.6)', stroke: k, lw: 1.5 / s, lueur: k }); ops.push({ k: 'icone', nom, r: conv(d.querySelector('svg')), c: k });
       texte(d.querySelector('b'), 'center', k, nom === 'son' ? 'db' : null); texte(d.querySelector('small'), 'center'); });
-    const sp = $('declic').querySelector('span'); ops.push({ k: 'banger', r: conv(sp) }); texte(sp, 'center');
+    const sp = $('declic').querySelector('span'); ops.push({ k: 'banger', r: conv(sp) }); texte(sp, 'center'); ops[ops.length - 1].txt = 'BANGER'; // dans la vidéo, le rond reste « BANGER »
     B.querySelectorAll('.objet').forEach((o) => { const cs = getComputedStyle(o), v = o.querySelector('.val'), r = conv(o);
       if (o.dataset.type === 'emoji') ops.push({ k: 'emoji', r, txt: v.textContent, fs: parseFloat(cs.fontSize) / s });
       else { ops.push({ k: 'bulle', r, rad: parseFloat(cs.borderTopLeftRadius) / s, st: +o.dataset.s, lw: 2 / s }); texte(v, 'left'); } });

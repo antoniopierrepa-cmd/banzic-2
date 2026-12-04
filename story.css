@@ -94,7 +94,7 @@
 #bz-story .dj-pris .av { width: 58px; height: 58px; font-size: 18px; border-radius: 14px; box-shadow: 0 0 0 3px var(--vert), 0 6px 14px rgba(0,0,0,.5); }
 #bz-story .dj-pris b { display: block; font: 800 17px/1.2 'DM Sans'; color: #fff; text-shadow: 0 1px 6px #000; } #bz-story .dj-pris small { display: block; font: 500 13px/1.3 'DM Sans'; color: #E2CCFF; text-shadow: 0 1px 6px #000; }
 #bz-story .st-apparait { animation: st-apparait .35s ease-out; } @keyframes st-apparait { from { opacity: 0; transform: scale(.9); } }
-#bz-story .logo-b { position: absolute; z-index: 6; left: 50%; bottom: calc(136px + env(safe-area-inset-bottom)); width: 104px; transform: translateX(-50%); filter: drop-shadow(0 0 8px rgba(123,77,255,.9)); pointer-events: none; }
+#bz-story .logo-b { position: absolute; z-index: 6; right: 14px; top: calc(14px + env(safe-area-inset-top)); width: 112px; filter: drop-shadow(0 0 8px rgba(123,77,255,.9)); pointer-events: none; }
 #bz-story .logo-b[hidden] { display: none; }
 #bz-story .vol { pointer-events: none; }
 /* barre du bas : dB · BPM · BANGER · Ça bouge · Ambiance */
@@ -104,7 +104,7 @@
 #bz-story .donnee .ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(12,7,24,.6); box-shadow: inset 0 0 0 1.5px var(--k), 0 0 14px color-mix(in srgb, var(--k) 45%, transparent); }
 #bz-story .donnee svg { width: 22px; height: 22px; color: var(--k); }
 #bz-story .donnee b { font: 800 13px/1 'Syne', sans-serif; color: #fff; white-space: nowrap; text-shadow: 0 0 10px var(--k), 0 1px 4px #000; }
-#bz-story .donnee small { font: 800 8.5px/1.2 'DM Sans'; letter-spacing: .12em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; }
+#bz-story .donnee small { font: 800 8px/1.2 'DM Sans'; letter-spacing: .04em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; }
 #bz-story .donnee.son { --k: #3DD6C6; } #bz-story .donnee.bpm { --k: #FF4FA3; } #bz-story .donnee.bg { --k: #FFB547; } #bz-story .donnee.amb { --k: #FF4F8B; }
 #bz-story .donnee.bpm svg { animation: st-pulse calc(60s / var(--bpm, 120)) ease-in-out infinite; }
 #bz-story .donnee.bg svg { animation: st-danse .9s ease-in-out infinite alternate; }
@@ -116,11 +116,11 @@
 #bz-story .declic.pop span { animation: st-popb .45s ease-out, st-battre 1.6s ease-in-out .45s infinite; } @keyframes st-popb { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.12); } }
 #bz-story.rec .declic { transform: scale(1.18); } #bz-story.rec .declic span { background: radial-gradient(circle at 35% 30%, #ff9aa8, #ff3b5c 60%, #c3123a); color: #fff; animation: none; }
 #bz-story.rec .b-fermer { visibility: hidden; } #bz-story.rec .ban, #bz-story.rec .dj-pris, #bz-story.rec .donnee { pointer-events: none; }
-#bz-story.edit .declic { background: none; pointer-events: none; } #bz-story.edit .declic span { animation: none; }
+#bz-story.edit .declic { background: none; pointer-events: auto; } #bz-story.edit .declic span { font-size: 14px; }
 #bz-story.edit .ban, #bz-story.edit .dj-pris { cursor: grab; } #bz-story.edit .donnee { pointer-events: none; }
 #bz-story .chrono { position: absolute; z-index: 10; left: 50%; bottom: calc(136px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
 #bz-story .chrono i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: st-clig 1s infinite; } @keyframes st-clig { 50% { opacity: .2; } }
-#bz-story.rec .chrono { display: flex; } #bz-story.rec .logo-b { visibility: hidden; }
+#bz-story.rec .chrono { display: flex; }
 /* palette de la story (après le tournage) */
 #bz-story .outils { position: absolute; z-index: 13; right: 10px; top: calc(62px + env(safe-area-inset-top)); display: grid; gap: 12px; }
 #bz-story .outils[hidden] { display: none; }
