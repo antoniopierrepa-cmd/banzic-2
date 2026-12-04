@@ -172,7 +172,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .declic:not(.off) span { animation: battre 1.6s ease-in-out infinite; }
 .rec .declic { transform: scale(1.18); } .rec .declic span { background: radial-gradient(circle at 35% 30%, #ff9aa8, #ff3b5c 60%, #c3123a); color: #fff; animation: none; }
 .rec .bandeau, .rec .lieu-pris, .rec .tetes, .rec .outils, .rec .filtres, .rec .b-fermer, .rec .devise, .rec .tape, .rec .donnee { visibility: hidden; }
-.chrono { position: absolute; z-index: 6; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
+.chrono { position: absolute; z-index: 6; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
 .chrono i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: clig 1s infinite; } @keyframes clig { 50% { opacity: .2; } }
 .rec .chrono { display: flex; }
 .devise { font: 800 14px 'Syne', sans-serif; text-align: center; text-shadow: 0 0 14px rgba(181,140,255,.9), 0 1px 6px #000; padding: 0 20px; }
@@ -276,6 +276,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
       clips: [clip('20:05', 82, 112, 15, 3, 'tom_v', '', 4), clip('21:30', 90, 120, 40, 4, 'ines', '', 5)] },
     { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau', ville: 'Toulon', c: ['#FFB547', '#FF4F8B'], flyer: '../img/demo-flyers/square-disco.svg', dist: 140, angle: 65, lineup: [], valides: new Set(), clips: [] }
   ];
+  SOIREES.forEach((x) => { x.img = new Image(); x.img.src = x.flyer; });
   const PORTEE = 80; // mètres : au-delà, on ne peut pas filmer pour cette soirée
   const couleurDj = (nom) => { const d = Object.values(DJS).find((x) => x.nom === nom); return d ? d.c : ['#6a4ad8', '#2a1a4a']; };
 
@@ -329,12 +330,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   const FILTRES = [{ id: 'normal', nom: 'Normal', f: 'linear-gradient(135deg,#888,#444)' }, { id: 'neon', nom: 'Néon', f: 'linear-gradient(135deg,#FF4FA3,#7B4DFF)' }, { id: 'club', nom: 'Club', f: 'linear-gradient(135deg,#0b0718,#3D8BFF)' },
     { id: 'sunset', nom: 'Sunset', f: 'linear-gradient(135deg,#FFB547,#FF4F8B)' }, { id: 'nb', nom: 'Noir & blanc', f: 'linear-gradient(135deg,#eee,#111)' }, { id: 'vhs', nom: 'VHS', f: 'repeating-linear-gradient(0deg,#2a2a40 0 3px,#4a3a70 3px 6px)' }];
   let filtre = 'neon', etat = 'ferme', flux = null, lieu = null, dj = null, dernierLieu = null, mesureLive = null, anim = 0;
-  $('filtres').innerHTML = FILTRES.map((f) => `<button data-f="${f.id}" class="${f.id === filtre ? 'on' : ''}" aria-pressed="${f.id === filtre}" style="--f:${f.f}"><i></i>${f.nom}</button>`).join('');
-  $('filtres').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f; $('filtres').querySelectorAll('[data-f]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+  let avecFlyer = true;
+  const dessinerFiltres = () => { $('filtres').innerHTML = `<button data-flyer="1" class="${avecFlyer ? 'on' : ''}" aria-pressed="${avecFlyer}" style="--f:${lieu ? `url('${lieu.flyer}') center/cover` : 'linear-gradient(135deg,#7B4DFF,#FF4FA3)'}"><i></i>Flyer ${avecFlyer ? 'oui' : 'non'}</button>` + FILTRES.map((f) => `<button data-f="${f.id}" class="${f.id === filtre ? 'on' : ''}" aria-pressed="${f.id === filtre}" style="--f:${f.f}"><i></i>${f.nom}</button>`).join(''); };
+  dessinerFiltres();
+  $('filtres').addEventListener('click', (e) => { if (e.target.closest('[data-flyer]')) { avecFlyer = !avecFlyer; dessinerFiltres(); return; } const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f; $('filtres').querySelectorAll('[data-f]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
 
-  $('go-banger').onclick = demarrerBanger;
+  $('go-banger').onclick = () => demarrerBanger();
   let ctxSon = null, anSon = null, bufSon = null, dbSon = 60, picsSon = [], dernierPicSon = 0, bpmSon = 0, derniereMaj = 0;
-  async function demarrerBanger() {
+  async function demarrerBanger(garder) {
     try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) { /* refusé : danse à 0 */ }
     montrer('banger'); $('feuille').hidden = true; etat = 'ouvert';
     if (!flux) { try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
@@ -344,9 +347,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     if (flux) { try { ctxSon = new (window.AudioContext || window.webkitAudioContext)(); anSon = ctxSon.createAnalyser(); anSon.fftSize = 1024; ctxSon.createMediaStreamSource(flux).connect(anSon); bufSon = new Float32Array(anSon.fftSize); } catch (e) { anSon = null; } }
     mouv = []; addEventListener('devicemotion', ecouteMouv);
     cancelAnimationFrame(anim); anim = requestAnimationFrame(dessiner);
-    dj = null;
-    // Même club que la story d'avant (et toujours sur place) : le lieu est déjà validé
-    lieu = (dernierLieu && dernierLieu.dist <= PORTEE) ? dernierLieu : null;
+    // « Refaire » depuis le résultat : on garde le lieu et le DJ ; sinon, même club que la story d'avant = lieu déjà validé
+    if (garder !== true) { dj = null; lieu = (dernierLieu && dernierLieu.dist <= PORTEE) ? dernierLieu : null; }
     maj();
   }
   function couper() { etat = 'ferme'; cancelAnimationFrame(anim); removeEventListener('devicemotion', ecouteMouv); if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; if (ctxSon) { ctxSon.close(); ctxSon = null; } anSon = null; }
@@ -368,6 +370,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
       + `<button class="tete autre${dj && !dj.id ? ' choisi' : ''}" data-dj="autre" aria-label="Un autre DJ"><span class="av">${dj && !dj.id && dj.nom ? esc(init(dj.nom)) : '+'}</span><b>${dj && !dj.id && dj.nom ? esc(dj.nom) : 'Autre'}</b></button>`;
     else if (lieu && dj) $('tetes').innerHTML = `<button class="tete autre choisi" data-dj="autre"><span class="av">${esc(dj.nom ? init(dj.nom) : '?')}</span><b>${esc(dj.nom || 'DJ inconnu')}</b><small>changer</small></button>`;
     $('declic').classList.toggle('off', etat !== 'pret');
+    $('filtres').hidden = etat !== 'pret'; dessinerFiltres();
   }
   $('lieux').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (!b) return; const x = SOIREES.find((s) => s.id === b.dataset.l);
     if (x.dist > PORTEE) { toast(`Tu dois être sur place pour filmer (${x.dist} m)`); return; }
@@ -420,12 +423,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     const X = 92;
     g.save();
     if (LOGO.complete && LOGO.naturalWidth) { const w = 150, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 16; g.drawImage(LOGO, 720 - X - w, 40, w, h); g.shadowBlur = 0; }
-    // Lieu (pastille verte comme à l'écran) et tête du DJ
-    if (lieu) { g.font = '800 30px "DM Sans", sans-serif'; const w = Math.min(380, g.measureText(lieu.lieu).width) + 40; g.fillStyle = 'rgba(46,224,127,.92)'; arrondi(g, X, 40, w, 60, 30); g.fill(); g.fillStyle = '#052a14'; g.fillText(lieu.lieu, X + 20, 81, 380); }
-    if (dj && dj.nom) { const c = couleurDj(dj.nom), cx = X + 50, cy = 190, gr = g.createLinearGradient(cx - 50, cy - 50, cx + 50, cy + 50); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
-      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 50, 0, 7); g.fill(); g.shadowBlur = 0; g.lineWidth = 6; g.strokeStyle = '#3DFF9A'; g.stroke();
-      g.fillStyle = '#fff'; g.font = '800 34px "Syne", sans-serif'; g.textAlign = 'center'; g.fillText(init(dj.nom), cx, cy + 12); g.textAlign = 'left';
-      g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 10; g.font = '800 34px "DM Sans", sans-serif'; g.fillText(dj.nom, cx + 70, cy - 4); g.font = '700 24px "DM Sans", sans-serif'; g.fillStyle = '#E2CCFF'; g.fillText('aux platines', cx + 70, cy + 30); g.shadowBlur = 0; }
+    // En haut à gauche, collé au bord visible : la bannière de la soirée (flyer en option, lieu, nom), puis le rond du DJ juste en dessous
+    const XG = 70; // bord gauche visible sur les écrans longs (environ 64 px rognés)
+    if (lieu) {
+      const fly = avecFlyer && lieu.img && lieu.img.complete && lieu.img.naturalWidth, fw = fly ? 84 : 0, pad = 14;
+      g.font = '800 30px "DM Sans", sans-serif'; const t1 = Math.min(330, g.measureText(lieu.lieu).width); g.font = '600 22px "DM Sans", sans-serif'; const t2 = Math.min(330, g.measureText(lieu.nom).width);
+      const w = pad + fw + (fly ? 14 : 4) + Math.max(t1, t2) + 22, h = fly ? 108 : 80;
+      g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillStyle = 'rgba(14,8,28,.72)'; arrondi(g, XG, 40, w, h, 20); g.fill(); g.shadowBlur = 0;
+      g.lineWidth = 2.5; g.strokeStyle = 'rgba(181,140,255,.8)'; g.stroke();
+      if (fly) { g.save(); arrondi(g, XG + pad, 52, fw, 84, 12); g.clip(); const r = Math.max(fw / lieu.img.naturalWidth, 84 / lieu.img.naturalHeight), iw = lieu.img.naturalWidth * r, ih = lieu.img.naturalHeight * r; g.drawImage(lieu.img, XG + pad + (fw - iw) / 2, 52 + (84 - ih) / 2, iw, ih); g.restore(); }
+      const tx = XG + pad + fw + (fly ? 14 : 4), ty = fly ? 88 : 74;
+      g.fillStyle = '#fff'; g.font = '800 30px "DM Sans", sans-serif'; g.fillText(lieu.lieu, tx, ty, 330);
+      g.fillStyle = '#E2CCFF'; g.font = '600 22px "DM Sans", sans-serif'; g.fillText(lieu.nom, tx, ty + 30, 330);
+    }
+    if (dj && dj.nom) { const c = couleurDj(dj.nom), r = 44, cx = XG + r + 2, cy = (lieu && avecFlyer ? 160 : 132) + r, gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
+      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = '#3DFF9A'; g.stroke();
+      g.fillStyle = '#fff'; g.font = '800 30px "Syne", sans-serif'; g.textAlign = 'center'; g.fillText(init(dj.nom), cx, cy + 11); g.textAlign = 'left';
+      g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 10; g.font = '800 30px "DM Sans", sans-serif'; g.fillText(dj.nom, cx + r + 14, cy - 4); g.font = '700 22px "DM Sans", sans-serif'; g.fillStyle = '#E2CCFF'; g.fillText('aux platines', cx + r + 14, cy + 26); g.shadowBlur = 0; }
     // Barre de données : décibels, BPM, danse, avec leurs couleurs
     const vals = [[m.db, 'dB', '#3DD6C6'], [m.bpm || '…', 'BPM', '#FF4FA3'], [m.danse + '%', 'danse', '#FFB547']], W = (720 - 2 * X - 24) / 3;
     vals.forEach(([v, l, col], k) => { const x = X + k * (W + 12); g.fillStyle = 'rgba(12,7,24,.6)'; arrondi(g, x, 930, W, 110, 24); g.fill(); g.lineWidth = 3; g.strokeStyle = col; g.stroke();
@@ -507,7 +521,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Banzic', text: `Ambiance en direct au ${lieu.lieu} sur Banzic` }); return; } } catch (e) { if (e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = urlClip; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vidéo enregistrée');
   };
-  $('r-fermer').onclick = () => demarrerBanger();
+  $('r-fermer').onclick = () => demarrerBanger(true);
 
   liste();
 }
