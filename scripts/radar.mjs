@@ -82,6 +82,7 @@ async function main() {
   input.events.unshift(...await lire('data/radar-shotgun-direct.json', input), ...await lire('data/radar-xceed.json', input));
   const priorites = await lire('data/radar-openagenda-priorites.json', input);
   input.events.push(...priorites);
+  input.events.push(...await lire('data/radar-instagram.json', input)); // soirées des comptes Instagram suivis (flyer, date, lieu)
   const sites = await lire('data/radar-sites-valides.json', input);
   input.events.push(...sites.filter(row => row.reviewRequired === false));
   for (const countryFile of ['data/radar-belgium.json', 'data/radar-spain.json']) {

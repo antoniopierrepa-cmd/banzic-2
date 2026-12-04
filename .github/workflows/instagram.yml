@@ -1,0 +1,28 @@
+name: Soirées Instagram (comptes suivis) chaque nuit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock sharp@0.33
+      - name: Nouveaux posts des comptes suivis (Bright Data)
+        run: node scripts/import-instagram.mjs
+        env:
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+      - run: node scripts/radar.mjs
+      - run: sed -i -E "s/agenda-radar\.js\?v=[^\"]+/agenda-radar.js?v=$(date -u +%Y%m%d%H%M)/" index.html
+      - run: |
+          git config user.name "banzic-radar"
+          git config user.email "noreply@anthropic.com"
+          git add data img/flyers agenda-radar.js index.html radar-zones
+          git diff --cached --quiet || (git commit -m "Radar : soirées Instagram mises à jour" && git pull --rebase -q && git push)
