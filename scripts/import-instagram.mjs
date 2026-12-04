@@ -42,38 +42,56 @@ async function garderFlyer(url, code) {
   return fichier;
 }
 
+async function departementFR(lat, lng) {
+  try { const r = await fetch(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lng}&fields=codeDepartement&format=json`); return ((await r.json())[0] || {}).codeDepartement || ''; } catch { return ''; }
+}
+// Géolocalisation du post (nom du lieu et position), quelle que soit la forme renvoyée
+function lieuDuPost(p) {
+  const d = Array.isArray(p.location_details) ? p.location_details[0] : p.location_details, l = d || (typeof p.location === 'object' ? p.location : null);
+  if (!l) return null;
+  const lat = +(l.lat ?? l.latitude), lng = +(l.lng ?? l.longitude ?? l.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (!lat && !lng)) return null;
+  return { nom: String(l.name || l.location_name || (typeof p.location === 'string' ? p.location : '') || '').trim(), lat, lng, ville: l.city || l.city_name || '' };
+}
 async function main() {
-  if (!TOKEN) { console.log('Pas de clé BRIGHTDATA_TOKEN : import Instagram sauté.'); return; }
-  const comptes = JSON.parse(await readFile('data/instagram-comptes.json', 'utf8')).comptes.filter((c) => c.compte && c.lat != null && c.lng != null);
+  if (!TOKEN && !process.env.IG_SNAPSHOT) { console.log('Pas de clé BRIGHTDATA_TOKEN : import Instagram sauté.'); return; }
+  const comptes = JSON.parse(await readFile('data/instagram-comptes.json', 'utf8')).comptes.filter((c) => c.compte && (c.type === 'orga' || (c.lat != null && c.lng != null)));
   if (!comptes.length) { console.log('Aucun compte Instagram à suivre.'); return; }
   const parCompte = Object.fromEntries(comptes.map((c) => [c.compte.toLowerCase(), c]));
   let ancien = { events: [] }; try { ancien = JSON.parse(await readFile('data/radar-instagram.json', 'utf8')); } catch {}
   const aujourdhui = new Date(), hier = new Date(Date.now() - 864e5).toISOString().slice(0, 10), checked = aujourdhui.toISOString();
   // On garde les soirées déjà trouvées qui ne sont pas passées
   const events = (ancien.events || []).filter((e) => e.date >= hier), ids = new Set(events.map((e) => e.id));
-  const posts = await postsRecents(comptes);
-  let lus = 0, sansDate = 0, sansFlyer = 0, ajoutees = 0;
+  // IG_SNAPSHOT=fichier.json : rejouer une récupération déjà faite (essais), sans appeler Bright Data
+  const posts = process.env.IG_SNAPSHOT ? JSON.parse(await readFile(process.env.IG_SNAPSHOT, 'utf8')) : await postsRecents(comptes);
+  let lus = 0, sansDate = 0, sansFlyer = 0, sansLieu = 0, ajoutees = 0;
   for (const p of posts) {
     if (p.error || !p.shortcode) continue; lus++;
     const c = parCompte[String(p.user_posted || '').toLowerCase()]; if (!c) continue;
+    // Lieu de la soirée : la géolocalisation du post si elle existe, sinon le lieu du compte (club, bar) ; un organisateur sans géolocalisation est écarté
+    const geo = lieuDuPost(p), lieuSoiree = geo && (c.type === 'orga' || c.position === 'ville') ? { lieu: geo.nom || c.lieu, lat: geo.lat, lng: geo.lng } : c.type === 'orga' ? null : { lieu: c.lieu, lat: c.lat, lng: c.lng };
+    if (!lieuSoiree) { sansLieu++; continue; }
     const texte = p.description || p.post_content?.map?.((x) => x.text).join('\n') || '';
     const dates = datesSoiree(texte, aujourdhui); if (!dates.length) { sansDate++; continue; }
     const image = (p.photos && p.photos[0]) || (p.images && p.images[0] && (p.images[0].url || p.images[0])) || p.thumbnail;
     if (!image || p.content_type === 'Video') { sansFlyer++; continue; }
     let flyer = ''; try { flyer = await garderFlyer(image, p.shortcode); } catch (e) { console.warn('flyer non gardé', p.shortcode, e.message); }
     if (!flyer) { sansFlyer++; continue; }
+    let dep = c.dep || '';
+    if (geo && (c.type === 'orga' || !dep)) dep = await departementFR(lieuSoiree.lat, lieuSoiree.lng);
+    if (!dep) { sansLieu++; continue; } // hors de France ou position inconnue
     const { debut, fin } = heuresSoiree(texte), nom = nomSoiree(texte, c.lieu), url = p.url || `https://www.instagram.com/p/${p.shortcode}/`;
     for (const date of dates) {
       // Même soirée postée par plusieurs comptes : une seule fiche (même lieu, même date)
-      const id = `instagram-${c.lieu}-${date}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-');
+      const id = `instagram-${lieuSoiree.lieu}-${date}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-');
       if (ids.has(id)) continue; ids.add(id); ajoutees++;
-      events.push({ id, src: 'instagram', country: c.pays || 'FR', dep: c.dep || '', nom, date, heure: debut, lieu: c.lieu, ville: c.ville, lat: c.lat, lng: c.lng, type: c.type || 'club',
+      events.push({ id, src: 'instagram', country: 'FR', dep, nom, date, heure: debut, lieu: lieuSoiree.lieu, ville: c.ville || (geo && geo.ville) || '', lat: lieuSoiree.lat, lng: lieuSoiree.lng, type: 'club',
         lineup: [], djSet: true, genres: c.genres || 'Généraliste', scheduleNote: fin ? 'Fin annoncée ' + fin : '', prix: '', url, ticketUrl: '', flyerUrl: 'https://banzic-2.vercel.app/' + flyer, verifiedAt: checked,
         evidence: `Post Instagram de @${c.compte} : flyer, date et lieu annoncés par le compte.`, sourceName: 'Instagram', sourceUpdatedAt: p.date_posted || '', sourceLicense: '', sourceRecordUrl: url });
     }
   }
   events.sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   await writeFile('data/radar-instagram.json', JSON.stringify({ updatedAt: checked, sources: [{ id: 'instagram', homepage: 'https://www.instagram.com' }], events }, null, 1) + '\n');
-  console.log(`${comptes.length} comptes ; ${lus} posts lus ; ${ajoutees} soirées ajoutées ; ${sansDate} sans date ; ${sansFlyer} sans flyer ; ${events.length} soirées Instagram à venir.`);
+  console.log(`${comptes.length} comptes ; ${lus} posts lus ; ${ajoutees} soirées ajoutées ; ${sansDate} sans date ; ${sansFlyer} sans flyer ; ${sansLieu} sans lieu ; ${events.length} soirées Instagram à venir.`);
 }
 main().catch((e) => { console.error('Import Instagram non fait :', e.message); process.exitCode = 1; });

@@ -52,7 +52,10 @@ export function heuresSoiree(texte) {
 // Nom de la soirée : la première ligne parlante du texte, sans émojis ni mots-dièse
 export function nomSoiree(texte, defaut) {
   for (const l of String(texte || '').split(/\n+/)) {
-    const x = l.replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/#[\p{L}\d_]+/gu, '').replace(/@[\w.]+/g, '').replace(/\s+/g, ' ').trim();
+    const x = l.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/#[\p{L}\d_]+/gu, '').replace(/@[\w.]+/g, '')
+      .replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|ce|lun|mar|mer|jeu|ven|sam|dim|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b\.?/giu, '')
+      .replace(/\b\d{1,2}(er)?\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre|janv|févr|fevr|avr|juil|sept|oct|nov|déc|dec)\.?(\s+20\d{2})?/giu, '')
+      .replace(/\b\d{1,2}[/.]\d{1,2}([/.]\d{2,4})?\b/g, '').replace(/\s+/g, ' ').replace(/^[\s:–—|,.-]+|[\s:–—|,.-]+$/g, '').trim();
     if (x.length >= 4 && /\p{L}{3}/u.test(x)) return x.length > 70 ? x.slice(0, 67).trim() + '…' : x;
   }
   return defaut;
