@@ -1,9 +1,6 @@
 name: Soirées Instagram (comptes suivis) chaque nuit
 on:
   workflow_dispatch:
-  push:
-    branches: [radar-instagram]
-    paths: ['.github/workflows/instagram.yml']
   schedule:
     - cron: '23 2 * * *'
 permissions:
@@ -22,7 +19,6 @@ jobs:
         run: node scripts/import-instagram.mjs
         env:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
-          IG_MAX: ${{ github.event_name == 'push' && '25' || '' }}
       - run: node scripts/radar.mjs
       - run: sed -i -E "s/agenda-radar\.js\?v=[^\"]+/agenda-radar.js?v=$(date -u +%Y%m%d%H%M)/" index.html
       - run: |

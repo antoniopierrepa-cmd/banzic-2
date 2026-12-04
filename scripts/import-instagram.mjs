@@ -72,6 +72,7 @@ async function main() {
     const geo = lieuDuPost(p), lieuSoiree = geo && (c.type === 'orga' || c.position === 'ville') ? { lieu: geo.nom || c.lieu, lat: geo.lat, lng: geo.lng } : c.type === 'orga' ? null : { lieu: c.lieu, lat: c.lat, lng: c.lng };
     if (!lieuSoiree) { sansLieu++; continue; }
     const texte = p.description || p.post_content?.map?.((x) => x.text).join('\n') || '';
+    if (/jeu[\s-]*concours|giveaway|à gagner|tentez de remporter/i.test(texte)) continue; // un jeu concours n'est pas une soirée
     const dates = datesSoiree(texte, aujourdhui); if (!dates.length) { sansDate++; continue; }
     const image = (p.photos && p.photos[0]) || (p.images && p.images[0] && (p.images[0].url || p.images[0])) || p.thumbnail;
     if (!image || p.content_type === 'Video') { sansFlyer++; continue; }
