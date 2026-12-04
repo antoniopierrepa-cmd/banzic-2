@@ -8,9 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
-/* Maquette « Story de soirée » v3
-   BANGER → caméra tout de suite → on touche son lieu sur le radar → on choisit le DJ aux platines → filtre → on reste appuyé (10 s max)
-   → la vidéo seule avec les chiffres et la tête du DJ → note → publier / partager. Flux de la soirée : on glisse, on aime, on commente. */
+/* Maquette « Story de soirée » v4
+   BANGER → caméra. Réglage : bandeau des flyers (on touche la soirée) → line-up en ronds superposés qui gonflent sous le doigt
+   → décibels et BPM en direct + « Ça bouge » (on maintient le doigt, le % monte) → Valider.
+   Tournage : bannière flyer + lieu en haut à gauche, DJ en carré dessous ; filtres, texte, stickers à placer ;
+   en bas dB et BPM à gauche du bouton BANGER, « Ça bouge » à droite ; on reste appuyé sur BANGER (10 s max). */
 :root { --bg: #0b0718; --violet: #B58CFF; --violet2: #7B4DFF; --rose: #FF4FA3; --vert: #3DFF9A; --ink: #F4EEFF; --dim: #BFB3D6; }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 html, body { height: 100%; }
@@ -19,8 +21,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .ecran { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
 .ecran[hidden] { display: none; }
-.toast { position: fixed; z-index: 60; left: 50%; top: calc(150px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: #1A0F2E; border: 1px solid var(--violet); font-size: 14px; font-weight: 700; max-width: 90vw; text-align: center; box-shadow: 0 0 18px rgba(181,140,255,.4); }
+.toast { position: fixed; z-index: 80; left: 50%; top: 42%; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: #1A0F2E; border: 1px solid var(--violet); font-size: 14px; font-weight: 700; max-width: 90vw; text-align: center; box-shadow: 0 0 18px rgba(181,140,255,.4); pointer-events: none; }
 .av { display: grid; place-items: center; border-radius: 50%; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--c1, #7B4DFF), var(--c2, #FF4FA3)); text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.av.carre { border-radius: 14px; }
+.pill { min-height: 46px; padding: 0 20px; border-radius: 23px; font-weight: 800; font-size: 15px; background: rgba(12,7,24,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+.pill.neon { background: linear-gradient(90deg, var(--violet2), var(--violet)); box-shadow: 0 0 18px rgba(181,140,255,.6); }
 
 /* ---------- Check-in ---------- */
 #checkin { padding: calc(14px + env(safe-area-inset-top)) 16px 0; background: radial-gradient(circle at 50% -10%, #2a1450, var(--bg) 60%); }
@@ -32,8 +37,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .rond.vide { background: rgba(181,140,255,.22); box-shadow: none; }
 .rond .av { width: 100%; height: 100%; border: 2px solid #140A26; font-size: 16px; }
 .rond em { position: absolute; right: -4px; bottom: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--violet); color: #12081f; font: 800 12px/24px 'DM Sans'; font-style: normal; text-align: center; }
-.ligne b { display: block; font-size: 17px; }
-.ligne small { display: block; color: var(--dim); font-size: 13.5px; }
+.ligne b { display: block; font-size: 17px; } .ligne small { display: block; color: var(--dim); font-size: 13.5px; }
 .st { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font: 700 11.5px 'DM Sans'; letter-spacing: .08em; text-transform: uppercase; color: #E2CCFF; }
 .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 8px var(--vert); }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; background: linear-gradient(#0b071800, #0b0718 40%); }
@@ -47,7 +51,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .f-haut .av { width: 38px; height: 38px; font-size: 12px; box-shadow: 0 0 0 2px var(--violet); }
 .f-haut b { display: block; font-size: 15px; } .f-haut small { color: #ddd; font-size: 12px; }
 .fermer { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; }
-.fermer svg { width: 26px; height: 26px; }
+.fermer svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 4px #000); }
 .barres-prog { position: absolute; z-index: 6; left: 10px; right: 10px; top: calc(4px + env(safe-area-inset-top)); display: flex; gap: 3px; }
 .barres-prog i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); } .barres-prog i.on { background: #fff; }
 .piste { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -65,15 +69,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .auteur .av { width: 28px; height: 28px; font-size: 11px; box-shadow: 0 0 0 2px var(--violet); }
 .auteur small { font-weight: 500; color: var(--dim); }
 .flammes { font-size: 13px; letter-spacing: 1px; }
-.dj-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 4px 14px 4px 4px; border-radius: 30px; background: rgba(26,15,46,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(181,140,255,.45), 0 0 18px rgba(181,140,255,.35); }
-.dj-badge .av { width: 44px; height: 44px; font-size: 15px; box-shadow: 0 0 0 2px #fff, 0 0 14px var(--c1); }
+.dj-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 4px 14px 4px 4px; border-radius: 16px; background: rgba(26,15,46,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(181,140,255,.45); }
+.dj-badge .av { width: 44px; height: 44px; font-size: 15px; border-radius: 12px; box-shadow: 0 0 0 2px #fff; }
 .dj-badge b { display: block; font-size: 15px; line-height: 1.15; } .dj-badge small { font-size: 12px; color: #E2CCFF; }
 .chiffres { display: flex; gap: 22px; align-items: flex-end; }
 .chiffre b { display: block; font: 800 34px/1 'Syne', sans-serif; text-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(123,77,255,.7); white-space: nowrap; }
-.chiffre small { display: block; margin-top: 4px; font: 700 11px 'DM Sans'; letter-spacing: .18em; text-transform: uppercase; color: #E2CCFF; }
-.egaliseur { display: flex; align-items: flex-end; gap: 3px; height: 20px; margin-top: 10px; }
-.egaliseur i { width: 4px; border-radius: 2px; background: linear-gradient(var(--violet), var(--rose)); box-shadow: 0 0 6px rgba(181,140,255,.8); animation: eq .9s ease-in-out infinite alternate; }
-@keyframes eq { from { height: 20%; } to { height: 100%; } }
+.chiffre small { display: block; margin-top: 4px; font: 700 11px 'DM Sans'; letter-spacing: .16em; text-transform: uppercase; color: #E2CCFF; }
 .rail { position: absolute; z-index: 4; right: 10px; bottom: calc(34px + env(safe-area-inset-bottom)); display: grid; gap: 16px; justify-items: center; }
 .rail button { display: grid; justify-items: center; gap: 2px; font: 700 12px 'DM Sans'; text-shadow: 0 1px 4px #000; }
 .rail svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
@@ -81,101 +82,131 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .rail .pop svg { animation: pop .35s ease-out; } @keyframes pop { 50% { transform: scale(1.35); } }
 .rail .rec-mini { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9CFFC9, #2EE07F 60%, #13a85a); color: #052a14; font: 800 10px 'DM Sans'; display: grid; place-items: center; box-shadow: 0 0 18px rgba(61,255,154,.6); text-shadow: none; }
 
-/* ---------- BANGER : caméra + étapes ---------- */
+/* ---------- BANGER : caméra ---------- */
 #banger { background: #000; }
 #apercu { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 #toile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.b-haut { position: absolute; z-index: 6; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.puce { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 4px; border-radius: 20px; background: rgba(12,7,24,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(181,140,255,.5); font: 700 13.5px 'DM Sans'; white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
-.puce .av { flex: none; width: 32px; height: 32px; font-size: 11px; }
-.puce[hidden] { display: none; }
-.b-fermer { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; }
+.b-fermer { position: absolute; z-index: 9; left: 8px; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; }
 .b-fermer svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 4px #000); }
-.etape { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.etape > * { pointer-events: auto; }
-.etape[hidden] { display: none; }
-.question { position: absolute; left: 0; right: 0; top: calc(78px + env(safe-area-inset-top)); text-align: center; font: 800 24px/1.15 'Syne', sans-serif; text-shadow: 0 0 18px rgba(181,140,255,.9), 0 2px 10px #000; pointer-events: none; }
-.question small { display: block; margin-top: 6px; font: 600 13px 'DM Sans'; color: #E2CCFF; text-shadow: 0 1px 6px #000; }
-/* BANGER : bandeau des lieux en haut, têtes des DJ à gauche, données fun en bas, bouton BANGER vert pour filmer */
-.bandeau { position: absolute; z-index: 6; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); padding: 12px 0 16px; background: linear-gradient(90deg, rgba(123,77,255,.55), rgba(255,79,163,.45)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(255,255,255,.25), 0 8px 24px rgba(0,0,0,.3); transition: transform .35s, opacity .35s; }
-.bandeau[hidden] { display: none; }
-.bandeau h2 { padding: 0 16px 10px; font: 800 18px 'Syne', sans-serif; display: flex; align-items: center; gap: 8px; }
-.bandeau h2 svg { width: 22px; height: 22px; }
-.lieux { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.reglage[hidden], .tournage[hidden] { display: none; }
+.reglage { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; padding: calc(60px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(5,3,12,.35), rgba(5,3,12,.15) 40%, rgba(5,3,12,.55)); }
+.etiquette { padding: 0 16px 8px; font: 800 17px 'Syne', sans-serif; text-shadow: 0 1px 8px #000; display: flex; align-items: center; gap: 8px; }
+.etiquette small { font: 600 12px 'DM Sans'; color: #E2CCFF; }
+/* bandeau des flyers : toujours là, on touche la bonne soirée */
+.lieux { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 10px; scrollbar-width: none; }
 .lieux::-webkit-scrollbar { display: none; }
-.lieu-c { flex: none; position: relative; width: 112px; text-align: left; display: grid; gap: 5px; }
-.lieu-c .fly { position: relative; width: 112px; height: 140px; border-radius: 16px; overflow: hidden; background: #1a0f2e center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 8px 18px rgba(0,0,0,.45); }
+.lieu-c { flex: none; position: relative; width: 104px; text-align: left; display: grid; gap: 5px; transition: opacity .2s; }
+.lieu-c .fly { position: relative; width: 104px; height: 130px; border-radius: 16px; overflow: hidden; background: #1a0f2e center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 8px 18px rgba(0,0,0,.45); transition: transform .2s, box-shadow .2s; }
 .lieu-c .fly::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 45%, rgba(0,0,0,.75)); }
-.lieu-c .fly em { position: absolute; z-index: 1; left: 8px; bottom: 7px; padding: 2px 8px; border-radius: 9px; background: rgba(46,224,127,.95); color: #052a14; font: 800 11.5px 'DM Sans'; font-style: normal; }
-.lieu-c b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
-.lieu-c small { display: block; margin-top: -4px; font: 600 11.5px 'DM Sans'; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.lieu-c .fly em { position: absolute; z-index: 1; left: 7px; bottom: 7px; padding: 2px 8px; border-radius: 9px; background: rgba(46,224,127,.95); color: #052a14; font: 800 11px 'DM Sans'; font-style: normal; }
+.lieu-c b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.lieu-c small { display: block; margin-top: -4px; font: 600 11px 'DM Sans'; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
 .lieu-c.loin { opacity: .5; } .lieu-c.loin .fly { filter: grayscale(.9); } .lieu-c.loin .fly em { background: rgba(255,255,255,.85); color: #333; }
-.lieu-c:active .fly { transform: scale(.96); }
-.lieu-pris { position: absolute; z-index: 6; left: 64px; top: calc(14px + env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 4px; border-radius: 22px; background: rgba(46,224,127,.9); color: #052a14; font: 800 15px 'DM Sans'; max-width: calc(100vw - 140px); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
-.lieu-pris .av { width: 36px; height: 36px; font-size: 12px; color: #fff; }
-.lieu-pris .mini { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #1a0f2e center / cover; box-shadow: 0 0 0 2px #fff; }
-.lieu-pris span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lieu-pris[hidden] { display: none; }
-.tetes { position: absolute; z-index: 5; left: 12px; top: calc(80px + env(safe-area-inset-top)); bottom: calc(300px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: safe center; gap: 12px; overflow-y: auto; scrollbar-width: none; padding: 8px 6px; }
-.tetes::-webkit-scrollbar { display: none; }
-.tetes[hidden] { display: none; }
-.tetes .aide { font: 800 12px 'DM Sans'; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 6px #000; }
-.tete { position: relative; flex: none; display: grid; justify-items: center; gap: 2px; width: 62px; }
-.tete .av { width: 46px; height: 46px; font-size: 14px; box-shadow: 0 0 0 2.5px #fff, 0 4px 12px rgba(0,0,0,.5); }
-.tete b { font-size: 10.5px; text-shadow: 0 1px 5px #000; white-space: nowrap; max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
-.tete small { font: 700 9.5px 'DM Sans'; color: #eee; text-shadow: 0 1px 5px #000; }
-.tete.a-venir .av { animation: clignote 1s ease-in-out infinite; }
-@keyframes clignote { 50% { opacity: .35; box-shadow: 0 0 0 3px var(--violet), 0 0 18px var(--violet); } }
-.tete.maintenant .av { box-shadow: 0 0 0 3px var(--vert), 0 0 22px rgba(61,255,154,.9); }
-.tete.maintenant::before { content: "LIVE"; position: absolute; top: -7px; right: 0; z-index: 2; padding: 1px 6px; border-radius: 6px; background: #ff3b5c; font: 800 9.5px 'DM Sans'; letter-spacing: .06em; }
-.tete.joue .av { filter: grayscale(.8) brightness(.75); }
-.tete.valide::after { content: "✓"; position: absolute; top: 30px; right: 2px; width: 19px; height: 19px; border-radius: 50%; background: rgba(255,255,255,.85); color: #222; font: 800 11px/19px 'DM Sans'; text-align: center; }
-.tete.choisi .av { box-shadow: 0 0 0 4px var(--vert), 0 0 26px rgba(61,255,154,.95); transform: scale(1.08); animation: none; opacity: 1; }
-.tete.choisi::after { content: "✓"; position: absolute; top: 30px; right: 0; width: 20px; height: 20px; border-radius: 50%; background: #2EE07F; color: #fff; font: 800 12px/20px 'DM Sans'; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.tetes.pris .tete:not(.choisi) .av { filter: saturate(.7); }
-.tete.autre .av { background: rgba(12,7,24,.6); border: 2px dashed #fff; box-shadow: none; font-size: 22px; }
-.tape { position: absolute; z-index: 7; left: 12px; right: 12px; top: calc(80px + env(safe-area-inset-top)); display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(12,7,24,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(181,140,255,.5); }
+.lieux.pris .lieu-c:not(.choisi) { opacity: .5; }
+.lieu-c.choisi .fly { box-shadow: 0 0 0 3px var(--vert), 0 0 22px rgba(61,255,154,.7); transform: translateY(-3px); }
+.lieu-c.choisi .fly::before { content: "✓"; position: absolute; z-index: 2; right: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: #2EE07F; color: #fff; font: 800 15px/26px 'DM Sans'; text-align: center; }
+/* line-up : ronds superposés à l'horizontale, qui gonflent sous le doigt */
+.lineup-zone { margin-top: 8px; }
+.lineup-zone[hidden] { display: none; }
+.lineup { position: relative; display: flex; align-items: flex-end; height: 128px; padding: 0 16px 0 30px; overflow: visible; touch-action: none; }
+.lineup[hidden] { display: none; }
+.dj-o { position: relative; flex: none; width: 60px; height: 60px; margin-left: -14px; border-radius: 50%; transform-origin: 50% 100%; transition: transform .12s ease-out; }
+.dj-o .av { width: 100%; height: 100%; font-size: 17px; box-shadow: 0 0 0 3px #0b0718, 0 0 0 5px rgba(255,255,255,.85), 0 6px 14px rgba(0,0,0,.5); }
+.dj-o.a-venir .av { animation: clignote 1.1s ease-in-out infinite; }
+@keyframes clignote { 50% { opacity: .45; } }
+.dj-o.maintenant::before { content: "LIVE"; position: absolute; z-index: 2; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 6px; background: #ff3b5c; font: 800 9px 'DM Sans'; letter-spacing: .06em; }
+.dj-o.valide .av { filter: grayscale(.85) brightness(.75); }
+.dj-o.valide::after { content: "✓"; position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.9); color: #222; font: 800 12px/20px 'DM Sans'; text-align: center; }
+.dj-o.choisi .av { box-shadow: 0 0 0 3px #0b0718, 0 0 0 6px var(--vert), 0 0 22px rgba(61,255,154,.9); animation: none; }
+.dj-o.autre .av { background: rgba(12,7,24,.7); border: 2px dashed #fff; font-size: 24px; }
+.bulle-dj { position: absolute; z-index: 30; bottom: 100%; left: 0; transform: translate(-50%, -6px); padding: 5px 10px; border-radius: 12px; background: #fff; color: #111; font: 800 13px/1.2 'DM Sans'; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.bulle-dj small { display: block; font-weight: 600; font-size: 11px; color: #555; }
+.bulle-dj[hidden] { display: none; }
+.tape { margin: 0 16px; display: grid; gap: 10px; padding: 12px; border-radius: 18px; background: rgba(12,7,24,.7); box-shadow: 0 0 0 1px rgba(181,140,255,.5); }
 .tape[hidden] { display: none; }
-.tape label { font: 800 17px 'Syne', sans-serif; }
-.tape input { width: 100%; min-height: 50px; padding: 0 18px; border-radius: 25px; border: 0; background: rgba(255,255,255,.12); box-shadow: 0 0 0 1.5px var(--violet); color: #fff; font: 700 17px 'DM Sans'; }
+.tape input { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 0; background: rgba(255,255,255,.12); box-shadow: 0 0 0 1.5px var(--violet); color: #fff; font: 700 17px 'DM Sans'; }
 .tape input::placeholder { color: #cdbdf0; font-weight: 500; }
 .tape .rangee { display: flex; gap: 10px; justify-content: flex-end; }
-.pill { min-height: 46px; padding: 0 20px; border-radius: 23px; font-weight: 800; font-size: 15px; background: rgba(12,7,24,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
-.pill.neon { background: linear-gradient(90deg, var(--violet2), var(--violet)); box-shadow: 0 0 18px rgba(181,140,255,.6); }
-.outils { position: absolute; z-index: 6; right: 10px; top: calc(10px + env(safe-area-inset-top)); display: grid; gap: 10px; }
-.outils button { width: 46px; height: 46px; border-radius: 50%; background: rgba(20,14,34,.6); display: grid; place-items: center; }
+/* mesures : dB et BPM en direct, « Ça bouge » qu'on remplit en maintenant le doigt */
+.mesures { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0 16px; }
+.mesures[hidden] { display: none; }
+.mini-d { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 18px; background: rgba(12,7,24,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1.5px var(--k); }
+.mini-d svg { width: 22px; height: 22px; color: var(--k); }
+.mini-d b { font: 800 20px/1 'Syne', sans-serif; text-shadow: 0 0 10px var(--k); }
+.mini-d small { font: 800 9px 'DM Sans'; letter-spacing: .14em; text-transform: uppercase; color: #E2CCFF; }
+.bouge { position: relative; width: 118px; height: 118px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  background: conic-gradient(#FFB547 calc(var(--b, 0) * 1%), rgba(255,255,255,.18) 0); box-shadow: 0 0 22px rgba(255,181,71,.45); display: grid; place-items: center; transition: transform .15s; }
+.bouge::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2a1a40, #120a20); }
+.bouge span { position: relative; display: grid; justify-items: center; line-height: 1.05; }
+.bouge svg { width: 26px; height: 26px; color: #FFB547; }
+.bouge.appui svg { animation: danse .35s ease-in-out infinite alternate; }
+.bouge b { font: 800 26px 'Syne', sans-serif; text-shadow: 0 0 12px #FFB547; }
+.bouge small { font: 800 10px 'DM Sans'; letter-spacing: .1em; text-transform: uppercase; color: #FFD9A0; }
+.bouge.appui { transform: scale(1.06); }
+@keyframes danse { from { transform: rotate(-14deg); } to { transform: rotate(14deg) translateY(-2px); } }
+.aide-bouge { padding: 6px 16px 0; text-align: right; font: 600 12px 'DM Sans'; color: #E2CCFF; text-shadow: 0 1px 6px #000; }
+.aide-bouge[hidden] { display: none; }
+.valider { margin: 14px 16px 0; min-height: 56px; border-radius: 28px; font: 800 17px 'DM Sans'; color: #052a14; background: radial-gradient(circle at 35% 30%, #9CFFC9, #2EE07F 60%, #13a85a); box-shadow: 0 0 24px rgba(61,255,154,.5); }
+.valider.off { filter: grayscale(1); opacity: .45; box-shadow: none; }
+
+/* tournage : bannière + DJ carré en haut à gauche, outils à droite, barre du bas */
+.tournage { position: absolute; z-index: 5; inset: 0; }
+.ban { position: absolute; z-index: 6; left: 10px; top: calc(56px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 7px; border-radius: 14px; background: rgba(14,8,28,.72); box-shadow: 0 0 0 1.5px rgba(181,140,255,.8); max-width: calc(100vw - 90px); text-align: left; }
+.ban .mini { flex: none; width: 46px; height: 46px; border-radius: 9px; background: #1a0f2e center / cover; }
+.ban.sans-flyer { padding-left: 14px; } .ban.sans-flyer .mini { display: none; }
+.ban b { display: block; font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ban small { display: block; font-size: 13px; color: #E2CCFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dj-pris { position: absolute; z-index: 6; left: 10px; top: calc(130px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; text-align: left; }
+.dj-pris[hidden] { display: none; }
+.dj-pris .av { width: 58px; height: 58px; font-size: 18px; border-radius: 14px; box-shadow: 0 0 0 3px var(--vert), 0 6px 14px rgba(0,0,0,.5); }
+.dj-pris b { display: block; font-size: 17px; text-shadow: 0 1px 6px #000; } .dj-pris small { font-size: 13px; color: #E2CCFF; text-shadow: 0 1px 6px #000; }
+.outils { position: absolute; z-index: 7; right: 10px; top: calc(56px + env(safe-area-inset-top)); display: grid; gap: 12px; }
+.outils button { width: 50px; height: 50px; border-radius: 50%; background: rgba(20,14,34,.65); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: grid; place-items: center; font: 800 19px 'DM Sans'; box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
 .outils svg { width: 24px; height: 24px; }
-/* Bas : la barre de données fun, les filtres, le bouton BANGER */
-.b-bas { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 12px; background: linear-gradient(#0000, rgba(0,0,0,.55) 40%); }
-.commande { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; width: calc(100% - 16px); max-width: 460px; }
-.donnee { display: grid; justify-items: center; gap: 3px; }
-.donnee .ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(12,7,24,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1.5px var(--k), 0 0 14px color-mix(in srgb, var(--k) 45%, transparent); }
-.donnee svg { width: 22px; height: 22px; color: var(--k); }
-.donnee b { font: 800 16px/1 'Syne', sans-serif; white-space: nowrap; text-shadow: 0 0 10px var(--k), 0 1px 4px #000; }
-.donnee small { font: 800 8.5px 'DM Sans'; letter-spacing: .14em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; text-shadow: 0 1px 4px #000; }
-.donnee.son { --k: #3DD6C6; } .donnee.bpm { --k: #FF4FA3; } .donnee.danse { --k: #FFB547; } .donnee.feu { --k: #FF6A3D; }
-.donnee.bpm svg { animation: pulse calc(60s / var(--bpm, 120)) ease-in-out infinite; }
-.donnee.danse svg { animation: danse .9s ease-in-out infinite alternate; }
-.donnee.son .ico i { position: absolute; }
-@keyframes pulse { 30% { transform: scale(1.25); } }
-@keyframes danse { from { transform: rotate(-12deg); } to { transform: rotate(12deg) translateY(-1px); } }
-.filtres { display: flex; gap: 12px; overflow-x: auto; width: 100%; padding: 2px 16px; scrollbar-width: none; }
+.outils button.on { box-shadow: 0 0 0 2px var(--violet), 0 0 14px rgba(181,140,255,.8); }
+.calque { position: absolute; z-index: 6; inset: 0; pointer-events: none; }
+.objet { position: absolute; left: 0; top: 0; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.objet.emoji { font-size: 54px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
+.objet.texte { padding: 8px 16px; border-radius: 14px; font: 800 20px 'DM Sans'; white-space: nowrap; max-width: 80vw; }
+.objet.texte.s0 { background: #fff; color: #111; } .objet.texte.s1 { background: linear-gradient(90deg, var(--violet2), var(--rose)); color: #fff; } .objet.texte.s2 { background: rgba(0,0,0,.6); color: #fff; box-shadow: 0 0 0 2px var(--vert); }
+.objet.actif { outline: 2px dashed #fff; outline-offset: 4px; }
+.objet .suppr { position: absolute; right: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #ff3b5c; color: #fff; font: 800 15px/28px 'DM Sans'; text-align: center; }
+.palette { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: rgba(20,12,36,.96); border-top: 1px solid var(--violet); box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+.palette[hidden] { display: none; }
+.palette h3 { display: flex; justify-content: space-between; align-items: center; font: 800 17px 'Syne', sans-serif; margin-bottom: 10px; }
+.palette h3 button { width: 44px; height: 44px; }
+.grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.grille button { aspect-ratio: 1; border-radius: 16px; background: rgba(255,255,255,.07); font-size: 32px; }
+.ecrire-txt { display: grid; gap: 10px; }
+.ecrire-txt input { min-height: 52px; padding: 0 16px; border-radius: 26px; border: 0; background: rgba(255,255,255,.1); box-shadow: 0 0 0 1.5px var(--violet); color: #fff; font: 700 17px 'DM Sans'; }
+.styles-txt { display: flex; gap: 8px; }
+.styles-txt button { flex: 1; min-height: 44px; border-radius: 14px; font-weight: 800; }
+.styles-txt button.on { outline: 2px solid #fff; outline-offset: 2px; }
+.filtres { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(134px + env(safe-area-inset-bottom)); display: flex; gap: 12px; overflow-x: auto; padding: 2px 16px; scrollbar-width: none; }
 .filtres::-webkit-scrollbar { display: none; }
 .filtres[hidden] { display: none; }
 .filtres button { flex: none; display: grid; justify-items: center; gap: 4px; font: 700 11px 'DM Sans'; text-shadow: 0 1px 4px #000; }
 .filtres button i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: var(--f); }
 .filtres button.on i { border-color: #fff; box-shadow: 0 0 0 2px var(--violet), 0 0 16px rgba(181,140,255,.9); }
-.declic { position: relative; width: 92px; height: 92px; margin: 0 4px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0); transition: transform .2s, opacity .2s, filter .2s; }
-.declic span { position: absolute; inset: 6px; border-radius: 50%; display: grid; place-items: center; font: 800 15px 'DM Sans'; letter-spacing: .04em; color: #052a14; background: radial-gradient(circle at 35% 30%, #9CFFC9, #2EE07F 60%, #13a85a); box-shadow: 0 0 30px rgba(61,255,154,.6); }
-.declic.off { filter: grayscale(1); opacity: .45; }
-.declic:not(.off) span { animation: battre 1.6s ease-in-out infinite; }
+.commande { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; padding: 18px 8px calc(16px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 2fr); align-items: center; gap: 4px; background: linear-gradient(#0000, rgba(0,0,0,.55) 40%); }
+.donnee { display: grid; justify-items: center; gap: 3px; }
+.donnee .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(12,7,24,.55); box-shadow: inset 0 0 0 1.5px var(--k), 0 0 14px color-mix(in srgb, var(--k) 45%, transparent); }
+.donnee svg { width: 22px; height: 22px; color: var(--k); }
+.donnee b { font: 800 17px/1 'Syne', sans-serif; white-space: nowrap; text-shadow: 0 0 10px var(--k), 0 1px 4px #000; }
+.donnee small { font: 800 8.5px 'DM Sans'; letter-spacing: .14em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; }
+.donnee.son { --k: #3DD6C6; } .donnee.bpm { --k: #FF4FA3; } .donnee.bg { --k: #FFB547; }
+.donnee.bpm svg { animation: pulse calc(60s / var(--bpm, 120)) ease-in-out infinite; }
+.donnee.bg svg { animation: danse .9s ease-in-out infinite alternate; }
+.donnee.bg .ico { width: 54px; height: 54px; }
+.donnee.bg b { font-size: 21px; }
+@keyframes pulse { 30% { transform: scale(1.25); } }
+.declic { position: relative; width: 92px; height: 92px; margin: 0 6px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0); transition: transform .2s; }
+.declic span { position: absolute; inset: 6px; border-radius: 50%; display: grid; place-items: center; font: 800 15px 'DM Sans'; letter-spacing: .04em; color: #052a14; background: radial-gradient(circle at 35% 30%, #9CFFC9, #2EE07F 60%, #13a85a); box-shadow: 0 0 30px rgba(61,255,154,.6); animation: battre 1.6s ease-in-out infinite; }
 .rec .declic { transform: scale(1.18); } .rec .declic span { background: radial-gradient(circle at 35% 30%, #ff9aa8, #ff3b5c 60%, #c3123a); color: #fff; animation: none; }
-.rec .bandeau, .rec .lieu-pris, .rec .tetes, .rec .outils, .rec .filtres, .rec .b-fermer, .rec .devise, .rec .tape, .rec .donnee { visibility: hidden; }
-.chrono { position: absolute; z-index: 6; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
+.rec .ban, .rec .dj-pris, .rec .outils, .rec .filtres, .rec .b-fermer, .rec .calque, .rec .donnee, .rec .palette { visibility: hidden; }
+.chrono { position: absolute; z-index: 8; left: 50%; bottom: calc(134px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
 .chrono i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: clig 1s infinite; } @keyframes clig { 50% { opacity: .2; } }
 .rec .chrono { display: flex; }
-.devise { font: 800 14px 'Syne', sans-serif; text-align: center; text-shadow: 0 0 14px rgba(181,140,255,.9), 0 1px 6px #000; padding: 0 20px; }
 
 /* ---------- Résultat ---------- */
 #resultat { background: #000; }
@@ -187,7 +218,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .noter button.on { filter: none; transform: scale(1.1); }
 .n-txt { text-align: center; font-size: 13px; color: #E2CCFF; margin-bottom: 12px; text-shadow: 0 1px 6px #000; }
 .r-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-/* commentaires */
 .feuille { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; max-height: 62vh; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; background: #140A26; border-top: 1px solid var(--violet); box-shadow: 0 -10px 30px rgba(181,140,255,.3); padding-bottom: env(safe-area-inset-bottom); }
 .feuille[hidden] { display: none; }
 .feuille h3 { padding: 6px 8px 4px 18px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -197,7 +227,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .ecrire { display: flex; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid rgba(181,140,255,.2); }
 .ecrire input { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(181,140,255,.4); background: #1D1036; color: var(--ink); font: 16px 'DM Sans'; }
 .ecrire button { min-width: 44px; padding: 0 14px; border-radius: 22px; background: var(--violet2); font-weight: 800; }
-@media (prefers-reduced-motion: reduce) { .faux, .radar .onde, .radar .balai, .lieu-b .av, .dj-b.maintenant .av, .btn-banger, .egaliseur i, .chrono i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .faux, .btn-banger, .declic span, .dj-o.a-venir .av, .donnee svg, .bouge.appui svg, .chrono i { animation: none; } }
 </style>
 </head>
 <body>
@@ -218,63 +248,90 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   <div class="piste" id="piste"></div>
 </section>
 
-<!-- 3. BANGER : la caméra s'allume tout de suite -->
+<!-- 3. BANGER -->
 <section class="ecran" id="banger" hidden aria-label="Filmer l'ambiance">
   <video id="apercu" playsinline muted autoplay></video>
   <canvas id="toile" width="720" height="1280"></canvas>
-  <div class="b-haut"><button class="b-fermer" id="b-fermer" aria-label="Fermer" style="margin-left:0"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
-  <button class="lieu-pris" id="lieu-pris" hidden aria-label="Changer de lieu"></button>
-  <div class="outils"><button id="o-filtre" aria-label="Filtres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-  <div class="chrono"><i></i><span id="chrono">0.0</span> s / 10</div>
-  <div class="bandeau" id="bandeau"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>Tu es où ?</h2><div class="lieux" id="lieux"></div></div>
-  <div class="tetes" id="tetes" hidden></div>
-  <form class="tape" id="tape" hidden><label for="tape-nom">Qui est aux platines ?</label><input id="tape-nom" maxlength="40" placeholder="Tape son nom si tu le connais" autocomplete="off"><div class="rangee"><button type="button" class="pill" id="tape-passe">Je ne sais pas</button><button type="submit" class="pill neon">OK</button></div></form>
-  <div class="b-bas">
-    <div class="filtres" id="filtres" role="group" aria-label="Filtres" hidden></div>
-    <div class="commande" aria-label="Ambiance mesurée en direct et bouton BANGER">
-      <div class="donnee son"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z" fill="currentColor"/><path d="M15 9.2a3.8 3.8 0 0 1 0 5.6M17.6 6.6a7.5 7.5 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><b id="d-db">—</b><small>dB</small></div><div class="donnee bpm"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2-5 4 10 2.5-6 1.5 1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-bpm">—</b><small>BPM</small></div>
-      <button class="declic off" id="declic" aria-label="Reste appuyé sur BANGER pour filmer, 10 secondes maximum"><span>BANGER</span></button>
-      <div class="donnee danse"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.2" r="2" fill="currentColor"/><path d="M12.8 7.4 9.6 10.8l2.9 2.4-1.8 5.8M12.8 7.4l2.8 3.8 3.2-.9M12.4 13.2l3.6 1.9 1.4 4.3M9.6 10.8 6.2 9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-danse">—</b><small>danse</small></div><div class="donnee feu"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c3.9 0 6.5-2.6 6.5-6.1 0-3.2-2-5.2-3.4-7-.3 1.6-1.3 2.8-2.4 3.3.4-3.1-.9-6.1-3.5-8.7.2 3.3-1.9 5.4-3.4 7.2C4.8 11.2 5.5 13.1 5.5 15.4c0 3.5 2.6 6.1 6.5 6.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 21.5c-1.6 0-2.7-1.1-2.7-2.6 0-1.6 1.4-2.5 2.2-4.1.8 1.3 3.2 2.3 3.2 4.1 0 1.5-1.1 2.6-2.7 2.6z" fill="currentColor"/></svg></span><b id="d-bangers">—</b><small>bangers</small></div>
+  <button class="b-fermer" id="b-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+
+  <!-- 3a. Réglage : la soirée, le DJ, l'ambiance -->
+  <div class="reglage" id="reglage">
+    <p class="etiquette">Tu es où ?</p>
+    <div class="lieux" id="lieux"></div>
+    <div class="lineup-zone" id="lineup-zone" hidden>
+      <p class="etiquette">Qui est aux platines ? <small>glisse le doigt sur le line-up</small></p>
+      <div class="lineup" id="lineup"></div>
+      <form class="tape" id="tape" hidden><input id="tape-nom" maxlength="40" placeholder="Tape son nom si tu le connais" autocomplete="off" aria-label="Nom du DJ"><div class="rangee"><button type="button" class="pill" id="tape-passe">Je ne sais pas</button><button type="submit" class="pill neon">OK</button></div></form>
     </div>
+    <div class="mesures" id="mesures" hidden>
+      <div class="mini-d" style="--k:#3DD6C6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z" fill="currentColor"/><path d="M15 9.2a3.8 3.8 0 0 1 0 5.6M17.6 6.6a7.5 7.5 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><b id="m-db">—</b><small>dB</small></div>
+      <div class="mini-d" style="--k:#FF4FA3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2-5 4 10 2.5-6 1.5 1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="m-bpm">—</b><small>BPM</small></div>
+      <button class="bouge" id="bouge" aria-label="Ça bouge : maintiens le doigt, le pourcentage monte"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.2" r="2" fill="currentColor"/><path d="M12.8 7.4 9.6 10.8l2.9 2.4-1.8 5.8M12.8 7.4l2.8 3.8 3.2-.9M12.4 13.2l3.6 1.9 1.4 4.3M9.6 10.8 6.2 9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="bouge-v">0%</b><small>ça bouge</small></span></button>
+    </div>
+    <p class="aide-bouge" id="aide-bouge" hidden>Maintiens le doigt : plus ça bouge, plus tu montes</p>
+    <button class="valider off" id="valider">Valider ✓</button>
+  </div>
+
+  <!-- 3b. Tournage : la vidéo, les objets, le bouton BANGER -->
+  <div class="tournage" id="tournage" hidden>
+    <button class="ban" id="ban" aria-label="Changer la soirée ou le DJ"></button>
+    <button class="dj-pris" id="dj-pris" aria-label="Changer de DJ"></button>
+    <div class="outils">
+      <button id="o-filtre" aria-label="Filtres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button id="o-texte" aria-label="Ajouter un texte">Aa</button>
+      <button id="o-sticker" aria-label="Ajouter un sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11l5 5v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 4v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.5" cy="11" r="1.1" fill="currentColor"/><circle cx="14" cy="11" r="1.1" fill="currentColor"/><path d="M9 15c1.6 1.4 3.6 1.4 5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="calque" id="calque"></div>
+    <div class="filtres" id="filtres" role="group" aria-label="Filtres" hidden></div>
+    <div class="commande">
+      <div class="donnee son"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z" fill="currentColor"/><path d="M15 9.2a3.8 3.8 0 0 1 0 5.6M17.6 6.6a7.5 7.5 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><b id="d-db">—</b><small>dB</small></div>
+      <div class="donnee bpm"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2-5 4 10 2.5-6 1.5 1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-bpm">—</b><small>BPM</small></div>
+      <button class="declic" id="declic" aria-label="Reste appuyé sur BANGER pour filmer, 10 secondes maximum"><span>BANGER</span></button>
+      <div class="donnee bg"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.2" r="2" fill="currentColor"/><path d="M12.8 7.4 9.6 10.8l2.9 2.4-1.8 5.8M12.8 7.4l2.8 3.8 3.2-.9M12.4 13.2l3.6 1.9 1.4 4.3M9.6 10.8 6.2 9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-bouge">—</b><small>ça bouge</small></div>
+    </div>
+    <div class="chrono"><i></i><span id="chrono">0.0</span> s / 10</div>
+    <div class="palette" id="palette" hidden role="dialog" aria-label="Stickers"><h3>Stickers <button id="pal-fermer" aria-label="Fermer">✕</button></h3><div class="grille" id="grille"></div></div>
+    <form class="palette" id="pal-texte" hidden aria-label="Ajouter un texte"><h3>Texte <button type="button" id="txt-fermer" aria-label="Fermer">✕</button></h3>
+      <div class="ecrire-txt"><input id="txt-val" maxlength="40" placeholder="Ton message sur la soirée…" autocomplete="off" aria-label="Texte"><div class="styles-txt" id="styles-txt"><button type="button" data-s="0" class="on" style="background:#fff;color:#111">Blanc</button><button type="button" data-s="1" style="background:linear-gradient(90deg,#7B4DFF,#FF4FA3)">Néon</button><button type="button" data-s="2" style="background:rgba(0,0,0,.6);box-shadow:0 0 0 2px #3DFF9A">Nuit</button></div><button type="submit" class="pill neon">Ajouter</button></div></form>
   </div>
 </section>
 
-<!-- 4. Résultat : la vidéo seule, les chiffres et le DJ, puis la note -->
+<!-- 4. Résultat -->
 <section class="ecran" id="resultat" hidden>
   <video id="r-video" playsinline muted loop autoplay></video><div id="r-faux" class="faux" hidden></div>
   <div class="voile" style="height:70%"></div>
-  <div class="f-haut" style="background:none"><button class="fermer" id="r-fermer" aria-label="Refaire une story"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <div class="f-haut" style="background:none"><button class="fermer" id="r-fermer" aria-label="Refaire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
   <div class="r-bas"><div id="r-sur"></div>
     <div class="noter" id="noter" role="group" aria-label="Note de l'ambiance"></div><p class="n-txt" id="n-txt">Note l'ambiance</p>
     <div class="r-actions"><button class="pill" id="partager">⤓ Partager</button><button class="pill neon" id="publier">Publier</button></div></div>
 </section>
 
 <div class="feuille" id="feuille" hidden role="dialog" aria-label="Commentaires"><h3>Commentaires <button class="fermer" id="com-fermer" aria-label="Fermer" style="margin:0">✕</button></h3><div class="coms" id="coms"></div>
-  <form class="ecrire" id="ecrire"><input id="com-txt" maxlength="140" placeholder="Ton ressenti sur l'ambiance…" autocomplete="off"><button type="submit">Envoyer</button></form></div>
+  <form class="ecrire" id="ecrire"><input id="com-txt" maxlength="140" placeholder="Ton ressenti sur l'ambiance…" autocomplete="off" aria-label="Commentaire"><button type="submit">Envoyer</button></form></div>
 
 <script>
 {
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const init = (t) => String(t || '?').replace(/^(DJ|Le|La|Les)\s+/i, '').split(/\s+/).map((m) => m[0]).join('').slice(0, 2).toUpperCase() || '?';
-  const avHtml = (nom, c, id) => `<span class="av"${id ? ` id="${id}"` : ''} style="--c1:${c[0]};--c2:${c[1]}">${esc(init(nom))}</span>`;
+  const avHtml = (nom, c, cls = '', id = '') => `<span class="av ${cls}"${id ? ` id="${id}"` : ''} style="--c1:${c[0]};--c2:${c[1]}">${esc(init(nom))}</span>`;
   const hh = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const LOGO = new Image(); LOGO.src = '../img/banzic-mot.png';
-  const toast = (t) => { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+  const toast = (t) => { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); };
   const montrer = (id) => document.querySelectorAll('.ecran').forEach((e) => { e.hidden = e.id !== id; });
 
-  // ---------- Données d'exemple (DJ fictifs) ; le line-up est calé sur l'heure actuelle
-  const DJS = { kali: { nom: 'Kali Rey', c: ['#3DD6C6', '#3D8BFF'] }, nova: { nom: 'DJ Nova', c: ['#FF4FA3', '#7B4DFF'] }, marco: { nom: 'Marco V', c: ['#FFB547', '#FF4F8B'] }, sunny: { nom: 'Sunny K', c: ['#B58CFF', '#3DD6C6'] } };
+  // ---------- Données d'exemple (DJ fictifs, flyers de démo) ; le line-up est calé sur l'heure actuelle
+  const DJS = { kali: { nom: 'Kali Rey', c: ['#3DD6C6', '#3D8BFF'] }, nova: { nom: 'DJ Nova', c: ['#FF4FA3', '#7B4DFF'] }, marco: { nom: 'Marco V', c: ['#FFB547', '#FF4F8B'] }, sunny: { nom: 'Sunny K', c: ['#B58CFF', '#3DD6C6'] }, ilan: { nom: 'Ilan B', c: ['#3D8BFF', '#B58CFF'] } };
   const T0 = Date.now(), MN = 60000, creneau = (id, a, b) => ({ id, debut: T0 + a * MN, fin: T0 + b * MN });
   const COMS = [['nico_83', 'Le son est énorme ce soir 🔥'], ['julie.m', 'On arrive dans 20 min !'], ['sam', 'Le DJ est en feu'], ['lou', "C'est blindé ?"]];
-  const clip = (h, db, bpm, danse, note, par, dj, i) => ({ h, db, bpm, danse, note, par, dj, i, likes: 3 + (i * 7) % 19, aime: false, coms: COMS.slice(0, i % 4).map(([a, t]) => ({ a, t })) });
+  const clip = (h, db, bpm, bouge, note, par, dj, i) => ({ h, db, bpm, bouge, note, par, dj, i, likes: 3 + (i * 7) % 19, aime: false, coms: COMS.slice(0, i % 4).map(([a, t]) => ({ a, t })) });
   const SOIREES = [
-    { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda', ville: 'Marseille', c: ['#7B4DFF', '#FF4FA3'], flyer: '../img/demo-flyers/portrait-night.svg', dist: 24, angle: -40,
-      lineup: [creneau('kali', -150, -60), creneau('nova', -60, 30), creneau('marco', 30, 120), creneau('sunny', 120, 210)], valides: new Set(['kali']),
-      clips: [clip('23:12', 88, 118, 22, 3, 'lea_b', 'Kali Rey', 0), clip('23:58', 94, 124, 48, 4, 'max13', 'Kali Rey', 1), clip('00:41', 99, 126, 71, 4, 'sofia.k', 'DJ Nova', 2), clip('01:27', 103, 128, 88, 5, 'djfan83', 'DJ Nova', 3)] },
-    { id: 'b', nom: 'Soirée DJ du jeudi', lieu: 'Brew Pub', ville: 'Hyères', c: ['#3D8BFF', '#3DD6C6'], flyer: '../img/demo-flyers/portrait-sunset.svg', dist: 62, angle: 150, lineup: [], valides: new Set(),
+    { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda', ville: 'Marseille', c: ['#7B4DFF', '#FF4FA3'], flyer: '../img/demo-flyers/portrait-night.svg', dist: 24,
+      lineup: [creneau('kali', -150, -60), creneau('nova', -60, 30), creneau('marco', 30, 120), creneau('sunny', 120, 210), creneau('ilan', 210, 300)], valides: new Set(['kali']),
+      clips: [clip('23:12', 88, 118, 20, 3, 'lea_b', 'Kali Rey', 0), clip('23:58', 94, 124, 45, 4, 'max13', 'Kali Rey', 1), clip('00:41', 99, 126, 70, 4, 'sofia.k', 'DJ Nova', 2), clip('01:27', 103, 128, 90, 5, 'djfan83', 'DJ Nova', 3)] },
+    { id: 'b', nom: 'Soirée DJ du jeudi', lieu: 'Brew Pub', ville: 'Hyères', c: ['#3D8BFF', '#3DD6C6'], flyer: '../img/demo-flyers/portrait-sunset.svg', dist: 62, lineup: [], valides: new Set(),
       clips: [clip('20:05', 82, 112, 15, 3, 'tom_v', '', 4), clip('21:30', 90, 120, 40, 4, 'ines', '', 5)] },
-    { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau', ville: 'Toulon', c: ['#FFB547', '#FF4F8B'], flyer: '../img/demo-flyers/square-disco.svg', dist: 140, angle: 65, lineup: [], valides: new Set(), clips: [] }
+    { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau', ville: 'Toulon', c: ['#FFB547', '#FF4F8B'], flyer: '../img/demo-flyers/square-disco.svg', dist: 140, lineup: [], valides: new Set(), clips: [] }
   ];
   SOIREES.forEach((x) => { x.img = new Image(); x.img.src = x.flyer; });
   const PORTEE = 80; // mètres : au-delà, on ne peut pas filmer pour cette soirée
@@ -287,21 +344,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   }
   $('liste').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) ouvrirFlux(b.dataset.s); });
 
-  // ---------- Flux d'une soirée : on glisse de gauche à droite, du premier clip au dernier
+  // ---------- Flux d'une soirée
   let soireeFlux = null;
   const ICO = { coeur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     bulle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' };
-  const egaliseur = (bpm) => '<div class="egaliseur" aria-hidden="true">' + Array.from({ length: 14 }, (_, k) => `<i style="animation-duration:${(60 / (bpm || 120) * (1 + (k * 37 % 5) / 4)).toFixed(2)}s;animation-delay:-${(k * .13).toFixed(2)}s"></i>`).join('') + '</div>';
-  const chiffres = (c) => `<div class="chiffres"><span class="chiffre"><b>${c.db}</b><small>dB</small></span><span class="chiffre"><b>${c.bpm}</b><small>BPM</small></span><span class="chiffre"><b>${c.danse}%</b><small>Danse</small></span></div>${egaliseur(c.bpm)}`;
-  const djBadge = (c) => c.dj ? `<div class="dj-badge">${avHtml(c.dj, couleurDj(c.dj))}<span><b>${esc(c.dj)}</b><small>aux platines · ${esc(c.h || '')}</small></span></div>` : '';
-  const surClip = (c) => `<div class="auteur">${avHtml(c.par, ['#2A1748', '#4a2a80'])}@${esc(c.par)}${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}<small>${esc(c.h)}</small></div>${djBadge(c)}${chiffres(c)}`;
+  const chiffres = (c) => `<div class="chiffres"><span class="chiffre"><b>${c.db}</b><small>dB</small></span><span class="chiffre"><b>${c.bpm || '…'}</b><small>BPM</small></span><span class="chiffre"><b>${c.bouge}%</b><small>ça bouge</small></span></div>`;
+  const djBadge = (c) => c.dj ? `<div class="dj-badge">${avHtml(c.dj, couleurDj(c.dj), 'carre')}<span><b>${esc(c.dj)}</b><small>aux platines · ${esc(c.h || '')}</small></span></div>` : '';
+  const auteur = (c) => `<div class="auteur">${avHtml(c.par, ['#2A1748', '#4a2a80'])}@${esc(c.par)}${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}<small>${esc(c.h)}</small></div>`;
   const C1 = ['#7B4DFF', '#3D8BFF', '#FF8A3D', '#B58CFF', '#FF4FA3', '#3DD6C6'], C2 = ['#FF4FA3', '#B58CFF', '#7B4DFF', '#3DD6C6', '#FFB547', '#7B4DFF'];
   function ouvrirFlux(id, fin) {
     const s = soireeFlux = SOIREES.find((x) => x.id === id);
-    $('f-av').outerHTML = avHtml(s.lieu, s.c, 'f-av');
+    $('f-av').outerHTML = avHtml(s.lieu, s.c, '', 'f-av');
     $('f-nom').textContent = s.nom; $('f-lieu').textContent = s.lieu + ' · ' + s.ville;
     $('piste').innerHTML = s.clips.length ? s.clips.map((c, i) => `<div class="clip" data-i="${i}">${c.url ? `<video src="${c.url}" playsinline muted loop autoplay></video>` : `<div class="faux" style="--c1:${C1[c.i % 6]};--c2:${C2[c.i % 6]}"></div>`}
-      <div class="voile"></div><div class="surclip">${c.url ? surClip(c).split('</div>')[0] + '</div>' : surClip(c)}</div>
+      <div class="voile"></div><div class="surclip">${auteur(c)}${c.url ? '' : djBadge(c) + chiffres(c)}</div>
       <div class="rail"><button class="${c.aime ? 'aime' : ''}" data-aimer="${i}" aria-pressed="${!!c.aime}" aria-label="J'aime">${ICO.coeur}<span>${c.likes}</span></button><button data-commenter="${i}" aria-label="Commentaires">${ICO.bulle}<span>${c.coms.length}</span></button><button class="rec-mini" data-banger="1" aria-label="Filmer l'ambiance">BANGER</button></div></div>`).join('')
       : `<div class="clip"><div class="faux" style="--c1:#2a1450;--c2:#1a0f2e"></div><div class="surclip" style="right:16px;text-align:center;display:grid;justify-items:center"><b style="font:800 22px Syne,sans-serif">Pas encore de story</b><p style="color:var(--dim);margin-bottom:14px">Sois le premier à filmer l'ambiance !</p><button class="btn-banger" data-banger="1" style="width:84px;height:84px">BANGER</button></div></div>`;
     $('barres').innerHTML = s.clips.map(() => '<i></i>').join('');
@@ -326,82 +382,158 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   $('ecrire').addEventListener('submit', (e) => { e.preventDefault(); const t = $('com-txt').value.trim(); if (!t || comIdx < 0) return; const c = soireeFlux.clips[comIdx]; c.coms.push({ a: 'toi', t }); $('com-txt').value = ''; ouvrirComs(comIdx);
     const n = $('piste').querySelector(`[data-commenter="${comIdx}"] span`); if (n) n.textContent = c.coms.length; });
 
-  // ---------- BANGER : caméra tout de suite, puis lieu → DJ → filtre → on reste appuyé
+  // ---------- BANGER
   const FILTRES = [{ id: 'normal', nom: 'Normal', f: 'linear-gradient(135deg,#888,#444)' }, { id: 'neon', nom: 'Néon', f: 'linear-gradient(135deg,#FF4FA3,#7B4DFF)' }, { id: 'club', nom: 'Club', f: 'linear-gradient(135deg,#0b0718,#3D8BFF)' },
     { id: 'sunset', nom: 'Sunset', f: 'linear-gradient(135deg,#FFB547,#FF4F8B)' }, { id: 'nb', nom: 'Noir & blanc', f: 'linear-gradient(135deg,#eee,#111)' }, { id: 'vhs', nom: 'VHS', f: 'repeating-linear-gradient(0deg,#2a2a40 0 3px,#4a3a70 3px 6px)' }];
-  let filtre = 'neon', etat = 'ferme', flux = null, lieu = null, dj = null, dernierLieu = null, mesureLive = null, anim = 0;
-  let avecFlyer = true;
-  const dessinerFiltres = () => { $('filtres').innerHTML = `<button data-flyer="1" class="${avecFlyer ? 'on' : ''}" aria-pressed="${avecFlyer}" style="--f:${lieu ? `url('${lieu.flyer}') center/cover` : 'linear-gradient(135deg,#7B4DFF,#FF4FA3)'}"><i></i>Flyer ${avecFlyer ? 'oui' : 'non'}</button>` + FILTRES.map((f) => `<button data-f="${f.id}" class="${f.id === filtre ? 'on' : ''}" aria-pressed="${f.id === filtre}" style="--f:${f.f}"><i></i>${f.nom}</button>`).join(''); };
-  dessinerFiltres();
-  $('filtres').addEventListener('click', (e) => { if (e.target.closest('[data-flyer]')) { avecFlyer = !avecFlyer; dessinerFiltres(); return; } const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f; $('filtres').querySelectorAll('[data-f]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+  const OBJETS = ['🔥', '🎧', '🪩', '🎶', '💃', '🕺', '🍾', '🥂', '✨', '🙌', '⚡️', '🌙', '❤️', '😍', '🤯', '🎉', '👑', '💜'];
+  let filtre = 'neon', avecFlyer = true, etat = 'ferme', flux = null, lieu = null, dj = null, bouge = 0, dernierLieu = null, anim = 0, mesureLive = null;
+  let ctxSon = null, anSon = null, bufSon = null, dbSon = 60, picsSon = [], dernierPicSon = 0, bpmSon = 0, derniereMaj = 0;
 
   $('go-banger').onclick = () => demarrerBanger();
-  let ctxSon = null, anSon = null, bufSon = null, dbSon = 60, picsSon = [], dernierPicSon = 0, bpmSon = 0, derniereMaj = 0;
   async function demarrerBanger(garder) {
-    try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) { /* refusé : danse à 0 */ }
-    montrer('banger'); $('feuille').hidden = true; etat = 'ouvert';
+    montrer('banger'); $('feuille').hidden = true; etat = 'reglage';
     if (!flux) { try { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
       catch (e) { flux = null; toast('Caméra non disponible : image de démonstration'); } }
     const v = $('apercu'); if (flux) { v.srcObject = flux; v.play().catch(() => {}); }
     ctxSon = null; anSon = null; picsSon = []; bpmSon = 0;
     if (flux) { try { ctxSon = new (window.AudioContext || window.webkitAudioContext)(); anSon = ctxSon.createAnalyser(); anSon.fftSize = 1024; ctxSon.createMediaStreamSource(flux).connect(anSon); bufSon = new Float32Array(anSon.fftSize); } catch (e) { anSon = null; } }
-    mouv = []; addEventListener('devicemotion', ecouteMouv);
     cancelAnimationFrame(anim); anim = requestAnimationFrame(dessiner);
-    // « Refaire » depuis le résultat : on garde le lieu et le DJ ; sinon, même club que la story d'avant = lieu déjà validé
-    if (garder !== true) { dj = null; lieu = (dernierLieu && dernierLieu.dist <= PORTEE) ? dernierLieu : null; }
-    maj();
+    if (garder === true && lieu && dj) { montrerTournage(); return; }
+    // Même club que la story d'avant : la soirée est déjà cochée dans le bandeau
+    dj = null; bouge = 0; lieu = (dernierLieu && dernierLieu.dist <= PORTEE) ? dernierLieu : null;
+    $('calque').innerHTML = '';
+    montrerReglage();
   }
-  function couper() { etat = 'ferme'; cancelAnimationFrame(anim); removeEventListener('devicemotion', ecouteMouv); if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; if (ctxSon) { ctxSon.close(); ctxSon = null; } anSon = null; }
+  function couper() { etat = 'ferme'; cancelAnimationFrame(anim); if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; if (ctxSon) { ctxSon.close(); ctxSon = null; } anSon = null; }
   $('b-fermer').onclick = () => { couper(); if (soireeFlux) ouvrirFlux(soireeFlux.id, true); else { liste(); montrer('checkin'); } };
-  // Affiche l'étape en cours : bandeau des lieux → têtes des DJ → bouton BANGER actif
-  function maj() {
+
+  // ----- Réglage : bandeau des flyers (toujours là), line-up, « Ça bouge », Valider
+  function montrerReglage() {
+    etat = 'reglage'; $('reglage').hidden = false; $('tournage').hidden = true; $('banger').classList.remove('rec');
+    majReglage();
+  }
+  function majReglage() {
+    $('lieux').classList.toggle('pris', !!lieu);
+    $('lieux').innerHTML = SOIREES.slice().sort((a, b) => a.dist - b.dist).map((x) => `<button class="lieu-c${x.dist > PORTEE ? ' loin' : ''}${lieu === x ? ' choisi' : ''}" data-l="${x.id}" aria-pressed="${lieu === x}" aria-label="${esc(x.nom)} au ${esc(x.lieu)}, à ${x.dist} mètres${x.dist > PORTEE ? ', trop loin' : ''}"><span class="fly" style="background-image:url('${x.flyer}')"><em>${x.dist > PORTEE ? 'trop loin' : x.dist + ' m'}</em></span><b>${esc(x.nom)}</b><small>${esc(x.lieu)}</small></button>`).join('');
+    $('lineup-zone').hidden = !lieu;
     const lu = lieu ? lieu.lineup : [], t = Date.now();
-    etat = !lieu ? 'lieu' : !dj ? 'dj' : 'pret';
-    $('bandeau').hidden = !!lieu;
-    $('lieu-pris').hidden = !lieu;
-    if (lieu) $('lieu-pris').innerHTML = `<span class="mini" style="background-image:url('${lieu.flyer}')"></span><span>${esc(lieu.lieu)} ✓</span>`;
-    else $('lieux').innerHTML = SOIREES.slice().sort((a, b) => a.dist - b.dist).map((x) => `<button class="lieu-c${x.dist > PORTEE ? ' loin' : ''}" data-l="${x.id}" aria-label="${esc(x.nom)} au ${esc(x.lieu)}, à ${x.dist} mètres${x.dist > PORTEE ? ', trop loin' : ''}"><span class="fly" style="background-image:url('${x.flyer}')"><em>${x.dist > PORTEE ? 'trop loin' : x.dist + ' m'}</em></span><b>${esc(x.nom)}</b><small>${esc(x.lieu)}</small></button>`).join('');
-    // Têtes des DJ (photo de leur fiche DJ dans l'appli) : ceux qui n'ont pas encore joué clignotent
-    $('tetes').hidden = !lieu || (!lu.length && !dj);
-    $('tetes').classList.toggle('pris', !!dj);
-    $('tape').hidden = !lieu || !!lu.length || !!dj;
-    if (lieu && lu.length) $('tetes').innerHTML = '<span class="aide">Qui joue ?</span>' + lu.map((c) => { const d = DJS[c.id], val = lieu.valides.has(c.id), now = c.debut <= t && c.fin > t, avenir = c.debut > t, joue = c.fin <= t, pris = dj && dj.id === c.id;
-      return `<button class="tete${now ? ' maintenant' : ''}${avenir ? ' a-venir' : ''}${joue ? ' joue' : ''}${val ? ' valide' : ''}${pris ? ' choisi' : ''}" data-dj="${c.id}" aria-pressed="${!!pris}" aria-label="${esc(d.nom)}, ${hh(new Date(c.debut))}${now ? ', joue maintenant' : avenir ? ', pas encore joué' : ', a déjà joué'}${val ? ', déjà validé' : ''}">${avHtml(d.nom, d.c)}<b>${esc(d.nom)}</b><small>${hh(new Date(c.debut))}</small></button>`; }).join('')
-      + `<button class="tete autre${dj && !dj.id ? ' choisi' : ''}" data-dj="autre" aria-label="Un autre DJ"><span class="av">${dj && !dj.id && dj.nom ? esc(init(dj.nom)) : '+'}</span><b>${dj && !dj.id && dj.nom ? esc(dj.nom) : 'Autre'}</b></button>`;
-    else if (lieu && dj) $('tetes').innerHTML = `<button class="tete autre choisi" data-dj="autre"><span class="av">${esc(dj.nom ? init(dj.nom) : '?')}</span><b>${esc(dj.nom || 'DJ inconnu')}</b><small>changer</small></button>`;
-    $('declic').classList.toggle('off', etat !== 'pret');
-    $('filtres').hidden = etat !== 'pret'; dessinerFiltres();
+    $('lineup').hidden = !lu.length; $('tape').hidden = !lieu || !!lu.length || !!dj;
+    if (lieu && lu.length) {
+      $('lineup').innerHTML = '<span class="bulle-dj" id="bulle-dj" hidden></span>' + lu.map((c) => { const d = DJS[c.id], val = lieu.valides.has(c.id), now = c.debut <= t && c.fin > t, avenir = c.debut > t, pris = dj && dj.id === c.id;
+        return `<button class="dj-o${now ? ' maintenant' : ''}${avenir ? ' a-venir' : ''}${val ? ' valide' : ''}${pris ? ' choisi' : ''}" data-dj="${c.id}" aria-pressed="${!!pris}" aria-label="${esc(d.nom)}, ${hh(new Date(c.debut))}${now ? ', joue maintenant' : avenir ? ', pas encore joué' : ', a déjà joué'}${val ? ', déjà validé' : ''}">${avHtml(d.nom, d.c)}</button>`; }).join('')
+        + `<button class="dj-o autre${dj && !dj.id ? ' choisi' : ''}" data-dj="autre" aria-label="Un autre DJ">${dj && !dj.id ? avHtml(dj.nom || '?', ['#5a4a7a', '#2a1a4a']) : '<span class="av">+</span>'}</button>`;
+    } else if (lieu && dj) { $('lineup').hidden = false; $('lineup').innerHTML = `<span class="bulle-dj" id="bulle-dj" hidden></span><button class="dj-o autre choisi" data-dj="autre" aria-label="Changer : ${esc(dj.nom || 'DJ inconnu')}">${avHtml(dj.nom || '?', ['#5a4a7a', '#2a1a4a'])}</button>`; }
+    $('mesures').hidden = !(lieu && dj); $('aide-bouge').hidden = !(lieu && dj);
+    $('bouge').style.setProperty('--b', bouge); $('bouge-v').textContent = bouge + '%';
+    $('valider').classList.toggle('off', !(lieu && dj));
   }
   $('lieux').addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (!b) return; const x = SOIREES.find((s) => s.id === b.dataset.l);
     if (x.dist > PORTEE) { toast(`Tu dois être sur place pour filmer (${x.dist} m)`); return; }
-    lieu = x; dj = null; maj(); });
-  $('lieu-pris').onclick = () => { if (etat === 'rec') return; lieu = null; dj = null; dernierLieu = null; maj(); };
-  $('tetes').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-dj]'); if (!b || etat === 'rec') return;
-    if (b.dataset.dj === 'autre') { dj = null; maj(); $('tetes').hidden = true; $('tape').hidden = false; $('tape-nom').value = ''; $('tape-nom').focus(); return; }
-    if (b.classList.contains('valide') && !(dj && dj.id === b.dataset.dj)) { toast('Déjà validé par un Banger : choisis le DJ qui joue maintenant'); return; }
-    dj = (dj && dj.id === b.dataset.dj) ? null : { nom: DJS[b.dataset.dj].nom, id: b.dataset.dj }; maj();
-  });
-  $('tape').addEventListener('submit', (e) => { e.preventDefault(); const n = $('tape-nom').value.trim(); if (!n) { $('tape-nom').focus(); return; } $('tape-nom').blur(); dj = { nom: n, id: null }; maj(); });
-  $('tape-passe').onclick = () => { $('tape-nom').blur(); dj = { nom: '', id: null }; maj(); };
-  $('o-filtre').onclick = () => { $('filtres').hidden = !$('filtres').hidden; };
-  function classeEtape(nom) { $('banger').classList.toggle('rec', nom === 'rec'); etat = nom; }
+    if (lieu !== x) { lieu = x; dj = null; } majReglage(); });
+  // Le line-up gonfle sous le doigt (effet loupe) ; on relâche sur le bon DJ pour le choisir
+  const lu = $('lineup'); let glisse = false;
+  function loupe(x) {
+    let proche = null, dmin = 1e9;
+    lu.querySelectorAll('.dj-o').forEach((b) => { b.style.transform = ''; });
+    lu.querySelectorAll('.dj-o').forEach((b) => { const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, d = Math.abs(x - cx), k = Math.max(0, 1 - d / 90);
+      b.style.transform = `scale(${(1 + .7 * k).toFixed(3)})`; b.style.zIndex = String(Math.round(k * 10) + 1); if (d < dmin) { dmin = d; proche = b; } });
+    const bu = $('bulle-dj'); if (!proche || !bu) return proche;
+    const id = proche.dataset.dj, pr = proche.getBoundingClientRect(), lr = lu.getBoundingClientRect();
+    if (id === 'autre') bu.innerHTML = 'Autre DJ<small>pas dans le line-up</small>';
+    else { const c = lieu.lineup.find((z) => z.id === id), d = DJS[id], t = Date.now(); bu.innerHTML = `${esc(d.nom)}<small>${hh(new Date(c.debut))} – ${hh(new Date(c.fin))}${c.debut <= t && c.fin > t ? ' · en ce moment' : c.debut > t ? ' · pas encore joué' : ''}${lieu.valides.has(id) ? ' · déjà validé' : ''}</small>`; }
+    bu.hidden = false; bu.style.left = (pr.left + pr.width / 2 - lr.left) + 'px'; bu.style.bottom = (lr.bottom - pr.top + 6) + 'px';
+    return proche;
+  }
+  function relacher() { lu.querySelectorAll('.dj-o').forEach((b) => { b.style.transform = ''; b.style.zIndex = ''; }); const bu = $('bulle-dj'); if (bu) bu.hidden = true; }
+  lu.addEventListener('pointerdown', (e) => { if (!e.target.closest('.dj-o')) return; glisse = true; try { lu.setPointerCapture(e.pointerId); } catch (x) {} loupe(e.clientX); e.preventDefault(); });
+  lu.addEventListener('pointermove', (e) => { if (glisse) loupe(e.clientX); });
+  lu.addEventListener('pointerup', (e) => { if (!glisse) return; glisse = false; const b = loupe(e.clientX); relacher(); if (b) choisirDj(b.dataset.dj); });
+  lu.addEventListener('pointercancel', () => { glisse = false; relacher(); });
+  lu.addEventListener('keydown', (e) => { const b = e.target.closest('.dj-o'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisirDj(b.dataset.dj); } });
+  function choisirDj(id) {
+    if (id === 'autre') { dj = null; majReglage(); $('lineup').hidden = true; $('tape').hidden = false; $('tape-nom').value = ''; $('tape-nom').focus(); return; }
+    if (lieu.valides.has(id) && !(dj && dj.id === id)) { toast('Déjà validé par un Banger : choisis le DJ qui joue maintenant'); return; }
+    dj = { nom: DJS[id].nom, id }; majReglage();
+  }
+  $('tape').addEventListener('submit', (e) => { e.preventDefault(); const n = $('tape-nom').value.trim(); if (!n) { $('tape-nom').focus(); return; } $('tape-nom').blur(); dj = { nom: n, id: null }; majReglage(); });
+  $('tape-passe').onclick = () => { $('tape-nom').blur(); dj = { nom: '', id: null }; majReglage(); };
+  // « Ça bouge » : on maintient le doigt, le pourcentage monte (0 → 100 % en 3 s)
+  let rafBouge = 0;
+  const bg = $('bouge');
+  bg.addEventListener('pointerdown', (e) => { e.preventDefault(); try { bg.setPointerCapture(e.pointerId); } catch (x) {} bg.classList.add('appui'); const t0 = performance.now();
+    const monte = (now) => { bouge = Math.min(100, Math.round((now - t0) / 30)); bg.style.setProperty('--b', bouge); $('bouge-v').textContent = bouge + '%'; if (bg.classList.contains('appui') && bouge < 100) rafBouge = requestAnimationFrame(monte); };
+    cancelAnimationFrame(rafBouge); rafBouge = requestAnimationFrame(monte); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => bg.addEventListener(ev, () => { bg.classList.remove('appui'); cancelAnimationFrame(rafBouge); }));
+  bg.addEventListener('contextmenu', (e) => e.preventDefault());
+  bg.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') bouge = Math.min(100, bouge + 5); else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') bouge = Math.max(0, bouge - 5); else return; e.preventDefault(); bg.style.setProperty('--b', bouge); $('bouge-v').textContent = bouge + '%'; });
+  $('valider').onclick = () => { if (!lieu) { toast("Touche d'abord ta soirée en haut"); return; } if (!dj) { toast('Choisis le DJ qui joue'); return; } montrerTournage(); };
 
-  // Image de la caméra + filtre ; pendant l'enregistrement, le logo, le DJ et les chiffres sont incrustés dans la vidéo
+  // ----- Tournage : bannière + DJ carré en haut à gauche, objets, barre du bas
+  function montrerTournage() {
+    etat = 'pret'; $('reglage').hidden = true; $('tournage').hidden = false; $('banger').classList.remove('rec');
+    $('ban').className = 'ban' + (avecFlyer ? '' : ' sans-flyer');
+    $('ban').innerHTML = `<span class="mini" style="background-image:url('${lieu.flyer}')"></span><span><b>${esc(lieu.lieu)}</b><small>${esc(lieu.nom)}</small></span>`;
+    $('dj-pris').hidden = !dj.nom;
+    $('dj-pris').innerHTML = dj.nom ? avHtml(dj.nom, couleurDj(dj.nom), 'carre') + `<span><b>${esc(dj.nom)}</b><small>aux platines</small></span>` : '';
+    placerDj();
+    $('d-bouge').textContent = bouge + '%'; dessinerFiltres(); fermerPanneaux();
+  }
+  function placerDj() { requestAnimationFrame(() => { const r = $('ban').getBoundingClientRect(), z = $('tournage').getBoundingClientRect(); $('dj-pris').style.top = (r.bottom - z.top + 10) + 'px'; }); }
+  $('ban').onclick = () => { if (etat === 'pret') montrerReglage(); };
+  $('dj-pris').onclick = () => { if (etat === 'pret') montrerReglage(); };
+  function dessinerFiltres() {
+    $('filtres').innerHTML = `<button data-flyer="1" class="${avecFlyer ? 'on' : ''}" aria-pressed="${avecFlyer}" style="--f:${lieu ? `url('${lieu.flyer}') center/cover` : '#333'}"><i></i>Flyer ${avecFlyer ? 'oui' : 'non'}</button>`
+      + FILTRES.map((f) => `<button data-f="${f.id}" class="${f.id === filtre ? 'on' : ''}" aria-pressed="${f.id === filtre}" style="--f:${f.f}"><i></i>${f.nom}</button>`).join('');
+  }
+  $('filtres').addEventListener('click', (e) => {
+    if (e.target.closest('[data-flyer]')) { avecFlyer = !avecFlyer; $('ban').classList.toggle('sans-flyer', !avecFlyer); placerDj(); dessinerFiltres(); return; }
+    const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f; dessinerFiltres();
+  });
+  function fermerPanneaux() { $('palette').hidden = true; $('pal-texte').hidden = true; $('filtres').hidden = true; document.querySelectorAll('.outils button').forEach((b) => b.classList.remove('on')); }
+  $('o-filtre').onclick = () => { const o = $('filtres').hidden; fermerPanneaux(); $('filtres').hidden = !o; $('o-filtre').classList.toggle('on', o); };
+  $('o-sticker').onclick = () => { const o = $('palette').hidden; fermerPanneaux(); $('palette').hidden = !o; $('o-sticker').classList.toggle('on', o); };
+  $('o-texte').onclick = () => { const o = $('pal-texte').hidden; fermerPanneaux(); $('pal-texte').hidden = !o; $('o-texte').classList.toggle('on', o); if (o) $('txt-val').focus(); };
+  $('pal-fermer').onclick = fermerPanneaux; $('txt-fermer').onclick = fermerPanneaux;
+  $('grille').innerHTML = OBJETS.map((o) => `<button data-o="${o}" aria-label="Ajouter ${o}">${o}</button>`).join('');
+  $('grille').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (!b) return; ajouterObjet({ type: 'emoji', val: b.dataset.o }); fermerPanneaux(); });
+  let styleTxt = 0;
+  $('styles-txt').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; styleTxt = +b.dataset.s; $('styles-txt').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
+  $('pal-texte').addEventListener('submit', (e) => { e.preventDefault(); const t = $('txt-val').value.trim(); if (!t) { $('txt-val').focus(); return; } $('txt-val').value = ''; $('txt-val').blur(); ajouterObjet({ type: 'texte', val: t, s: styleTxt }); fermerPanneaux(); });
+  // Objets (stickers et textes) : on les déplace au doigt ; un toucher les sélectionne, ✕ pour les enlever
+  function ajouterObjet(o) {
+    const el = document.createElement('div'); el.className = 'objet ' + o.type + (o.type === 'texte' ? ' s' + o.s : ''); el.dataset.type = o.type; el.dataset.s = o.s || 0;
+    const v = document.createElement('span'); v.className = 'val'; v.textContent = o.val; el.appendChild(v);
+    const z = $('calque').getBoundingClientRect(), x = z.width / 2 - 50, y = z.height * .42;
+    el.style.transform = `translate(${x}px, ${y}px)`; el.dataset.x = x; el.dataset.y = y;
+    $('calque').appendChild(el); selectionner(el);
+    let dep = null;
+    el.addEventListener('pointerdown', (e) => { if (e.target.closest('.suppr')) return; e.preventDefault(); selectionner(el); try { el.setPointerCapture(e.pointerId); } catch (x2) {} dep = { x: e.clientX, y: e.clientY, ox: +el.dataset.x, oy: +el.dataset.y }; });
+    el.addEventListener('pointermove', (e) => { if (!dep) return; const nx = dep.ox + e.clientX - dep.x, ny = dep.oy + e.clientY - dep.y; el.dataset.x = nx; el.dataset.y = ny; el.style.transform = `translate(${nx}px, ${ny}px)`; });
+    el.addEventListener('pointerup', () => { dep = null; });
+  }
+  function deselectionner() { document.querySelectorAll('.objet').forEach((o) => { o.classList.remove('actif'); const s = o.querySelector('.suppr'); if (s) s.remove(); }); }
+  function selectionner(el) { deselectionner(); el.classList.add('actif');
+    const s = document.createElement('button'); s.className = 'suppr'; s.setAttribute('aria-label', 'Enlever'); s.textContent = '✕'; s.onclick = (e) => { e.stopPropagation(); el.remove(); }; el.appendChild(s); }
+  $('toile').addEventListener('pointerdown', deselectionner);
+
+  // ----- Image : caméra + filtre ; pendant l'enregistrement, tout ce qu'on voit est incrusté aux mêmes places
   function dessiner(now) {
     const v = $('apercu'), g = $('toile').getContext('2d');
     g.fillStyle = '#0b0718'; g.fillRect(0, 0, 720, 1280);
     if (flux && v.videoWidth) { const r = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
     else { const gr = g.createRadialGradient(360 + 220 * Math.sin(now / 700), 520 + 120 * Math.cos(now / 900), 20, 360, 640, 760); gr.addColorStop(0, '#f2e6ff'); gr.addColorStop(.35, '#8a6ad8'); gr.addColorStop(1, '#120c22'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); }
     appliquerFiltre(g, now);
-    // Données en direct dans la barre du bas : décibels, BPM, danse, bangers présents
-    if (etat !== 'rec') { let rms; if (anSon) { anSon.getFloatTimeDomainData(bufSon); rms = 0; for (const x of bufSon) rms += x * x; rms = Math.sqrt(rms / bufSon.length); } else rms = .06 + .05 * Math.abs(Math.sin(now / 250)) * (1 + Math.sin(now / 1800));
-      const db = Math.max(40, Math.min(115, 20 * Math.log10(rms + 1e-6) + 100)); dbSon = Math.round(dbSon * .9 + db * .1);
-      if (rms > .08 && now - dernierPicSon > 300 && db > dbSon + 2) { picsSon.push(now); dernierPicSon = now; } picsSon = picsSon.filter((x) => now - x < 6000);
-      if (picsSon.length >= 4) { const ec = []; for (let k = 1; k < picsSon.length; k++) ec.push(picsSon[k] - picsSon[k - 1]); ec.sort((a, b) => a - b); let b = 60000 / ec[Math.floor(ec.length / 2)]; while (b < 90) b *= 2; while (b > 160) b /= 2; bpmSon = Math.round(b); }
-      if (now - derniereMaj > 120) { derniereMaj = now; majDonnees(dbSon, bpmSon || (anSon ? 0 : 124), danseEnCours()); } }
-    if (etat === 'rec' && mesureLive) incruster(g, mesureLive, now);
+    if (etat !== 'rec') mesurerSon(now);
+    if (etat === 'rec' && mesureLive) incruster(g, mesureLive);
     if (etat !== 'ferme') anim = requestAnimationFrame(dessiner);
+  }
+  function mesurerSon(now) {
+    let rms; if (anSon) { anSon.getFloatTimeDomainData(bufSon); rms = 0; for (const x of bufSon) rms += x * x; rms = Math.sqrt(rms / bufSon.length); } else rms = .06 + .05 * Math.abs(Math.sin(now / 250)) * (1 + Math.sin(now / 1800));
+    const db = Math.max(40, Math.min(115, 20 * Math.log10(rms + 1e-6) + 100)); dbSon = Math.round(dbSon * .9 + db * .1);
+    if (rms > .08 && now - dernierPicSon > 300 && db > dbSon + 2) { picsSon.push(now); dernierPicSon = now; } picsSon = picsSon.filter((x) => now - x < 6000);
+    if (picsSon.length >= 4) { const ec = []; for (let k = 1; k < picsSon.length; k++) ec.push(picsSon[k] - picsSon[k - 1]); ec.sort((a, b) => a - b); let b = 60000 / ec[Math.floor(ec.length / 2)]; while (b < 90) b *= 2; while (b > 160) b /= 2; bpmSon = Math.round(b); }
+    if (now - derniereMaj > 150) { derniereMaj = now; const bpm = bpmSon || (anSon ? 0 : 124);
+      $('m-db').textContent = dbSon; $('m-bpm').textContent = bpm || '…'; $('d-db').textContent = dbSon; $('d-bpm').textContent = bpm || '…'; $('banger').style.setProperty('--bpm', bpm || 120); }
   }
   function appliquerFiltre(g, t) {
     const W = 720, H = 1280; g.save();
@@ -409,101 +541,99 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     else if (filtre === 'club') { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#3a4bd0'; g.globalAlpha = .55; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'screen'; const x = W / 2 + Math.sin(t / 400) * 260, gr = g.createRadialGradient(x, 300, 10, x, 300, 420); gr.addColorStop(0, 'rgba(61,214,198,.55)'); gr.addColorStop(1, 'rgba(61,214,198,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     else if (filtre === 'sunset') { g.globalCompositeOperation = 'soft-light'; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FFB547'); gr.addColorStop(1, '#FF4F8B'); g.fillStyle = gr; g.globalAlpha = .85; g.fillRect(0, 0, W, H); }
     else if (filtre === 'nb') { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'soft-light'; g.fillStyle = '#fff'; g.globalAlpha = .25; g.fillRect(0, 0, W, H); }
-    else if (filtre === 'vhs') { g.globalCompositeOperation = 'overlay'; g.fillStyle = '#6a3cff'; g.globalAlpha = .25; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16; g.fillStyle = '#000'; for (let y = (t / 30) % 4; y < H; y += 4) g.fillRect(0, y, W, 2); g.globalAlpha = .5; g.fillStyle = '#fff'; g.font = '700 34px monospace'; g.fillText('▶ PLAY', 96, 230); }
+    else if (filtre === 'vhs') { g.globalCompositeOperation = 'overlay'; g.fillStyle = '#6a3cff'; g.globalAlpha = .25; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .16; g.fillStyle = '#000'; for (let y = (t / 30) % 4; y < H; y += 4) g.fillRect(0, y, W, 2); g.globalAlpha = .5; g.fillStyle = '#fff'; g.font = '700 34px monospace'; g.fillText('▶ PLAY', 96, 860); }
     g.restore();
   }
-  // Les stickers sont incrustés dans la vidéo aux mêmes places qu'à l'écran (dans la zone visible sur les écrans longs)
-  function majDonnees(db, bpm, danse) {
-    $('d-db').textContent = db; $('d-bpm').textContent = bpm || '…'; $('d-danse').textContent = danse + '%';
-    $('d-bangers').textContent = lieu ? 12 + lieu.clips.length * 3 : '—';
-    $('banger').style.setProperty('--bpm', bpm || 120);
+  // Ce qui est à l'écran est relevé juste avant de filmer, puis redessiné dans la vidéo aux mêmes endroits
+  let plan = null;
+  function releverPlan() {
+    deselectionner();
+    const t = $('toile').getBoundingClientRect(), s = Math.max(t.width / 720, t.height / 1280), ox = t.left + (t.width - 720 * s) / 2, oy = t.top + (t.height - 1280 * s) / 2;
+    const conv = (r) => ({ x: (r.left - ox) / s, y: (r.top - oy) / s, w: r.width / s, h: r.height / s });
+    plan = { s, ban: conv($('ban').getBoundingClientRect()), dj: dj.nom ? conv($('dj-pris').getBoundingClientRect()) : null,
+      donnees: [...document.querySelectorAll('.commande .donnee')].map((d) => ({ r: conv(d.getBoundingClientRect()), k: getComputedStyle(d).getPropertyValue('--k').trim(), cls: d.classList[1] })),
+      objets: [...document.querySelectorAll('.objet')].map((o) => ({ r: conv(o.getBoundingClientRect()), type: o.dataset.type, s: +o.dataset.s, val: o.querySelector('.val').textContent })) };
   }
   function arrondi(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  function incruster(g, m, now) {
-    const X = 92;
+  function incruster(g, m) {
+    if (!plan) return; const k = 1 / plan.s;
     g.save();
-    if (LOGO.complete && LOGO.naturalWidth) { const w = 150, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 16; g.drawImage(LOGO, 720 - X - w, 40, w, h); g.shadowBlur = 0; }
-    // En haut à gauche, collé au bord visible : la bannière de la soirée (flyer en option, lieu, nom), puis le rond du DJ juste en dessous
-    const XG = 70; // bord gauche visible sur les écrans longs (environ 64 px rognés)
-    if (lieu) {
-      const fly = avecFlyer && lieu.img && lieu.img.complete && lieu.img.naturalWidth, fw = fly ? 84 : 0, pad = 14;
-      g.font = '800 30px "DM Sans", sans-serif'; const t1 = Math.min(330, g.measureText(lieu.lieu).width); g.font = '600 22px "DM Sans", sans-serif'; const t2 = Math.min(330, g.measureText(lieu.nom).width);
-      const w = pad + fw + (fly ? 14 : 4) + Math.max(t1, t2) + 22, h = fly ? 108 : 80;
-      g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 16; g.fillStyle = 'rgba(14,8,28,.72)'; arrondi(g, XG, 40, w, h, 20); g.fill(); g.shadowBlur = 0;
-      g.lineWidth = 2.5; g.strokeStyle = 'rgba(181,140,255,.8)'; g.stroke();
-      if (fly) { g.save(); arrondi(g, XG + pad, 52, fw, 84, 12); g.clip(); const r = Math.max(fw / lieu.img.naturalWidth, 84 / lieu.img.naturalHeight), iw = lieu.img.naturalWidth * r, ih = lieu.img.naturalHeight * r; g.drawImage(lieu.img, XG + pad + (fw - iw) / 2, 52 + (84 - ih) / 2, iw, ih); g.restore(); }
-      const tx = XG + pad + fw + (fly ? 14 : 4), ty = fly ? 88 : 74;
-      g.fillStyle = '#fff'; g.font = '800 30px "DM Sans", sans-serif'; g.fillText(lieu.lieu, tx, ty, 330);
-      g.fillStyle = '#E2CCFF'; g.font = '600 22px "DM Sans", sans-serif'; g.fillText(lieu.nom, tx, ty + 30, 330);
-    }
-    if (dj && dj.nom) { const c = couleurDj(dj.nom), r = 44, cx = XG + r + 2, cy = (lieu && avecFlyer ? 160 : 132) + r, gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
-      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = '#3DFF9A'; g.stroke();
-      g.fillStyle = '#fff'; g.font = '800 30px "Syne", sans-serif'; g.textAlign = 'center'; g.fillText(init(dj.nom), cx, cy + 11); g.textAlign = 'left';
-      g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 10; g.font = '800 30px "DM Sans", sans-serif'; g.fillText(dj.nom, cx + r + 14, cy - 4); g.font = '700 22px "DM Sans", sans-serif'; g.fillStyle = '#E2CCFF'; g.fillText('aux platines', cx + r + 14, cy + 26); g.shadowBlur = 0; }
-    // Barre de données : décibels, BPM, danse, avec leurs couleurs
-    const vals = [[m.db, 'dB', '#3DD6C6'], [m.bpm || '…', 'BPM', '#FF4FA3'], [m.danse + '%', 'danse', '#FFB547']], W = (720 - 2 * X - 24) / 3;
-    vals.forEach(([v, l, col], k) => { const x = X + k * (W + 12); g.fillStyle = 'rgba(12,7,24,.6)'; arrondi(g, x, 930, W, 110, 24); g.fill(); g.lineWidth = 3; g.strokeStyle = col; g.stroke();
-      g.fillStyle = '#fff'; g.font = '800 44px "Syne", sans-serif'; g.textAlign = 'center'; g.shadowColor = col; g.shadowBlur = 14; g.fillText(String(v), x + W / 2, 990); g.shadowBlur = 0;
-      g.fillStyle = col; g.font = '800 20px "DM Sans", sans-serif'; g.fillText(l.toUpperCase(), x + W / 2, 1024); g.textAlign = 'left'; });
+    if (LOGO.complete && LOGO.naturalWidth) { const w = 150, h = w * LOGO.naturalHeight / LOGO.naturalWidth; g.shadowColor = 'rgba(123,77,255,.9)'; g.shadowBlur = 16; g.drawImage(LOGO, 720 - 70 - w, Math.max(30, plan.ban.y), w, h); g.shadowBlur = 0; }
+    // Bannière : flyer (si choisi), lieu, nom de la soirée
+    const B = plan.ban; g.fillStyle = 'rgba(14,8,28,.75)'; arrondi(g, B.x, B.y, B.w, B.h, 14 * k); g.fill(); g.lineWidth = 1.5 * k; g.strokeStyle = 'rgba(181,140,255,.85)'; g.stroke();
+    let tx = B.x + 14 * k;
+    if (avecFlyer && lieu.img.complete && lieu.img.naturalWidth) { const f = 46 * k, fx = B.x + 7 * k, fy = B.y + (B.h - f) / 2; g.save(); arrondi(g, fx, fy, f, f, 9 * k); g.clip(); const r = Math.max(f / lieu.img.naturalWidth, f / lieu.img.naturalHeight); g.drawImage(lieu.img, fx + (f - lieu.img.naturalWidth * r) / 2, fy + (f - lieu.img.naturalHeight * r) / 2, lieu.img.naturalWidth * r, lieu.img.naturalHeight * r); g.restore(); tx = fx + f + 10 * k; }
+    g.fillStyle = '#fff'; g.font = `800 ${17 * k}px "DM Sans", sans-serif`; g.fillText(lieu.lieu, tx, B.y + B.h / 2 - 2 * k, B.x + B.w - tx - 8 * k);
+    g.fillStyle = '#E2CCFF'; g.font = `500 ${13 * k}px "DM Sans", sans-serif`; g.fillText(lieu.nom, tx, B.y + B.h / 2 + 16 * k, B.x + B.w - tx - 8 * k);
+    // DJ en carré avec son nom
+    if (plan.dj) { const D = plan.dj, a = 58 * k, c = couleurDj(dj.nom), gr = g.createLinearGradient(D.x, D.y, D.x + a, D.y + a); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
+      g.fillStyle = gr; arrondi(g, D.x, D.y, a, a, 14 * k); g.fill(); g.lineWidth = 3 * k; g.strokeStyle = '#3DFF9A'; g.stroke();
+      g.fillStyle = '#fff'; g.font = `800 ${18 * k}px "DM Sans", sans-serif`; g.textAlign = 'center'; g.fillText(init(dj.nom), D.x + a / 2, D.y + a / 2 + 6 * k); g.textAlign = 'left';
+      g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8; g.font = `800 ${17 * k}px "DM Sans", sans-serif`; g.fillText(dj.nom, D.x + a + 10 * k, D.y + a / 2 - 2 * k); g.fillStyle = '#E2CCFF'; g.font = `500 ${13 * k}px "DM Sans", sans-serif`; g.fillText('aux platines', D.x + a + 10 * k, D.y + a / 2 + 16 * k); g.shadowBlur = 0; }
+    // Stickers et textes posés
+    plan.objets.forEach((o) => { const R = o.r;
+      if (o.type === 'emoji') { g.font = `${R.h * .9}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textBaseline = 'top'; g.fillText(o.val, R.x, R.y + R.h * .05); g.textBaseline = 'alphabetic'; }
+      else { if (o.s === 1) { const gr = g.createLinearGradient(R.x, 0, R.x + R.w, 0); gr.addColorStop(0, '#7B4DFF'); gr.addColorStop(1, '#FF4FA3'); g.fillStyle = gr; } else g.fillStyle = o.s === 2 ? 'rgba(0,0,0,.6)' : '#fff';
+        arrondi(g, R.x, R.y, R.w, R.h, 14 * k); g.fill(); if (o.s === 2) { g.lineWidth = 2 * k; g.strokeStyle = '#3DFF9A'; g.stroke(); }
+        g.fillStyle = o.s === 0 ? '#111' : '#fff'; g.font = `800 ${20 * k}px "DM Sans", sans-serif`; g.textBaseline = 'middle'; g.fillText(o.val, R.x + 16 * k, R.y + R.h / 2, R.w - 32 * k); g.textBaseline = 'alphabetic'; } });
+    // Données du bas : dB et BPM à gauche du bouton, « ça bouge » à droite
+    const vals = { son: m.db, bpm: m.bpm || '…', bg: bouge + '%' }, labels = { son: 'dB', bpm: 'BPM', bg: 'ÇA BOUGE' };
+    plan.donnees.forEach((d) => { const R = d.r, ic = (d.cls === 'bg' ? 54 : 44) * k, cx = R.x + R.w / 2, cy = R.y + ic / 2;
+      g.fillStyle = 'rgba(12,7,24,.6)'; g.beginPath(); g.arc(cx, cy, ic / 2, 0, 7); g.fill(); g.lineWidth = 1.5 * k; g.strokeStyle = d.k; g.stroke();
+      g.fillStyle = d.k; g.beginPath(); g.arc(cx, cy, ic * .12, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.shadowColor = d.k; g.shadowBlur = 10; g.font = `800 ${(d.cls === 'bg' ? 21 : 17) * k}px "Syne", sans-serif`; g.fillText(String(vals[d.cls]), cx, R.y + ic + 20 * k); g.shadowBlur = 0;
+      g.fillStyle = '#E2CCFF'; g.font = `800 ${8.5 * k}px "DM Sans", sans-serif`; g.fillText(labels[d.cls], cx, R.y + ic + 32 * k); g.textAlign = 'left'; });
     g.restore();
   }
 
-  // On filme tant que le doigt reste appuyé, 10 secondes maximum
-  const DUREE = 10000; let arret = false, enCours = false, mouv = [];
-  const ecouteMouv = (e) => { const a = e.accelerationIncludingGravity || e.acceleration; if (a) { mouv.push(Math.hypot(a.x || 0, a.y || 0, a.z || 0)); if (mouv.length > 240) mouv.shift(); } };
-  const danseEnCours = () => { if (mouv.length < 10) return 0; const m = mouv.reduce((a, b) => a + b, 0) / mouv.length, v = Math.sqrt(mouv.reduce((a, b) => a + (b - m) ** 2, 0) / mouv.length); return Math.max(0, Math.min(100, Math.round(v * 22))); };
+  // ----- On reste appuyé sur BANGER pour filmer (10 s max)
+  const DUREE = 10000; let arret = false, enCours = false;
   const declic = $('declic');
-  const refus = () => toast(!lieu ? "Choisis d'abord ta soirée en haut" : "Touche le DJ qui joue, à gauche");
-  declic.addEventListener('pointerdown', (e) => { e.preventDefault(); if (enCours) return; if (etat !== 'pret') { refus(); return; } try { declic.setPointerCapture(e.pointerId); } catch (x) {} arret = false; enregistrer(); });
+  declic.addEventListener('pointerdown', (e) => { e.preventDefault(); if (enCours || etat !== 'pret') return; try { declic.setPointerCapture(e.pointerId); } catch (x) {} arret = false; enregistrer(); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => declic.addEventListener(ev, () => { arret = true; }));
   declic.addEventListener('contextmenu', (e) => e.preventDefault());
-  declic.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (e.repeat || enCours) return; if (etat !== 'pret') { refus(); return; } arret = false; enregistrer(); });
+  declic.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (e.repeat || enCours || etat !== 'pret') return; arret = false; enregistrer(); });
   declic.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') arret = true; });
 
   let fichier = null, urlClip = null, resultatMesure = null;
   async function enregistrer() {
-    enCours = true; classeEtape('rec');
-    let ctx = null, an = null, buf = null;
-    an = anSon; buf = bufSon;
-    mesureLive = { db: 60, danse: 0 };
+    enCours = true; fermerPanneaux(); releverPlan(); $('banger').classList.add('rec'); etat = 'rec';
+    const an = anSon, buf = bufSon;
+    mesureLive = { db: dbSon, bpm: bpmSon };
     let sortie = null; try { sortie = $('toile').captureStream ? $('toile').captureStream(30) : null; } catch (e) { sortie = null; }
     if (sortie && flux) flux.getAudioTracks().forEach((a) => sortie.addTrack(a));
     const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
     let rec = null; const morceaux = [];
     if (sortie && window.MediaRecorder) { try { rec = new MediaRecorder(sortie, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined); rec.ondataavailable = (e) => e.data.size && morceaux.push(e.data); rec.start(250); } catch (e) { rec = null; } }
-    const dbs = [], pics = []; let dernierPic = 0, dbAff = 60; const t0 = performance.now();
+    const dbs = []; let dbAff = dbSon; const t0 = performance.now();
     await new Promise((fini) => {
       const tour = (now) => {
         const ecoule = now - t0; let rms;
         if (an) { an.getFloatTimeDomainData(buf); rms = 0; for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length); }
         else rms = .06 + .05 * Math.abs(Math.sin(ecoule / 250)) * (1 + Math.sin(ecoule / 1800));
-        const db = Math.max(40, Math.min(115, Math.round(20 * Math.log10(rms + 1e-6) + 100)));
-        dbs.push(db); dbAff = Math.round(dbAff * .85 + db * .15);
-        if (rms > .08 && now - dernierPic > 300 && db >= dbs.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, dbs.length) + 2) { pics.push(now); dernierPic = now; }
-        mesureLive = { db: dbAff, danse: danseEnCours(), bpm: bpmSon || (an ? 0 : 124) }; majDonnees(dbAff, mesureLive.bpm, mesureLive.danse);
+        const db = Math.max(40, Math.min(115, Math.round(20 * Math.log10(rms + 1e-6) + 100))); dbs.push(db); dbAff = Math.round(dbAff * .85 + db * .15);
+        mesureLive = { db: dbAff, bpm: bpmSon || (an ? 0 : 124) };
         $('chrono').textContent = (ecoule / 1000).toFixed(1); declic.style.setProperty('--p', Math.min(100, ecoule / DUREE * 100));
         if (ecoule < DUREE && !(arret && ecoule > 500)) requestAnimationFrame(tour); else fini();
       };
       requestAnimationFrame(tour);
     });
     if (rec) await new Promise((ok) => { rec.onstop = ok; rec.stop(); });
-    const ec = []; for (let i = 1; i < pics.length; i++) ec.push(pics[i] - pics[i - 1]); ec.sort((a, b) => a - b);
-    let bpm = ec.length >= 3 ? 60000 / ec[Math.floor(ec.length / 2)] : 122 + Math.round(Math.random() * 6); while (bpm < 90) bpm *= 2; while (bpm > 160) bpm /= 2;
     const deb = Math.floor(dbs.length * .2), dbMoy = Math.round(dbs.slice(deb).reduce((a, b) => a + b, 0) / Math.max(1, dbs.length - deb));
-    resultatMesure = { db: dbMoy, bpm: Math.round(bpm), danse: danseEnCours(), dj: dj && dj.nom ? dj.nom : '', h: hh(new Date()), par: 'toi', note: 0 };
+    resultatMesure = { db: dbMoy, bpm: bpmSon || (anSon ? 0 : 124), bouge, dj: dj && dj.nom ? dj.nom : '', h: hh(new Date()), par: 'toi', note: 0 };
     fichier = morceaux.length ? new Blob(morceaux, { type: (rec && rec.mimeType) || type || 'video/webm' }) : null;
     if (urlClip) URL.revokeObjectURL(urlClip); urlClip = fichier ? URL.createObjectURL(fichier) : null;
     enCours = false; declic.style.setProperty('--p', 0); $('banger').classList.remove('rec'); couper();
     resultat();
   }
 
-  // ---------- Résultat : la vidéo seule, les chiffres et le DJ ; on note, puis on publie ou on partage
+  // ---------- Résultat : on note, puis on publie ou on partage
   function resultat() {
     montrer('resultat');
     const rv = $('r-video');
     if (urlClip) { rv.hidden = false; rv.src = urlClip; rv.play().catch(() => {}); $('r-faux').hidden = true; }
     else { rv.hidden = true; rv.removeAttribute('src'); $('r-faux').hidden = false; $('r-faux').style.cssText = '--c1:#B58CFF;--c2:#FF4FA3'; }
-    $('r-sur').innerHTML = (urlClip ? '' : djBadge(resultatMesure)) + chiffres(resultatMesure); noter(0);
+    $('r-sur').innerHTML = urlClip ? '' : djBadge(resultatMesure) + chiffres(resultatMesure); noter(0);
   }
   function noter(n) { resultatMesure.note = n;
     $('noter').innerHTML = [1, 2, 3, 4, 5].map((k) => `<button class="${k <= n ? 'on' : ''}" data-n="${k}" aria-label="${k} sur 5" aria-pressed="${k <= n}">🔥</button>`).join('');
