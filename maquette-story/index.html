@@ -72,8 +72,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .dj-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 4px 14px 4px 4px; border-radius: 16px; background: rgba(26,15,46,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(181,140,255,.45); }
 .dj-badge .av { width: 44px; height: 44px; font-size: 15px; border-radius: 12px; box-shadow: 0 0 0 2px #fff; }
 .dj-badge b { display: block; font-size: 15px; line-height: 1.15; } .dj-badge small { font-size: 12px; color: #E2CCFF; }
-.chiffres { display: flex; gap: 22px; align-items: flex-end; }
-.chiffre b { display: block; font: 800 34px/1 'Syne', sans-serif; text-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(123,77,255,.7); white-space: nowrap; }
+.chiffres { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+.chiffre b { display: block; font: 800 26px/1 'Syne', sans-serif; text-shadow: 0 0 12px rgba(181,140,255,.95), 0 0 28px rgba(123,77,255,.7); white-space: nowrap; }
 .chiffre small { display: block; margin-top: 4px; font: 700 11px 'DM Sans'; letter-spacing: .16em; text-transform: uppercase; color: #E2CCFF; }
 .rail { position: absolute; z-index: 4; right: 10px; bottom: calc(34px + env(safe-area-inset-bottom)); display: grid; gap: 16px; justify-items: center; }
 .rail button { display: grid; justify-items: center; gap: 2px; font: 700 12px 'DM Sans'; text-shadow: 0 1px 4px #000; }
@@ -341,7 +341,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   let soireeFlux = null;
   const ICO = { coeur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     bulle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' };
-  const chiffres = (c) => `<div class="chiffres"><span class="chiffre"><b>${c.db}</b><small>dB</small></span><span class="chiffre"><b>${c.bpm || '…'}</b><small>BPM</small></span><span class="chiffre"><b>${c.bouge}%</b><small>ça bouge</small></span></div>`;
+  const chiffres = (c) => `<div class="chiffres"><span class="chiffre"><b>${c.db}</b><small>dB</small></span><span class="chiffre"><b>${c.bpm || '…'}</b><small>BPM</small></span><span class="chiffre"><b>${c.bouge}%</b><small>ça bouge</small></span>${c.note ? `<span class="chiffre"><b>${c.note}/5</b><small>ambiance</small></span>` : ''}</div>`;
   const djBadge = (c) => c.dj ? `<div class="dj-badge">${avHtml(c.dj, couleurDj(c.dj), 'carre')}<span><b>${esc(c.dj)}</b><small>aux platines · ${esc(c.h || '')}</small></span></div>` : '';
   const auteur = (c) => `<div class="auteur">${avHtml(c.par, ['#2A1748', '#4a2a80'])}@${esc(c.par)}${c.note ? `<span class="flammes" aria-label="Note ${c.note} sur 5">${'🔥'.repeat(c.note)}</span>` : ''}<small>${esc(c.h)}</small></div>`;
   const C1 = ['#7B4DFF', '#3D8BFF', '#FF8A3D', '#B58CFF', '#FF4FA3', '#3DD6C6'], C2 = ['#FF4FA3', '#B58CFF', '#7B4DFF', '#3DD6C6', '#FFB547', '#7B4DFF'];
@@ -350,7 +350,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     $('f-av').outerHTML = avHtml(s.lieu, s.c, '', 'f-av');
     $('f-nom').textContent = s.nom; $('f-lieu').textContent = s.lieu + ' · ' + s.ville;
     $('piste').innerHTML = s.clips.length ? s.clips.map((c, i) => `<div class="clip" data-i="${i}">${c.url ? `<video src="${c.url}" playsinline muted loop autoplay></video>` : `<div class="faux" style="--c1:${C1[c.i % 6]};--c2:${C2[c.i % 6]}"></div>`}
-      <div class="voile"></div><div class="surclip">${auteur(c)}${c.url ? '' : djBadge(c) + chiffres(c)}</div>
+      <div class="voile"></div><div class="surclip">${auteur(c)}${c.url && c.incruste ? '' : djBadge(c) + chiffres(c)}</div>
       <div class="rail"><button class="${c.aime ? 'aime' : ''}" data-aimer="${i}" aria-pressed="${!!c.aime}" aria-label="J'aime">${ICO.coeur}<span>${c.likes}</span></button><button data-commenter="${i}" aria-label="Commentaires">${ICO.bulle}<span>${c.coms.length}</span></button><button class="rec-mini" data-banger="1" aria-label="Filmer l'ambiance">BANGER</button></div></div>`).join('')
       : `<div class="clip"><div class="faux" style="--c1:#2a1450;--c2:#1a0f2e"></div><div class="surclip" style="right:16px;text-align:center;display:grid;justify-items:center"><b style="font:800 22px Syne,sans-serif">Pas encore de story</b><p style="color:var(--dim);margin-bottom:14px">Sois le premier à filmer l'ambiance !</p><button class="btn-banger" data-banger="1" style="width:84px;height:84px">BANGER</button></div></div>`;
     $('barres').innerHTML = s.clips.map(() => '<i></i>').join('');
@@ -713,13 +713,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     let blob = null; try { blob = await rendre(ops); } catch (e) { blob = null; }
     $('prepa').hidden = true;
     if (!blob) { blob = brut; toast('Retouches non incrustées sur cet appareil : vidéo d\'origine'); }
-    rendu = { sig, blob }; return blob;
+    rendu = { sig, blob, incruste: blob !== brut }; return blob;
   }
   let occupe = false;
   $('publier').onclick = async () => {
     if (occupe || etat !== 'edit') return;
     occupe = true; const blob = await finaliser(); occupe = false;
-    lieu.clips.push({ ...resultatMesure, url: blob ? URL.createObjectURL(blob) : null, i: lieu.clips.length, likes: 0, aime: false, coms: [] });
+    lieu.clips.push({ ...resultatMesure, url: blob ? URL.createObjectURL(blob) : null, incruste: !!(rendu && rendu.incruste), i: lieu.clips.length, likes: 0, aime: false, coms: [] });
     if (dj && dj.id) lieu.valides.add(dj.id);
     couper(); dernierLieu = lieu; toast('Publié dans le flux de la soirée'); ouvrirFlux(lieu.id, true);
   };
