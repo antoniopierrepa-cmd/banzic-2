@@ -191,3 +191,12 @@
 #bz-sv .sv-aime svg { width: 34px; height: 34px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
 #bz-sv .sv-aime.aime svg { color: #FF4F8B; } #bz-sv .sv-aime.aime svg path { fill: #FF4F8B; }
 #bz-sv .sv-toast { position: absolute; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 12px; background: rgba(0,0,0,.7); font-weight: 700; font-size: 14px; pointer-events: none; }
+/* filtres Snapchat (Camera Kit) : rangée de ronds au-dessus du bouton BANGER, avant de filmer */
+#bz-story .lentilles { position: absolute; z-index: 10; left: 0; right: 0; bottom: calc(132px + env(safe-area-inset-bottom)); display: flex; gap: 12px; padding: 6px 16px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
+#bz-story .lentilles::-webkit-scrollbar { display: none; }
+#bz-story .lentilles[hidden], #bz-story.rec .lentilles, #bz-story.edit .lentilles { display: none; }
+#bz-story .lentilles button { flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgba(12,7,24,.55); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); display: grid; place-items: center; overflow: hidden; transition: transform .15s, box-shadow .15s; }
+#bz-story .lentilles button img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+#bz-story .lentilles button .sans { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; position: relative; }
+#bz-story .lentilles button .sans::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+#bz-story .lentilles button.on { transform: scale(1.12); box-shadow: inset 0 0 0 3px #FFFC00, 0 0 16px rgba(255,252,0,.55); }

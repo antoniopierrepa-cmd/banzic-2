@@ -37,6 +37,7 @@
   const texteBouge = (v) => v < 15 ? 'Ça bouge à peine' : v < 40 ? 'Quelques-uns dansent' : v < 70 ? 'Ça danse bien' : 'Tout le monde danse';
   let filtre = 'normal', avecFlyer = true, etat = 'ferme', flux = null, lieu = null, dj = null, bouge = 0, ambi = 0, anim = 0, pos = null, lieux = [];
   let ctxSon = null, anSon = null, bufSon = null, dbSon = 60, picsSon = [], dernierPicSon = 0, bpmSon = 0, derniereMaj = 0;
+  let snapToile = null, lentille = null, snapListe = [];
   let brut = null, urlBrut = null, dureeClip = 0, serie = [], mesure = null, rendu = null, attente = 0;
 
   function voler(de, vers, duree = 480) {
@@ -53,12 +54,14 @@
 
   function monter() {
     B = document.createElement('section'); B.id = 'bz-story'; B.hidden = true; B.setAttribute('aria-label', 'Story BANGER'); B.innerHTML = HTML; document.body.appendChild(B);
+    const ln = document.createElement('div'); ln.className = 'lentilles'; ln.id = 'st-lentilles'; ln.hidden = true; ln.setAttribute('aria-label', 'Filtres Snapchat'); B.appendChild(ln);
+    ln.addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) choisirLentille(b.dataset.l || null); });
     brancher();
   }
   async function ouvrir() {
     if (!B) monter();
     B.hidden = false; B.classList.remove('edit', 'rec'); $('fin').hidden = true; document.documentElement.style.overflow = 'hidden';
-    dj = null; bouge = 0; ambi = 0; lieu = null; lieux = []; pos = null; avecFlyer = true; filtre = 'normal'; $('calque').innerHTML = '';
+    dj = null; bouge = 0; ambi = 0; lieu = null; lieux = []; pos = null; avecFlyer = true; filtre = 'normal'; lentille = null; $('calque').innerHTML = '';
     etat = 'reglage'; allerA('lieu'); chercherLieux();
     await camera();
   }
@@ -69,8 +72,27 @@
     ctxSon = null; anSon = null; picsSon = []; bpmSon = 0;
     if (flux) { try { ctxSon = new (window.AudioContext || window.webkitAudioContext)(); anSon = ctxSon.createAnalyser(); anSon.fftSize = 1024; ctxSon.createMediaStreamSource(flux).connect(anSon); bufSon = new Float32Array(anSon.fftSize); if (ctxSon.state === 'suspended') ctxSon.resume().catch(() => {}); } catch (e) { anSon = null; } }
     cancelAnimationFrame(anim); anim = requestAnimationFrame(dessiner);
+    demarrerSnap();
   }
-  function arreterCamera() { if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; if (ctxSon) { ctxSon.close().catch(() => {}); ctxSon = null; } anSon = null; }
+  // ----- Filtres Snapchat (Camera Kit) : en direct sur la caméra, avant et pendant le tournage
+  const SNAP = () => window.BZ_SNAP && window.BZ_SNAP.pret() ? window.BZ_SNAP : null;
+  async function demarrerSnap() {
+    const S = SNAP(); if (!S || !flux) return;
+    try { snapToile = await S.demarrer(flux); if (!snapToile) return; snapListe = await S.liste(); if (lentille) await S.appliquer(lentille); dessinerLentilles(); }
+    catch (e) { snapToile = null; snapListe = []; dessinerLentilles(); console.warn('Filtres Snap indisponibles', e); }
+  }
+  function dessinerLentilles() {
+    const ln = $('lentilles'); if (!ln) return;
+    if (!snapToile || !snapListe.length) { ln.innerHTML = ''; ln.hidden = true; return; }
+    ln.innerHTML = `<button data-l="" class="${!lentille ? 'on' : ''}" aria-pressed="${!lentille}" aria-label="Sans filtre Snap"><span class="sans"></span></button>`
+      + snapListe.map((l) => `<button data-l="${esc(l.id)}" class="${l.id === lentille ? 'on' : ''}" aria-pressed="${l.id === lentille}" aria-label="${esc(l.nom)}"><img src="${esc(l.icone)}" alt=""></button>`).join('');
+    ln.hidden = etat !== 'pret';
+  }
+  async function choisirLentille(id) {
+    const S = SNAP(); if (!S || etat !== 'pret') return; lentille = id; dessinerLentilles();
+    try { await S.appliquer(id); } catch (e) { lentille = null; dessinerLentilles(); toast('Ce filtre Snap ne marche pas sur ce téléphone'); }
+  }
+  function arreterCamera() { if (window.BZ_SNAP) window.BZ_SNAP.arreter(); snapToile = null; if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; if (ctxSon) { ctxSon.close().catch(() => {}); ctxSon = null; } anSon = null; }
   function fermer() { etat = 'ferme'; clearTimeout(attente); cancelAnimationFrame(anim); arreterCamera(); $('r-video').pause(); B.hidden = true; document.documentElement.style.overflow = ''; }
 
   // Les lieux publics autour (les mêmes que le formulaire BANGER), avec le flyer de la soirée annoncée s'il y en a une
@@ -96,7 +118,7 @@
     $('commande').hidden = !(e === 'mesures' || e === 'pret' || e === 'edit');
     $('declic').classList.toggle('cache', e === 'mesures'); $('declic').classList.toggle('pop', !!pop);
     $('logo-b').hidden = !(e === 'pret' || e === 'edit');
-    $('outils').hidden = e !== 'edit'; $('publier').hidden = true;
+    $('outils').hidden = e !== 'edit'; $('publier').hidden = true; if ($('lentilles')) $('lentilles').hidden = e !== 'pret' || !snapToile || !snapListe.length;
     $('declic').querySelector('span').textContent = e === 'edit' ? 'PUBLIER' : 'BANGER'; $('declic').setAttribute('aria-label', e === 'edit' ? 'Publier la story' : 'Reste appuyé sur BANGER pour filmer, 10 secondes maximum');
     $('b-fermer').setAttribute('aria-label', e === 'edit' ? 'Refaire la vidéo' : 'Fermer');
     B.classList.toggle('edit', e === 'edit');
@@ -201,12 +223,13 @@
     const g = $('toile').getContext('2d');
     if (etat === 'edit') { const v = $('r-video'); fondVideo(g, urlBrut ? v : null, now); appliquerFiltre(g, now);
       if (now - derniereMaj > 120) { derniereMaj = now; $('d-db').textContent = dbA(urlBrut ? v.currentTime * 1000 : now % Math.max(1000, dureeClip)); } }
-    else { fondVideo(g, flux ? $('apercu') : null, now); if (etat !== 'rec') mesurerSon(now); }
+    else { fondVideo(g, flux ? (lentille && snapToile ? snapToile : $('apercu')) : null, now); if (etat !== 'rec') mesurerSon(now); }
     if (etat !== 'ferme') anim = requestAnimationFrame(dessiner);
   }
   function fondVideo(g, v, now) {
     g.fillStyle = '#0b0718'; g.fillRect(0, 0, 720, 1280);
-    if (v && v.readyState >= 2 && v.videoWidth) { const r = Math.max(720 / v.videoWidth, 1280 / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
+    const vw = v ? (v.videoWidth || (v.tagName === 'CANVAS' ? v.width : 0)) : 0, vh = v ? (v.videoHeight || (v.tagName === 'CANVAS' ? v.height : 0)) : 0;
+    if (v && (v.tagName === 'CANVAS' || v.readyState >= 2) && vw && vh) { const r = Math.max(720 / vw, 1280 / vh), w = vw * r, h = vh * r; g.drawImage(v, (720 - w) / 2, (1280 - h) / 2, w, h); }
     else { const gr = g.createRadialGradient(360 + 220 * Math.sin(now / 700), 520 + 120 * Math.cos(now / 900), 20, 360, 640, 760); gr.addColorStop(0, '#f2e6ff'); gr.addColorStop(.35, '#8a6ad8'); gr.addColorStop(1, '#120c22'); g.fillStyle = gr; g.fillRect(0, 0, 720, 1280); }
   }
   function mesurerSon(now) {
@@ -241,7 +264,9 @@
   async function enregistrer() {
     enCours = true; B.classList.add('rec'); etat = 'rec'; const declic = $('declic');
     const an = anSon, buf = bufSon, type = typeVideo(); let rec = null; const morceaux = [];
-    if (flux && window.MediaRecorder) { try { rec = new MediaRecorder(flux, type ? { mimeType: type, videoBitsPerSecond: 5e6 } : undefined); rec.ondataavailable = (e) => e.data.size && morceaux.push(e.data); rec.start(250); } catch (e) { rec = null; } }
+    // avec un filtre Snap : on filme l'image filtrée (la toile) + le son du micro ; sinon la caméra telle quelle
+    let aFilmer = flux; if (flux && lentille && snapToile) { try { aFilmer = $('toile').captureStream(30); flux.getAudioTracks().forEach((t) => aFilmer.addTrack(t)); } catch (e) { aFilmer = flux; } }
+    if (flux && window.MediaRecorder) { try { rec = new MediaRecorder(aFilmer, type ? { mimeType: type, videoBitsPerSecond: 5e6 } : undefined); rec.ondataavailable = (e) => e.data.size && morceaux.push(e.data); rec.start(250); } catch (e) { rec = null; } }
     serie = []; let dbAff = dbSon; const t0 = performance.now();
     await new Promise((fini) => {
       const tour = (now) => {
