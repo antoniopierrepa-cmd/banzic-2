@@ -1,0 +1,67 @@
+{
+ "updatedAt": "2026-12-04T17:41:53.426Z",
+ "sources": [
+  {
+   "id": "instagram",
+   "homepage": "https://www.instagram.com"
+  }
+ ],
+ "events": [
+  {
+   "id": "instagram-naho-club-2026-12-05",
+   "src": "instagram",
+   "country": "FR",
+   "dep": "83",
+   "nom": "𝗝𝗘𝗨 𝗖𝗢𝗡𝗖𝗢𝗨𝗥𝗦",
+   "date": "2026-12-05",
+   "heure": "",
+   "lieu": "Naho Club",
+   "ville": "Hyères",
+   "lat": 43.14848,
+   "lng": 6.03513,
+   "type": "club",
+   "lineup": [],
+   "djSet": true,
+   "genres": "Généraliste",
+   "scheduleNote": "",
+   "prix": "",
+   "url": "https://www.instagram.com/p/DgcTKzBCsLx",
+   "ticketUrl": "",
+   "flyerUrl": "https://banzic-2.vercel.app/img/flyers/ig-DgcTKzBCsLx.webp",
+   "verifiedAt": "2026-12-04T17:41:53.426Z",
+   "evidence": "Post Instagram de @naho_club : flyer, date et lieu annoncés par le compte.",
+   "sourceName": "Instagram",
+   "sourceUpdatedAt": "2026-12-02T10:06:11.000Z",
+   "sourceLicense": "",
+   "sourceRecordUrl": "https://www.instagram.com/p/DgcTKzBCsLx"
+  },
+  {
+   "id": "instagram-bo-bar-2026-12-11",
+   "src": "instagram",
+   "country": "FR",
+   "dep": "83",
+   "nom": "BOBHARD 2 DÉBARQUE AU FACTORY !",
+   "date": "2026-12-11",
+   "heure": "21:00",
+   "lieu": "Bôbar",
+   "ville": "La Garde",
+   "lat": 43.1245,
+   "lng": 6.0108,
+   "type": "club",
+   "lineup": [],
+   "djSet": true,
+   "genres": "Généraliste",
+   "scheduleNote": "Fin annoncée 01:30",
+   "prix": "",
+   "url": "https://www.instagram.com/p/Dgbz0ZBMn8J",
+   "ticketUrl": "",
+   "flyerUrl": "https://banzic-2.vercel.app/img/flyers/ig-Dgbz0ZBMn8J.webp",
+   "verifiedAt": "2026-12-04T17:41:53.426Z",
+   "evidence": "Post Instagram de @bobarlagarde : flyer, date et lieu annoncés par le compte.",
+   "sourceName": "Instagram",
+   "sourceUpdatedAt": "2026-12-02T05:33:24.000Z",
+   "sourceLicense": "",
+   "sourceRecordUrl": "https://www.instagram.com/p/Dgbz0ZBMn8J"
+  }
+ ]
+}
