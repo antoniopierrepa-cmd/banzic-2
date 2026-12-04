@@ -97,38 +97,43 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .question { position: absolute; left: 0; right: 0; top: calc(78px + env(safe-area-inset-top)); text-align: center; font: 800 24px/1.15 'Syne', sans-serif; text-shadow: 0 0 18px rgba(181,140,255,.9), 0 2px 10px #000; pointer-events: none; }
 .question small { display: block; margin-top: 6px; font: 600 13px 'DM Sans'; color: #E2CCFF; text-shadow: 0 1px 6px #000; }
 /* BANGER : bandeau des lieux en haut, têtes des DJ à gauche, données fun en bas, bouton BANGER vert pour filmer */
-.bandeau { position: absolute; z-index: 6; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); padding: 12px 0 14px; background: linear-gradient(90deg, rgba(123,77,255,.55), rgba(255,79,163,.45)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(255,255,255,.25), 0 8px 24px rgba(0,0,0,.3); transition: transform .35s, opacity .35s; }
+.bandeau { position: absolute; z-index: 6; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); padding: 12px 0 16px; background: linear-gradient(90deg, rgba(123,77,255,.55), rgba(255,79,163,.45)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(255,255,255,.25), 0 8px 24px rgba(0,0,0,.3); transition: transform .35s, opacity .35s; }
 .bandeau[hidden] { display: none; }
 .bandeau h2 { padding: 0 16px 10px; font: 800 18px 'Syne', sans-serif; display: flex; align-items: center; gap: 8px; }
 .bandeau h2 svg { width: 22px; height: 22px; }
 .lieux { display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
 .lieux::-webkit-scrollbar { display: none; }
-.lieu-c { flex: none; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 16px 0 6px; border-radius: 30px; background: rgba(12,7,24,.55); box-shadow: 0 0 0 1.5px rgba(255,255,255,.6); text-align: left; }
-.lieu-c .av { width: 48px; height: 48px; font-size: 15px; box-shadow: 0 0 0 2px #fff; }
-.lieu-c b { display: block; font-size: 15.5px; white-space: nowrap; } .lieu-c small { font: 800 12px 'DM Sans'; color: var(--vert); }
-.lieu-c.loin { opacity: .45; } .lieu-c.loin small { color: #ddd; }
+.lieu-c { flex: none; position: relative; width: 112px; text-align: left; display: grid; gap: 5px; }
+.lieu-c .fly { position: relative; width: 112px; height: 140px; border-radius: 16px; overflow: hidden; background: #1a0f2e center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 8px 18px rgba(0,0,0,.45); }
+.lieu-c .fly::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 45%, rgba(0,0,0,.75)); }
+.lieu-c .fly em { position: absolute; z-index: 1; left: 8px; bottom: 7px; padding: 2px 8px; border-radius: 9px; background: rgba(46,224,127,.95); color: #052a14; font: 800 11.5px 'DM Sans'; font-style: normal; }
+.lieu-c b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.lieu-c small { display: block; margin-top: -4px; font: 600 11.5px 'DM Sans'; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.lieu-c.loin { opacity: .5; } .lieu-c.loin .fly { filter: grayscale(.9); } .lieu-c.loin .fly em { background: rgba(255,255,255,.85); color: #333; }
+.lieu-c:active .fly { transform: scale(.96); }
 .lieu-pris { position: absolute; z-index: 6; left: 64px; top: calc(14px + env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 4px; border-radius: 22px; background: rgba(46,224,127,.9); color: #052a14; font: 800 15px 'DM Sans'; max-width: calc(100vw - 140px); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .lieu-pris .av { width: 36px; height: 36px; font-size: 12px; color: #fff; }
+.lieu-pris .mini { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #1a0f2e center / cover; box-shadow: 0 0 0 2px #fff; }
 .lieu-pris span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lieu-pris[hidden] { display: none; }
 .tetes { position: absolute; z-index: 5; left: 12px; top: calc(80px + env(safe-area-inset-top)); bottom: calc(250px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: none; padding: 8px 6px; }
 .tetes::-webkit-scrollbar { display: none; }
 .tetes[hidden] { display: none; }
 .tetes .aide { font: 800 12px 'DM Sans'; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 6px #000; }
-.tete { position: relative; flex: none; display: grid; justify-items: center; gap: 3px; width: 76px; }
-.tete .av { width: 64px; height: 64px; font-size: 19px; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(0,0,0,.5); }
-.tete b { font-size: 11.5px; text-shadow: 0 1px 5px #000; white-space: nowrap; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
-.tete small { font: 700 10.5px 'DM Sans'; color: #eee; text-shadow: 0 1px 5px #000; }
+.tete { position: relative; flex: none; display: grid; justify-items: center; gap: 2px; width: 62px; }
+.tete .av { width: 46px; height: 46px; font-size: 14px; box-shadow: 0 0 0 2.5px #fff, 0 4px 12px rgba(0,0,0,.5); }
+.tete b { font-size: 10.5px; text-shadow: 0 1px 5px #000; white-space: nowrap; max-width: 62px; overflow: hidden; text-overflow: ellipsis; }
+.tete small { font: 700 9.5px 'DM Sans'; color: #eee; text-shadow: 0 1px 5px #000; }
 .tete.a-venir .av { animation: clignote 1s ease-in-out infinite; }
 @keyframes clignote { 50% { opacity: .35; box-shadow: 0 0 0 3px var(--violet), 0 0 18px var(--violet); } }
 .tete.maintenant .av { box-shadow: 0 0 0 3px var(--vert), 0 0 22px rgba(61,255,154,.9); }
-.tete.maintenant::before { content: "LIVE"; position: absolute; top: -6px; right: 2px; z-index: 2; padding: 1px 6px; border-radius: 6px; background: #ff3b5c; font: 800 9.5px 'DM Sans'; letter-spacing: .06em; }
+.tete.maintenant::before { content: "LIVE"; position: absolute; top: -7px; right: 0; z-index: 2; padding: 1px 6px; border-radius: 6px; background: #ff3b5c; font: 800 9.5px 'DM Sans'; letter-spacing: .06em; }
 .tete.joue .av { filter: grayscale(.8) brightness(.75); }
-.tete.valide::after { content: "✓"; position: absolute; top: 44px; right: 2px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.85); color: #222; font: 800 14px/24px 'DM Sans'; text-align: center; }
+.tete.valide::after { content: "✓"; position: absolute; top: 30px; right: 2px; width: 19px; height: 19px; border-radius: 50%; background: rgba(255,255,255,.85); color: #222; font: 800 11px/19px 'DM Sans'; text-align: center; }
 .tete.choisi .av { box-shadow: 0 0 0 4px var(--vert), 0 0 26px rgba(61,255,154,.95); transform: scale(1.08); animation: none; opacity: 1; }
-.tete.choisi::after { content: "✓"; position: absolute; top: 44px; right: 0; width: 26px; height: 26px; border-radius: 50%; background: #2EE07F; color: #fff; font: 800 15px/26px 'DM Sans'; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.tete.choisi::after { content: "✓"; position: absolute; top: 30px; right: 0; width: 20px; height: 20px; border-radius: 50%; background: #2EE07F; color: #fff; font: 800 12px/20px 'DM Sans'; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .tetes.pris .tete:not(.choisi) { opacity: .35; }
-.tete.autre .av { background: rgba(12,7,24,.6); border: 2px dashed #fff; box-shadow: none; font-size: 28px; }
+.tete.autre .av { background: rgba(12,7,24,.6); border: 2px dashed #fff; box-shadow: none; font-size: 22px; }
 .tape { position: absolute; z-index: 7; left: 12px; right: 12px; top: calc(80px + env(safe-area-inset-top)); display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(12,7,24,.75); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(181,140,255,.5); }
 .tape[hidden] { display: none; }
 .tape label { font: 800 17px 'Syne', sans-serif; }
@@ -142,30 +147,31 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
 .outils svg { width: 24px; height: 24px; }
 /* Bas : la barre de données fun, les filtres, le bouton BANGER */
 .b-bas { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 12px; background: linear-gradient(#0000, rgba(0,0,0,.55) 40%); }
-.donnees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: calc(100% - 24px); max-width: 460px; }
-.donnee { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 7px; border-radius: 18px; background: rgba(12,7,24,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
-.donnee svg { width: 30px; height: 30px; }
-.donnee b { font: 800 21px/1.05 'Syne', sans-serif; white-space: nowrap; }
-.donnee small { font: 700 10px 'DM Sans'; letter-spacing: .1em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; }
-.donnee.son svg { color: #3DD6C6; filter: drop-shadow(0 0 6px #3DD6C6); }
-.donnee.bpm svg { color: #FF4FA3; filter: drop-shadow(0 0 6px #FF4FA3); animation: pulse calc(60s / var(--bpm, 120)) ease-in-out infinite; }
-.donnee.danse svg { color: #FFB547; filter: drop-shadow(0 0 6px #FFB547); animation: danse 0.9s ease-in-out infinite alternate; }
-.donnee.feu svg { color: #FF6A3D; filter: drop-shadow(0 0 6px #FF6A3D); }
+.commande { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; width: calc(100% - 16px); max-width: 460px; }
+.donnee { display: grid; justify-items: center; gap: 3px; }
+.donnee .ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(12,7,24,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1.5px var(--k), 0 0 14px color-mix(in srgb, var(--k) 45%, transparent); }
+.donnee svg { width: 22px; height: 22px; color: var(--k); }
+.donnee b { font: 800 16px/1 'Syne', sans-serif; white-space: nowrap; text-shadow: 0 0 10px var(--k), 0 1px 4px #000; }
+.donnee small { font: 800 8.5px 'DM Sans'; letter-spacing: .14em; text-transform: uppercase; color: #E2CCFF; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+.donnee.son { --k: #3DD6C6; } .donnee.bpm { --k: #FF4FA3; } .donnee.danse { --k: #FFB547; } .donnee.feu { --k: #FF6A3D; }
+.donnee.bpm svg { animation: pulse calc(60s / var(--bpm, 120)) ease-in-out infinite; }
+.donnee.danse svg { animation: danse .9s ease-in-out infinite alternate; }
+.donnee.son .ico i { position: absolute; }
 @keyframes pulse { 30% { transform: scale(1.25); } }
-@keyframes danse { from { transform: rotate(-10deg); } to { transform: rotate(10deg) translateY(-2px); } }
+@keyframes danse { from { transform: rotate(-12deg); } to { transform: rotate(12deg) translateY(-1px); } }
 .filtres { display: flex; gap: 12px; overflow-x: auto; width: 100%; padding: 2px 16px; scrollbar-width: none; }
 .filtres::-webkit-scrollbar { display: none; }
 .filtres[hidden] { display: none; }
 .filtres button { flex: none; display: grid; justify-items: center; gap: 4px; font: 700 11px 'DM Sans'; text-shadow: 0 1px 4px #000; }
 .filtres button i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: var(--f); }
 .filtres button.on i { border-color: #fff; box-shadow: 0 0 0 2px var(--violet), 0 0 16px rgba(181,140,255,.9); }
-.declic { position: relative; width: 96px; height: 96px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+.declic { position: relative; width: 92px; height: 92px; margin: 0 4px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0); transition: transform .2s, opacity .2s, filter .2s; }
 .declic span { position: absolute; inset: 6px; border-radius: 50%; display: grid; place-items: center; font: 800 15px 'DM Sans'; letter-spacing: .04em; color: #052a14; background: radial-gradient(circle at 35% 30%, #9CFFC9, #2EE07F 60%, #13a85a); box-shadow: 0 0 30px rgba(61,255,154,.6); }
 .declic.off { filter: grayscale(1); opacity: .45; }
 .declic:not(.off) span { animation: battre 1.6s ease-in-out infinite; }
 .rec .declic { transform: scale(1.18); } .rec .declic span { background: radial-gradient(circle at 35% 30%, #ff9aa8, #ff3b5c 60%, #c3123a); color: #fff; animation: none; }
-.rec .bandeau, .rec .lieu-pris, .rec .tetes, .rec .outils, .rec .filtres, .rec .b-fermer, .rec .devise, .rec .tape, .rec .donnees { visibility: hidden; }
+.rec .bandeau, .rec .lieu-pris, .rec .tetes, .rec .outils, .rec .filtres, .rec .b-fermer, .rec .devise, .rec .tape, .rec .donnee { visibility: hidden; }
 .chrono { position: absolute; z-index: 6; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.6); font: 800 15px 'DM Sans'; display: none; align-items: center; gap: 8px; }
 .chrono i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; animation: clig 1s infinite; } @keyframes clig { 50% { opacity: .2; } }
 .rec .chrono { display: flex; }
@@ -224,14 +230,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   <div class="tetes" id="tetes" hidden></div>
   <form class="tape" id="tape" hidden><label for="tape-nom">Qui est aux platines ?</label><input id="tape-nom" maxlength="40" placeholder="Tape son nom si tu le connais" autocomplete="off"><div class="rangee"><button type="button" class="pill" id="tape-passe">Je ne sais pas</button><button type="submit" class="pill neon">OK</button></div></form>
   <div class="b-bas">
-    <div class="donnees" aria-label="Ambiance mesurée en direct">
-      <div class="donnee son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z" fill="currentColor"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b id="d-db">—</b><small>décibels</small></div>
-      <div class="donnee bpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="currentColor"/><path d="M5 12h3l1.5-3 3 6 1.5-3h5" fill="none" stroke="#1a0f2e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><b id="d-bpm">—</b><small>BPM</small></div>
-      <div class="donnee danse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2.2" fill="currentColor"/><path d="M12.5 7.5 9 11l3 2.5-2 6M12.5 7.5l3 4 3.5-1M12 13.5l4 2 1.5 4.5M9 11 5.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="d-danse">—</b><small>danse</small></div>
-      <div class="donnee feu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.2 0 7-2.8 7-6.6 0-3.4-2.2-5.6-3.6-7.6-.4 1.8-1.4 3-2.6 3.6.4-3.4-1-6.6-3.8-9.4.2 3.6-2 5.8-3.6 7.8C4.4 11.2 5 13.2 5 15.4 5 19.2 7.8 22 12 22z" fill="currentColor"/><path d="M12 22c-1.8 0-3-1.3-3-3 0-1.8 1.6-2.8 2.4-4.6.9 1.4 3.6 2.6 3.6 4.6 0 1.7-1.2 3-3 3z" fill="#FFD36A"/></svg><b id="d-bangers">—</b><small>bangers</small></div>
-    </div>
     <div class="filtres" id="filtres" role="group" aria-label="Filtres" hidden></div>
-    <button class="declic off" id="declic" aria-label="Reste appuyé sur BANGER pour filmer, 10 secondes maximum"><span>BANGER</span></button>
+    <div class="commande" aria-label="Ambiance mesurée en direct et bouton BANGER">
+      <div class="donnee son"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z" fill="currentColor"/><path d="M15 9.2a3.8 3.8 0 0 1 0 5.6M17.6 6.6a7.5 7.5 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><b id="d-db">—</b><small>dB</small></div><div class="donnee bpm"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2-5 4 10 2.5-6 1.5 1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-bpm">—</b><small>BPM</small></div>
+      <button class="declic off" id="declic" aria-label="Reste appuyé sur BANGER pour filmer, 10 secondes maximum"><span>BANGER</span></button>
+      <div class="donnee danse"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="4.2" r="2" fill="currentColor"/><path d="M12.8 7.4 9.6 10.8l2.9 2.4-1.8 5.8M12.8 7.4l2.8 3.8 3.2-.9M12.4 13.2l3.6 1.9 1.4 4.3M9.6 10.8 6.2 9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="d-danse">—</b><small>danse</small></div><div class="donnee feu"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c3.9 0 6.5-2.6 6.5-6.1 0-3.2-2-5.2-3.4-7-.3 1.6-1.3 2.8-2.4 3.3.4-3.1-.9-6.1-3.5-8.7.2 3.3-1.9 5.4-3.4 7.2C4.8 11.2 5.5 13.1 5.5 15.4c0 3.5 2.6 6.1 6.5 6.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 21.5c-1.6 0-2.7-1.1-2.7-2.6 0-1.6 1.4-2.5 2.2-4.1.8 1.3 3.2 2.3 3.2 4.1 0 1.5-1.1 2.6-2.7 2.6z" fill="currentColor"/></svg></span><b id="d-bangers">—</b><small>bangers</small></div>
+    </div>
   </div>
 </section>
 
@@ -265,12 +269,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
   const COMS = [['nico_83', 'Le son est énorme ce soir 🔥'], ['julie.m', 'On arrive dans 20 min !'], ['sam', 'Le DJ est en feu'], ['lou', "C'est blindé ?"]];
   const clip = (h, db, bpm, danse, note, par, dj, i) => ({ h, db, bpm, danse, note, par, dj, i, likes: 3 + (i * 7) % 19, aime: false, coms: COMS.slice(0, i % 4).map(([a, t]) => ({ a, t })) });
   const SOIREES = [
-    { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda', ville: 'Marseille', c: ['#7B4DFF', '#FF4FA3'], dist: 24, angle: -40,
+    { id: 'a', nom: 'Techno Night', lieu: 'Le Makeda', ville: 'Marseille', c: ['#7B4DFF', '#FF4FA3'], flyer: '../img/demo-flyers/portrait-night.svg', dist: 24, angle: -40,
       lineup: [creneau('kali', -150, -60), creneau('nova', -60, 30), creneau('marco', 30, 120), creneau('sunny', 120, 210)], valides: new Set(['kali']),
       clips: [clip('23:12', 88, 118, 22, 3, 'lea_b', 'Kali Rey', 0), clip('23:58', 94, 124, 48, 4, 'max13', 'Kali Rey', 1), clip('00:41', 99, 126, 71, 4, 'sofia.k', 'DJ Nova', 2), clip('01:27', 103, 128, 88, 5, 'djfan83', 'DJ Nova', 3)] },
-    { id: 'b', nom: 'Soirée DJ du jeudi', lieu: 'Brew Pub', ville: 'Hyères', c: ['#3D8BFF', '#3DD6C6'], dist: 62, angle: 150, lineup: [], valides: new Set(),
+    { id: 'b', nom: 'Soirée DJ du jeudi', lieu: 'Brew Pub', ville: 'Hyères', c: ['#3D8BFF', '#3DD6C6'], flyer: '../img/demo-flyers/portrait-sunset.svg', dist: 62, angle: 150, lineup: [], valides: new Set(),
       clips: [clip('20:05', 82, 112, 15, 3, 'tom_v', '', 4), clip('21:30', 90, 120, 40, 4, 'ines', '', 5)] },
-    { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau', ville: 'Toulon', c: ['#FFB547', '#FF4F8B'], dist: 140, angle: 65, lineup: [], valides: new Set(), clips: [] }
+    { id: 'c', nom: 'House Session', lieu: 'Le Chapiteau', ville: 'Toulon', c: ['#FFB547', '#FF4F8B'], flyer: '../img/demo-flyers/square-disco.svg', dist: 140, angle: 65, lineup: [], valides: new Set(), clips: [] }
   ];
   const PORTEE = 80; // mètres : au-delà, on ne peut pas filmer pour cette soirée
   const couleurDj = (nom) => { const d = Object.values(DJS).find((x) => x.nom === nom); return d ? d.c : ['#6a4ad8', '#2a1a4a']; };
@@ -353,8 +357,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-off
     etat = !lieu ? 'lieu' : !dj ? 'dj' : 'pret';
     $('bandeau').hidden = !!lieu;
     $('lieu-pris').hidden = !lieu;
-    if (lieu) $('lieu-pris').innerHTML = avHtml(lieu.lieu, lieu.c) + `<span>${esc(lieu.lieu)} ✓</span>`;
-    else $('lieux').innerHTML = SOIREES.slice().sort((a, b) => a.dist - b.dist).map((x) => `<button class="lieu-c${x.dist > PORTEE ? ' loin' : ''}" data-l="${x.id}">${avHtml(x.lieu, x.c)}<span><b>${esc(x.lieu)}</b><small>${x.dist > PORTEE ? 'trop loin · ' : ''}${x.dist} m</small></span></button>`).join('');
+    if (lieu) $('lieu-pris').innerHTML = `<span class="mini" style="background-image:url('${lieu.flyer}')"></span><span>${esc(lieu.lieu)} ✓</span>`;
+    else $('lieux').innerHTML = SOIREES.slice().sort((a, b) => a.dist - b.dist).map((x) => `<button class="lieu-c${x.dist > PORTEE ? ' loin' : ''}" data-l="${x.id}" aria-label="${esc(x.nom)} au ${esc(x.lieu)}, à ${x.dist} mètres${x.dist > PORTEE ? ', trop loin' : ''}"><span class="fly" style="background-image:url('${x.flyer}')"><em>${x.dist > PORTEE ? 'trop loin' : x.dist + ' m'}</em></span><b>${esc(x.nom)}</b><small>${esc(x.lieu)}</small></button>`).join('');
     // Têtes des DJ (photo de leur fiche DJ dans l'appli) : ceux qui n'ont pas encore joué clignotent
     $('tetes').hidden = !lieu || (!lu.length && !dj);
     $('tetes').classList.toggle('pris', !!dj);
