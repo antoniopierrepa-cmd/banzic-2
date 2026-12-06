@@ -9,7 +9,7 @@
     apiToken: 'eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1MyU0hNQUNQcm9kIiwidHlwIjoiSldUIn0.eyJhdWQiOiJjYW52YXMtY2FudmFzYXBpIiwiaXNzIjoiY2FudmFzLXMyc3Rva2VuIiwibmJmIjoxNzk2NDA3ODc5LCJzdWIiOiJjOThlZjdkOC01NWM5LTQ0YWQtOTk3Mi1mMmNhNTYwN2EwNzd-U1RBR0lOR35jZmM0YWY1OC02ODUxLTRmZjAtOGVmOS02N2RkYzAzNjE0ZDMifQ.kUo5ifdGlbMarAaewIdycdUl5qRrGnW7WNJaFK6qyuk',
     // Groupe de lentilles (portail Camera Kit → « Lens Group ID »)
     groupes: (window.BZ_SNAP_GROUPES || ['010db4dc-69c9-4ae2-9d6a-707021524970']),
-    sdk: 'https://cdn.jsdelivr.net/npm/@snap/camera-kit@1.23.1/+esm'
+    sdk: new URL('lib/camera-kit-1.23.1.js', document.baseURI).href // moteur Snap rangé dans Banzic (le CDN l'emballait mal sur iPhone)
   };
   let sdkP = null, kit = null, session = null, source = null, lentilles = null, piste = null;
 
