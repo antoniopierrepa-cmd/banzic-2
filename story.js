@@ -78,8 +78,8 @@
   const SNAP = () => window.BZ_SNAP && window.BZ_SNAP.pret() ? window.BZ_SNAP : null;
   async function demarrerSnap() {
     const S = SNAP(); if (!S || !flux) return;
-    try { snapToile = await S.demarrer(flux); if (!snapToile) return; snapListe = await S.liste(); if (lentille) await S.appliquer(lentille); dessinerLentilles(); }
-    catch (e) { snapToile = null; snapListe = []; dessinerLentilles(); console.warn('Filtres Snap indisponibles', e); }
+    try { snapToile = await S.demarrer(flux); if (!snapToile) { toast('Filtres Snap : caméra non disponible'); return; } snapListe = await S.liste(); if (!snapListe.length) toast('Filtres Snap : aucun filtre dans le groupe'); if (lentille) await S.appliquer(lentille); dessinerLentilles(); }
+    catch (e) { snapToile = null; snapListe = []; dessinerLentilles(); console.warn('Filtres Snap indisponibles', e); toast('Filtres Snap indisponibles : ' + String((e && (e.message || e.name)) || e).slice(0, 90)); }
   }
   function dessinerLentilles() {
     const ln = $('lentilles'); if (!ln) return;
