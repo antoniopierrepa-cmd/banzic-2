@@ -14,10 +14,14 @@
     if (cumul > 24) regler(true);                               // on descend : la barre s'en va
     else if (cumul < -12) regler(false);                         // on remonte : elle revient
   }, true);
+  // 07/12/2026 : dès qu'un écran s'affiche (carte ouverte depuis une fiche, Accueil…), les deux barres reviennent :
+  // un écran qui ne défile pas, comme la carte, ne doit jamais rester sans barres (on ne pouvait plus en sortir).
+  new MutationObserver((ms) => { if (ms.some((m) => m.target.id && m.target.id.startsWith('screen-') && !m.target.hidden)) { cumul = 0; regler(false); } })
+    .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   // Changer d'onglet ou ouvrir une page fait toujours revenir la barre
   document.addEventListener('click', (e) => { if (e.target.closest('nav.tabs, [data-tab]')) regler(false); }, true);
   // Ouvrir ou fermer une fiche (soirée, lieu, DJ) fait aussi revenir les deux barres (03/12/2026)
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-ag-fiche], [data-fil-dj], [data-page-club], [data-dj-pro], [data-linked-venue], [data-soiree-fermer], [data-dj-fermer], [data-ck-fiche], [data-sugg-lieu-sud], [data-sugg-disco], .sugg, .back')) { cumul = 0; regler(false); } }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-ag-fiche], [data-fil-dj], [data-page-club], [data-dj-pro], [data-linked-venue], [data-soiree-fermer], [data-dj-fermer], [data-ck-fiche], [data-sugg-lieu-sud], [data-sugg-disco], .sugg, .back, [data-soiree-carte], [data-carte-ll]')) { cumul = 0; regler(false); } }, true);
   // Capsule du haut : BANZIC, notifications, messages, profil (02/12/2026)
   const ico = {
     agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>',

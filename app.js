@@ -2280,7 +2280,7 @@
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n);
   const boutonCasque = (nom, stats) => { const on = !!LIKES_DJ[sansAccent(nom)];
     // 07/12/2026 : sur la fiche DJ, même présentation que les likes des fiches partenaires (gros chiffre, petit casque + « je bangue »)
-    if (stats) return `<button class="casque-like casque-stats${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu bangues ce DJ' : 'Je bangue ce DJ'}"><b class="cl-nb">${fmtLikes(nbLikes(nom))}</b><span class="cl-lab"><img src="banger-casque.png" alt=""><span class="cl-txt">${nbLikes(nom) > 1 ? 'bangers' : 'banger'}</span></span></button>`;
+    if (stats) return `<button class="casque-like casque-stats${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu bangues ce DJ' : 'Je bangue ce DJ'}"><img class="cl-casque" src="banger-casque.png" alt=""><b class="cl-nb">${fmtLikes(nbLikes(nom))}</b><span class="cl-lab"><span class="cl-txt">${nbLikes(nom) > 1 ? 'bangers' : 'banger'}</span></span></button>`;
     return `<button class="casque-like${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu aimes ce DJ' : 'J\'aime ce DJ'}"><img src="banger-casque.png" alt=""><span class="cl-nb">${fmtLikes(nbLikes(nom))}</span><span class="cl-txt">${on ? 'Tu bangues' : 'Je bangue'}</span></button>`; };
   let audioCtx = null;
   function sonBanger() {

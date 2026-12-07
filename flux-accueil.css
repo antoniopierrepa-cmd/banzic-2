@@ -269,3 +269,7 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 .fx-going .fx-going-btn.on, .fx-going .fx-going-btn.on span { background: #2BD46A !important; color: #0B1A10 !important; }
 .ms-carte .fp-interets { margin: 6px 0 0; font-size: 11.5px; padding: 2px 8px; }
 .ms-carte .ms-retirer, .ms-carte .ms-retirer span { color: #0B1A10; }
+/* 07/12/2026 · fiche DJ : le grand casque Banger revient au-dessus du chiffre (même police que les partenaires) */
+#dj-body .pc-stats .casque-stats { gap: 2px; margin-top: -26px; }
+#dj-body .pc-stats .casque-stats .cl-casque { width: 58px; height: auto; margin-bottom: 2px; }
+#dj-body .pc-stats .casque-stats .cl-nb { font-size: 34px; }
