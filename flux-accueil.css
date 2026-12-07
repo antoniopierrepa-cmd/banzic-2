@@ -247,3 +247,5 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #dj-body .pc-stats .casque-stats .cl-lab img { width: 20px; }
 .pc-stats .casque-like.casque-stats { transform: none !important; }
 .pc-stats .casque-stats .cl-nb { line-height: 1 !important; }
+/* 07/12/2026 · la pastille des intéressés remplace l'icône message dans la ligne d'actions du fil */
+.fp-actions .fp-interets { margin: 0; align-self: center; }

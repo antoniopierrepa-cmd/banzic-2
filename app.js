@@ -7010,8 +7010,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
           <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>
           <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
-          ${pastilleInterets(x.id)}
-          <div class="fp-actions"><a href="#" class="fp-ico" data-ag-fiche="${esc(cle)}" aria-label="Voir la fiche et les avis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8.5 0 1 0 5 18z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></a>
+          <div class="fp-actions">${pastilleInterets(x.id)}
             <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Ça m\'intéresse'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
   function carrouselAccueil(centrePub) {
     // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
