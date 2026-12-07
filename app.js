@@ -5637,9 +5637,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <p class="conseil" style="margin:14px 2px">Appuie sur ▶ pour écouter le live ici. Touche le nom du DJ pour ouvrir sa fiche.</p>`;
     h += MON_DJ && MON_DJ.formule === 'pro'
       ? (enStream(MON_DJ) ? '' : `<button class="alerte" data-djlive-moi="1">Je suis en live : partager mon lien</button>`)
-      : `<div class="jour upsell"><b>Tu es DJ ? Affiche-toi ici en live</b><p class="conseil" style="margin:6px 0 10px">Réservé aux ${FORMULES_DJ.pro.nom} (${FORMULES_DJ.pro.prix}), où que tu sois dans le monde : tu lances ton live sur YouTube, tu colles le lien dans ton Espace DJ, et tu décolles ici.</p>
-          <button class="btn-plein" data-djlive-moi="1">${MON_DJ ? 'Passer en DJ Pro' : 'Créer mon profil DJ'}</button></div>`;
-    h += `<p class="demo-note">Démo : DJ et lives fictifs. Dans l'appli, seuls les DJ Pro apparaissent ici, sans besoin de géolocalisation.</p>`;
+      : `<button type="button" class="ech-banniere djlive-banniere" data-djlive-moi="1"><span class="ech-med dlb-ico" aria-hidden="true"><i class="dlb-point"></i></span>
+          <span class="ech-txt"><small>Tu es DJ ?</small><b>Affiche-toi ici en live</b><span>Réservé aux DJ Pro, où que tu sois dans le monde : tu lances ton live sur YouTube, tu colles le lien dans ton Espace DJ, et tu décolles ici.</span><em class="mfd-voir">${MON_DJ ? 'Partager mon live' : 'Créer mon profil DJ'}</em></span>
+          <svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    h += `<p class="demo-note">Démo : DJ et lives fictifs. Dans l'appli, les DJ inscrits apparaissent ici, sans besoin de géolocalisation.</p>`;
     $('#djlive-body').innerHTML = h;
     animerPalettes($('#djlive-body'));
   }

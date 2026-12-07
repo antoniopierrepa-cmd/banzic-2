@@ -3955,3 +3955,9 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .confid-page .cp-haut b { font-size: 17px; color: #fff; }
 .confid-page .cp-retour { background: none; border: 0; color: #edce9a; font-size: 16px; padding: 6px 0; cursor: pointer; }
 .confid-page .btn-plein { margin-top: 14px; width: 100%; }
+/* 07/12/2026 : « Tu es DJ ? Affiche-toi ici en live » dans le même style que les autres bannières (plus d'encart orange) */
+.djlive-banniere { margin-top: 14px; }
+.djlive-banniere .dlb-ico { display: grid !important; place-items: center; width: 52px !important; height: 52px !important; flex: none; border-radius: 50% !important; background: linear-gradient(135deg, #ff4f6d, #b3123a) !important; }
+.djlive-banniere .dlb-point { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.25); animation: dlb-pulse 1.6s ease-in-out infinite; }
+@keyframes dlb-pulse { 50% { box-shadow: 0 0 0 9px rgba(255,255,255,.08); } }
+.djlive-banniere .ech-txt > span { white-space: normal; }
