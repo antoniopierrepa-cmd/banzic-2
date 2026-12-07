@@ -2278,7 +2278,7 @@
  let g = 7; for (const ch of nom) g = (g * 31 + ch.charCodeAt(0)) >>> 0; const r = window.DJMAG2026 ? DJMAG2026.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) + 1 : 0; return r ? 2000 + (101 - r) * 180 + g % 900 : 40 + g % 600; };
   // 07/12/2026 : plus de stars du Top 100 : « Les DJ Bangers qui montent » = seulement les DJ inscrits sur Banzic (validés)
   const djsBangers = () => { try { return tousDjsPro().filter((d) => !d.demo && !(d.revendication && d.revendication.statut === 'en_attente')).sort((a, b) => nbLikes(b.nom) - nbLikes(a.nom)); } catch (e) { return []; } };
-  const nbLikes = (nom) => { const s = STATS_DJ[sansAccent(nom).slice(0, 40)]; return s ? s.likes + (LIKES_DJ[sansAccent(nom)] && !s.moiLike ? 1 : 0) : baseLikes(nom) + (LIKES_DJ[sansAccent(nom)] ? 1 : 0); };
+  const nbLikes = (nom) => { const s = STATS_DJ[sansAccent(nom).slice(0, 40)], moi = !!LIKES_DJ[sansAccent(nom)]; return s ? Math.max(0, s.likes + (moi && !s.moiLike ? 1 : 0) - (!moi && s.moiLike ? 1 : 0)) : baseLikes(nom) + (moi ? 1 : 0); };
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n);
   const boutonCasque = (nom, stats) => { const on = !!LIKES_DJ[sansAccent(nom)];
     // 07/12/2026 : sur la fiche DJ, même présentation que les likes des fiches partenaires (gros chiffre, petit casque + « je bangue »)
@@ -2306,6 +2306,7 @@
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     b.querySelector('.cl-nb').textContent = fmtLikes(nbLikes(nom)); b.querySelector('.cl-txt').textContent = b.classList.contains('casque-stats') ? (nbLikes(nom) > 1 ? 'bangers' : 'banger') : on ? 'Tu bangues' : 'Je bangue';
     if (on) { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); sonBanger(); if (navigator.vibrate) navigator.vibrate(30); toast('Tu bangues ' + nom); BDD.envoyerInteraction(nom, 'like'); }
+    else { toast('Tu ne bangues plus ' + nom); BDD.envoyerInteraction(nom, 'unlike'); } // 07/12/2026 : retirer son bang compte aussi dans la base
   });
 
   // Liens de diffusion en direct donnés par le DJ quand il se déclare (YouTube, Instagram, TikTok…)
@@ -2368,7 +2369,7 @@
       rows.slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le)).forEach((r) => {
         const qui = String(r.qui || r.appareil || ''); const test = r.test != null ? !!r.test : qui.startsWith('test-');
         if (!(window.BANZIC_TEST || {}).actif && test) return;
-        if (r.type === 'like') likes.add(qui); else if (r.type === 'abonne') abo[qui] = true; else if (r.type === 'desabonne') abo[qui] = false;
+        if (r.type === 'like') likes.add(qui); else if (r.type === 'unlike') likes.delete(qui); else if (r.type === 'abonne') abo[qui] = true; else if (r.type === 'desabonne') abo[qui] = false;
         else if (r.type === 'commentaire' && qui !== moi) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + qui.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
       return { likes: likes.size, moiLike: likes.has(moi), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
     const chargerStatsDj = (nom) => { const cle = sansAccent(String(nom || '')).slice(0, 40); if (cle.length < 2) return Promise.resolve(null);
@@ -7427,7 +7428,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const ilYaNotif = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.floor(m / 60) + ' h' : 'il y a ' + Math.floor(m / 1440) + ' j'; };
   window.__notifsDj = (rows) => {
     const vuT = store.get('notifsVuesT', 0), deja = store.get('notifsAvertiT', 0);
-    NOTIFS_DJ = rows.map((r) => { const t = new Date(r.cree_le).getTime(), qui = esc(r.par || 'Un Banger');
+    NOTIFS_DJ = rows.filter((r) => r.type !== 'unlike' && r.type !== 'desabonne').map((r) => { const t = new Date(r.cree_le).getTime(), qui = esc(r.par || 'Un Banger');
       return { t, nouveau: t > vuT, ico: r.type === 'like' ? '🎧' : r.type === 'abonne' ? '➕' : '💬', dj: MON_DJ && MON_DJ.nom,
         txt: r.type === 'like' ? `<b>${qui}</b> te bangue` : r.type === 'abonne' ? `<b>${qui}</b> s'est abonné à toi` : `<b>${qui}</b> a commenté ta fiche : « ${esc(String(r.texte || '').slice(0, 90))} »`, brut: (r.par || 'Un Banger') + (r.type === 'like' ? ' te bangue 🎧' : r.type === 'abonne' ? ' s\'est abonné à toi' : ' a commenté ta fiche : ' + (r.texte || '')) }; });
     const neufs = NOTIFS_DJ.filter((x) => x.t > deja);
