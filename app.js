@@ -1772,7 +1772,7 @@
     }
     if (e.target.closest('[data-lien-autre]')) { state.lienEnvoye = ''; state.modeEmail = true; renderProfil(); return true; }
     if (e.target.closest('[data-deconnecter]')) {
-      AUTH.deconnecter().then(() => { state.compte = null; store.set('compte', null); state.pageProfil = null; state.profil = null; store.set('profil', null); // la fiche reste dans le compte, pas sur le téléphone (téléphone prêté)
+      AUTH.deconnecter().then(() => { state.compte = null; store.set('compte', null); state.pageProfil = null; state.profil = null; store.set('profil', null); store.set('lieuxAimes', []); // la fiche reste dans le compte, pas sur le téléphone (téléphone prêté)
        renderProfil(); toast('Tu es déconnecté. Ton compte et ta fiche t\'attendent : reconnecte-toi quand tu veux'); });
       return true;
     }
@@ -6793,7 +6793,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const lieuxAimes = () => store.get('lieuxAimes', []);
   const COMPTEURS_LIEU = {};
   const compteurLieu = (k) => COMPTEURS_LIEU[k] || { likes: 0, abonnes: 0 };
-  const quiGeste = () => { const x = AUTH.session(); return (x && x.id) || store.get('appareil', '') || ''; };
   function chargerCompteurLieu(k) {
     const C = window.BANZIC_DB; if (!C || !C.url || !k || chargerCompteurLieu.enCours[k]) return;
     chargerCompteurLieu.enCours[k] = true;
@@ -6805,10 +6804,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       }).catch(() => {}).finally(() => { setTimeout(() => { delete chargerCompteurLieu.enCours[k]; }, 20000); });
   }
   chargerCompteurLieu.enCours = {};
-  function envoyerGesteLieu(k, type) {
-    const C = window.BANZIC_DB, qui = quiGeste(); if (!C || !C.url || !k || qui.length < 8) return;
-    fetch(C.url + '/rest/v1/lieux_gestes', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ lieu_cle: String(k).slice(0, 160), type, appareil: qui.slice(0, 40) }) }).catch(() => {});
+  // Seuls les Bangers connectés comptent dans les likes et les abonnés (07/12/2026) : le geste part avec la connexion du compte.
+  async function envoyerGesteLieu(k, type) {
+    const C = window.BANZIC_DB, x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!C || !C.url || !k || !x || !tok) return;
+    fetch(C.url + '/rest/v1/lieux_gestes', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ lieu_cle: String(k).slice(0, 160), type, appareil: x.id }) }).catch(() => {});
   }
   // Une seule page pour un lieu (club, bar, resto, discothèque), quel que soit le chemin pour y arriver (03/12/2026) :
   // rond du club dans le fil, bouton du lieu dans une fiche soirée, Check-in, carte, recherche.
@@ -6903,10 +6903,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => {
     const s = e.target.closest('[data-club-suivre]'), v = e.target.closest('[data-club-vue]'), r = e.target.closest('[data-club-revendiquer-page]');
     const lk = e.target.closest('[data-lieu-like]');
+    if (lk && !AUTH.session()) { toast('Crée ton compte Banger pour liker ce lieu'); setTab('profil'); return; }
     if (lk) { const k = lk.dataset.lieuLike, l = lieuxAimes(), on = !l.includes(k), c = compteurLieu(k);
       store.set('lieuxAimes', on ? l.concat(k) : l.filter((x) => x !== k)); COMPTEURS_LIEU[k] = { ...c, likes: Math.max(0, c.likes + (on ? 1 : -1)) };
       envoyerGesteLieu(k, on ? 'like' : 'unlike'); rafraichirPageLieu(); return; }
-    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(), c0 = compteurLieu(k); envoyerGesteLieu(k, l.includes(k) ? 'plus_suivi' : 'suivi'); COMPTEURS_LIEU[k] = { ...c0, abonnes: Math.max(0, c0.abonnes + (l.includes(k) ? -1 : 1)) };
+    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(), c0 = compteurLieu(k); if (AUTH.session()) { envoyerGesteLieu(k, l.includes(k) ? 'plus_suivi' : 'suivi'); COMPTEURS_LIEU[k] = { ...c0, abonnes: Math.max(0, c0.abonnes + (l.includes(k) ? -1 : 1)) }; }
       store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : ses soirées passent en premier dans tes suggestions'); rafraichirPageLieu(); }
     if (v) { state.pageClubVue = v.dataset.clubVue; rafraichirPageLieu(); }
     if (r) ouvrirEspaceClub(state.pageClubLieu);
