@@ -46,6 +46,16 @@
   const SLOGANS = ['La France qui bouge, détectée en temps réel.', 'Electro, house, rap : on scrute pour toi.', 'Chaque nuit, chaque ville, chaque flyer.', 'Ton radar nocturne sur toute la France.', 'Zéro soirée ratée.',
     'Toutes les soirées de France, au même endroit.', 'Le son de ce soir, repéré avant tout le monde.', 'Du club au warehouse, rien ne nous échappe.', 'Ta prochaine nuit commence ici.', '101 départements, une seule appli.'];
   let sloganI = 0;
+  // Place les slogans juste sous « MUSIC • DJ • EVENTS • WORLDWIDE », quelle que soit la façon dont la photo est recadrée (iPhone : plein écran)
+  const placerSlogans = () => {
+    const box = document.querySelector('#accueil .acc-slogans'), img = box && box.parentElement.querySelector('img'); if (!img || !img.clientHeight) return;
+    const W = img.clientWidth, H = img.clientHeight, nw = img.naturalWidth || 1086, nh = img.naturalHeight || 1448, fit = getComputedStyle(img).objectFit;
+    const k = fit === 'cover' ? Math.max(W / nw, H / nh) : fit === 'contain' ? Math.min(W / nw, H / nh) : W / nw;
+    const hImg = nh * k, haut = img.offsetTop + (H - hImg) / 2;
+    box.style.top = Math.round(haut + hImg * 0.302) + 'px';
+  };
+  window.addEventListener('resize', placerSlogans);
+  setInterval(placerSlogans, 1000);
   setInterval(() => {
     const box = document.querySelector('#accueil .acc-slogans'); if (!box || document.hidden) return;
     sloganI = (sloganI + 1) % SLOGANS.length;
