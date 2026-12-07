@@ -110,7 +110,7 @@
 
   // Cartes visuelles communes à toutes les pages (même style que l'accueil) : couleur, badge, gros nom, infos dessous
   const vCarte = ({ tag = 'button', attr = '', c = '#3D8BFF', img = '', badge = '', type = '', nom = '', lieu = '', bas = [], extra = '' }) =>
-    `<${tag} class="dc-carte vc" ${attr} style="--mc:${c}"><span class="dc-art"${img ? ` style="--photo:url('${img}')"` : ''}>${badge ? `<span class="dc-badge">${badge}</span>` : ''}${extra}
+    `<${tag} class="dc-carte vc" ${attr} style="--mc:${c}"><span class="dc-art"${img ? ` style="--photo:url('${esc(urlSure(img))}')"` : ''}>${badge ? `<span class="dc-badge">${badge}</span>` : ''}${extra}
       ${type ? `<span class="dc-type">${type}</span>` : ''}<b class="dc-nom">${nom}</b>${lieu ? `<span class="dc-lieu">${lieu}</span>` : ''}</span>
       ${bas.filter(Boolean).length ? `<span class="dc-bas">${bas.filter(Boolean).map((b) => `<small>${b}</small>`).join('')}</span>` : ''}</${tag}>`;
   const rangCartes = (cartes) => cartes.length ? `<div class="acc-rang dc-rang">${cartes.join('')}</div>` : '';
@@ -219,6 +219,26 @@
 
   // ---------- Petits gabarits
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Sécurité (07/12/2026) : tout ce qui vient de la base partagée est nettoyé avant d'être affiché.
+  // Une adresse (photo, flyer, lien) n'est gardée que si c'est une vraie image ou un lien http(s) ; le texte perd < > " `.
+  const urlSure = (u) => {
+    const s = String(u == null ? '' : u).trim(); if (!s) return '';
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(s)) return s;
+    if (/^data:image\/svg\+xml;(charset=utf-8|utf8),[^"'<>\s`\\]*$/i.test(s)) return s; // visuels dessinés par l'appli elle-même
+    if (/^https?:\/\//i.test(s)) { try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href.replace(/['"()<>\s\\`]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')) : ''; } catch (e) { return ''; } }
+    return /^(?!\/\/)[\w\-./%]+$/.test(s) && !/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : '';
+  };
+  const CLES_URL = /^(photo|dj_photo|flyer|url|source_url|logo|img|image|site|youtube|gmaps|lien|page)$/i;
+  const nettoyerBase = (v, cle, parent) => {
+    if (typeof v === 'string') {
+      if (cle !== 'titre' && (CLES_URL.test(cle || '') || parent === 'liens' || parent === 'liens_live')) return urlSure(v);
+      return v.replace(/[<>"`]/g, '');
+    }
+    if (Array.isArray(v)) return v.map((x) => nettoyerBase(x, cle, parent));
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { o[k] = nettoyerBase(v[k], k, cle); }); return o; }
+    return v;
+  };
+  window.BANZIC_NETTOYER = nettoyerBase;
   const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   // Tout nom de DJ est un lien vers sa fiche (les B2B et les listes « A, B » sont découpés)
   const lienDj1 = (nom) => `<span class="lien-dj-txt" role="link" tabindex="0" data-dj-lien="${esc(nom)}">${esc(nom)}</span>`;
@@ -1428,7 +1448,7 @@
     if (!photo && avStyle(avatar)) return `<span class="av-rond av-style" style="width:${taille}px;height:${taille}px"><img src="${visuGenre(avStyle(avatar))}" alt=""></span>`;
     if (!photo && SANS_AVATARS && !/^av:/.test(avatar || '')) return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">🎧</span>`;
     if (!photo && avIllus(avatar)) return `<span class="av-rond av-illus" style="width:${taille}px;height:${taille}px"><img src="avatars-banzic/${avIllus(avatar)}.jpg" alt=""></span>`;
-    if (photo) return `<span class="av-rond" style="width:${taille}px;height:${taille}px"><img src="${photo}" alt=""></span>`;
+    if (photo) return `<span class="av-rond" style="width:${taille}px;height:${taille}px"><img src="${esc(urlSure(photo))}" alt=""></span>`;
     return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">${avatar || '🎧'}</span>`;
   }
   // Filtre local : aplats de couleurs et contours, sans service externe.
@@ -2236,13 +2256,13 @@
   const BANGS_BASE = { ok: false, m: {}, moi: '' };
   function nbBangs(cle) {
     const t = store.get('bangSoireesMoi', {})[cle], moi = !!t && jourSortie(t) === jourSortie(Date.now());
-    if (BANGS_BASE.ok) { const e = BANGS_BASE.m[cle + '|' + jourSortie(Date.now())]; return (e ? e.size : 0) + (moi && !(e && e.has(BANGS_BASE.moi)) ? 1 : 0); }
+    if (BANGS_BASE.ok) { const k = cle + '|' + jourSortie(Date.now()), e = BANGS_BASE.m[k], miens = BANGS_BASE.moiPar ? BANGS_BASE.moiPar[k] : BANGS_BASE.moi; return (e ? e.size : 0) + (moi && !(e && miens && e.has(miens)) ? 1 : 0); }
     return Math.max(0, Number(store.get('bangSoirees', {})[cle] || 0));
   }
   const BDD = (() => {
     const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {}, bangSoiree() {}, chargerBangs() {} };
     const H = { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json' };
-    const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().catch(() => null)) : Promise.reject(r.status));
+    const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().then((j) => nettoyerBase(j)).catch(() => null)) : Promise.reject(r.status));
     async function chargerCatalogue() {
       const rows = await req('nightlife_events_catalog?select=event_key,title,local_date,local_time,venue,city,market,country_code,category,source_url&order=local_date.asc,event_key.asc');
       if (!Array.isArray(rows)) return;
@@ -2279,14 +2299,20 @@
       req('interactions', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
         par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
     // Les chiffres d'un DJ d'après la base : Bangers (un par téléphone), abonnés (dernier choix de chaque téléphone), commentaires
-    const statsDe = (rows) => { const likes = new Set(), abo = {}, coms = [];
+    // Sécurité (07/12/2026) : la base ne montre plus l'identifiant des téléphones, seulement une empreinte propre à chaque fiche (« qui »)
+    const empreinte = async (txt) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
+    const statsDe = (rows, moi) => { const likes = new Set(), abo = {}, coms = []; moi = moi || appareil;
       rows.slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le)).forEach((r) => {
-        if (!(window.BANZIC_TEST || {}).actif && String(r.appareil).startsWith('test-')) return;
-        if (r.type === 'like') likes.add(r.appareil); else if (r.type === 'abonne') abo[r.appareil] = true; else if (r.type === 'desabonne') abo[r.appareil] = false;
-        else if (r.type === 'commentaire' && r.appareil !== appareil) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + r.appareil.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
-      return { likes: likes.size, moiLike: likes.has(appareil), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
+        const qui = String(r.qui || r.appareil || ''); const test = r.test != null ? !!r.test : qui.startsWith('test-');
+        if (!(window.BANZIC_TEST || {}).actif && test) return;
+        if (r.type === 'like') likes.add(qui); else if (r.type === 'abonne') abo[qui] = true; else if (r.type === 'desabonne') abo[qui] = false;
+        else if (r.type === 'commentaire' && qui !== moi) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + qui.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
+      return { likes: likes.size, moiLike: likes.has(moi), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
     const chargerStatsDj = (nom) => { const cle = sansAccent(String(nom || '')).slice(0, 40); if (cle.length < 2) return Promise.resolve(null);
-      return req('interactions?select=type,par,texte,appareil,cree_le&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500').then((rows) => { STATS_DJ[cle] = statsDe(rows || []); return rows || []; }).catch(() => null); };
+      const filtre = '&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500';
+      return Promise.all([empreinte(appareil + '|' + cle), req('interactions_publiques?select=type,par,texte,qui,test,cree_le' + filtre).then((r) => ({ r, neuf: true }))
+        .catch(() => req('interactions?select=type,par,texte,appareil,cree_le' + filtre).then((r) => ({ r, neuf: false })))])
+        .then(([moi, { r: rows, neuf }]) => { STATS_DJ[cle] = statsDe(rows || [], neuf ? moi : appareil); return rows || []; }).catch(() => null); };
     // Après un geste sur une fiche (casque, suivre), on recharge ses chiffres et on met à jour la fiche ouverte sans la redessiner (le lecteur continue)
     const rafraichirFiche = (djNom) => setTimeout(() => chargerStatsDj(djNom).then(() => { try { if (window.__majStatsFiche) window.__majStatsFiche(djNom); } catch (e) { /* */ } }), 700);
     const chargerNotifsDj = () => { if (!MON_DJ || !MON_DJ.nom) return;
@@ -2304,9 +2330,12 @@
     // Bangs sur une soirée annoncée ou une discothèque (table « bangs », voir supabase/etape3-bangs.sql) : un par téléphone et par nuit.
     // Tant que la table n'existe pas, les appels échouent sans bruit et le compteur reste celui du téléphone.
     const bangSoiree = (cle, dj) => req('bangs', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ cle: String(cle).slice(0, 120), appareil, dj: dj ? String(dj).slice(0, 40) : null }) }).catch(() => {});
-    const chargerBangs = () => req('bangs?select=cle,appareil&cree_le=gt.' + encodeURIComponent(iso(Date.now() - 36 * 3600000))).then((rows) => {
-      if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(r.appareil); });
-      BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil;
+    const depuisB = () => encodeURIComponent(iso(Date.now() - 36 * 3600000));
+    const chargerBangs = () => req('bangs_publics?select=cle,qui&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: true }))
+      .catch(() => req('bangs?select=cle,appareil&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: false }))).then(async ({ rows, neuf }) => {
+      if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(neuf ? r.qui : r.appareil); });
+      const moiPar = {}; if (neuf) await Promise.all(Object.keys(m).map(async (k) => { moiPar[k] = await empreinte(appareil + '|' + k); }));
+      BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil; BANGS_BASE.moiPar = neuf ? moiPar : null;
       if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); }).catch(() => {});
     setTimeout(chargerBangs, 1200); setInterval(chargerBangs, 30000);
     const banguer = (table, id, temp, com) => req('rpc/banguer', { method: 'POST', body: JSON.stringify({ p_table: table, p_id: id, p_temp: temp == null ? null : temp, p_com: com || null }) }).catch(() => {});
@@ -2403,7 +2432,7 @@
     const TOPM = window.DJMAG2026, iTop = TOPM ? TOPM.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1;
     const mvTop = iTop >= 0 ? ({ '+': 'En hausse', '-': 'En baisse', '=': 'Stable', 'N': 'Nouveau', 'R': 'Retour' })[TOPM.djs[iTop][1]] || '' : '';
     const medTop = iTop >= 0 ? `<button class="fp-top100 ${iTop < 10 ? 'or' : iTop < 50 ? 'argent' : 'bronze'}" data-top-info="${iTop + 1}" aria-label="Classé ${iTop + 1}e au Top 100 DJ Mag 2026"><small>TOP</small><b>${iTop + 1}</b></button>` : '';
-    return `<div class="fp fp-${tier}"><div class="fp-cover"${img ? ` style="--fp-img:url('${img}')"` : ''}><i class="fp-lasers"></i></div>
+    return `<div class="fp fp-${tier}"><div class="fp-cover"${img ? ` style="--fp-img:url('${esc(urlSure(img))}')"` : ''}><i class="fp-lasers"></i></div>
       <div class="fp-tete"><span class="fp-av">${avatarDj(nom, 'fp-photo')}${medTop}</span>
         <div class="fp-id"><div class="fp-nom">${esc(nom)}</div><div class="fp-sous">${sous}</div></div>
         ${boutonCasque(nom)}</div>
@@ -5250,7 +5279,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (!ls.length) return '';
     return `<div class="liens-dj">${ls.map((r) => d.demo
       ? `<span class="lien-reseau r-${r.id}" title="Lien de démonstration">${r.nom}</span>`
-      : `<a class="lien-reseau r-${r.id}" href="${esc(d.liens[r.id])}" target="_blank" rel="noopener">${r.nom}</a>`).join('')}</div>`;
+      : (urlPropre(d.liens[r.id]) ? `<a class="lien-reseau r-${r.id}" href="${esc(urlPropre(d.liens[r.id]))}" target="_blank" rel="noopener">${r.nom}</a>` : '')).join('')}</div>`;
   }
   const annoncesAVenir = (d) => (d.annonces || []).filter((a) => new Date(a.date + 'T23:59') >= new Date()).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   const fmtJour = (iso) => { const x = new Date(iso + 'T12:00'); return `${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][x.getDay()]} ${x.getDate()} ${moisNom(x.getMonth())}`; };
@@ -5444,7 +5473,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function carteDecl(x) {
     const d = djDe(x), l = lieuDe(x), voted = state.votesDecl[x.id];
     return `<div class="card decl">
-      <div class="card-head"><span class="ch-g">${d.photo ? `<img class="avatar petit" src="${d.photo}" alt="">` : '<span class="decl-ico" aria-hidden="true">DJ</span>'}<span><span class="venue">${esc(l.nom)}</span>${l.zone ? ' · ' + esc(l.zone) : ''}</span></span>
+      <div class="card-head"><span class="ch-g">${d.photo ? `<img class="avatar petit" src="${esc(urlSure(d.photo))}" alt="">` : '<span class="decl-ico" aria-hidden="true">DJ</span>'}<span><span class="venue">${esc(l.nom)}</span>${l.zone ? ' · ' + esc(l.zone) : ''}</span></span>
         <span class="badge ${declConfirmee(x) ? 'b-ok' : 'b-decl'}">${declConfirmee(x) ? 'Live confirmé · ' + x.conf : 'Déclaré par le DJ'}</span></div>
       <div class="dj-row"><div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
         <div class="slot">${esc(x.style)} · depuis ${hm(x.debut)} · jusqu'à ${hm(x.fin)} env.</div></div></div>
@@ -5461,7 +5490,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const miens = xs.filter((x) => x.mien), autres = xs.filter((x) => !x.mien);
     const carte = (x) => { const d = djDe(x), l = lieuDe(x), voted = state.votesDecl[x.id], ok = declConfirmee(x);
       return `<div class="dc-carte dc-decl">
-        <button class="dc-art" data-dj-pro="${esc(d.nom)}" ${d.photo ? `style="--photo:url('${d.photo}')"` : ''}>
+        <button class="dc-art" data-dj-pro="${esc(d.nom)}" ${d.photo ? `style="--photo:url('${esc(urlSure(d.photo))}')"` : ''}>
           <span class="dc-badge">${ok ? '<i></i>Live · ' + x.conf : 'Déclaré'}</span>
           <span class="dc-type">${esc(x.style || '')}</span><b class="dc-nom">${esc(d.nom)}${d.officiel ? ' <em class="dc-off">✓</em>' : ''}</b><span class="dc-lieu">${esc(l.nom)}${l.zone ? ' · ' + esc(l.zone) : ''}</span></button>
         <span class="dc-bas"><small>${hm(x.debut)} → ${hm(x.fin)}</small></span>
@@ -5533,7 +5562,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const c = (DEST[state.dest] || {}).centre, dist = (la, lo) => c && la != null ? distKm(c, [la, lo]) : null;
     const kmTxt = (k) => k == null ? '' : ' · ' + (k < 1 ? '< 1' : Math.round(k)) + ' km';
     const ds = declsVisibles().map((x) => { const d = djDe(x), l = lieuDe(x); return `<button class="mc-carte mc-decl" data-mc-ll="${l.lat},${l.lng}">
-        <span class="mc-photo">${d.photo ? `<img src="${d.photo}" alt="">` : 'DJ'}</span>
+        <span class="mc-photo">${d.photo ? `<img src="${esc(urlSure(d.photo))}" alt="">` : 'DJ'}</span>
         <span class="mc-txt"><span class="mc-badge">${declConfirmee(x) ? '<i></i>Live confirmé' : 'DJ déclaré'}</span><b>${esc(d.nom)}</b>
           <small>${esc(l.nom)}${kmTxt(dist(l.lat, l.lng))}</small><small>${esc(x.style || '')}${x.style ? ' · ' : ''}jusqu'à ${hm(x.fin)}</small></span></button>`; });
     const ss = spotsVisibles().sort((a, b) => b.maj - a.maj).map((sp) => `<button class="mc-carte mc-spot" data-mc-ll="${sp.lat},${sp.lng}">
@@ -5615,7 +5644,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       ? `<button class="btn-yt" data-stream-demo="1"><span aria-hidden="true">▶</span> Regarder sur YouTube</button>`
       : `<a class="btn-yt" href="${esc(st.url)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Regarder sur YouTube</a>`;
     return `<div class="card stream">
-      ${court ? '' : `<div class="dj-row"><div class="dj-tete-g">${d.photo ? `<img class="avatar petit" src="${d.photo}" alt="">` : avatarDj(d.nom)}<div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
+      ${court ? '' : `<div class="dj-row"><div class="dj-tete-g">${d.photo ? `<img class="avatar petit" src="${esc(urlSure(d.photo))}" alt="">` : avatarDj(d.nom)}<div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
         <div class="slot">${d.styles.map(esc).join(' · ')}${d.ville ? ' · ' + esc(d.ville) : ''}</div></div></div></div>`}
       <div class="stream-titre"><span class="badge b-yt"><span class="pt-rouge" aria-hidden="true"></span>EN LIVE</span> ${esc(st.titre)}</div>
       <div class="slot">Depuis ${depuisTxt(st.depuis)}${st.vues ? ' · ' + st.vues.toLocaleString('fr-FR') + ' spectateurs' : ''}</div>
@@ -5642,7 +5671,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const on = enStream(d), mins = (d.stream.depuis - Date.now()) / 60000;
       const statut = on ? '<span class="dep-statut live"><span class="pt-live" aria-hidden="true"></span>En live</span>' : mins <= 20 ? '<span class="dep-statut embarq">Embarquement</span>' : '<span class="dep-statut prevu">Prévu ' + hm(d.stream.depuis) + '</span>';
       return `<button class="dep-ligne${on ? ' on' : ''}" data-dj-pro="${esc(d.nom)}" aria-label="${esc(d.nom)}, ${on ? 'en live' : 'live prévu à ' + hm(d.stream.depuis)}">
-        <span class="dep-av">${d.photo ? `<img class="avatar" src="${d.photo}" alt="">` : avatarDj(d.nom)}</span>
+        <span class="dep-av">${d.photo ? `<img class="avatar" src="${esc(urlSure(d.photo))}" alt="">` : avatarDj(d.nom)}</span>
         <span class="dep-centre">
           <span class="dep-dj">${flap(d.nom.normalize('NFD').replace(/[̀-ͯ]/g, ''), 12)}</span>
           <span class="dep-info">${d.pays || '🌍'} ${esc(d.ville || '')} · ${esc(d.styles[0] || '')} · ${on ? 'depuis ' + hm(d.stream.depuis) : 'à ' + hm(d.stream.depuis)}</span>
@@ -6330,11 +6359,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <small class="lect-titre">${esc(d.pays || '')} ${esc(st.titre || d.ville || '')}</small>
     </div>`;
     return `<button class="lecteur" data-dj-pro="${esc(d.nom)}" style="--gc:${c}">
-      <span class="lect-image${d.photo ? ' photo' : ''}"${d.photo ? ` style="--photo:url('${d.photo}')"` : ''}>
+      <span class="lect-image${d.photo ? ' photo' : ''}"${d.photo ? ` style="--photo:url('${esc(urlSure(d.photo))}')"` : ''}>
         ${prevu ? `<span class="lect-live prevu">À ${hm(st.depuis)}</span>` : '<span class="lect-live"><i></i>Live<span class="lect-eq"><b></b><b></b><b></b></span></span>'}
         <span class="lect-vues" title="personnes à l'écoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>${(st.vues || 0).toLocaleString('fr-FR')}</span>
         <span class="lect-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="lect-vinyle"><span>${d.photo ? `<img src="${d.photo}" alt="">` : esc(accInit(d.nom))}</span></span>
+        <span class="lect-vinyle"><span>${d.photo ? `<img src="${esc(urlSure(d.photo))}" alt="">` : esc(accInit(d.nom))}</span></span>
       </span>
       <span class="lect-genre">${esc(g)}</span>
       <b class="lect-nom">${esc(d.nom)}</b>
