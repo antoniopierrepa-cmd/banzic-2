@@ -230,3 +230,6 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 #accueil .pc-stats .pc-coeur, #screen-soiree .pc-stats .pc-coeur { font-style: normal; color: #CFCADB; transition: transform .2s, color .2s; display: inline-block; }
 #accueil .pc-stats .pc-like.on .pc-coeur, #screen-soiree .pc-stats .pc-like.on .pc-coeur { color: #FF4D8D; transform: scale(1.25); }
 #accueil .pc-stats .pc-like.on b, #screen-soiree .pc-stats .pc-like.on b { color: #FF8DB6; }
+/* 07/12/2026 · « Ça m'intéresse » : nombre de Bangers intéressés sous la date, sur les cartes du fil et du carrousel */
+.fp-interets { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #FF8DB6; background: rgba(255, 77, 141, .12); border: 1px solid rgba(255, 77, 141, .35); }
+.fp-interets[hidden] { display: none; }

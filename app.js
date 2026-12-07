@@ -3470,7 +3470,7 @@
       <hr class="fx-sep">
       <div class="fx-label">${ico.cal}<span>Date de la soirée</span></div>
       <div class="fx-date"><b>${esc(dateTxt)}</b><span>${esc(plageTxt)}</span>${etatTxt ? `<small>${esc(etatTxt)}</small>` : ''}${chronoValide && Date.now() >= debutChrono && Date.now() < finChrono ? `<i class="fx-barre"><i style="width:${chronoPct.toFixed(1)}%"></i></i>` : ''}</div>
-      ${f.id ? `<div class="fx-going"><span>${garde ? 'Tu y vas : rappel le jour J' : 'Sois le premier à y aller'}</span><button type="button" class="fx-going-btn${garde ? ' on' : ''}" data-garder="${esc(f.id)}" data-lib-on="✓ J'y vais" data-lib-off="J'y vais" aria-pressed="${garde}"><span>${garde ? '✓ J\'y vais' : 'J\'y vais'}</span></button></div>` : ''}
+      ${f.id ? `<div class="fx-going"><span>${garde ? 'Tu es intéressé : rappel le jour J' : nbInterets(f.id) ? txtInterets(nbInterets(f.id)) : 'Sois le premier intéressé'}</span><button type="button" class="fx-going-btn${garde ? ' on' : ''}" data-garder="${esc(f.id)}" data-lib-on="✓ Intéressé" data-lib-off="Ça m'intéresse" aria-pressed="${garde}"><span>${garde ? '✓ Intéressé' : 'Ça m\'intéresse'}</span></button></div>` : ''}
       ${f.surPlace && !f.club ? `<button type="button" class="fx-banger" data-sf-banger="1">${f.djs && f.djs.length ? 'Je suis sur place : confirmer qui joue' : 'Je suis sur place : signaler qui joue'}</button>` : ''}
       <hr class="fx-sep">
       <div class="fx-ligne">${ico.pin}<div>${f.lieuCle ? `<button type="button" class="fx-lien" data-linked-venue="${esc(f.lieuCle)}">${esc(l.nom || 'Lieu')}</button>` : `<b>${esc(l.nom || 'Lieu à confirmer')}</b>`}<small>${esc([l.adresse, f.km != null ? 'à ' + fK(f.km) + ' de toi' : ''].filter(Boolean).join(' · '))}</small>
@@ -6589,6 +6589,25 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   let dcPause = 0;
   const ICO_BANG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
   const mesSoirees = () => store.get('mesSoirees', []);
+  // « Ça m'intéresse » (07/12/2026) : combien de Bangers sont intéressés par chaque soirée, partagé dans la base
+  // (table « soirees_interets »), pour les statistiques des partenaires. Seuls les Bangers connectés comptent.
+  const INTERETS = {};
+  const nbInterets = (id) => Math.max(0, INTERETS[id] || 0);
+  const txtInterets = (n) => '♥ ' + n + ' intéressé' + (n > 1 ? 's' : '');
+  const pastilleInterets = (id) => { const n = nbInterets(id); return `<span class="fp-interets" data-interets="${esc(id)}"${n ? '' : ' hidden'}>${n ? txtInterets(n) : ''}</span>`; };
+  const majPastillesInterets = () => document.querySelectorAll('[data-interets]').forEach((el) => { const n = nbInterets(el.dataset.interets); el.hidden = !n; el.textContent = n ? txtInterets(n) : ''; });
+  function chargerInterets() {
+    const C = window.BANZIC_DB; if (!C || !C.url || document.hidden) return;
+    fetch(C.url + '/rest/v1/soirees_interets_compteurs?select=soiree_id,interesses&interesses=gt.0', { headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle } })
+      .then((r) => (r.ok ? r.json() : null)).then((rows) => { if (!Array.isArray(rows)) return; Object.keys(INTERETS).forEach((k) => delete INTERETS[k]);
+        rows.forEach((r) => { INTERETS[r.soiree_id] = +r.interesses || 0; }); majPastillesInterets(); }).catch(() => {});
+  }
+  setTimeout(chargerInterets, 1500); setInterval(chargerInterets, 60000);
+  async function envoyerInteret(id, type) {
+    const C = window.BANZIC_DB, x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!C || !C.url || !x || !tok || String(id).startsWith('demo:')) return;
+    fetch(C.url + '/rest/v1/soirees_interets', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ soiree_id: String(id).slice(0, 160), type, appareil: x.id }) }).catch(() => {});
+  }
   // Garder une soirée = le marque-page, partout (accueil, Agenda, Mes soirées) ; « Banger » = être sur place ou aimer (03/12/2026)
   const ICO_GARDE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
   document.addEventListener('click', (e) => {
@@ -6596,7 +6615,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.stopPropagation(); e.preventDefault();
     const id = b.dataset.garder, l = mesSoirees(), garde = !l.includes(id);
     store.set('mesSoirees', garde ? l.concat(id) : l.filter((y) => y !== id));
-    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = x.dataset.libOn ? (garde ? x.dataset.libOn : x.dataset.libOff) : garde ? 'Intéressé' : 'Garder'; });
+    if (AUTH.session()) { envoyerInteret(id, garde ? 'interesse' : 'plus_interesse'); INTERETS[id] = Math.max(0, nbInterets(id) + (garde ? 1 : -1)); majPastillesInterets(); }
+    document.querySelectorAll(`[data-garder="${CSS.escape(id)}"]`).forEach((x) => { x.classList.toggle('on', garde); x.setAttribute('aria-pressed', garde); const coeur = x.querySelector('.ag-coeur'); if (coeur) { coeur.textContent = garde ? '♥' : '♡'; return; } const t = x.querySelector('span'); if (t) t.textContent = x.dataset.libOn ? (garde ? x.dataset.libOn : x.dataset.libOff) : garde ? 'Intéressé' : 'Ça m\'intéresse'; });
     if (b.classList.contains('dc-bang')) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
     toast(garde ? (id.startsWith('demo:') ? 'Flyer test ajouté à « Mes soirées »' : 'Soirée ajoutée à « Mes soirées » : rappel le jour J') : 'Soirée retirée de « Mes soirées »');
     if (garde && !id.startsWith('demo:') && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().then(() => rappelsSoirees()); } catch (er) { /* navigateur sans notifications */ } }
@@ -6853,7 +6873,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return `<div class="pc-page pc-profil">
       <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" ${retourAttr} aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
       <div class="pc-stats"><div class="pc-gauche"><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span><small class="pc-km">${km == null ? '' : '📍 ' + (km < 1 ? '< 1' : Math.round(km)) + ' km'}</small></div><span class="pc-logo${info.logo ? ' pc-logo-' + (info.logoMode || 'photo') : ''}">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><button type="button" class="pc-like${lieuxAimes().includes(k) ? ' on' : ''}" data-lieu-like="${esc(k)}" aria-pressed="${lieuxAimes().includes(k)}" aria-label="J'aime ce lieu"><b>${compteurLieu(k).likes}</b><span><i class="pc-coeur" aria-hidden="true">♥</i> like${compteurLieu(k).likes > 1 ? 's' : ''}</span></button></div>
-      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}${compteurLieu(k).abonnes ? ' · ' + compteurLieu(k).abonnes + ' abonné' + (compteurLieu(k).abonnes > 1 ? 's' : '') : ''}</p>
+      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}${compteurLieu(k).abonnes ? ' · ' + compteurLieu(k).abonnes + ' abonné' + (compteurLieu(k).abonnes > 1 ? 's' : '') : ''}${(() => { const n = liste.reduce((t, x) => t + nbInterets(x.id), 0); return n ? ' · ' + n + ' intéressé' + (n > 1 ? 's' : '') : ''; })()}</p>
       <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${info.officiel ? '' : '<button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button>'}</div>
       <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
       ${lat != null ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}
@@ -6976,8 +6996,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
           <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>
           <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
+          ${pastilleInterets(x.id)}
           <div class="fp-actions"><a href="#" class="fp-ico" data-ag-fiche="${esc(cle)}" aria-label="Voir la fiche et les avis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l-1 3 4-1.5A8.5 8.5 0 1 0 5 18z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></a>
-            <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Garder'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
+            <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Ça m\'intéresse'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
   function carrouselAccueil(centrePub) {
     // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
     // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
