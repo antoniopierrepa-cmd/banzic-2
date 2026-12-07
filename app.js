@@ -43,7 +43,7 @@
   // ---------- Stockage local (favoris, confirmations)
   const LANCEMENT_GRATUIT = true; // 07/12/2026 : pas d'argent ni de niveaux Banger affichés pour l'instant (on crée d'abord la communauté)
   // 07/12/2026 : slogans éphémères sous le logo de l'accueil (fondu qui remonte, une phrase après l'autre)
-  const SLOGANS = ['La France qui bouge, détectée en temps réel.', 'Electro, house, rap : on scrute pour toi.', 'Chaque nuit, chaque ville, chaque flyer.', 'Ton radar nocturne sur toute la France.', 'Zéro soirée ratée.',
+  const SLOGANS = ['La France qui bouge, détectée en temps réel.', 'Un banger ? Un truc qui déchire.', 'Un banger : une bombe, un carton.', 'Electro, house, rap : on scrute pour toi.', 'Chaque nuit, chaque ville, chaque flyer.', 'Ton radar nocturne sur toute la France.', 'Zéro soirée ratée.',
     'Toutes les soirées de France, au même endroit.', 'Le son de ce soir, repéré avant tout le monde.', 'Du club au warehouse, rien ne nous échappe.', 'Ta prochaine nuit commence ici.', '101 départements, une seule appli.'];
   let sloganI = 0;
   // Place les slogans juste sous « MUSIC • DJ • EVENTS • WORLDWIDE », quelle que soit la façon dont la photo est recadrée (iPhone : plein écran)
