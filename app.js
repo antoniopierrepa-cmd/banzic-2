@@ -1412,15 +1412,12 @@
     // sans le tableau DJ ; le parcours enchaîne ensuite sur la fiche DJ (typeCompte 'dj' gardé en interne)
     const viaRevendication = !!state.nomRevendique && !MON_DJ;
     if (viaRevendication) state.typeCompte = 'dj';
+    else state.typeCompte = 'banger';
     return `<div class="connexion">
       <label class="langue-ligne"><span>${T('langue')}</span>${selectLangue()}</label>
       <div class="section-title">${T('creer_compte')}</div>
-      <div class="choix-compte${viaRevendication ? ' seul-dj' : ''}" role="group" aria-label="Type de profil">
-        ${viaRevendication ? `<div class="cc-carte on"><b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></div>` : `<button type="button" class="cc-carte ${state.typeCompte !== 'dj' ? 'on' : ''}" data-type-compte="banger" aria-pressed="${state.typeCompte !== 'dj'}">
-          <b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></button>
-        <button type="button" class="cc-carte dj ${state.typeCompte === 'dj' ? 'on' : ''}" data-type-compte="dj" aria-pressed="${state.typeCompte === 'dj'}">
-          <b>Profil DJ</b><small>Je mixe, je me signale en live et je gère ma fiche</small><em>${LANCEMENT_GRATUIT ? 'Gratuit' : 'Formule DJ'}</em></button>`}
-      </div>
+      <!-- 07/12/2026 : plus de choix Banger / DJ ici ; tout le monde crée un profil Banger, les DJ cochent « Tu es DJ ? » sur la fiche -->
+      ${viaRevendication ? '' : `<p class="conseil dj-dabord" style="margin:0 0 4px">🎧 ${T('dj_dabord')}</p>`}
       ${LANCEMENT_GRATUIT ? '' : state.typeCompte === 'dj' && !viaRevendication
         ? `<div class="avantages-banger av-dj"><b class="ab-titre">Tes avantages DJ</b>
           <table class="tab-formules"><thead><tr><th></th><th>DJ Live</th><th class="pro">DJ Pro</th></tr></thead><tbody><tr><th><b>Je mixe maintenant</b><small>te déclarer en un geste quand tu joues</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Ton profil sur la carte en direct</b><small>les Bangers autour te voient</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Bandeau et Check-in</b><small>ton set dans le fil et les départs</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Note de crédibilité</b><small>grandit à chaque set confirmé</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Tes dates à l'avance</b><small>annonce tes soirées dans ton agenda</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes liens sur ta fiche</b><small>YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes lives diffusés</b><small>dans « Les DJ en live » de l'accueil</small></th><td class="non">–</td><td class="oui">●</td></tr></tbody><tfoot><tr><th>Par mois</th><td>${FORMULES_DJ.live.prix.replace(' / mois', '')}</td><td class="pro">${FORMULES_DJ.pro.prix.replace(' / mois', '')}</td></tr></tfoot></table>
