@@ -6745,7 +6745,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const vide = '<p class="aide">Pas de soirée annoncée pour l’instant.</p>';
     return `<div class="pc-page pc-profil">
       <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" ${retourAttr} aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
-      <div class="pc-stats"><div><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span></div><span class="pc-logo">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><div><b>${km == null ? '–' : km < 1 ? '< 1' : Math.round(km)}</b><span>km</span></div></div>
+      <div class="pc-stats"><div><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span></div><span class="pc-logo${info.logo ? ' pc-logo-' + (info.logoMode || 'photo') : ''}">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><div><b>${km == null ? '–' : km < 1 ? '< 1' : Math.round(km)}</b><span>km</span></div></div>
       <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}</p>
       <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${info.officiel ? '' : '<button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button>'}</div>
       <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
@@ -6764,8 +6764,17 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     $('#accueil').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
   }
   // Depuis partout ailleurs : la page s'ouvre par-dessus l'écran en cours, le bouton retour y ramène
+  // 07/12/2026 : le rond de la fiche lieu / partenaire montre le logo ou la photo du club quand on l'a (Ibiza, Dubaï, Miami…)
+  function logoDuLieu(nom) {
+    const k = cleX(nom || ''); if (!k) return '';
+    const p = (window.PHOTOS_LIEUX || {})[k];
+    if (p && p.f) return { src: p.f, mode: 'photo' };
+    for (const liste of Object.values(LIEUX_LOGOS || {})) { const v = liste.find((x) => cleX(x.n) === k); if (v && v.logo) return { src: v.logo, mode: v.m === 'white' ? 'blanc' : 'logo' }; }
+    return null;
+  }
   function ouvrirPageLieu(info) {
     const scr = $('#screen-soiree'); if (!scr || !info) return;
+    if (!info.logo) { const lg = logoDuLieu(info.nom); if (lg) info = Object.assign({}, info, { logo: lg.src, logoMode: lg.mode }); }
     state.pageLieuOuverte = info; CK_OUVERTE = null;
     scr.innerHTML = pageLieuHtml(info, 'data-soiree-fermer="1"');
     scr.querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
