@@ -1,5 +1,5 @@
 -- Banzic · Supabase · étape 5 (07/12/2026) : vrais comptes Banger (Google ou lien par e-mail, sans mot de passe).
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio.
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio.
 -- Avant : activer Google et l'e-mail dans Supabase > Authentication > Sign In / Providers,
 -- et ajouter l'adresse du site dans Authentication > URL Configuration (Site URL + Redirect URLs).
 
