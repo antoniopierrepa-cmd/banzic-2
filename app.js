@@ -2323,7 +2323,7 @@
     return Math.max(0, Number(store.get('bangSoirees', {})[cle] || 0));
   }
   const BDD = (() => {
-    const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {}, bangSoiree() {}, chargerBangs() {} };
+    const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerNotifsCom() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {}, bangSoiree() {}, chargerBangs() {} };
     const H = { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json' };
     const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().then((j) => nettoyerBase(j)).catch(() => null)) : Promise.reject(r.status));
     async function chargerCatalogue() {
@@ -2360,30 +2360,36 @@
     // Notifications des DJ : un Banger bangue un DJ (casque) ou commente sa fiche → une ligne « interactions » que le DJ reçoit dans sa cloche
     const appareil = (() => { let a = store.get('appareil', ''); if (!a) { a = 'a' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('appareil', a); } return a; })();
     // 07/12/2026 : bangs, abonnements et commentaires des DJ réservés aux Bangers connectés ; la ligne part au nom du compte
-    const envoyerInteraction = async (djNom, type, texte) => { const cle = sansAccent(String(djNom || '')).trim().slice(0, 40); if (cle.length < 2) return;
-      if (MON_DJ && sansAccent(MON_DJ.nom) === cle) return; // pas de notification pour soi-même
+    const envoyerInteraction = async (djNom, type, texte, extra) => { const cle = sansAccent(String(djNom || '')).trim().slice(0, 40); if (cle.length < 2) return; extra = extra || {};
+      if (MON_DJ && sansAccent(MON_DJ.nom) === cle && ['like', 'unlike', 'abonne', 'desabonne'].includes(type)) return; // pas de bang ni d'abonnement à soi-même (08/12/2026 : un DJ peut répondre sur sa fiche)
       const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!x || !tok) return;
       fetch(C.url + '/rest/v1/interactions', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
-        par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil: x.id }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
+        par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil: x.id, com_id: extra.comId ? String(extra.comId).slice(0, 60) : null, en_dj: !!extra.enDj }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
     // Les chiffres d'un DJ d'après la base : Bangers (un par téléphone), abonnés (dernier choix de chaque téléphone), commentaires
     // Sécurité (07/12/2026) : la base ne montre plus l'identifiant des téléphones, seulement une empreinte propre à chaque fiche (« qui »)
     const empreinte = async (txt) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
-    const statsDe = (rows, moi) => { const likes = new Set(), abo = {}, coms = []; moi = moi || appareil;
+    const statsDe = (rows, moi) => { const likes = new Set(), abo = {}, coms = [], reps = [], lk = {}; moi = moi || appareil;
       rows.slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le)).forEach((r) => {
         const qui = String(r.qui || r.appareil || ''); const test = r.test != null ? !!r.test : qui.startsWith('test-');
         if (!(window.BANZIC_TEST || {}).actif && test) return;
         if (r.type === 'like') likes.add(qui); else if (r.type === 'unlike') likes.delete(qui); else if (r.type === 'abonne') abo[qui] = true; else if (r.type === 'desabonne') abo[qui] = false;
-        else if (r.type === 'commentaire' && qui !== moi) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + qui.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
+        else if (r.type === 'like_com' || r.type === 'unlike_com') { if (r.com_id) (lk[r.com_id] = lk[r.com_id] || {})[qui] = r.type === 'like_com'; }
+        else if (r.type === 'commentaire' || r.type === 'reponse') { const c = { id: r.id ? String(r.id) : 'b' + new Date(r.cree_le).getTime() + qui.slice(-4), base: !!r.id, auteur: r.par || 'Un Banger', dj: !!r.en_dj, texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, mien: qui === moi };
+          if (r.type === 'reponse') { if (r.com_id) reps.push([r.com_id, c]); } else { c.reponses = []; coms.push(c); } } });
+      // 08/12/2026 : réponses rangées sous leur commentaire, likes comptés par commentaire (dernier choix de chaque compte)
+      reps.forEach(([pid, c]) => { const p = coms.find((x) => x.id === pid); if (p) p.reponses.push(c); });
+      const compter = (c) => { const m = lk[c.id] || {}; c.likes = Object.values(m).filter(Boolean).length; c.moiLike = !!m[moi]; };
+      coms.forEach((c) => { compter(c); c.reponses.forEach(compter); });
       return { likes: likes.size, moiLike: likes.has(moi), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
     const chargerStatsDj = (nom) => { const cle = sansAccent(String(nom || '')).slice(0, 40); if (cle.length < 2) return Promise.resolve(null);
       const filtre = '&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500';
-      return Promise.all([empreinte(((AUTH.session() || {}).id || appareil) + '|' + cle), req('interactions_publiques?select=type,par,texte,qui,test,cree_le' + filtre).then((r) => ({ r, neuf: true }))
+      return Promise.all([empreinte(((AUTH.session() || {}).id || appareil) + '|' + cle), req('interactions_publiques?select=id,type,par,texte,qui,test,cree_le,com_id,en_dj' + filtre).then((r) => ({ r, neuf: true }))
         .catch(() => req('interactions?select=type,par,texte,appareil,cree_le' + filtre).then((r) => ({ r, neuf: false })))])
         .then(([moi, { r: rows, neuf }]) => { STATS_DJ[cle] = statsDe(rows || [], neuf ? moi : appareil); return rows || []; }).catch(() => null); };
     // Après un geste sur une fiche (casque, suivre), on recharge ses chiffres et on met à jour la fiche ouverte sans la redessiner (le lecteur continue)
     const rafraichirFiche = (djNom) => setTimeout(() => chargerStatsDj(djNom).then(() => { try { if (window.__majStatsFiche) window.__majStatsFiche(djNom); } catch (e) { /* */ } }), 700);
     const chargerNotifsDj = () => { if (!MON_DJ || !MON_DJ.nom) return;
-      chargerStatsDj(MON_DJ.nom).then((rows) => { if (rows && window.__notifsDj) window.__notifsDj(rows.filter((r) => r.type !== 'desabonne')); }); };
+      chargerStatsDj(MON_DJ.nom).then((rows) => { if (rows && window.__notifsDj) window.__notifsDj(rows.filter((r) => ['like', 'abonne', 'commentaire'].includes(r.type))); }); };
     // Publier ma fiche DJ (seul ce téléphone peut la modifier, grâce à sa clé secrète)
     const publierDj = () => { if (!MON_DJ || !MON_DJ.nom) return;
       let jeton = store.get('djJeton', ''); if (!jeton) { jeton = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('djJeton', jeton); }
@@ -2455,9 +2461,14 @@
       }).catch(() => {}).finally(() => { enCours = false; });
     }
     setTimeout(charger, 800); setInterval(charger, 30000);
+    // 08/12/2026 : réponses et likes reçus sur mes commentaires (DJ ou Banger), pour la cloche du profil
+    const chargerNotifsCom = async () => { const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!x || !tok) return;
+      fetch(C.url + '/rest/v1/rpc/mes_notifs_commentaires', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' })
+        .then((r) => r.ok ? r.json() : []).then((rows) => { if (Array.isArray(rows) && window.__notifsCom) window.__notifsCom(nettoyerBase(rows)); }).catch(() => {}); };
+    setTimeout(chargerNotifsCom, 2000); setInterval(chargerNotifsCom, 45000);
     setTimeout(chargerNotifsDj, 1500); setInterval(chargerNotifsDj, 30000); setTimeout(publierDj, 2500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) charger(); });
-    return { envoyerDecl, envoyerLive, envoyerInteraction, chargerNotifsDj, chargerStatsDj, publierDj, envoyerSpot, banguer, charger, bangSoiree, chargerBangs };
+    return { envoyerDecl, envoyerLive, envoyerInteraction, chargerNotifsDj, chargerNotifsCom, chargerStatsDj, publierDj, envoyerSpot, banguer, charger, bangSoiree, chargerBangs };
   })();
   // Pastille « En live » sur la fiche d'un DJ : un toucher mène là où il mixe (son live YouTube, ou sa position sur la carte)
   function badgeLiveDj(pro, live) {
@@ -6257,9 +6268,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   };
   state.mesLikes = store.get('mesLikes', {});
   state.repondreA = null;
-  const trouverCom = (k, id) => { for (const c of COMS[k] || []) { if (c.id === id) return c; for (const r of c.reponses || []) if (r.id === id) return r; } return null; };
+  state.comLikes = {}; // 08/12/2026 : like donné à l'instant sur un commentaire de la base (avant le rechargement)
+  const comsBase = (k) => { const sb = STATS_DJ[String(k).slice(0, 40)]; return sb ? sb.coms : []; };
+  const trouverCom = (k, id) => { for (const c of (COMS[k] || []).concat(comsBase(k))) { if (c.id === id) return c; for (const r of c.reponses || []) if (r.id === id) return r; } return null; };
   function ligneCom(k, c, reponse) {
-    const aime = !!state.mesLikes[c.id];
+    const aime = c.base ? (state.comLikes[c.id] != null ? state.comLikes[c.id] : !!c.moiLike) : !!state.mesLikes[c.id];
+    const nbAime = c.base ? Math.max(0, c.likes - (c.moiLike ? 1 : 0) + (aime ? 1 : 0)) : c.likes + (aime ? 1 : 0);
     const auteur = c.dj ? `<span class="lien-dj-txt" data-dj-lien="${esc(c.auteur)}">${esc(c.auteur)}</span> <span class="badge b-dj">DJ</span>` : `<b>${esc(c.auteur)}</b> <span class="badge b-spotter">Banger</span>`;
     return `<div class="com ${reponse ? 'reponse' : ''}">
       ${c.dj ? avatarDj(c.auteur, 'petit') : `<span class="avatar petit membre">${esc(initiales(c.auteur))}</span>`}
@@ -6267,7 +6281,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <div class="com-tete">${auteur}<small>${ilYa(c.t)}</small></div>
         <p class="com-texte">${esc(c.texte)}</p>
         <div class="com-actions">
-          <button class="com-btn ${aime ? 'on' : ''}" data-com-like="${c.id}" aria-pressed="${aime}">♥ ${c.likes + (aime ? 1 : 0)}</button>
+          <button class="com-btn ${aime ? 'on' : ''}" data-com-like="${c.id}" aria-pressed="${aime}">♥ ${nbAime}</button>
           ${reponse ? '' : `<button class="com-btn" data-com-rep="${c.id}">Répondre</button>`}
           ${c.mien ? '' : `<button class="com-btn discret" data-com-signal="${c.id}">Signaler</button>`}
         </div>
@@ -6285,7 +6299,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     </form>`;
   }
   function blocCommentaires(nom) {
-    const k = sansAccent(nom), sb = STATS_DJ[k.slice(0, 40)], cs = (COMS[k] || []).concat(sb ? sb.coms : []).filter((c) => !c.masque).sort((a, b) => b.t - a.t);
+    // 08/12/2026 : mes commentaires déjà arrivés dans la base ne sont plus affichés en double depuis le téléphone
+    const k = sansAccent(nom), base = comsBase(k), mesTextes = new Set(base.flatMap((c) => [c].concat(c.reponses || [])).filter((c) => c.mien).map((c) => c.texte));
+    const locaux = (COMS[k] || []).filter((c) => !(c.mien && mesTextes.has(c.texte))).map((c) => c.reponses ? { ...c, reponses: c.reponses.filter((r) => !(r.mien && mesTextes.has(r.texte))) } : c);
+    const cs = locaux.concat(base).filter((c) => !c.masque).sort((a, b) => b.t - a.t);
     const n = cs.reduce((a, c) => a + 1 + (c.reponses || []).filter((r) => !r.masque).length, 0);
     return `<div class="section-title">Commentaires <small>${n ? n + ' message' + (n > 1 ? 's' : '') : 'sois le premier'}</small></div>
       ${formCom(k, null)}
@@ -6301,17 +6318,25 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const k = e.target.dataset.comCle, parent = e.target.dataset.comParent;
     const enDj = MON_DJ && f.get('enDj');
     const c = { id: 'm' + Date.now(), auteur: enDj ? MON_DJ.nom : state.profil.pseudo, dj: !!enDj, texte, t: Date.now(), likes: 0, mien: true, reponses: [] };
-    if (parent) { const p = trouverCom(k, parent); if (p) { delete c.reponses; p.reponses = (p.reponses || []).concat([c]); } }
+    const p = parent ? trouverCom(k, parent) : null;
+    if (p) { delete c.reponses; p.reponses = (p.reponses || []).concat([c]); } // sous un commentaire de la base : affichée tout de suite, puis relue depuis la base
     else COMS[k] = (COMS[k] || []).concat([c]);
     state.repondreA = null; sauverComs(); renderDj(); toast(parent ? 'Réponse publiée' : 'Commentaire publié');
-    BDD.envoyerInteraction((tousDjsPro().find((d) => sansAccent(d.nom) === k) || {}).nom || k, 'commentaire', texte);
+    // 08/12/2026 : une réponse à un commentaire de la base part avec son identifiant, pour prévenir son auteur ; une réponse à un exemple reste sur le téléphone
+    const djNom = (tousDjsPro().find((d) => sansAccent(d.nom) === k) || {}).nom || k;
+    if (!parent) BDD.envoyerInteraction(djNom, 'commentaire', texte, { enDj: !!enDj });
+    else if (p && p.base) BDD.envoyerInteraction(djNom, 'reponse', texte, { comId: p.id, enDj: !!enDj });
   });
   document.addEventListener('click', (e) => {
     if (!state.djOuvert) return;
     if (e.target.closest('.com-connexion [data-tab]')) { fermerDj(); return; }
     const k = sansAccent(state.djOuvert);
     const lk = e.target.closest('[data-com-like]');
-    if (lk) { const id = lk.dataset.comLike; if (state.mesLikes[id]) delete state.mesLikes[id]; else state.mesLikes[id] = 1; store.set('mesLikes', state.mesLikes); renderDj(); return; }
+    if (lk) { const id = lk.dataset.comLike, c = trouverCom(k, id);
+      if (c && c.base) { if (!AUTH.session()) { toast(invitCompte('aimer un commentaire')); setTab('profil'); return; }
+        const avant = state.comLikes[id] != null ? state.comLikes[id] : !!c.moiLike; state.comLikes[id] = !avant; renderDj();
+        BDD.envoyerInteraction((tousDjsPro().find((d) => sansAccent(d.nom) === k) || {}).nom || k, avant ? 'unlike_com' : 'like_com', null, { comId: id }); return; }
+      if (state.mesLikes[id]) delete state.mesLikes[id]; else state.mesLikes[id] = 1; store.set('mesLikes', state.mesLikes); renderDj(); return; }
     const rp = e.target.closest('[data-com-rep]');
     if (rp) { state.repondreA = state.repondreA === rp.dataset.comRep ? null : rp.dataset.comRep; renderDj(); setTimeout(() => { const t = document.querySelector(`[data-com-parent="${rp.dataset.comRep}"] textarea`); if (t) t.focus(); }, 0); return; }
     const sg = e.target.closest('[data-com-signal]');
@@ -7452,11 +7477,20 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (NOTIFS_DJ.length) store.set('notifsAvertiT', NOTIFS_DJ[0].t);
     majCloche();
   };
-  const toutesNotifs = () => NOTIFS_DJ.map((x) => ({ ...x, quand: ilYaNotif(x.t) })).concat(NOTIFS);
+  // 08/12/2026 : quelqu'un (DJ ou Banger) répond à mon commentaire ou l'aime → une ligne dans la cloche, qui ouvre la fiche du DJ
+  let NOTIFS_COM = [];
+  window.__notifsCom = (rows) => {
+    const vuT = store.get('notifsVuesT', 0);
+    NOTIFS_COM = rows.map((r) => { const t = new Date(r.cree_le).getTime(), qui = esc(r.par || 'Un Banger') + (r.en_dj ? ' <span class="badge b-dj">DJ</span>' : '');
+      return { t, nouveau: t > vuT, ico: r.type === 'reponse' ? '💬' : '♥', dj: r.dj_nom, coms: true,
+        txt: r.type === 'reponse' ? `<b>${qui}</b> a répondu à ton commentaire sur <b>${esc(r.dj_nom)}</b> : « ${esc(String(r.texte || '').slice(0, 90))} »` : `<b>${qui}</b> aime ton commentaire sur <b>${esc(r.dj_nom)}</b>` }; });
+    majCloche();
+  };
+  const toutesNotifs = () => NOTIFS_DJ.concat(NOTIFS_COM).sort((a, b) => b.t - a.t).map((x) => ({ ...x, quand: ilYaNotif(x.t) })).concat(NOTIFS);
   function majCloche() {
     const n = $('#nb-notif'), m = $('#nb-msg');
     if (SANS_DEMO) { NOTIFS.length = 0; MESSAGES.length = 0; }
-    const nNeufs = NOTIFS_DJ.filter((x) => x.nouveau).length + (state.notifsVues ? 0 : NOTIFS.length);
+    const nNeufs = NOTIFS_DJ.concat(NOTIFS_COM).filter((x) => x.nouveau).length + (state.notifsVues ? 0 : NOTIFS.length);
     if (n) n.textContent = nNeufs ? nNeufs : '';
     const messagesNonLus = state.msgsVus ? 0 : MESSAGES.filter((x) => x.nonlu).length;
     if (m) m.textContent = messagesNonLus || '';
@@ -7469,10 +7503,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     p.dataset.quoi = quoi; p.hidden = false;
     $(quoi === 'notif' ? '#ent-cloche' : '#ent-msg').setAttribute('aria-expanded', 'true');
     p.innerHTML = quoi === 'notif'
-      ? `<div class="ep-tete"><b>Notifications</b><small>${NOTIFS_DJ.length ? 'Ta fiche DJ' : SANS_DEMO ? '' : 'Démo'}</small></div>` + (toutesNotifs().length ? '' : '<p class="ep-note">Rien pour l’instant. Quand un Banger te bangue ou commente ta fiche DJ, tu le vois ici.</p>') + toutesNotifs().map((x, i) => `<button class="ep-ligne" data-notif="${i}"><span class="ep-ico">${x.ico}</span><span class="ep-txt">${x.txt}<small>${x.quand}</small></span></button>`).join('')
+      ? `<div class="ep-tete"><b>Notifications</b><small>${NOTIFS_DJ.length || NOTIFS_COM.length ? '' : SANS_DEMO ? '' : 'Démo'}</small></div>` + (toutesNotifs().length ? '' : '<p class="ep-note">Rien pour l’instant. Quand quelqu’un répond à ton commentaire ou l’aime, tu le vois ici.</p>') + toutesNotifs().map((x, i) => `<button class="ep-ligne" data-notif="${i}"><span class="ep-ico">${x.ico}</span><span class="ep-txt">${x.txt}<small>${x.quand}</small></span></button>`).join('')
       : `<div class="ep-tete"><b>Messages</b><small>Démo</small></div>` + MESSAGES.map((x) => `<button class="ep-ligne ${x.nonlu ? 'nonlu' : ''}" data-msg-de="${esc(x.de)}"><span class="ep-av" style="--g:${accGrad(x.de)}">${esc(accInit(x.de))}</span><span class="ep-txt"><b>${esc(x.de)}</b> ${esc(x.txt)}<small>${x.quand}</small></span></button>`).join('')
         + '<p class="ep-note">Bientôt : écrire aux DJ et aux autres Bangers.</p>';
-    if (quoi === 'notif') { state.notifsVues = true; store.set('notifsVues', true); store.set('notifsVuesT', Date.now()); NOTIFS_DJ.forEach((x) => { x.nouveau = false; }); } else { state.msgsVus = true; store.set('msgsVus', true); }
+    if (quoi === 'notif') { state.notifsVues = true; store.set('notifsVues', true); store.set('notifsVuesT', Date.now()); NOTIFS_DJ.concat(NOTIFS_COM).forEach((x) => { x.nouveau = false; }); } else { state.msgsVus = true; store.set('msgsVus', true); }
     majCloche();
   }
   document.addEventListener('click', (e) => {
@@ -7481,7 +7515,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const p = $('#ent-panneau');
     const n = e.target.closest('[data-notif]');
     if (n) { const x = toutesNotifs()[+n.dataset.notif]; p.hidden = true; if (!x) return;
-      if (x.dj) ouvrirDj(x.dj); else if (x.agenda) setTab('agenda'); else if (x.dest) { state.vueAcc = 'liste'; choisirDestMonde(x.dest); setTab('live'); } return; }
+      if (x.dj) { ouvrirDj(x.dj); if (x.coms) setTimeout(() => { const t = document.querySelector('.coms'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); } else if (x.agenda) setTab('agenda'); else if (x.dest) { state.vueAcc = 'liste'; choisirDestMonde(x.dest); setTab('live'); } return; }
     const m = e.target.closest('[data-msg-de]');
     if (m) { p.hidden = true; ouvrirDj(m.dataset.msgDe); return; }
     if (p && !p.hidden && !e.target.closest('#ent-panneau')) { p.hidden = true; document.querySelectorAll('#ent-cloche, #ent-msg').forEach((b) => b.setAttribute('aria-expanded', 'false')); }

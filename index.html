@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261207-photosg">
-<link rel="stylesheet" href="accueil-leger.css?v=26">
+<link rel="stylesheet" href="accueil-leger.css?v=27">
 <link rel="stylesheet" href="flux-accueil.css?v=60">
 <link rel="stylesheet" href="checkin-filtres.css?v=16">
 <link rel="stylesheet" href="nav-leger.css?v=3">
@@ -351,7 +351,7 @@
   <main class="screen" id="screen-profil" hidden>
     <div class="profil-actions">
       <button class="ent-ico" id="ent-cloche" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="ent-pastille" id="nb-notif"></b></button>
-      <button class="ent-ico" id="ent-msg" type="button" aria-label="Messages" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><b class="ent-pastille" id="nb-msg"></b></button>
+      <!-- 08/12/2026 : icône Messages retirée (pas encore de messages privés) -->
       <div class="ent-panneau" id="ent-panneau" hidden></div>
     </div>
     <div id="profil-contenu"></div>
@@ -447,7 +447,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="lib/radar-zones.js?v=1"></script>
 <script defer src="ibiza-lieux.js?v=3"></script>
 <script defer src="dest-lieux.js?v=7"></script>
-<script defer src="app.js?v=20261207-verrou-comptes" data-radar-src="agenda-radar.js?v=202612071416"></script>
+<script defer src="app.js?v=20261208-notifs-coms" data-radar-src="agenda-radar.js?v=202612071416"></script>
 <script defer src="boutique-link.js?v=1"></script>
 <script defer src="legal-nav.js?v=1"></script>
 <script defer src="agenda-cities.js?v=1"></script>
