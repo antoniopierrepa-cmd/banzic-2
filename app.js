@@ -41,6 +41,7 @@
   };
 
   // ---------- Stockage local (favoris, confirmations)
+  const LANCEMENT_GRATUIT = true; // 07/12/2026 : pas d'argent ni de niveaux Banger affichés pour l'instant (on crée d'abord la communauté)
   const store = {
     get(k, d) { try { const v = localStorage.getItem('setly.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('setly.' + k, JSON.stringify(v)); } catch (e) { /* mode privé */ } }
@@ -1318,16 +1319,20 @@
 
   // Écran de connexion : Apple, Google, ou email. Démo : la connexion est simulée.
   function ecranConnexion() {
+    // 07/12/2026 : arrivée par « Revendiquer ma fiche » d'un DJ → on s'inscrit comme un Banger (carte et avantages Banger),
+    // sans le tableau DJ ; le parcours enchaîne ensuite sur la fiche DJ (typeCompte 'dj' gardé en interne)
+    const viaRevendication = !!state.nomRevendique && !MON_DJ;
+    if (viaRevendication) state.typeCompte = 'dj';
     return `<div class="connexion">
       <label class="langue-ligne"><span>${T('langue')}</span>${selectLangue()}</label>
       <div class="section-title">${T('creer_compte')}</div>
-      <div class="choix-compte" role="group" aria-label="Type de profil">
-        <button type="button" class="cc-carte ${state.typeCompte !== 'dj' ? 'on' : ''}" data-type-compte="banger" aria-pressed="${state.typeCompte !== 'dj'}">
+      <div class="choix-compte${viaRevendication ? ' seul-dj' : ''}" role="group" aria-label="Type de profil">
+        ${viaRevendication ? `<div class="cc-carte on"><b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></div>` : `<button type="button" class="cc-carte ${state.typeCompte !== 'dj' ? 'on' : ''}" data-type-compte="banger" aria-pressed="${state.typeCompte !== 'dj'}">
           <b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></button>
         <button type="button" class="cc-carte dj ${state.typeCompte === 'dj' ? 'on' : ''}" data-type-compte="dj" aria-pressed="${state.typeCompte === 'dj'}">
-          <b>Profil DJ</b><small>Je mixe, je me signale en live et je gère ma fiche</small><em>Formule DJ</em></button>
+          <b>Profil DJ</b><small>Je mixe, je me signale en live et je gère ma fiche</small><em>${LANCEMENT_GRATUIT ? 'Gratuit' : 'Formule DJ'}</em></button>`}
       </div>
-      ${state.typeCompte === 'dj'
+      ${LANCEMENT_GRATUIT ? '' : state.typeCompte === 'dj' && !viaRevendication
         ? `<div class="avantages-banger av-dj"><b class="ab-titre">Tes avantages DJ</b>
           <table class="tab-formules"><thead><tr><th></th><th>DJ Live</th><th class="pro">DJ Pro</th></tr></thead><tbody><tr><th><b>Je mixe maintenant</b><small>te déclarer en un geste quand tu joues</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Ton profil sur la carte en direct</b><small>les Bangers autour te voient</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Bandeau et Check-in</b><small>ton set dans le fil et les départs</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Note de crédibilité</b><small>grandit à chaque set confirmé</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Tes dates à l'avance</b><small>annonce tes soirées dans ton agenda</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes liens sur ta fiche</b><small>YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes lives diffusés</b><small>dans « Les DJ en live » de l'accueil</small></th><td class="non">–</td><td class="oui">●</td></tr></tbody><tfoot><tr><th>Par mois</th><td>${FORMULES_DJ.live.prix.replace(' / mois', '')}</td><td class="pro">${FORMULES_DJ.pro.prix.replace(' / mois', '')}</td></tr></tfoot></table>
           <small>Sans engagement. Tu crées d'abord ton profil de base, puis ta fiche DJ, et tu choisis ta formule.</small></div>`
@@ -1394,8 +1399,13 @@
   const AVATARS = ['🎧', '😎', '🪩', '🌴', '🔥', '🦩', '🐬', '🌙', '🍹', '👽'];
   // Avatars illustrés Banzic : 10 hommes, 10 femmes (choix dans le profil)
   const AV_ILLUS = { h: Array.from({ length: 10 }, (_, i) => 'h' + String(i + 1).padStart(2, '0')), f: Array.from({ length: 10 }, (_, i) => 'f' + String(i + 1).padStart(2, '0')) };
-  const avIllus = (a) => /^av:[hf]\d\d$/.test(a || '') ? a.slice(3) : 'h01';
+  // 07/12/2026 : plus d'avatars hommes/femmes à choisir ; sans photo, le profil prend le visuel de son style de musique préféré
+  const SANS_AVATARS = true;
+  const avStyle = (a) => /^style:/.test(a || '') ? a.slice(6) : '';
+  const avIllus = (a) => avStyle(a) ? '' : /^av:[hf]\d\d$/.test(a || '') ? a.slice(3) : 'h01';
   function avatarHtml(photo, avatar, taille) {
+    if (!photo && avStyle(avatar)) return `<span class="av-rond av-style" style="width:${taille}px;height:${taille}px"><img src="${visuGenre(avStyle(avatar))}" alt=""></span>`;
+    if (!photo && SANS_AVATARS && !/^av:/.test(avatar || '')) return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">🎧</span>`;
     if (!photo && avIllus(avatar)) return `<span class="av-rond av-illus" style="width:${taille}px;height:${taille}px"><img src="avatars-banzic/${avIllus(avatar)}.jpg" alt=""></span>`;
     if (photo) return `<span class="av-rond" style="width:${taille}px;height:${taille}px"><img src="${photo}" alt=""></span>`;
     return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">${avatar || '🎧'}</span>`;
@@ -1462,23 +1472,25 @@
   }
 
   function formProfil(p) {
-    p = p || { pseudo: '', styles: [], langue: LANG, notifs: true, geoloc: true, presence: true, classement: true };
+    p = p || { pseudo: state.nomRevendique ? String(state.nomRevendique).slice(0, 20) : '', styles: [], langue: LANG, notifs: true, geoloc: true, presence: true, classement: true };
     photoLecture++; photoEnLecture = false; portraitPrepare = null;
     state.photoTemp = p.photo || '';
     const coche = (id, label, aide, val) => `<label class="reglage"><span><b>${label}</b><small>${aide}</small></span>
       <input type="checkbox" name="${id}" ${val ? 'checked' : ''}><i class="interrupteur" aria-hidden="true"></i></label>`;
     return `<form id="form-profil" class="profil-form" novalidate>
-      <div class="carte-banger"><div class="cb-tete"><span class="cb-titre">${state.profil ? 'Modifier mon profil Banger' : state.typeCompte === 'dj' ? 'Profil DJ · étape 1 sur 2 : ton profil de base' : 'Créer mon profil Banger'}</span></div>
-      ${state.profil ? '' : '<p class="conseil" style="margin:6px 0 0">Ton profil de Banger garde tes DJ, tes alertes et ta progression, de Disque bronze jusqu\'au Graal : Cabine or.</p>'}</div>
+      <div class="carte-banger"><div class="cb-tete"><span class="cb-titre">${state.profil ? 'Modifier mon profil Banger' : state.typeCompte === 'dj' && !state.nomRevendique ? 'Profil DJ · étape 1 sur 2 : ton profil de base' : 'Créer mon profil Banger'}</span></div>
+      ${state.profil ? '' : LANCEMENT_GRATUIT ? '<p class="conseil" style="margin:6px 0 0">Ton profil de Banger garde tes DJ, tes alertes et tes soirées.</p>' : '<p class="conseil" style="margin:6px 0 0">Ton profil de Banger garde tes DJ, tes alertes et ta progression, de Disque bronze jusqu\'au Graal : Cabine or.</p>'}</div>
+      ${state.profil || MON_DJ ? '' : `<label class="case-dj${state.nomRevendique ? ' on' : ''}"><input type="checkbox" name="estDj" ${state.nomRevendique ? 'checked' : ''}>
+        <span><b>Tu es DJ ? Coche ici</b><small>Tu crées d'abord ton profil Banger, puis tu remplis ta fiche DJ. Banzic l'étudie et te répond par écrit pour la valider.</small></span><i class="cdj-coche" aria-hidden="true"></i></label>`}
       <label class="champ"><span>Pseudo</span>
         <input class="search" name="pseudo" maxlength="20" value="${esc(p.pseudo)}" placeholder="nightowl_ibz" autocomplete="nickname"></label>
       <p class="erreur" id="err-pseudo" hidden>Choisis un pseudo d'au moins 2 caractères</p>
-      <div class="champ"><span>Ta photo ou ton avatar <small class="aide">(si tu veux)</small></span>
+      <div class="champ"><span>${SANS_AVATARS ? 'Ta photo' : 'Ta photo ou ton avatar'} <small class="aide">(si tu veux)</small></span>
         <div class="av-zone"><span id="av-apercu">${avatarHtml(p.photo, p.avatar, 72)}</span>
           <div class="av-actions"><label class="av-btn">📷 Choisir une photo<input type="file" accept="image/*" id="av-fichier" hidden></label>
           <button type="button" class="av-retirer" id="av-retirer" data-av-retirer="1" ${p.photo ? '' : 'hidden'}>Retirer la photo</button></div></div>
-        ${[['h', 'Hommes'], ['f', 'Femmes']].map(([g, t]) => `<div class="av-rang-titre">${t}</div><div class="av-rang">${AV_ILLUS[g].map((id) => { const v = 'av:' + id, on = (avIllus(p.avatar) ? p.avatar : 'av:h01') === v; return `<label class="chip av-chip av-illus-chip ${on ? 'on' : ''}"><input type="radio" name="avatar" value="${v}" ${on ? 'checked' : ''} hidden><img src="avatars-banzic/${id}.jpg" alt="" loading="lazy"></label>`; }).join('')}</div>`).join('')}
-        <small class="aide">Fais défiler et touche ton avatar, ou mets ta photo à la place.</small></div>
+        ${SANS_AVATARS ? '' : [['h', 'Hommes'], ['f', 'Femmes']].map(([g, t]) => `<div class="av-rang-titre">${t}</div><div class="av-rang">${AV_ILLUS[g].map((id) => { const v = 'av:' + id, on = (avIllus(p.avatar) ? p.avatar : 'av:h01') === v; return `<label class="chip av-chip av-illus-chip ${on ? 'on' : ''}"><input type="radio" name="avatar" value="${v}" ${on ? 'checked' : ''} hidden><img src="avatars-banzic/${id}.jpg" alt="" loading="lazy"></label>`; }).join('')}</div>`).join('')}
+        <small class="aide">${SANS_AVATARS ? 'Sans photo, ton profil prend le visuel de ton style de musique préféré.' : 'Fais défiler et touche ton avatar, ou mets ta photo à la place.'}</small></div>
       <div class="champ" id="champ-styles"><span>Ce que tu aimes en musique <small class="aide">(un ou plusieurs)</small></span>
         ${cartesGenres('styles', p.styles)}
       <p class="erreur" id="err-styles" hidden>Choisis au moins un style</p></div>
@@ -1487,19 +1499,32 @@
         <button type="button" class="ville-gps" data-ville-gps="1" aria-label="Utiliser ma position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg>Ma position</button></span>
         <datalist id="liste-villes-profil">${(window.VILLES || []).map((v) => `<option value="${esc(v[0])}">`).join('')}</datalist></label>
       <p class="erreur" id="err-ville" hidden>Indique ta ville pour voir ce qui se passe autour de toi</p>
-      <div class="section-title">Confidentialité</div>
+      <button type="button" class="confid-lien" data-confid-ouvrir="1"><span class="cl-ico" aria-hidden="true">🔒</span><span class="cl-txt"><b>Confidentialité et autorisations</b><small id="confid-etat">Tout est autorisé ✓</small></span><span class="cl-fl" aria-hidden="true">›</span></button>
+      <div id="bloc-confid" class="confid-page" hidden>
+      <div class="cp-haut"><button type="button" class="cp-retour" data-confid-fermer="1">‹ Retour</button><b>Confidentialité et autorisations</b></div>
+      ${(() => { const cles = ['notifs', 'geoloc', 'presence', 'camera', 'mouvement', 'stories', 'charte', 'alertePepites'].concat(LANCEMENT_GRATUIT ? [] : ['classement']);
+        const tout = cles.every((k) => k === 'alertePepites' ? p.alertePepites !== false : ['camera', 'mouvement', 'stories', 'charte'].includes(k) ? p[k] !== false : !!p[k]);
+        return `<label class="reglage tout-accepter"><span><b>Tout accepter</b><small>Un seul toucher pour tout autoriser. Tu peux retirer ce que tu veux juste en dessous.</small></span>
+      <input type="checkbox" name="toutAccepter" ${tout ? 'checked' : ''}><i class="interrupteur" aria-hidden="true"></i></label>`; })()}
       ${coche('notifs', 'Questions sur place', 'Le QCM rapide quand tu arrives dans un lieu, une fois par lieu', p.notifs)}
       ${coche('geoloc', 'Position en arrière-plan', 'Pour savoir qui joue autour de toi et t\'envoyer le QCM', p.geoloc)}
       ${coche('presence', 'Compter ma présence', 'Toujours anonyme : un +1 dans l\'affluence du lieu, jamais ton nom', p.presence)}
-      ${coche('classement', 'Apparaître au classement', 'Ton pseudo et ton niveau dans le classement de la saison', p.classement)}
+      ${LANCEMENT_GRATUIT ? '' : coche('classement', 'Apparaître au classement', 'Ton pseudo et ton niveau dans le classement de la saison', p.classement)}
+      ${coche('camera', 'Caméra et micro pour les stories', 'Filmer ta story de 10 s sur place et relever l\'ambiance (le son), sans écran d\'accord à chaque fois', p.camera !== false)}
+      ${coche('mouvement', 'Mouvement du téléphone', 'Pendant ta story, savoir si ça danse autour de toi', p.mouvement !== false)}
+      ${coche('stories', 'Partager mes stories', 'Tes stories visibles 24 h par les Bangers autour de la soirée, avec ton pseudo', p.stories !== false)}
+      ${coche('charte', 'La charte du Banger', 'Une story, puis la piste : tu filmes vite, dans le respect des autres, puis tu profites et tu danses', p.charte !== false)}
       ${coche('alertePepites', 'Alerte pépites', 'Être prévenu quand un warm-up très bien noté joue en ce moment', p.alertePepites !== false)}
+      <button type="button" class="btn-plein" data-confid-fermer="1">Valider</button>
+      <p class="aide liens-legaux">Le détail est dans la <a href="cgu.html" target="_blank" rel="noopener">charte des utilisateurs (CGU)</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+      </div>
       <div class="section-title">Bons plans et alertes</div>
       ${coche('emailInfos', 'Recevoir les bons plans par email', 'Line-ups de ta semaine, grosses closings, préventes. Jamais de spam, désinscription en un clic.', p.emailInfos !== false)}
       ${coche('alerteDj', 'Être prévenu quand mes DJ jouent', 'Un message dès qu\'un DJ que tu suis est annoncé près de toi', p.alerteDj !== false)}
       <label class="champ"><span>Ton email</span>
         <input class="search" type="email" name="emailContact" value="${esc(p.emailContact || (state.compte && /@/.test(state.compte.email) ? state.compte.email : ''))}" placeholder="toi@exemple.com" autocomplete="email" inputmode="email"></label>
       <p class="erreur" id="err-emailc" hidden>Entre ton email pour recevoir les bons plans et les alertes</p>
-      <button type="submit" class="btn-plein">${state.profil ? 'Enregistrer' : state.typeCompte === 'dj' ? 'Continuer : ma fiche DJ' : 'Créer mon profil Banger'}</button>
+      <button type="submit" class="btn-plein">${state.profil ? 'Enregistrer' : state.typeCompte === 'dj' && !state.nomRevendique ? 'Continuer : ma fiche DJ' : 'Créer mon profil Banger'}</button>
       ${state.profil ? '<button type="button" class="alerte" data-annuler-profil="1">Annuler</button>' : ''}
     </form>`;
   }
@@ -1571,14 +1596,15 @@
           <div class="fp-incruste"><div class="fp-nom">${esc(p.pseudo)}</div><div class="fp-sous">${sousB}</div></div></div>
 `
       : `<div class="fp fp-banger"><div class="fp-cover"${p.photo ? ` style="--fp-img:url('${p.photo}')"` : ''}><i class="fp-lasers"></i></div>
-      <div class="fp-tete"><span class="fp-av">${avatarHtml(p.photo, p.avatar, 92)}<span class="fp-med">${badgeNiveau(n, 34)}</span></span>
+      <div class="fp-tete"><span class="fp-av">${avatarHtml(p.photo, p.avatar, 92)}${LANCEMENT_GRATUIT ? '' : `<span class="fp-med">${badgeNiveau(n, 34)}</span>`}</span>
         <div class="fp-id"><div class="fp-nom">${esc(p.pseudo)}</div><div class="fp-sous">${sousB}</div></div></div>
 `;
+    const sansNiv = LANCEMENT_GRATUIT;
     h += `      <div class="fp-corps">
-        <div class="fp-badges"><span class="fp-badge b-banger">Banger</span><span class="fp-badge b-niv" style="--m:${n.metal.couleur}">${nomNiveau(n)}${i === NIVEAUX_PROFIL.length - 1 ? ' · le Graal' : ''}</span></div>
+        <div class="fp-badges"><span class="fp-badge b-banger">Banger</span>${sansNiv ? '' : `<span class="fp-badge b-niv" style="--m:${n.metal.couleur}">${nomNiveau(n)}${i === NIVEAUX_PROFIL.length - 1 ? ' · le Graal' : ''}</span>`}</div>
         <div class="fp-puces">${p.styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('') || '<span class="fp-puce">Aucun style choisi</span>'}</div>
-        <div class="fp-stats">${stB(pt.total, 'points')}${stB(pt.confirms, 'DJ confirmés')}${stB(pt.attente, 'en attente')}${stB(state.favs.length, 'DJ suivis')}</div>
-        <div class="fp-prog"><div class="fp-prog-top"><b>${suiv ? nomNiveau(suiv) : 'Niveau maximum'}</b><small>${suiv ? `encore ${PALIERS[i + 1] - pt.total} points` : 'tu as atteint le Graal'}</small></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+        <div class="fp-stats">${sansNiv ? '' : stB(pt.total, 'points')}${stB(pt.confirms, 'DJ confirmés')}${sansNiv ? '' : stB(pt.attente, 'en attente')}${stB(state.favs.length, 'DJ suivis')}</div>
+        ${sansNiv ? '' : `<div class="fp-prog"><div class="fp-prog-top"><b>${suiv ? nomNiveau(suiv) : 'Niveau maximum'}</b><small>${suiv ? `encore ${PALIERS[i + 1] - pt.total} points` : 'tu as atteint le Graal'}</small></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
         <div class="fp-actions"><button class="fp-btn plein" data-modifier-profil="1">Modifier mon profil</button><button class="fp-btn" data-partager-profil="1">Partager ma fiche</button></div>
       </div></div>
       ${state.favs.length ? `<div class="section-title">Mes DJ préférés <small>${state.favs.length}</small></div><div class="fp-vins">${state.favs.slice(0, 12).map((d) => `<button class="fp-vin" data-dj-pro="${esc(d)}"><span class="fp-disque">${avatarDj(d)}</span><small>${esc(d)}</small></button>`).join('')}</div>` : ''}
@@ -1586,19 +1612,30 @@
       ${pt.mes.length ? '<div class="jour">' + pt.mes.map((p) => `<div class="jl"><span class="jl-g"><span class="venue">${lienDjs(p.dj)}</span><small>${esc(lieux[p.lieu].nom)} · ${horaire(p)}</small></span>
         ${monVoteValide(p) ? '<span class="badge b-ok">Validée · visible par tous</span>' : `<span class="badge b-attente">En attente ${Math.min(autresConf(p), SEUIL_AUTRES)}/${SEUIL_AUTRES}</span>`}</div>`).join('') + '</div>'
         : '<p class="conseil">Pas encore de contribution. Sur place, confirme le DJ qui joue : tu le vois tout de suite, les autres le voient dès que d\'autres personnes l\'ont confirmé.</p>'}
-      <button class="ech-banniere" data-echelle="1" aria-label="Voir l'échelle des Bangers">
+      ${sansNiv ? '' : `<button class="ech-banniere" data-echelle="1" aria-label="Voir l'échelle des Bangers">
         <span class="ech-med">${badgeNiveau(n, 44)}</span>
         <span class="ech-txt"><small>L'échelle des Bangers</small><b>Tu es ${nomNiveau(n)}</b><span>De Disque bronze au Graal · ${NIVEAUX_PROFIL.length} niveaux</span></span>
         <svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>`;
+      </button>`}`;
     h += `
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}
       <p class="demo-note">Démo : le profil reste dans ce navigateur. Dans l'appli, il sera lié à un compte et les points viendront des contributions validées par les autres.</p>`;
+    // 07/12/2026 : DJ revendiqué et validé → un seul compte, un seul nom, un seul profil (fonctions Banger + Espace DJ, sans changer de mode)
+    if (djValide()) {
+      if (p.pseudo !== MON_DJ.nom) { p.pseudo = MON_DJ.nom; store.set('profil', p); }
+      h = h.replace('<span class="fp-badge b-banger">Banger</span>', '<span class="fp-badge b-banger">Banger</span><span class="fp-badge b-dj">DJ ✓</span>')
+        .replace(/<div class="fp-nom">[^<]*<\/div>/g, `<div class="fp-nom">${esc(MON_DJ.nom)}</div>`);
+      const reglages = `${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
+      h = h.replace(reglages, '');
+      const coupe = h.indexOf('<div class="section-title">Mes DJ préférés') >= 0 ? h.indexOf('<div class="section-title">Mes DJ préférés') : h.indexOf('<div class="section-title">Mes contributions');
+      h = h.slice(0, coupe) + `<div class="espace-dj-avant">${blocEspaceDj()}</div>` + h.slice(coupe) + reglages + banniereClub();
+      $('#profil-contenu').innerHTML = h; return;
+    }
     // Deux onglets en haut : Banger (la fiche Banger se déroule) ou Espace DJ (l'espace DJ se déroule), sur la même page
     const og = state.ongletProfil || (MON_DJ ? 'dj' : 'banger');
     const onglets = `<div class="onglets-profil" role="tablist">
-      <button class="op-carte ${og === 'banger' ? 'on' : ''}" role="tab" aria-selected="${og === 'banger'}" data-onglet-profil="banger"><small class="op-kick">Mode</small><b>Banger</b><small>${esc(nomNiveau(n))} · ${pt.total} pts</small></button>
-      <button class="op-carte dj ${og === 'dj' ? 'on' : ''}" role="tab" aria-selected="${og === 'dj'}" data-onglet-profil="dj"><small class="op-kick">${MON_DJ ? 'Mode' : 'Tu mixes ?'}</small><b>${MON_DJ ? 'DJ' : 'Devenir DJ'}</b><small>${MON_DJ ? esc(MON_DJ.nom) + ' · ' + formuleDe(MON_DJ).nom : 'DJ Live ou DJ Pro'}</small></button></div>`;
+      <button class="op-carte ${og === 'banger' ? 'on' : ''}" role="tab" aria-selected="${og === 'banger'}" data-onglet-profil="banger"><small class="op-kick">Mode</small><b>Banger</b><small>${LANCEMENT_GRATUIT ? esc(p.pseudo) : esc(nomNiveau(n)) + ' · ' + pt.total + ' pts'}</small></button>
+      <button class="op-carte dj ${og === 'dj' ? 'on' : ''}" role="tab" aria-selected="${og === 'dj'}" data-onglet-profil="dj"><small class="op-kick">${MON_DJ ? (djEnAttente() ? 'Demande' : 'Mode') : 'Tu mixes ?'}</small><b>${MON_DJ ? (djEnAttente() ? 'DJ ⏳' : 'DJ') : 'Devenir DJ'}</b><small>${MON_DJ ? esc(MON_DJ.nom) + ' · ' + (djEnAttente() ? 'à valider' : LANCEMENT_GRATUIT ? 'Espace DJ' : formuleDe(MON_DJ).nom) : 'DJ Live ou DJ Pro'}</small></button></div>`;
     const accesCarte = ''; // lien « Carte mondiale en direct » retiré à la demande d'Antonio (03/12/2026)
     if (og === 'dj') h = onglets + accesCarte + `<div class="espace-dj-avant">${blocEspaceDj()}</div>
       ${banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙')}`;
@@ -1671,7 +1708,7 @@
     if (ville.length < 2) { $('#err-ville').hidden = false; $('#champ-ville').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (!f.getAll('styles').length) { $('#err-styles').hidden = false; $('#champ-styles').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const emailC = String(f.get('emailContact') || '').trim();
-    if ((f.get('emailInfos') || f.get('alerteDj')) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailC)) { $('#err-emailc').hidden = false; e.target.emailContact.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if ((f.get('emailInfos') || f.get('alerteDj') || f.get('estDj')) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailC)) { if (f.get('estDj')) $('#err-emailc').textContent = 'Entre ton email : Banzic t\'y envoie ta fiche DJ à remplir'; $('#err-emailc').hidden = false; e.target.emailContact.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const nouveau = !state.profil;
     state.profil = {
       pseudo, styles: f.getAll('styles'), langue: LANG, ville,
@@ -1680,8 +1717,9 @@
       statut: (state.profil && state.profil.statut) || 'sur-place', du: (state.profil && state.profil.du) || '', au: (state.profil && state.profil.au) || '', suivies: (state.profil && state.profil.suivies) || [],
       notifs: !!f.get('notifs'), geoloc: !!f.get('geoloc'), presence: !!f.get('presence'), classement: !!f.get('classement'),
       emailInfos: !!f.get('emailInfos'), alertePepites: !!f.get('alertePepites'),
+      camera: !!f.get('camera'), mouvement: !!f.get('mouvement'), stories: !!f.get('stories'), charte: !!f.get('charte'),
       alerteDj: !!f.get('alerteDj'), emailContact: emailC,
-      avatar: f.get('avatar') || 'av:h01', photo: (portraitPrepare && portraitPrepare.original === state.photoTemp ? portraitPrepare.illustree : state.photoTemp) || ''
+      avatar: SANS_AVATARS ? 'style:' + (f.getAll('styles')[0] || '') : f.get('avatar') || 'av:h01', photo: (portraitPrepare && portraitPrepare.original === state.photoTemp ? portraitPrepare.illustree : state.photoTemp) || ''
     };
     // La ville choisie règle la zone « autour de moi »
     { const v = (window.VILLES || []).find((x) => sansAccent(x[0]).toLowerCase() === sansAccent(ville).toLowerCase()); if (v) { state.zoneGeo = { dest: 'local', nom: v[0], approx: false }; DEST.local.centre = [v[2], v[3]]; } }
@@ -1689,7 +1727,13 @@
     state.editProfil = false;
     renderProfil();
     const ecran = $('#screen-profil'); if (ecran) ecran.scrollTop = 0;
-    if (nouveau && state.typeCompte === 'dj' && !MON_DJ) { state.vueDj = 'creer'; renderProfil(); toast('Étape 2 sur 2 : crée ta fiche DJ'); return; }
+    // 07/12/2026 : DJ qui revendique sa fiche → il s'inscrit seulement comme Banger ; pas de fiche DJ à remplir,
+    // c'est Banzic qui la lui donne après validation (demande en attente, reprise de la fiche existante)
+    if (nouveau && f.get('estDj') && !MON_DJ) {
+      state.djAValider = { nom: state.nomRevendique || pseudo, fiche: state.nomRevendique || '', email: emailC };
+      state.vueDj = 'creer'; renderProfil(); toast('Profil Banger créé : remplis maintenant ta fiche DJ'); return;
+    }
+    if (nouveau && state.typeCompte === 'dj' && !MON_DJ) { state.vueDj = 'creer'; renderProfil(); toast(state.nomRevendique ? 'Profil Banger créé : remplis maintenant ta fiche DJ' : 'Étape 2 sur 2 : crée ta fiche DJ'); return; }
     toast(nouveau ? 'Bienvenue chez les Bangers, ' + pseudo + ' : te voilà ' + nomNiveau(NIVEAUX_PROFIL[niveauProfil(points().total)]) : 'Profil enregistré');
   });
   document.addEventListener('click', (e) => {
@@ -1715,10 +1759,22 @@
     }
     if (e.target.name === 'avatar' && e.target.closest('#form-profil')) { photoLecture++; photoEnLecture = false; portraitPrepare = null; state.photoTemp = ''; majApercuAvatar(); }
   });
+  const majEtatConfid = () => { const b = document.getElementById('bloc-confid'), t = document.getElementById('confid-etat'); if (!b || !t) return;
+    const cs = [...b.querySelectorAll('input[type=checkbox]:not([name=toutAccepter])')], n = cs.filter((c) => !c.checked).length;
+    t.textContent = n ? n + ' réglage' + (n > 1 ? 's' : '') + ' retiré' + (n > 1 ? 's' : '') : 'Tout est autorisé ✓'; };
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-confid-ouvrir]')) { const b = document.getElementById('bloc-confid'); if (b) { b.hidden = false; b.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; } return; }
+    if (e.target.closest('[data-confid-fermer]')) { const b = document.getElementById('bloc-confid'); if (b) b.hidden = true; document.documentElement.style.overflow = ''; majEtatConfid(); }
+  });
   document.addEventListener('input', (e) => {
     if (e.target.name === 'pseudo') $('#err-pseudo').hidden = true;
     if (e.target.name === 'styles' && $('#err-styles')) $('#err-styles').hidden = true;
     if (e.target.name === 'emailContact' && $('#err-emailc')) $('#err-emailc').hidden = true;
+    { const bloc = e.target.closest && e.target.closest('#bloc-confid');
+      if (bloc && e.target.type === 'checkbox') {
+        const cases = [...bloc.querySelectorAll('input[type=checkbox]:not([name=toutAccepter])')], maitre = bloc.querySelector('[name=toutAccepter]');
+        if (e.target === maitre) cases.forEach((c) => { c.checked = maitre.checked; }); else if (maitre) maitre.checked = cases.every((c) => c.checked);
+      } }
     if (e.target.name === 'email' && $('#err-email')) $('#err-email').hidden = true;
   });
 
@@ -5115,6 +5171,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     live: { nom: 'DJ Live', prix: '4,99 € / mois', aide: 'Déclarer quand tu mixes, apparaître sur la carte en direct, ta note de crédibilité.' },
     pro: { nom: 'DJ Pro', prix: '14,99 € / mois', aide: 'Tout DJ Live, plus : annoncer tes dates à l\'avance, tes liens YouTube, SoundCloud, Mixcloud, Twitch, Instagram et TikTok sur ta fiche, et diffuser tes lives YouTube dans « DJ en live ».' }
   };
+  // 07/12/2026 : lancement « communauté » → pas de prix ni de formules payantes pour l'instant, tous les DJ ont tout (comme DJ Pro), gratuit
   const formuleDe = (d) => FORMULES_DJ[(d && d.formule) || 'live'];
   const FORMULE_DJ = FORMULES_DJ.live;
   // Liens que le DJ Pro affiche sur sa fiche
@@ -5234,7 +5291,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   );
   let MON_DJ = store.get('djPro', null);
   // Ma fiche DJ : gardée sur le téléphone, et publiée dans la base partagée pour que tous les Bangers la voient
-  function sauverMonDj() { store.set('djPro', MON_DJ); clearTimeout(sauverMonDj.t); sauverMonDj.t = setTimeout(() => { try { BDD.publierDj(); } catch (e) { /* */ } }, 800); }
+  const djValide = () => !!(MON_DJ && MON_DJ.revendication && MON_DJ.revendication.statut === 'valide');
+  const djEnAttente = () => !!(MON_DJ && MON_DJ.revendication && MON_DJ.revendication.statut === 'en_attente');
+  function sauverMonDj() { store.set('djPro', MON_DJ); if (djEnAttente()) return; clearTimeout(sauverMonDj.t); sauverMonDj.t = setTimeout(() => { try { BDD.publierDj(); } catch (e) { /* */ } }, 800); }
   // Sans démo : plus aucun DJ Pro fictif (ni fiche, ni live)
   if (SANS_DEMO) DJS_DEMO.length = 0;
   const DJS_DISTANTS = []; // DJ en live venus de la base partagée (autres téléphones)
@@ -5243,7 +5302,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const STATS_DJ = {};
   const tousDjsPro = () => {
     const moi = MON_DJ ? sansAccent(MON_DJ.nom) : '', vus = new Set(moi ? [moi] : []);
-    const res = DJS_DEMO.concat(MON_DJ ? [MON_DJ] : []);
+    const res = DJS_DEMO.concat(MON_DJ && !djEnAttente() ? [MON_DJ] : []);
     DJS_ANNUAIRE.forEach((d) => { const c = sansAccent(d.nom); if (vus.has(c)) return; vus.add(c);
       const live = DJS_DISTANTS.find((x) => sansAccent(x.nom) === c); res.push(live && live.stream ? { ...d, stream: live.stream, formule: 'pro' } : d); });
     DJS_DISTANTS.forEach((d) => { const c = sansAccent(d.nom); if (!vus.has(c)) { vus.add(c); res.push(d); } });
@@ -5450,11 +5509,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Espace DJ dans le profil
   function blocEspaceDj() {
     if (!MON_DJ) return `<div class="section-title">Espace DJ <small>profil DJ · payant</small></div>
-      <div class="jour"><p class="conseil" style="margin:0 0 10px">Tu es DJ ? Crée ton profil DJ : avec la formule <b>${FORMULE_DJ.nom}</b> (${FORMULE_DJ.prix}), tu signales toi-même quand tu mixes, et ta note de crédibilité grandit à chaque set confirmé par le public.</p>
+      <div class="jour"><p class="conseil" style="margin:0 0 10px">Tu es DJ ? Crée ton profil DJ${LANCEMENT_GRATUIT ? '' : ` : avec la formule <b>${FORMULE_DJ.nom}</b> (${FORMULE_DJ.prix})`}, tu signales toi-même quand tu mixes, et ta note de crédibilité grandit à chaque set confirmé par le public.</p>
         <button class="btn-plein" data-djpro-creer="1">Créer mon profil DJ</button></div>`;
+    if (djEnAttente()) return `<div class="section-title">Espace DJ <small>en cours de validation</small></div>
+      <div class="jour dj-attente"><span class="dja-etat">⏳ En attente de validation</span>
+        <b>${esc(MON_DJ.nom)}</b><small>${MON_DJ.styles.map(esc).join(' · ')}${MON_DJ.ville ? ' · ' + esc(MON_DJ.ville) : ''}</small>
+        <p class="conseil" style="margin:8px 0 0">Ta fiche DJ est prête : envoie l'e-mail qui s'est ouvert pour nous la transmettre. L'équipe Banzic l'étudie et te répond par écrit${MON_DJ.revendication.email ? ` à ${esc(MON_DJ.revendication.email)}` : ''}. Une fois ta fiche validée, la mention DJ s'ajoute à ton profil et tu débloques ton Espace DJ (je mixe maintenant, tes dates, tes lives).</p></div>`;
     const actif = DECLS.find((x) => x.mien && declActive(x));
+    if (LANCEMENT_GRATUIT && MON_DJ.formule !== 'pro') { MON_DJ.formule = 'pro'; sauverMonDj(); }
     const f = formuleDe(MON_DJ), pro = MON_DJ.formule === 'pro';
-    return `<div class="section-title">Espace DJ <small>${f.nom} · ${f.prix}</small></div>
+    return `<div class="section-title">Espace DJ${LANCEMENT_GRATUIT ? '' : ` <small>${f.nom} · ${f.prix}</small>`}</div>
       <button class="ech-banniere ma-fiche-dj" data-dj-pro="${esc(MON_DJ.nom)}" aria-label="Voir ma fiche DJ, celle que les autres voient">
         <span class="mfd-rond"><img src="${photoProfil() || 'avatars-banzic/h01.jpg'}" alt=""></span>
         <span class="ech-txt"><small>Ma fiche DJ</small><b>${esc(MON_DJ.nom)} ${badgeOfficiel(MON_DJ)}</b><span>${MON_DJ.styles.map(esc).join(' · ')} · ${esc(MON_DJ.ville)}</span><em class="mfd-voir">Voir ma fiche publique</em></span><svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -5469,7 +5533,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         : `${blocMateriel(MON_DJ)}${blocRecherche(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : matériel, région</button><div class="jour upsell"><b>Passer en ${FORMULES_DJ.pro.nom} · ${FORMULES_DJ.pro.prix}</b><p class="conseil" style="margin:6px 0 10px">${FORMULES_DJ.pro.aide}</p>
           <button class="btn-plein" data-djpro-upgrade="1">Passer en DJ Pro</button></div>`}
       ${MON_DJ.officiel ? blocVerif(MON_DJ) : banniereProfil('officiel', 'Devenir profil officiel', 'Badge ✓ Officiel', 'Validé par les Bangers : ' + Math.min(etatVerif(MON_DJ).sets, VERIF.sets) + '/' + VERIF.sets + ' sets confirmés', '✓')}
-      <p class="demo-note">Démo : aucun paiement. Dans l'appli, l'abonnement passera par l'App Store, Google Play ou le site.</p>`;
+      ${LANCEMENT_GRATUIT ? '' : '<p class="demo-note">Démo : aucun paiement. Dans l\'appli, l\'abonnement passera par l\'App Store, Google Play ou le site.</p>'}`;
   }
   // ---- DJ en live : les DJ Pro partagent le lien de leur live YouTube, visible par tous dans « DJ en live ».
   // Un live s'arrête quand le DJ le termine, ou tout seul au bout de 6 h.
@@ -5684,7 +5748,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function formDjPro() {
     return `<form id="form-djpro" class="profil-form" novalidate>
       <div class="section-title">Mon profil DJ</div>
-      <label class="champ"><span>Nom d'artiste</span><input class="search" name="nom" maxlength="30" placeholder="DJ Nightowl" value="${esc(state.nomRevendique || '')}"></label>
+      <label class="champ"><span>Nom d'artiste</span><input class="search" name="nom" maxlength="30" placeholder="DJ Nightowl" value="${esc(state.nomRevendique || (state.djAValider && state.djAValider.nom) || '')}"></label>
       <p class="erreur" id="err-djnom" hidden>Choisis un nom d'artiste</p>
       <div class="champ"><span>Tes styles <small class="aide">(fais défiler)</small></span>${cartesGenres('styles', [])}</div>
       <label class="champ" id="champ-ville-dj"><span>Ta ville, zone d'activité <small class="aide">(obligatoire)</small></span>
@@ -5698,10 +5762,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       ${choixLieuHtml('resid', 'Résident d\'un club ?', '(facultatif) ta boîte, ton club ou ton bar attitré', null)}
       <div class="champ"><span>Ton profil sur la carte <small class="aide">c'est ta photo de profil, elle s'affiche dans ta bulle, ta fiche et le bandeau</small></span>
         <div class="tete-dj-apercu"><span class="tda-rond"><img src="${photoProfil() || 'avatars-banzic/h01.jpg'}" alt=""></span><small>Pour la changer, modifie ta photo dans ton profil Banger.</small></div></div>
-      <div class="champ"><span>Ta formule</span>
+      ${LANCEMENT_GRATUIT ? '<input type="hidden" name="formule" value="pro">' : `<div class="champ"><span>Ta formule</span>
         ${Object.entries(FORMULES_DJ).map(([k, f], i) => `<label class="formule ${i === 0 ? 'on' : ''}"><input type="radio" name="formule" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${f.nom} · ${f.prix}</b><small>${f.aide}</small></span></label>`).join('')}
-        <small class="aide">Sans engagement.</small></div>
-      <button type="submit" class="btn-plein">M'abonner et créer mon profil DJ</button>
+        <small class="aide">Sans engagement.</small></div>`}
+      <button type="submit" class="btn-plein">${LANCEMENT_GRATUIT ? 'Créer ma fiche DJ' : 'M\'abonner et créer mon profil DJ'}</button>
       <button type="button" class="alerte" data-djpro-annuler="1">Annuler</button>
     </form>`;
   }
@@ -5769,7 +5833,17 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (String(f.get('ville') || '').trim().length < 2) { $('#err-ville-dj').hidden = false; $('#champ-ville-dj').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       MON_DJ = { id: 'moi', formule: f.get('formule') || 'live', liens: {}, annonces: [], nom, styles: f.getAll('styles'), ville: String(f.get('ville') || '').trim(), residence: lieuDe_json(f.get('residLieu')), confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, mien: true,
         region: String(f.get('region') || ''), materiel: f.getAll('materiel'), materielAutre: String(f.get('materielAutre') || '').trim().slice(0, 80), recherche: lireRecherche(f) }; INDEX_DJ = null;
-      sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast('Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
+      // 07/12/2026 : fiche revendiquée → inscrit comme Banger, fiche DJ remplie, mention DJ donnée seulement après validation par Banzic
+      const viaRev = !!state.nomRevendique || !!state.djAValider;
+      if (viaRev) MON_DJ.revendication = { statut: 'en_attente', fiche: state.nomRevendique || (state.djAValider && state.djAValider.fiche) || '', email: (state.djAValider && state.djAValider.email) || (state.profil && state.profil.emailContact) || '', date: new Date().toISOString().slice(0, 10) };
+      state.djAValider = null;
+      // 07/12/2026 : la fiche part vers contact@banzic.com (messagerie du DJ, comme pour les clubs) pour que Banzic l'étudie
+      if (viaRev) { const r = MON_DJ.revendication, pp = state.profil || {};
+        const corps = ['Demande de fiche DJ sur Banzic', '', 'Nom d\'artiste : ' + MON_DJ.nom, 'Fiche revendiquée : ' + (r.fiche || 'nouvelle fiche'), 'Pseudo Banger : ' + (pp.pseudo || ''), 'E-mail : ' + (r.email || ''),
+          'Styles : ' + MON_DJ.styles.join(', '), 'Ville : ' + MON_DJ.ville, 'Région : ' + (MON_DJ.region || ''), 'Matériel : ' + MON_DJ.materiel.concat(MON_DJ.materielAutre ? [MON_DJ.materielAutre] : []).join(', '), '', 'Date : ' + r.date].join('\n');
+        const href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Banzic — Fiche DJ à valider : ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps);
+        setTimeout(() => { try { location.href = href; } catch (er) { /* */ } }, 600); }
+      sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast(viaRev ? 'Fiche DJ prête : envoie l\'e-mail qui s\'ouvre, Banzic l\'étudie et te répond par écrit' : LANCEMENT_GRATUIT ? 'Fiche DJ créée' : 'Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
     }
     if (e.target.id === 'form-liens') {
       e.preventDefault();
@@ -5916,7 +5990,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Avatars créés supprimés (11/11/2026) : la tête d'un DJ sur la carte, sa fiche et le bandeau = sa photo de profil
   const PINS_DJ = new Set();
   const PINS_TOUS = [];
-  const photoProfil = () => { const p = state.profil; return p ? (p.photo || 'avatars-banzic/' + avIllus(p.avatar) + '.jpg') : ''; };
+  const photoProfil = () => { const p = state.profil; return p ? (p.photo || (avStyle(p.avatar) ? visuGenre(avStyle(p.avatar)) : 'avatars-banzic/' + avIllus(p.avatar) + '.jpg')) : ''; };
   const photoDj = (pro) => !pro ? '' : pro.id === 'moi' || pro.mien ? photoProfil() : (pro.photo || '');
   const cleePin = (pro) => !pro ? '' : pro.pin && PINS_TOUS.includes(pro.pin) ? pro.pin : PINS_DJ.has(pro.id) ? pro.id : '';
   const pinDj = (pro) => photoDj(pro) ? photoDj(pro) + '#photo' : cleePin(pro) ? 'pins-dj/' + cleePin(pro) + '.png' : '';
@@ -7194,7 +7268,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // BANGER : un Banger n'a qu'une action, « Un DJ joue ici » ; seul un DJ inscrit (formule DJ Live ou DJ Pro) a aussi « Je mixe maintenant »
     if (e.target.closest('#tab-plus')) {
       // BANGER ouvre la story : lieu, DJ, ambiance, vidéo de 10 s ; la publication valide le bang
-      if (window.BzStory && !(MON_DJ && (state.ongletProfil || 'dj') === 'dj')) { window.BzStory.ouvrir(); return; }
+      // 07/12/2026 : un seul compte → BANGER ouvre toujours la story, même pour un DJ (« Je mixe maintenant » reste dans l'Espace DJ)
+      if (window.BzStory) { window.BzStory.ouvrir(); return; }
       const formBang = document.querySelector('#form-spot');
       if (formBang && !document.querySelector('#panel-spot').hidden) { formBang.requestSubmit(); return; }
       const ici = djIci(); if (ici) { ouvrirNoteDj(ici); return; }

@@ -1762,6 +1762,7 @@ nav.tabs .tab-cherche.on { color: var(--orange); }
 .fp-badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .fp-badge { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
 .b-banger { background: rgba(61,214,198,.15); color: #3DD6C6; border: 1px solid rgba(61,214,198,.4); }
+.fp-badge.b-dj { background: rgba(255,79,163,.15); color: #ff6fb5; border: 1px solid rgba(255,79,163,.45); }
 .b-niv { background: rgba(255,255,255,.06); color: var(--m, #C9CED8); border: 1px solid var(--m, #C9CED8); }
 .b-live { background: rgba(61,139,255,.15); color: #7FB0FF; border: 1px solid rgba(61,139,255,.45); }
 .b-pro { background: linear-gradient(90deg, #F2C53A, #FF8A3D); color: #1a0f00; }
@@ -2695,6 +2696,8 @@ nav.tabs .tab.tab-plus.carte-banger { border: 0 !important; box-shadow: none !im
 
 /* Création de compte : choix Profil Banger / Profil DJ */
 .choix-compte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+.choix-compte.seul-dj { grid-template-columns: 1fr; }
+.choix-compte.seul-dj .cc-carte { cursor: default; }
 .cc-carte { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; border: 1.5px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(255,255,255,.04); color: #fff; text-align: left; cursor: pointer; }
 .cc-carte b { font-size: 16px; }
 .cc-carte small { font-size: 12.5px; color: #C9B3C4; line-height: 1.35; }
@@ -3920,3 +3923,35 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .carte-monde .bz-vinyle-marker[title].carte-monde-vert .bz-vinyle-disque,
 .carte-monde .bz-vinyle-marker[title].carte-monde-demain .bz-vinyle-disque,
 .carte-monde .bz-vinyle-marker[title].carte-monde-apres .bz-vinyle-disque { outline: 2px solid var(--carte-monde-couleur); }
+/* 07/12/2026 : fiche DJ revendiquée, en attente de validation */
+.dj-attente { display: flex; flex-direction: column; gap: 4px; }
+.dj-attente .dja-etat { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #f5c84c; border: 1px solid rgba(245,200,76,.5); border-radius: 999px; padding: 3px 10px; margin-bottom: 4px; }
+.dj-attente b { font-size: 18px; color: #fff; }
+.dj-attente small { color: rgba(255,255,255,.65); }
+/* 07/12/2026 : case « Tu es DJ ? » à la création du profil Banger */
+.case-dj { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 14px; border: 1.5px solid rgba(255,79,163,.45); border-radius: 16px; background: rgba(255,79,163,.08); cursor: pointer; }
+.case-dj input { position: absolute; opacity: 0; pointer-events: none; }
+.case-dj span { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.case-dj b { color: #fff; font-size: 16px; }
+.case-dj small { color: rgba(255,255,255,.7); font-size: 13px; line-height: 1.4; }
+.case-dj .cdj-coche { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); flex: none; }
+.case-dj:has(input:checked) { border-color: #ff4fa3; background: rgba(255,79,163,.16); }
+.case-dj:has(input:checked) .cdj-coche { background: #ff4fa3; border-color: #ff4fa3; box-shadow: inset 0 0 0 4px #1b1012; }
+/* 07/12/2026 : « Tout accepter » en tête des autorisations */
+.reglage.tout-accepter { border: 1.5px solid rgba(61,214,198,.55); background: rgba(61,214,198,.08); border-radius: 16px; }
+.reglage.tout-accepter b { color: #3DD6C6; }
+.liens-legaux { margin: 8px 2px 0; line-height: 1.5; }
+.liens-legaux a { color: #edce9a; }
+/* 07/12/2026 : petit lien Confidentialité → page à part */
+.confid-lien { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 6px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.04); color: #fff; text-align: left; cursor: pointer; }
+.confid-lien .cl-ico { font-size: 20px; }
+.confid-lien .cl-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.confid-lien b { font-size: 15px; }
+.confid-lien small { color: #3DD6C6; font-size: 13px; }
+.confid-lien .cl-fl { font-size: 24px; opacity: .6; }
+.confid-page { position: fixed; inset: 0; z-index: 9000; overflow-y: auto; background: #17110e; padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
+.confid-page[hidden] { display: none; }
+.confid-page .cp-haut { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.confid-page .cp-haut b { font-size: 17px; color: #fff; }
+.confid-page .cp-retour { background: none; border: 0; color: #edce9a; font-size: 16px; padding: 6px 0; cursor: pointer; }
+.confid-page .btn-plein { margin-top: 14px; width: 100%; }
