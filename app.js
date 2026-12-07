@@ -1396,6 +1396,7 @@
       return !!(r && r.ok); };
     return { google, lienEmail, retourConnexion, lireFiche, sauverFiche, deconnecter, supprimerCompte, session: lire, jeton };
   })();
+  window.BANZIC_AUTH = { session: AUTH.session, jeton: AUTH.jeton };
   setTimeout(() => AUTH.retourConnexion().then(async (x) => {
     if (!x) return; if (x.erreur) { toast('Connexion impossible : ' + x.erreur); return; }
     state.compte = { fournisseur: x.fournisseur, email: x.email, id: x.id, date: new Date().toISOString().slice(0, 10) }; store.set('compte', state.compte);
@@ -2389,12 +2390,14 @@
       par: ((state.profil && state.profil.pseudo) || '').slice(0, 30), temp: s.temp, com: s.com || null }) }).catch(() => toast('Hors connexion : ton signalement reste sur ton téléphone'));
     // Bangs sur une soirée annoncée ou une discothèque (table « bangs », voir supabase/etape3-bangs.sql) : un par téléphone et par nuit.
     // Tant que la table n'existe pas, les appels échouent sans bruit et le compteur reste celui du téléphone.
-    const bangSoiree = (cle, dj) => req('bangs', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ cle: String(cle).slice(0, 120), appareil, dj: dj ? String(dj).slice(0, 40) : null }) }).catch(() => {});
-    const depuisB = () => encodeURIComponent(iso(Date.now() - 36 * 3600000));
+    // 07/12/2026 : bang sur place réservé aux Bangers connectés, au nom du compte (un bang par compte et par soirée)
+    const bangSoiree = async (cle, dj) => { const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!x || !tok) return;
+      return fetch(C.url + '/rest/v1/bangs', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ cle: String(cle).slice(0, 120), appareil: x.id, dj: dj ? String(dj).slice(0, 40) : null }) }).catch(() => {}); };
+    const depuisB = () => encodeURIComponent(iso(Date.now() - 24 * 3600000));
     const chargerBangs = () => req('bangs_publics?select=cle,qui&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: true }))
       .catch(() => req('bangs?select=cle,appareil&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: false }))).then(async ({ rows, neuf }) => {
       if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(neuf ? r.qui : r.appareil); });
-      const moiPar = {}; if (neuf) await Promise.all(Object.keys(m).map(async (k) => { moiPar[k] = await empreinte(appareil + '|' + k); }));
+      const moiPar = {}; if (neuf) await Promise.all(Object.keys(m).map(async (k) => { moiPar[k] = await empreinte(((AUTH.session() || {}).id || appareil) + '|' + k); }));
       BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil; BANGS_BASE.moiPar = neuf ? moiPar : null;
       if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); }).catch(() => {});
     setTimeout(chargerBangs, 1200); setInterval(chargerBangs, 30000);
@@ -4507,6 +4510,10 @@
   });
 
   // Depuis la page d'une soirée : ouvrir le panneau BANGER (« Qui est aux platines ? »)
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#tab-plus, #btn-spot, [data-sf-banger]') || AUTH.session()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); toast('Crée ton compte Banger pour banguer et filmer ta story'); setTab('profil');
+  }, true);
   document.addEventListener('click', (e) => { if (!e.target.closest('[data-sf-banger]')) return; const r = document.querySelector('#screen-soiree [data-soiree-fermer]'); if (r) r.click(); setTimeout(() => { const b = document.getElementById('tab-plus') || document.getElementById('btn-spot'); if (b) b.click(); }, 50); });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-ag-toutes]')) {
@@ -5185,6 +5192,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   });
   // Valider un bang (formulaire BANGER ou story BANGER) : mêmes règles, mêmes compteurs. Renvoie false si refusé.
   function validerBang(o) {
+    if (!AUTH.session()) { toast('Crée ton compte Banger pour banguer une soirée'); setTab('profil'); return false; }
     const f = { get: (k) => (o[k] == null ? null : o[k]) }, dj = String(o.dj || '').trim(), note = o.note || null;
     const { lat, lng, src, connu } = posSpot || {};
     if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return false; }

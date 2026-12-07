@@ -139,8 +139,10 @@
         const so = r.ok ? await r.json() : [];
         const proche = so.filter((s) => s.lat != null).map((s) => ({ s, d: km(p.coords.latitude, p.coords.longitude, s.lat, s.lng) })).sort((a, b) => a.d - b.d)[0];
         if (!proche || proche.d > 10) return;
-        await fetch(`${DB.url}/rest/v1/ambiances`, { method: 'POST', headers: { ...H(), Prefer: 'return=minimal' },
-          body: JSON.stringify({ soiree_id: proche.s.id, appareil, score: m.score, bpm: m.bpm, niveau: m.niveau, danse: m.danse }) });
+        // 07/12/2026 : relevé envoyé seulement par un Banger connecté, au nom de son compte
+        const A = window.BANZIC_AUTH, x = A && A.session(), tok = x ? await A.jeton() : null; if (!x || !tok) return;
+        await fetch(`${DB.url}/rest/v1/ambiances`, { method: 'POST', headers: { ...H(), Authorization: 'Bearer ' + tok, Prefer: 'return=minimal' },
+          body: JSON.stringify({ soiree_id: proche.s.id, appareil: x.id, score: m.score, bpm: m.bpm, niveau: m.niveau, danse: m.danse }) });
       } catch (e) { /* hors ligne : la mesure reste locale */ }
     }, () => {}, { enableHighAccuracy: true, maximumAge: 60000, timeout: 10000 });
   }

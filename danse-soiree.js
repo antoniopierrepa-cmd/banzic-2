@@ -117,8 +117,9 @@
       majPilule(d);
       if (++suivi.n % 30 === 0 && suivi.minute.length) {
         const moy = suivi.minute.reduce((a, v) => a + v, 0) / suivi.minute.length; suivi.minute = [];
-        fetch(`${DB.url}/rest/v1/ambiances`, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ soiree_id: suivi.soiree.id, appareil, danse: Math.round(moy * 1000) / 1000 }) })
-          .then((r) => { if (r.ok && suivi) { suivi.envois++; majPilule(d); } }).catch(() => {});
+        (async () => { const A = window.BANZIC_AUTH, x = A && A.session(), tok = x ? await A.jeton() : null; if (!x || !tok) return; // 07/12/2026 : au nom du compte connecté
+        return fetch(`${DB.url}/rest/v1/ambiances`, { method: 'POST', headers: { ...H, Authorization: 'Bearer ' + tok, Prefer: 'return=minimal' }, body: JSON.stringify({ soiree_id: suivi.soiree.id, appareil: x.id, danse: Math.round(moy * 1000) / 1000 }) })
+          .then((r) => { if (r.ok && suivi) { suivi.envois++; majPilule(d); } }).catch(() => {}); })();
       }
     }, 2000);
   }
