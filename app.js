@@ -2307,6 +2307,7 @@
     b.querySelector('.cl-nb').textContent = fmtLikes(nbLikes(nom)); b.querySelector('.cl-txt').textContent = b.classList.contains('casque-stats') ? (nbLikes(nom) > 1 ? 'bangers' : 'banger') : on ? 'Tu bangues' : 'Je bangue';
     if (on) { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); sonBanger(); if (navigator.vibrate) navigator.vibrate(30); toast('Tu bangues ' + nom); BDD.envoyerInteraction(nom, 'like'); }
     else { toast('Tu ne bangues plus ' + nom); BDD.envoyerInteraction(nom, 'unlike'); } // 07/12/2026 : retirer son bang compte aussi dans la base
+    { const kb = cleDjBangs(nom); DJ_BANGS[kb] = Math.max(0, (DJ_BANGS[kb] || 0) + (on ? 1 : -1)); majPastillesDj(); }
   });
 
   // Liens de diffusion en direct donnés par le DJ quand il se déclare (YouTube, Instagram, TikTok…)
@@ -6620,6 +6621,19 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     cadre.classList.toggle('fond-flou', ecart);
     if (ecart) cadre.style.setProperty('--fond-flyer', 'url("' + String(im.currentSrc || im.src).replace(/["\\\n]/g, '') + '")'); else cadre.style.removeProperty('--fond-flyer');
   }, true);
+  // 07/12/2026 · nombre de bangers de chaque DJ, à côté de son rond sur les flyers (fil, carrousel, Agenda) : donne envie de le découvrir
+  const DJ_BANGS = {};
+  const cleDjBangs = (nom) => sansAccent(String(nom || '')).trim().slice(0, 40);
+  const pastilleBangsDj = (nom) => { const k = cleDjBangs(nom), n = DJ_BANGS[k] || 0;
+    return `<span class="fp-dj-bangs" data-dj-bangs="${esc(k)}"${n ? '' : ' hidden'} aria-label="${n} bangers"><img src="banger-casque.png" alt=""><b>${n}</b></span>`; };
+  const majPastillesDj = () => document.querySelectorAll('[data-dj-bangs]').forEach((el) => { const n = DJ_BANGS[el.dataset.djBangs] || 0; el.hidden = !n; const b = el.querySelector('b'); if (b) b.textContent = n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : n; });
+  function chargerBangsDj() {
+    const C = window.BANZIC_DB; if (!C || !C.url || document.hidden) return;
+    fetch(C.url + '/rest/v1/dj_compteurs?select=dj_cle,bangers&bangers=gt.0', { headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle } })
+      .then((r) => (r.ok ? r.json() : null)).then((rows) => { if (!Array.isArray(rows)) return; Object.keys(DJ_BANGS).forEach((k) => delete DJ_BANGS[k]);
+        rows.forEach((r) => { DJ_BANGS[r.dj_cle] = +r.bangers || 0; }); majPastillesDj(); }).catch(() => {});
+  }
+  setTimeout(chargerBangsDj, 1800); setInterval(chargerBangsDj, 60000);
   const ICO_INTERET = '<svg class="ico-interet" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
   const txtInterets = (n) => n + ' intéressé' + (n > 1 ? 's' : '');
   const pastilleInterets = (id) => { const n = nbInterets(id); return `<span class="fp-interets" data-interets="${esc(id)}"${n ? '' : ' hidden'}>${n ? ICO_INTERET + txtInterets(n) : ''}</span>`; };
@@ -7021,7 +7035,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       // l'affiche, puis le titre, les DJ, la date et les actions
       return `<article class="dc-slide lg-flyer fp-carte">
         <div class="fp-tete"><a href="#" class="fp-rond fp-club" data-page-club="${esc(cleClub(x.l))}" aria-label="Page du lieu ${esc(club)}">${monogramme(club)}</a><a href="#" class="fp-nom" data-page-club="${esc(cleClub(x.l))}">${esc(club)}</a>
-          ${dj ? `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
+          ${dj ? pastilleBangsDj(dj) + `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
         <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
           <p class="fp-texte" data-fp-plus="1">${esc(descFil(x, djs))}<button type="button" class="fp-voirplus" data-fp-voirplus="1">Voir plus</button></p>

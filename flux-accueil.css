@@ -283,3 +283,8 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 .pc-carre img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .pc-carre-date { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(10, 8, 20, .78); color: #fff; font: 700 11px/1.2 'DM Sans', sans-serif; }
 .pc-carre:active { opacity: .8; }
+/* 07/12/2026 · petit casque + nombre de bangers juste sous le rond du DJ, en haut à droite des flyers (choix B d'Antonio) */
+#accueil .fp-tete, .fil-cartes .fp-tete { position: relative; }
+#accueil .fp-tete .fp-dj-bangs, .fil-cartes .fp-tete .fp-dj-bangs { position: absolute; right: 2px; top: 62px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 5px; border-radius: 999px; background: rgba(12, 14, 30, .9); border: 1.5px solid rgba(43, 212, 106, .55); color: #fff; font: 800 12px/1 'DM Sans', sans-serif; }
+#accueil .fp-tete .fp-dj-bangs img, .fil-cartes .fp-tete .fp-dj-bangs img { width: 20px; height: auto; }
+#accueil .fp-tete .fp-dj-bangs[hidden], .fil-cartes .fp-tete .fp-dj-bangs[hidden] { display: none; }
