@@ -49,6 +49,10 @@
         card.style.cssText='display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:130px;padding:18px;border:1px solid #9a7a4d;border-radius:6px;background:#1a140f;text-decoration:none;color:#f5eee4;box-sizing:border-box;';
         if(logo){const image=document.createElement('img');image.src=logo;image.alt=name;image.style.cssText='display:block;width:110px;height:auto;padding:8px 10px;background:#fff;border-radius:3px;box-sizing:content-box;';card.append(image);}
         else{const nameLabel=document.createElement('strong');nameLabel.textContent=name;nameLabel.style.cssText='font:600 19px/1.2 Georgia,serif;color:#edce9a;';card.append(nameLabel);}
+        if(name==='Ombrage Méditerranée'){
+          const photo=document.createElement('img');photo.src='https://ombrage-mediterranee.com/assets/img/hero-jour.jpg';photo.alt='Piscine et aménagement extérieur — Ombrage Méditerranée';photo.loading='lazy';
+          photo.style.cssText='display:block;width:calc(100% + 36px);max-width:none;height:120px;object-fit:cover;object-position:center;margin:-18px -18px 2px;border-radius:5px 5px 0 0;';card.prepend(photo);
+        }
         const detail=document.createElement('span');detail.textContent=subtitle;detail.style.cssText='font:11px/1.5 system-ui;color:#cbbdab;';
         const visit=document.createElement('span');visit.textContent='Découvrir ↗';visit.style.cssText='font:600 12px/1.4 system-ui;color:#edce9a;margin-top:auto;';card.append(detail,visit);partners.append(card);
       }
