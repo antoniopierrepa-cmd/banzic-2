@@ -1357,6 +1357,54 @@
 
   Object.assign(state, { typeCompte: store.get('typeCompte', 'banger'), profil: store.get('profil', null), compte: store.get('compte', null), editProfil: false, modeEmail: false, rappelCompte: store.get('rappelCompte', false) });
   const FOURNISSEURS = { apple: 'Apple', google: 'Google', email: 'email' };
+  // Comptes Banzic (07/12/2026) : vraie connexion Supabase, sans mot de passe, avec Google ou un lien reçu par e-mail.
+  // La fiche Banger est gardée dans la table « bangers » (une ligne par compte) pour la retrouver sur n'importe quel téléphone.
+  const AUTH = (() => {
+    const C = () => window.BANZIC_DB || {};
+    const retour = () => location.origin + location.pathname;
+    const lire = () => store.get('session', null), garder = (x) => store.set('session', x);
+    const entetes = (tok) => Object.assign({ apikey: C().cle, 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {});
+    const google = () => { location.href = C().url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(retour()); };
+    const lienEmail = (email) => fetch(C().url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(retour()), { method: 'POST', headers: entetes(), body: JSON.stringify({ email, create_user: true }) })
+      .then((r) => { if (!r.ok) throw r.status; });
+    async function jeton() {
+      const x = lire(); if (!x) return null; if (Date.now() < x.exp - 60000) return x.at;
+      const r = await fetch(C().url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: entetes(), body: JSON.stringify({ refresh_token: x.rt }) }).catch(() => null);
+      if (!r || !r.ok) return null; const j = await r.json();
+      garder(Object.assign(x, { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 })); return x.at;
+    }
+    // Retour de Google ou du lien e-mail : la session arrive dans l'adresse (#access_token=…), on la range et on nettoie l'adresse
+    async function retourConnexion() {
+      const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('access_token') && !h.get('error_description')) return null;
+      history.replaceState(null, '', retour() + location.search);
+      if (h.get('error_description')) return { erreur: h.get('error_description') };
+      const at = h.get('access_token'), r = await fetch(C().url + '/auth/v1/user', { headers: entetes(at) }).catch(() => null);
+      const u = r && r.ok ? await r.json() : null; if (!u) return null;
+      const x = { at, rt: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000, id: u.id, email: u.email, fournisseur: (u.app_metadata && u.app_metadata.provider) === 'google' ? 'google' : 'email' };
+      garder(x); return x;
+    }
+    // Fiche Banger dans la base (si la table n'existe pas encore, l'appli continue avec la fiche du téléphone)
+    const lireFiche = async () => { const tok = await jeton(), x = lire(); if (!tok) return null;
+      const r = await fetch(C().url + '/rest/v1/bangers?select=profil&id=eq.' + x.id, { headers: entetes(tok) }).catch(() => null);
+      const j = r && r.ok ? await r.json() : null; return j && j[0] ? nettoyerBase(j[0].profil) : null; };
+    const sauverFiche = async (profil) => { const tok = await jeton(), x = lire(); if (!tok || !profil) return;
+      const p = Object.assign({}, profil); if (String(p.photo || '').startsWith('data:') && p.photo.length > 150000) p.photo = '';
+      fetch(C().url + '/rest/v1/bangers', { method: 'POST', headers: Object.assign(entetes(tok), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ id: x.id, profil: p }) }).catch(() => {}); };
+    const deconnecter = async () => { const tok = await jeton(); if (tok) fetch(C().url + '/auth/v1/logout', { method: 'POST', headers: entetes(tok) }).catch(() => {}); store.set('session', null); };
+    const supprimerCompte = async () => { const tok = await jeton(); if (!tok) return true;
+      const r = await fetch(C().url + '/rest/v1/rpc/supprimer_mon_compte', { method: 'POST', headers: entetes(tok), body: '{}' }).catch(() => null);
+      return !!(r && r.ok); };
+    return { google, lienEmail, retourConnexion, lireFiche, sauverFiche, deconnecter, supprimerCompte, session: lire, jeton };
+  })();
+  setTimeout(() => AUTH.retourConnexion().then(async (x) => {
+    if (!x) return; if (x.erreur) { toast('Connexion impossible : ' + x.erreur); return; }
+    state.compte = { fournisseur: x.fournisseur, email: x.email, id: x.id, date: new Date().toISOString().slice(0, 10) }; store.set('compte', state.compte);
+    state.lienEnvoye = ''; state.modeEmail = false;
+    const f = await AUTH.lireFiche();
+    if (f && f.pseudo) { state.profil = f; store.set('profil', f); } else if (state.profil) AUTH.sauverFiche(state.profil);
+    setTab('profil'); renderProfil();
+    toast(f && f.pseudo ? 'Re-bonjour ' + f.pseudo + ' : tu as retrouvé ta fiche' : 'Compte créé : complète ta fiche Banger');
+  }).catch(() => {}), 300);
 
   // Écran de connexion : Apple, Google, ou email. Démo : la connexion est simulée.
   function ecranConnexion() {
@@ -1384,19 +1432,19 @@
             <li><i>♪</i><span><b>Line-ups en avant-première</b>tu sais avant tout le monde qui joue</span></li></ul>
           <small>Plus tu contribues (tu repères, tu confirmes, tu bangues), plus tu montes de niveau et plus tes avantages grandissent. Avantages en préparation avec les clubs partenaires.</small></div>`}
       <p class="conseil">Un compte garde tes DJ, tes alertes et ta progression, même si tu changes de téléphone. Un seul toucher, pas de mot de passe.</p>
-      <button class="btn-compte apple" data-connexion="apple">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.3-.8s1.9.8 3.3.8c1.4 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.6-4.2zM14 5.1c.7-.8 1.1-1.9 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-        ${T('avec_apple')}</button>
       <button class="btn-compte google" data-connexion="google">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
         ${T('avec_google')}</button>
-      ${state.modeEmail ? `<form id="form-email" class="form-email" novalidate>
-          <label class="champ"><span>Ton email</span><input class="search" type="email" name="email" placeholder="toi@exemple.com" autocomplete="email"></label>
+      ${state.lienEnvoye ? `<div class="form-email lien-envoye" role="status"><b>📩 ${esc(T('lien_envoye', { e: state.lienEnvoye }))}</b>
+          <small>${T('lien_aide')}</small>
+          <button type="button" class="btn-ghost" data-lien-autre="1">${T('lien_changer')}</button></div>`
+        : state.modeEmail ? `<form id="form-email" class="form-email" novalidate>
+          <label class="champ"><span>${T('ton_email')}</span><input class="search" type="email" name="email" placeholder="toi@exemple.com" autocomplete="email"></label>
           <p class="erreur" id="err-email" hidden>Entre une adresse email valide</p>
-          <button type="submit" class="btn-plein">Continuer</button></form>`
-        : '<button class="btn-compte email" data-connexion="email">' + T('avec_email') + '</button>'}
+          <button type="submit" class="btn-plein">${T('lien_recevoir')}</button></form>`
+        : '<button class="btn-compte email" data-connexion="email">✉️ ' + T('lien_email') + '</button>'}
+      <p class="demo-note">${T('lien_note')}</p>
       <button class="lien-demo" data-plus-tard="1">${T('plus_tard')}</button>
-      <p class="demo-note">Démo : la connexion est simulée. Dans l'appli, elle passera par Supabase (Apple, Google ou lien envoyé par email). Avec Apple, tu peux masquer ton adresse.</p>
     </div>`;
   }
   function connecter(fournisseur, email) {
@@ -1605,7 +1653,8 @@
         ${p.emailContact ? `<span>Email : <b>${esc(p.emailContact)}</b></span>` : ''}
       </div>
       <button class="alerte" data-modifier-profil="1">Modifier mon profil Banger</button>
-      <button class="alerte danger" data-supprimer-profil="1">Supprimer mon profil Banger</button>
+      ${AUTH.session() ? '<button class="alerte" data-deconnecter="1">Se déconnecter</button><p class="aide">Ton compte et ta fiche restent chez Banzic : reconnecte-toi avec Google ou un lien e-mail pour tout retrouver.</p>' : ''}
+      <button class="alerte danger" data-supprimer-profil="1">Supprimer mon compte</button>
     </div>`;
   }
   const pageOfficiel = () => `<div class="mt-page">${retourProfil()}${MON_DJ ? blocVerif(MON_DJ) : ''}</div>`;
@@ -1721,7 +1770,13 @@
     const cx = e.target.closest('[data-connexion]');
     if (cx) {
       if (cx.dataset.connexion === 'email') { state.modeEmail = true; renderProfil(); setTimeout(() => { const i = document.querySelector('#form-email input'); if (i) i.focus(); }, 0); }
-      else connecter(cx.dataset.connexion);
+      else if (cx.dataset.connexion === 'google') AUTH.google();
+      return true;
+    }
+    if (e.target.closest('[data-lien-autre]')) { state.lienEnvoye = ''; state.modeEmail = true; renderProfil(); return true; }
+    if (e.target.closest('[data-deconnecter]')) {
+      AUTH.deconnecter().then(() => { state.compte = null; store.set('compte', null); state.pageProfil = null; state.profil = null; store.set('profil', null); // la fiche reste dans le compte, pas sur le téléphone (téléphone prêté)
+       renderProfil(); toast('Tu es déconnecté. Ton compte et ta fiche t\'attendent : reconnecte-toi quand tu veux'); });
       return true;
     }
     if (e.target.closest('[data-regler-ecran]')) { if (!(window.banzicReglerEcran && window.banzicReglerEcran())) toast('Rien à régler : l\'appli est déjà en plein écran'); return true; }
@@ -1738,10 +1793,11 @@
     if (e.target.closest('[data-supprimer-profil]')) {
       // Confirmation dans l'appli (les fenêtres confirm() sont bloquées dans certains navigateurs et dans l'aperçu)
       const bt = e.target.closest('[data-supprimer-profil]');
-      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.textContent = 'Touche encore pour tout effacer (définitif)'; bt.classList.add('confirmer'); setTimeout(() => { if (bt.isConnected) { delete bt.dataset.sur; bt.textContent = 'Supprimer mon profil Banger'; bt.classList.remove('confirmer'); } }, 5000); return true; }
-      // Tout effacer : profil, compte, profil DJ, DJ suivis, déclarations… puis on repart sur l'inscription
+      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.textContent = 'Touche encore pour tout effacer (définitif)'; bt.classList.add('confirmer'); setTimeout(() => { if (bt.isConnected) { delete bt.dataset.sur; bt.textContent = 'Supprimer mon compte'; bt.classList.remove('confirmer'); } }, 5000); return true; }
+      // Tout effacer : le compte chez Banzic (s'il existe), puis profil, profil DJ, DJ suivis, déclarations… sur le téléphone
+      AUTH.supprimerCompte().then((ok) => { if (!ok) { toast('Suppression impossible pour l\'instant : réessaie ou écris à contact@banzic.com'); return; }
       try { Object.keys(localStorage).filter((k) => k.startsWith('setly.')).forEach((k) => localStorage.removeItem(k)); } catch (err) { /* */ }
-      location.href = location.pathname; return true;
+      location.href = location.pathname; }); return true;
     }
     return false;
   }
@@ -1758,7 +1814,9 @@
       e.preventDefault();
       const v = String(new FormData(e.target).get('email') || '').trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#err-email').hidden = false; e.target.email.focus(); return; }
-      connecter('email', v);
+      const bt = e.target.querySelector('[type=submit]'); if (bt) { bt.disabled = true; bt.textContent = 'Envoi…'; }
+      AUTH.lienEmail(v).then(() => { state.lienEnvoye = v; state.modeEmail = false; renderProfil(); })
+        .catch(() => { if (bt) { bt.disabled = false; bt.textContent = T('lien_recevoir'); } toast('Le lien n\'a pas pu partir : vérifie ta connexion et réessaie'); });
       return;
     }
     if (e.target.id !== 'form-profil') return;
@@ -1786,7 +1844,7 @@
     };
     // La ville choisie règle la zone « autour de moi »
     { const v = (window.VILLES || []).find((x) => sansAccent(x[0]).toLowerCase() === sansAccent(ville).toLowerCase()); if (v) { state.zoneGeo = { dest: 'local', nom: v[0], approx: false }; DEST.local.centre = [v[2], v[3]]; } }
-    store.set('profil', state.profil);
+    store.set('profil', state.profil); AUTH.sauverFiche(state.profil);
     state.editProfil = false;
     renderProfil();
     const ecran = $('#screen-profil'); if (ecran) ecran.scrollTop = 0;
