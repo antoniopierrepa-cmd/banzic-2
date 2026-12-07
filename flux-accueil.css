@@ -233,3 +233,17 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 /* 07/12/2026 · « Ça m'intéresse » : nombre de Bangers intéressés sous la date, sur les cartes du fil et du carrousel */
 .fp-interets { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #FF8DB6; background: rgba(255, 77, 141, .12); border: 1px solid rgba(255, 77, 141, .35); }
 .fp-interets[hidden] { display: none; }
+/* 07/12/2026 · fiche DJ : le casque des Bangers présenté comme les likes des fiches partenaires */
+.pc-stats .casque-stats { margin: 0 auto; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; }
+.pc-stats .casque-stats .cl-nb { display: block; font: 500 40px/1 Georgia, serif; color: #fff; letter-spacing: 0; text-transform: none; }
+.pc-stats .casque-stats .cl-lab { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; color: #CFCADB; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pc-stats .casque-stats .cl-lab img { width: 22px; height: auto; }
+.pc-stats .casque-stats .cl-txt { font: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
+.pc-stats .casque-stats.on .cl-nb { color: #FFB07A; }
+.pc-stats .casque-stats.on .cl-txt { color: #FF8A3D; }
+#dj-body .pc-casque .casque-stats, #accueil .pc-casque .casque-stats, #screen-soiree .pc-casque .casque-stats { transform: none; }
+#dj-body .pc-stats .casque-stats .cl-lab, #dj-body .pc-stats .casque-stats .cl-txt { font-size: 15px; line-height: 1.2; font-weight: 400; }
+#dj-body .pc-stats .casque-stats .cl-nb { margin-top: 0; }
+#dj-body .pc-stats .casque-stats .cl-lab img { width: 20px; }
+.pc-stats .casque-like.casque-stats { transform: none !important; }
+.pc-stats .casque-stats .cl-nb { line-height: 1 !important; }

@@ -2277,7 +2277,9 @@
   const djsBangers = () => { try { return tousDjsPro().filter((d) => !d.demo && !(d.revendication && d.revendication.statut === 'en_attente')).sort((a, b) => nbLikes(b.nom) - nbLikes(a.nom)); } catch (e) { return []; } };
   const nbLikes = (nom) => { const s = STATS_DJ[sansAccent(nom).slice(0, 40)]; return s ? s.likes + (LIKES_DJ[sansAccent(nom)] && !s.moiLike ? 1 : 0) : baseLikes(nom) + (LIKES_DJ[sansAccent(nom)] ? 1 : 0); };
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n);
-  const boutonCasque = (nom) => { const on = !!LIKES_DJ[sansAccent(nom)];
+  const boutonCasque = (nom, stats) => { const on = !!LIKES_DJ[sansAccent(nom)];
+    // 07/12/2026 : sur la fiche DJ, même présentation que les likes des fiches partenaires (gros chiffre, petit casque + « je bangue »)
+    if (stats) return `<button class="casque-like casque-stats${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu bangues ce DJ' : 'Je bangue ce DJ'}"><b class="cl-nb">${fmtLikes(nbLikes(nom))}</b><span class="cl-lab"><img src="banger-casque.png" alt=""><span class="cl-txt">${on ? 'Tu bangues' : 'Je bangue'}</span></span></button>`;
     return `<button class="casque-like${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu aimes ce DJ' : 'J\'aime ce DJ'}"><img src="banger-casque.png" alt=""><span class="cl-nb">${fmtLikes(nbLikes(nom))}</span><span class="cl-txt">${on ? 'Tu bangues' : 'Je bangue'}</span></button>`; };
   let audioCtx = null;
   function sonBanger() {
@@ -2295,6 +2297,7 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-casque]'); if (!b) return;
+    if (!AUTH.session()) { toast('Crée ton compte Banger pour banguer ce DJ'); setTab('profil'); return; }
     const nom = b.dataset.casque, k = sansAccent(nom), on = !LIKES_DJ[k];
     if (on) LIKES_DJ[k] = Date.now(); else delete LIKES_DJ[k]; store.set('likesDj', LIKES_DJ);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
@@ -2567,7 +2570,7 @@
     const live = d.libre ? '' : contenuLiveTestPierro(d);
     $('#dj-body').innerHTML = `<div class="pc-page pc-profil pc-dj">
       <div class="pc-couv" style="--pc-couv:url('${esc(couverture)}')"><button class="pc-retour" data-dj-fermer="1" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
-      <div class="pc-stats"><div><b>${nbDates}</b><span>date${nbDates > 1 ? 's' : ''}</span></div><span class="pc-logo pc-logo-dj">${avatarDj(nom)}</span><div class="pc-casque">${boutonCasque(nom)}</div></div>
+      <div class="pc-stats"><div><b>${nbDates}</b><span>date${nbDates > 1 ? 's' : ''}</span></div><span class="pc-logo pc-logo-dj">${avatarDj(nom)}</span><div class="pc-casque">${boutonCasque(nom, true)}</div></div>
       <p class="pc-cat">${esc(cat)}${certifie ? ' · <b>✓ Pro certifié</b>' : ''}${iTop >= 0 ? ` · <button type="button" class="pc-top" data-top-info="${iTop + 1}">Top 100 · ${iTop + 1}e</button>` : ''}</p>
       <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-fav="${esc(nom)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${d.libre ? `<button type="button" class="pc-revendiquer" data-revendiquer="${esc(nom)}">Revendiquer ma fiche</button>` : contact ? `<a class="pc-revendiquer" href="${esc(contact)}" target="_blank" rel="noopener">${certifie ? 'Booking' : 'Contacter'}</a>` : `<button type="button" class="pc-revendiquer" data-alerte-dj="${esc(nom)}">${alerte ? 'Alerte activée' : 'M’alerter'}</button>`}</div>
       ${d.bio ? `<p class="pc-info pc-bio"><span>${esc(d.bio)}</span></p>` : ''}
