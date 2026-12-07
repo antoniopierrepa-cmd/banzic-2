@@ -6788,6 +6788,28 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Page du lieu façon profil (02/12/2026) : couverture, grand rond, soirées / abonnés, catégorie, Suivre, Revendiquer,
   // horaires, adresse, Instagram, onglets (affiches / agenda) et la grille des affiches
   const clubsSuivis = () => store.get('clubsSuivis', []);
+  // Likes et abonnés des lieux (07/12/2026) : partagés dans la base (table « lieux_gestes »), pour que chaque partenaire
+  // voie combien de Bangers l'aiment et le suivent. Un geste par compte (ou par téléphone sans compte) ; le dernier geste compte.
+  const lieuxAimes = () => store.get('lieuxAimes', []);
+  const COMPTEURS_LIEU = {};
+  const compteurLieu = (k) => COMPTEURS_LIEU[k] || { likes: 0, abonnes: 0 };
+  const quiGeste = () => { const x = AUTH.session(); return (x && x.id) || store.get('appareil', '') || ''; };
+  function chargerCompteurLieu(k) {
+    const C = window.BANZIC_DB; if (!C || !C.url || !k || chargerCompteurLieu.enCours[k]) return;
+    chargerCompteurLieu.enCours[k] = true;
+    fetch(C.url + '/rest/v1/lieux_compteurs?select=likes,abonnes&lieu_cle=eq.' + encodeURIComponent(k), { headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle } })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => {
+        const v = j && j[0] ? { likes: +j[0].likes || 0, abonnes: +j[0].abonnes || 0 } : { likes: 0, abonnes: 0 };
+        const avant = COMPTEURS_LIEU[k]; COMPTEURS_LIEU[k] = v;
+        if (!avant || avant.likes !== v.likes || avant.abonnes !== v.abonnes) rafraichirPageLieu();
+      }).catch(() => {}).finally(() => { setTimeout(() => { delete chargerCompteurLieu.enCours[k]; }, 20000); });
+  }
+  chargerCompteurLieu.enCours = {};
+  function envoyerGesteLieu(k, type) {
+    const C = window.BANZIC_DB, qui = quiGeste(); if (!C || !C.url || !k || qui.length < 8) return;
+    fetch(C.url + '/rest/v1/lieux_gestes', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ lieu_cle: String(k).slice(0, 160), type, appareil: qui.slice(0, 40) }) }).catch(() => {});
+  }
   // Une seule page pour un lieu (club, bar, resto, discothèque), quel que soit le chemin pour y arriver (03/12/2026) :
   // rond du club dans le fil, bouton du lieu dans une fiche soirée, Check-in, carte, recherche.
   // info = { cle, nom, ville, lat, lng, gid, site, source, officiel, logo, horaire: { debutMs, finMs, estime, osm } }
@@ -6804,6 +6826,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const lat = info.lat != null ? info.lat : l0 && l0.lat, lng = info.lng != null ? info.lng : l0 && l0.lng;
     const km = lat != null ? distKm(centre, [+lat, +lng]) : null;
     state.pageClubLieu = { id: 'club-' + k, nom, ville, lat, lng, gid: info.gid };
+    chargerCompteurLieu(k);
     const suivi = clubsSuivis().includes(k), vue = state.pageClubVue || 'grille';
     const types = [...new Set(liste.map((x) => (x.type === 'bar' ? 'Bar' : x.type === 'festival' ? 'Festival' : x.type === 'restaurant' ? 'Resto' : 'Club')))];
     const cat = info.libertin ? 'Club libertin · 18+' : types.join(' & ') || (info.disco ? 'Discothèque' : 'Lieu');
@@ -6829,8 +6852,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const vide = '<p class="aide">Pas de soirée annoncée pour l’instant.</p>';
     return `<div class="pc-page pc-profil">
       <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" ${retourAttr} aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
-      <div class="pc-stats"><div><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span></div><span class="pc-logo${info.logo ? ' pc-logo-' + (info.logoMode || 'photo') : ''}">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><div><b>${km == null ? '–' : km < 1 ? '< 1' : Math.round(km)}</b><span>km</span></div></div>
-      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}</p>
+      <div class="pc-stats"><div class="pc-gauche"><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span><small class="pc-km">${km == null ? '' : '📍 ' + (km < 1 ? '< 1' : Math.round(km)) + ' km'}</small></div><span class="pc-logo${info.logo ? ' pc-logo-' + (info.logoMode || 'photo') : ''}">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><button type="button" class="pc-like${lieuxAimes().includes(k) ? ' on' : ''}" data-lieu-like="${esc(k)}" aria-pressed="${lieuxAimes().includes(k)}" aria-label="J'aime ce lieu"><b>${compteurLieu(k).likes}</b><span><i class="pc-coeur" aria-hidden="true">♥</i> like${compteurLieu(k).likes > 1 ? 's' : ''}</span></button></div>
+      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}${compteurLieu(k).abonnes ? ' · ' + compteurLieu(k).abonnes + ' abonné' + (compteurLieu(k).abonnes > 1 ? 's' : '') : ''}</p>
       <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${info.officiel ? '' : '<button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button>'}</div>
       <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
       ${lat != null ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}
@@ -6879,7 +6902,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const rafraichirPageLieu = () => { const scr = $('#screen-soiree'); if (state.pageLieuOuverte && scr && !scr.hidden && scr.querySelector('.pc-page')) ouvrirPageLieu(state.pageLieuOuverte); else renderPageClub(); };
   document.addEventListener('click', (e) => {
     const s = e.target.closest('[data-club-suivre]'), v = e.target.closest('[data-club-vue]'), r = e.target.closest('[data-club-revendiquer-page]');
-    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(); store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : ses soirées passent en premier dans tes suggestions'); rafraichirPageLieu(); }
+    const lk = e.target.closest('[data-lieu-like]');
+    if (lk) { const k = lk.dataset.lieuLike, l = lieuxAimes(), on = !l.includes(k), c = compteurLieu(k);
+      store.set('lieuxAimes', on ? l.concat(k) : l.filter((x) => x !== k)); COMPTEURS_LIEU[k] = { ...c, likes: Math.max(0, c.likes + (on ? 1 : -1)) };
+      envoyerGesteLieu(k, on ? 'like' : 'unlike'); rafraichirPageLieu(); return; }
+    if (s) { const k = s.dataset.clubSuivre, l = clubsSuivis(), c0 = compteurLieu(k); envoyerGesteLieu(k, l.includes(k) ? 'plus_suivi' : 'suivi'); COMPTEURS_LIEU[k] = { ...c0, abonnes: Math.max(0, c0.abonnes + (l.includes(k) ? -1 : 1)) };
+      store.set('clubsSuivis', l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)); toast(l.includes(k) ? 'Tu ne suis plus ce lieu' : 'Tu suis ce lieu : ses soirées passent en premier dans tes suggestions'); rafraichirPageLieu(); }
     if (v) { state.pageClubVue = v.dataset.clubVue; rafraichirPageLieu(); }
     if (r) ouvrirEspaceClub(state.pageClubLieu);
   });

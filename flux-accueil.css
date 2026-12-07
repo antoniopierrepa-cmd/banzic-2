@@ -224,3 +224,9 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 
 /* Logo palmier-avion du titre « Les saisons » */
 #accueil img.titre-ico { width: 1.55em; height: 1.15em; object-fit: contain; filter: brightness(0) invert(1); }
+/* 07/12/2026 · fiche lieu : à gauche soirées + distance, à droite les likes du lieu */
+#accueil .pc-stats .pc-km, #screen-soiree .pc-stats .pc-km { display: block; margin-top: 6px; font-size: 13px; color: #B9B3C9; }
+#accueil .pc-stats .pc-like, #screen-soiree .pc-stats .pc-like { text-align: center; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+#accueil .pc-stats .pc-coeur, #screen-soiree .pc-stats .pc-coeur { font-style: normal; color: #CFCADB; transition: transform .2s, color .2s; display: inline-block; }
+#accueil .pc-stats .pc-like.on .pc-coeur, #screen-soiree .pc-stats .pc-like.on .pc-coeur { color: #FF4D8D; transform: scale(1.25); }
+#accueil .pc-stats .pc-like.on b, #screen-soiree .pc-stats .pc-like.on b { color: #FF8DB6; }
