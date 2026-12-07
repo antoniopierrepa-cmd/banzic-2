@@ -110,7 +110,7 @@
 
   // Cartes visuelles communes à toutes les pages (même style que l'accueil) : couleur, badge, gros nom, infos dessous
   const vCarte = ({ tag = 'button', attr = '', c = '#3D8BFF', img = '', badge = '', type = '', nom = '', lieu = '', bas = [], extra = '' }) =>
-    `<${tag} class="dc-carte vc" ${attr} style="--mc:${c}"><span class="dc-art"${img ? ` style="--photo:url('${img}')"` : ''}>${badge ? `<span class="dc-badge">${badge}</span>` : ''}${extra}
+    `<${tag} class="dc-carte vc" ${attr} style="--mc:${c}"><span class="dc-art"${img ? ` style="--photo:url('${esc(urlSure(img))}')"` : ''}>${badge ? `<span class="dc-badge">${badge}</span>` : ''}${extra}
       ${type ? `<span class="dc-type">${type}</span>` : ''}<b class="dc-nom">${nom}</b>${lieu ? `<span class="dc-lieu">${lieu}</span>` : ''}</span>
       ${bas.filter(Boolean).length ? `<span class="dc-bas">${bas.filter(Boolean).map((b) => `<small>${b}</small>`).join('')}</span>` : ''}</${tag}>`;
   const rangCartes = (cartes) => cartes.length ? `<div class="acc-rang dc-rang">${cartes.join('')}</div>` : '';
@@ -219,6 +219,26 @@
 
   // ---------- Petits gabarits
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Sécurité (07/12/2026) : tout ce qui vient de la base partagée est nettoyé avant d'être affiché.
+  // Une adresse (photo, flyer, lien) n'est gardée que si c'est une vraie image ou un lien http(s) ; le texte perd < > " `.
+  const urlSure = (u) => {
+    const s = String(u == null ? '' : u).trim(); if (!s) return '';
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(s)) return s;
+    if (/^data:image\/svg\+xml;(charset=utf-8|utf8),[^"'<>\s`\\]*$/i.test(s)) return s; // visuels dessinés par l'appli elle-même
+    if (/^https?:\/\//i.test(s)) { try { const x = new URL(s); return /^https?:$/.test(x.protocol) ? x.href.replace(/['"()<>\s\\`]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')) : ''; } catch (e) { return ''; } }
+    return /^(?!\/\/)[\w\-./%]+$/.test(s) && !/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : '';
+  };
+  const CLES_URL = /^(photo|dj_photo|flyer|url|source_url|logo|img|image|site|youtube|gmaps|lien|page)$/i;
+  const nettoyerBase = (v, cle, parent) => {
+    if (typeof v === 'string') {
+      if (cle !== 'titre' && (CLES_URL.test(cle || '') || parent === 'liens' || parent === 'liens_live')) return urlSure(v);
+      return v.replace(/[<>"`]/g, '');
+    }
+    if (Array.isArray(v)) return v.map((x) => nettoyerBase(x, cle, parent));
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { o[k] = nettoyerBase(v[k], k, cle); }); return o; }
+    return v;
+  };
+  window.BANZIC_NETTOYER = nettoyerBase;
   const heartSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   // Tout nom de DJ est un lien vers sa fiche (les B2B et les listes « A, B » sont découpés)
   const lienDj1 = (nom) => `<span class="lien-dj-txt" role="link" tabindex="0" data-dj-lien="${esc(nom)}">${esc(nom)}</span>`;
@@ -1337,6 +1357,54 @@
 
   Object.assign(state, { typeCompte: store.get('typeCompte', 'banger'), profil: store.get('profil', null), compte: store.get('compte', null), editProfil: false, modeEmail: false, rappelCompte: store.get('rappelCompte', false) });
   const FOURNISSEURS = { apple: 'Apple', google: 'Google', email: 'email' };
+  // Comptes Banzic (07/12/2026) : vraie connexion Supabase, sans mot de passe, avec Google ou un lien reçu par e-mail.
+  // La fiche Banger est gardée dans la table « bangers » (une ligne par compte) pour la retrouver sur n'importe quel téléphone.
+  const AUTH = (() => {
+    const C = () => window.BANZIC_DB || {};
+    const retour = () => location.origin + location.pathname;
+    const lire = () => store.get('session', null), garder = (x) => store.set('session', x);
+    const entetes = (tok) => Object.assign({ apikey: C().cle, 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {});
+    const google = () => { location.href = C().url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(retour()); };
+    const lienEmail = (email) => fetch(C().url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(retour()), { method: 'POST', headers: entetes(), body: JSON.stringify({ email, create_user: true }) })
+      .then((r) => { if (!r.ok) throw r.status; });
+    async function jeton() {
+      const x = lire(); if (!x) return null; if (Date.now() < x.exp - 60000) return x.at;
+      const r = await fetch(C().url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: entetes(), body: JSON.stringify({ refresh_token: x.rt }) }).catch(() => null);
+      if (!r || !r.ok) return null; const j = await r.json();
+      garder(Object.assign(x, { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 })); return x.at;
+    }
+    // Retour de Google ou du lien e-mail : la session arrive dans l'adresse (#access_token=…), on la range et on nettoie l'adresse
+    async function retourConnexion() {
+      const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('access_token') && !h.get('error_description')) return null;
+      history.replaceState(null, '', retour() + location.search);
+      if (h.get('error_description')) return { erreur: h.get('error_description') };
+      const at = h.get('access_token'), r = await fetch(C().url + '/auth/v1/user', { headers: entetes(at) }).catch(() => null);
+      const u = r && r.ok ? await r.json() : null; if (!u) return null;
+      const x = { at, rt: h.get('refresh_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000, id: u.id, email: u.email, fournisseur: (u.app_metadata && u.app_metadata.provider) === 'google' ? 'google' : 'email' };
+      garder(x); return x;
+    }
+    // Fiche Banger dans la base (si la table n'existe pas encore, l'appli continue avec la fiche du téléphone)
+    const lireFiche = async () => { const tok = await jeton(), x = lire(); if (!tok) return null;
+      const r = await fetch(C().url + '/rest/v1/bangers?select=profil&id=eq.' + x.id, { headers: entetes(tok) }).catch(() => null);
+      const j = r && r.ok ? await r.json() : null; return j && j[0] ? nettoyerBase(j[0].profil) : null; };
+    const sauverFiche = async (profil) => { const tok = await jeton(), x = lire(); if (!tok || !profil) return;
+      const p = Object.assign({}, profil); if (String(p.photo || '').startsWith('data:') && p.photo.length > 150000) p.photo = '';
+      fetch(C().url + '/rest/v1/bangers', { method: 'POST', headers: Object.assign(entetes(tok), { Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify({ id: x.id, profil: p }) }).catch(() => {}); };
+    const deconnecter = async () => { const tok = await jeton(); if (tok) fetch(C().url + '/auth/v1/logout', { method: 'POST', headers: entetes(tok) }).catch(() => {}); store.set('session', null); };
+    const supprimerCompte = async () => { const tok = await jeton(); if (!tok) return true;
+      const r = await fetch(C().url + '/rest/v1/rpc/supprimer_mon_compte', { method: 'POST', headers: entetes(tok), body: '{}' }).catch(() => null);
+      return !!(r && r.ok); };
+    return { google, lienEmail, retourConnexion, lireFiche, sauverFiche, deconnecter, supprimerCompte, session: lire, jeton };
+  })();
+  setTimeout(() => AUTH.retourConnexion().then(async (x) => {
+    if (!x) return; if (x.erreur) { toast('Connexion impossible : ' + x.erreur); return; }
+    state.compte = { fournisseur: x.fournisseur, email: x.email, id: x.id, date: new Date().toISOString().slice(0, 10) }; store.set('compte', state.compte);
+    state.lienEnvoye = ''; state.modeEmail = false;
+    const f = await AUTH.lireFiche();
+    if (f && f.pseudo) { state.profil = f; store.set('profil', f); } else if (state.profil) AUTH.sauverFiche(state.profil);
+    setTab('profil'); renderProfil();
+    toast(f && f.pseudo ? 'Re-bonjour ' + f.pseudo + ' : tu as retrouvé ta fiche' : 'Compte créé : complète ta fiche Banger');
+  }).catch(() => {}), 300);
 
   // Écran de connexion : Apple, Google, ou email. Démo : la connexion est simulée.
   function ecranConnexion() {
@@ -1344,15 +1412,12 @@
     // sans le tableau DJ ; le parcours enchaîne ensuite sur la fiche DJ (typeCompte 'dj' gardé en interne)
     const viaRevendication = !!state.nomRevendique && !MON_DJ;
     if (viaRevendication) state.typeCompte = 'dj';
+    else state.typeCompte = 'banger';
     return `<div class="connexion">
       <label class="langue-ligne"><span>${T('langue')}</span>${selectLangue()}</label>
       <div class="section-title">${T('creer_compte')}</div>
-      <div class="choix-compte${viaRevendication ? ' seul-dj' : ''}" role="group" aria-label="Type de profil">
-        ${viaRevendication ? `<div class="cc-carte on"><b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></div>` : `<button type="button" class="cc-carte ${state.typeCompte !== 'dj' ? 'on' : ''}" data-type-compte="banger" aria-pressed="${state.typeCompte !== 'dj'}">
-          <b>Profil Banger</b><small>Je sors, je repère qui joue et je bangue sur place</small><em>Gratuit</em></button>
-        <button type="button" class="cc-carte dj ${state.typeCompte === 'dj' ? 'on' : ''}" data-type-compte="dj" aria-pressed="${state.typeCompte === 'dj'}">
-          <b>Profil DJ</b><small>Je mixe, je me signale en live et je gère ma fiche</small><em>${LANCEMENT_GRATUIT ? 'Gratuit' : 'Formule DJ'}</em></button>`}
-      </div>
+      <!-- 07/12/2026 : plus de choix Banger / DJ ici ; tout le monde crée un profil Banger, les DJ cochent « Tu es DJ ? » sur la fiche -->
+      ${viaRevendication ? '' : `<p class="conseil dj-dabord" style="margin:0 0 4px">🎧 ${T('dj_dabord')}</p>`}
       ${LANCEMENT_GRATUIT ? '' : state.typeCompte === 'dj' && !viaRevendication
         ? `<div class="avantages-banger av-dj"><b class="ab-titre">Tes avantages DJ</b>
           <table class="tab-formules"><thead><tr><th></th><th>DJ Live</th><th class="pro">DJ Pro</th></tr></thead><tbody><tr><th><b>Je mixe maintenant</b><small>te déclarer en un geste quand tu joues</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Ton profil sur la carte en direct</b><small>les Bangers autour te voient</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Bandeau et Check-in</b><small>ton set dans le fil et les départs</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Note de crédibilité</b><small>grandit à chaque set confirmé</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Tes dates à l'avance</b><small>annonce tes soirées dans ton agenda</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes liens sur ta fiche</b><small>YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes lives diffusés</b><small>dans « Les DJ en live » de l'accueil</small></th><td class="non">–</td><td class="oui">●</td></tr></tbody><tfoot><tr><th>Par mois</th><td>${FORMULES_DJ.live.prix.replace(' / mois', '')}</td><td class="pro">${FORMULES_DJ.pro.prix.replace(' / mois', '')}</td></tr></tfoot></table>
@@ -1364,19 +1429,19 @@
             <li><i>♪</i><span><b>Line-ups en avant-première</b>tu sais avant tout le monde qui joue</span></li></ul>
           <small>Plus tu contribues (tu repères, tu confirmes, tu bangues), plus tu montes de niveau et plus tes avantages grandissent. Avantages en préparation avec les clubs partenaires.</small></div>`}
       <p class="conseil">Un compte garde tes DJ, tes alertes et ta progression, même si tu changes de téléphone. Un seul toucher, pas de mot de passe.</p>
-      <button class="btn-compte apple" data-connexion="apple">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3-.1 1.7-.8 3.3-.8s1.9.8 3.3.8c1.4 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.6-4.2zM14 5.1c.7-.8 1.1-1.9 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-        ${T('avec_apple')}</button>
       <button class="btn-compte google" data-connexion="google">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
         ${T('avec_google')}</button>
-      ${state.modeEmail ? `<form id="form-email" class="form-email" novalidate>
-          <label class="champ"><span>Ton email</span><input class="search" type="email" name="email" placeholder="toi@exemple.com" autocomplete="email"></label>
+      ${state.lienEnvoye ? `<div class="form-email lien-envoye" role="status"><b>📩 ${esc(T('lien_envoye', { e: state.lienEnvoye }))}</b>
+          <small>${T('lien_aide')}</small>
+          <button type="button" class="btn-ghost" data-lien-autre="1">${T('lien_changer')}</button></div>`
+        : state.modeEmail ? `<form id="form-email" class="form-email" novalidate>
+          <label class="champ"><span>${T('ton_email')}</span><input class="search" type="email" name="email" placeholder="toi@exemple.com" autocomplete="email"></label>
           <p class="erreur" id="err-email" hidden>Entre une adresse email valide</p>
-          <button type="submit" class="btn-plein">Continuer</button></form>`
-        : '<button class="btn-compte email" data-connexion="email">' + T('avec_email') + '</button>'}
+          <button type="submit" class="btn-plein">${T('lien_recevoir')}</button></form>`
+        : '<button class="btn-compte email" data-connexion="email">✉️ ' + T('lien_email') + '</button>'}
+      <p class="demo-note">${T('lien_note')}</p>
       <button class="lien-demo" data-plus-tard="1">${T('plus_tard')}</button>
-      <p class="demo-note">Démo : la connexion est simulée. Dans l'appli, elle passera par Supabase (Apple, Google ou lien envoyé par email). Avec Apple, tu peux masquer ton adresse.</p>
     </div>`;
   }
   function connecter(fournisseur, email) {
@@ -1428,7 +1493,7 @@
     if (!photo && avStyle(avatar)) return `<span class="av-rond av-style" style="width:${taille}px;height:${taille}px"><img src="${visuGenre(avStyle(avatar))}" alt=""></span>`;
     if (!photo && SANS_AVATARS && !/^av:/.test(avatar || '')) return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">🎧</span>`;
     if (!photo && avIllus(avatar)) return `<span class="av-rond av-illus" style="width:${taille}px;height:${taille}px"><img src="avatars-banzic/${avIllus(avatar)}.jpg" alt=""></span>`;
-    if (photo) return `<span class="av-rond" style="width:${taille}px;height:${taille}px"><img src="${photo}" alt=""></span>`;
+    if (photo) return `<span class="av-rond" style="width:${taille}px;height:${taille}px"><img src="${esc(urlSure(photo))}" alt=""></span>`;
     return `<span class="av-rond" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.52)}px">${avatar || '🎧'}</span>`;
   }
   // Filtre local : aplats de couleurs et contours, sans service externe.
@@ -1585,7 +1650,8 @@
         ${p.emailContact ? `<span>Email : <b>${esc(p.emailContact)}</b></span>` : ''}
       </div>
       <button class="alerte" data-modifier-profil="1">Modifier mon profil Banger</button>
-      <button class="alerte danger" data-supprimer-profil="1">Supprimer mon profil Banger</button>
+      ${AUTH.session() ? '<button class="alerte" data-deconnecter="1">Se déconnecter</button><p class="aide">Ton compte et ta fiche restent chez Banzic : reconnecte-toi avec Google ou un lien e-mail pour tout retrouver.</p>' : ''}
+      <button class="alerte danger" data-supprimer-profil="1">Supprimer mon compte</button>
     </div>`;
   }
   const pageOfficiel = () => `<div class="mt-page">${retourProfil()}${MON_DJ ? blocVerif(MON_DJ) : ''}</div>`;
@@ -1701,7 +1767,13 @@
     const cx = e.target.closest('[data-connexion]');
     if (cx) {
       if (cx.dataset.connexion === 'email') { state.modeEmail = true; renderProfil(); setTimeout(() => { const i = document.querySelector('#form-email input'); if (i) i.focus(); }, 0); }
-      else connecter(cx.dataset.connexion);
+      else if (cx.dataset.connexion === 'google') AUTH.google();
+      return true;
+    }
+    if (e.target.closest('[data-lien-autre]')) { state.lienEnvoye = ''; state.modeEmail = true; renderProfil(); return true; }
+    if (e.target.closest('[data-deconnecter]')) {
+      AUTH.deconnecter().then(() => { state.compte = null; store.set('compte', null); state.pageProfil = null; state.profil = null; store.set('profil', null); // la fiche reste dans le compte, pas sur le téléphone (téléphone prêté)
+       renderProfil(); toast('Tu es déconnecté. Ton compte et ta fiche t\'attendent : reconnecte-toi quand tu veux'); });
       return true;
     }
     if (e.target.closest('[data-regler-ecran]')) { if (!(window.banzicReglerEcran && window.banzicReglerEcran())) toast('Rien à régler : l\'appli est déjà en plein écran'); return true; }
@@ -1718,10 +1790,11 @@
     if (e.target.closest('[data-supprimer-profil]')) {
       // Confirmation dans l'appli (les fenêtres confirm() sont bloquées dans certains navigateurs et dans l'aperçu)
       const bt = e.target.closest('[data-supprimer-profil]');
-      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.textContent = 'Touche encore pour tout effacer (définitif)'; bt.classList.add('confirmer'); setTimeout(() => { if (bt.isConnected) { delete bt.dataset.sur; bt.textContent = 'Supprimer mon profil Banger'; bt.classList.remove('confirmer'); } }, 5000); return true; }
-      // Tout effacer : profil, compte, profil DJ, DJ suivis, déclarations… puis on repart sur l'inscription
+      if (!bt.dataset.sur) { bt.dataset.sur = '1'; bt.textContent = 'Touche encore pour tout effacer (définitif)'; bt.classList.add('confirmer'); setTimeout(() => { if (bt.isConnected) { delete bt.dataset.sur; bt.textContent = 'Supprimer mon compte'; bt.classList.remove('confirmer'); } }, 5000); return true; }
+      // Tout effacer : le compte chez Banzic (s'il existe), puis profil, profil DJ, DJ suivis, déclarations… sur le téléphone
+      AUTH.supprimerCompte().then((ok) => { if (!ok) { toast('Suppression impossible pour l\'instant : réessaie ou écris à contact@banzic.com'); return; }
       try { Object.keys(localStorage).filter((k) => k.startsWith('setly.')).forEach((k) => localStorage.removeItem(k)); } catch (err) { /* */ }
-      location.href = location.pathname; return true;
+      location.href = location.pathname; }); return true;
     }
     return false;
   }
@@ -1738,7 +1811,9 @@
       e.preventDefault();
       const v = String(new FormData(e.target).get('email') || '').trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#err-email').hidden = false; e.target.email.focus(); return; }
-      connecter('email', v);
+      const bt = e.target.querySelector('[type=submit]'); if (bt) { bt.disabled = true; bt.textContent = 'Envoi…'; }
+      AUTH.lienEmail(v).then(() => { state.lienEnvoye = v; state.modeEmail = false; renderProfil(); })
+        .catch(() => { if (bt) { bt.disabled = false; bt.textContent = T('lien_recevoir'); } toast('Le lien n\'a pas pu partir : vérifie ta connexion et réessaie'); });
       return;
     }
     if (e.target.id !== 'form-profil') return;
@@ -1766,7 +1841,7 @@
     };
     // La ville choisie règle la zone « autour de moi »
     { const v = (window.VILLES || []).find((x) => sansAccent(x[0]).toLowerCase() === sansAccent(ville).toLowerCase()); if (v) { state.zoneGeo = { dest: 'local', nom: v[0], approx: false }; DEST.local.centre = [v[2], v[3]]; } }
-    store.set('profil', state.profil);
+    store.set('profil', state.profil); AUTH.sauverFiche(state.profil);
     state.editProfil = false;
     renderProfil();
     const ecran = $('#screen-profil'); if (ecran) ecran.scrollTop = 0;
@@ -2236,13 +2311,13 @@
   const BANGS_BASE = { ok: false, m: {}, moi: '' };
   function nbBangs(cle) {
     const t = store.get('bangSoireesMoi', {})[cle], moi = !!t && jourSortie(t) === jourSortie(Date.now());
-    if (BANGS_BASE.ok) { const e = BANGS_BASE.m[cle + '|' + jourSortie(Date.now())]; return (e ? e.size : 0) + (moi && !(e && e.has(BANGS_BASE.moi)) ? 1 : 0); }
+    if (BANGS_BASE.ok) { const k = cle + '|' + jourSortie(Date.now()), e = BANGS_BASE.m[k], miens = BANGS_BASE.moiPar ? BANGS_BASE.moiPar[k] : BANGS_BASE.moi; return (e ? e.size : 0) + (moi && !(e && miens && e.has(miens)) ? 1 : 0); }
     return Math.max(0, Number(store.get('bangSoirees', {})[cle] || 0));
   }
   const BDD = (() => {
     const C = window.BANZIC_DB; if (!C || !C.url) return { envoyerDecl() {}, envoyerLive() {}, envoyerInteraction() {}, chargerNotifsDj() {}, chargerStatsDj() { return Promise.resolve(null); }, publierDj() {}, envoyerSpot() {}, banguer() {}, charger() {}, bangSoiree() {}, chargerBangs() {} };
     const H = { apikey: C.cle, Authorization: 'Bearer ' + C.cle, 'Content-Type': 'application/json' };
-    const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().catch(() => null)) : Promise.reject(r.status));
+    const req = (chemin, o) => fetch(C.url + '/rest/v1/' + chemin, Object.assign({ headers: H }, o || {})).then((r) => r.ok ? (r.status === 204 ? null : r.json().then((j) => nettoyerBase(j)).catch(() => null)) : Promise.reject(r.status));
     async function chargerCatalogue() {
       const rows = await req('nightlife_events_catalog?select=event_key,title,local_date,local_time,venue,city,market,country_code,category,source_url&order=local_date.asc,event_key.asc');
       if (!Array.isArray(rows)) return;
@@ -2279,14 +2354,20 @@
       req('interactions', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
         par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
     // Les chiffres d'un DJ d'après la base : Bangers (un par téléphone), abonnés (dernier choix de chaque téléphone), commentaires
-    const statsDe = (rows) => { const likes = new Set(), abo = {}, coms = [];
+    // Sécurité (07/12/2026) : la base ne montre plus l'identifiant des téléphones, seulement une empreinte propre à chaque fiche (« qui »)
+    const empreinte = async (txt) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
+    const statsDe = (rows, moi) => { const likes = new Set(), abo = {}, coms = []; moi = moi || appareil;
       rows.slice().sort((x, y) => new Date(x.cree_le) - new Date(y.cree_le)).forEach((r) => {
-        if (!(window.BANZIC_TEST || {}).actif && String(r.appareil).startsWith('test-')) return;
-        if (r.type === 'like') likes.add(r.appareil); else if (r.type === 'abonne') abo[r.appareil] = true; else if (r.type === 'desabonne') abo[r.appareil] = false;
-        else if (r.type === 'commentaire' && r.appareil !== appareil) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + r.appareil.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
-      return { likes: likes.size, moiLike: likes.has(appareil), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
+        const qui = String(r.qui || r.appareil || ''); const test = r.test != null ? !!r.test : qui.startsWith('test-');
+        if (!(window.BANZIC_TEST || {}).actif && test) return;
+        if (r.type === 'like') likes.add(qui); else if (r.type === 'abonne') abo[qui] = true; else if (r.type === 'desabonne') abo[qui] = false;
+        else if (r.type === 'commentaire' && qui !== moi) coms.push({ id: 'b' + new Date(r.cree_le).getTime() + qui.slice(-4), auteur: r.par || 'Un Banger', texte: r.texte || '', t: new Date(r.cree_le).getTime(), likes: 0, reponses: [] }); });
+      return { likes: likes.size, moiLike: likes.has(moi), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
     const chargerStatsDj = (nom) => { const cle = sansAccent(String(nom || '')).slice(0, 40); if (cle.length < 2) return Promise.resolve(null);
-      return req('interactions?select=type,par,texte,appareil,cree_le&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500').then((rows) => { STATS_DJ[cle] = statsDe(rows || []); return rows || []; }).catch(() => null); };
+      const filtre = '&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500';
+      return Promise.all([empreinte(appareil + '|' + cle), req('interactions_publiques?select=type,par,texte,qui,test,cree_le' + filtre).then((r) => ({ r, neuf: true }))
+        .catch(() => req('interactions?select=type,par,texte,appareil,cree_le' + filtre).then((r) => ({ r, neuf: false })))])
+        .then(([moi, { r: rows, neuf }]) => { STATS_DJ[cle] = statsDe(rows || [], neuf ? moi : appareil); return rows || []; }).catch(() => null); };
     // Après un geste sur une fiche (casque, suivre), on recharge ses chiffres et on met à jour la fiche ouverte sans la redessiner (le lecteur continue)
     const rafraichirFiche = (djNom) => setTimeout(() => chargerStatsDj(djNom).then(() => { try { if (window.__majStatsFiche) window.__majStatsFiche(djNom); } catch (e) { /* */ } }), 700);
     const chargerNotifsDj = () => { if (!MON_DJ || !MON_DJ.nom) return;
@@ -2304,9 +2385,12 @@
     // Bangs sur une soirée annoncée ou une discothèque (table « bangs », voir supabase/etape3-bangs.sql) : un par téléphone et par nuit.
     // Tant que la table n'existe pas, les appels échouent sans bruit et le compteur reste celui du téléphone.
     const bangSoiree = (cle, dj) => req('bangs', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ cle: String(cle).slice(0, 120), appareil, dj: dj ? String(dj).slice(0, 40) : null }) }).catch(() => {});
-    const chargerBangs = () => req('bangs?select=cle,appareil&cree_le=gt.' + encodeURIComponent(iso(Date.now() - 36 * 3600000))).then((rows) => {
-      if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(r.appareil); });
-      BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil;
+    const depuisB = () => encodeURIComponent(iso(Date.now() - 36 * 3600000));
+    const chargerBangs = () => req('bangs_publics?select=cle,qui&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: true }))
+      .catch(() => req('bangs?select=cle,appareil&cree_le=gt.' + depuisB()).then((rows) => ({ rows, neuf: false }))).then(async ({ rows, neuf }) => {
+      if (!Array.isArray(rows)) return; const m = {}; rows.forEach((r) => { (m[r.cle] = m[r.cle] || new Set()).add(neuf ? r.qui : r.appareil); });
+      const moiPar = {}; if (neuf) await Promise.all(Object.keys(m).map(async (k) => { moiPar[k] = await empreinte(appareil + '|' + k); }));
+      BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil; BANGS_BASE.moiPar = neuf ? moiPar : null;
       if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); }).catch(() => {});
     setTimeout(chargerBangs, 1200); setInterval(chargerBangs, 30000);
     const banguer = (table, id, temp, com) => req('rpc/banguer', { method: 'POST', body: JSON.stringify({ p_table: table, p_id: id, p_temp: temp == null ? null : temp, p_com: com || null }) }).catch(() => {});
@@ -2403,7 +2487,7 @@
     const TOPM = window.DJMAG2026, iTop = TOPM ? TOPM.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1;
     const mvTop = iTop >= 0 ? ({ '+': 'En hausse', '-': 'En baisse', '=': 'Stable', 'N': 'Nouveau', 'R': 'Retour' })[TOPM.djs[iTop][1]] || '' : '';
     const medTop = iTop >= 0 ? `<button class="fp-top100 ${iTop < 10 ? 'or' : iTop < 50 ? 'argent' : 'bronze'}" data-top-info="${iTop + 1}" aria-label="Classé ${iTop + 1}e au Top 100 DJ Mag 2026"><small>TOP</small><b>${iTop + 1}</b></button>` : '';
-    return `<div class="fp fp-${tier}"><div class="fp-cover"${img ? ` style="--fp-img:url('${img}')"` : ''}><i class="fp-lasers"></i></div>
+    return `<div class="fp fp-${tier}"><div class="fp-cover"${img ? ` style="--fp-img:url('${esc(urlSure(img))}')"` : ''}><i class="fp-lasers"></i></div>
       <div class="fp-tete"><span class="fp-av">${avatarDj(nom, 'fp-photo')}${medTop}</span>
         <div class="fp-id"><div class="fp-nom">${esc(nom)}</div><div class="fp-sous">${sous}</div></div>
         ${boutonCasque(nom)}</div>
@@ -5250,7 +5334,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (!ls.length) return '';
     return `<div class="liens-dj">${ls.map((r) => d.demo
       ? `<span class="lien-reseau r-${r.id}" title="Lien de démonstration">${r.nom}</span>`
-      : `<a class="lien-reseau r-${r.id}" href="${esc(d.liens[r.id])}" target="_blank" rel="noopener">${r.nom}</a>`).join('')}</div>`;
+      : (urlPropre(d.liens[r.id]) ? `<a class="lien-reseau r-${r.id}" href="${esc(urlPropre(d.liens[r.id]))}" target="_blank" rel="noopener">${r.nom}</a>` : '')).join('')}</div>`;
   }
   const annoncesAVenir = (d) => (d.annonces || []).filter((a) => new Date(a.date + 'T23:59') >= new Date()).sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   const fmtJour = (iso) => { const x = new Date(iso + 'T12:00'); return `${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][x.getDay()]} ${x.getDate()} ${moisNom(x.getMonth())}`; };
@@ -5444,7 +5528,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function carteDecl(x) {
     const d = djDe(x), l = lieuDe(x), voted = state.votesDecl[x.id];
     return `<div class="card decl">
-      <div class="card-head"><span class="ch-g">${d.photo ? `<img class="avatar petit" src="${d.photo}" alt="">` : '<span class="decl-ico" aria-hidden="true">DJ</span>'}<span><span class="venue">${esc(l.nom)}</span>${l.zone ? ' · ' + esc(l.zone) : ''}</span></span>
+      <div class="card-head"><span class="ch-g">${d.photo ? `<img class="avatar petit" src="${esc(urlSure(d.photo))}" alt="">` : '<span class="decl-ico" aria-hidden="true">DJ</span>'}<span><span class="venue">${esc(l.nom)}</span>${l.zone ? ' · ' + esc(l.zone) : ''}</span></span>
         <span class="badge ${declConfirmee(x) ? 'b-ok' : 'b-decl'}">${declConfirmee(x) ? 'Live confirmé · ' + x.conf : 'Déclaré par le DJ'}</span></div>
       <div class="dj-row"><div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
         <div class="slot">${esc(x.style)} · depuis ${hm(x.debut)} · jusqu'à ${hm(x.fin)} env.</div></div></div>
@@ -5461,7 +5545,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const miens = xs.filter((x) => x.mien), autres = xs.filter((x) => !x.mien);
     const carte = (x) => { const d = djDe(x), l = lieuDe(x), voted = state.votesDecl[x.id], ok = declConfirmee(x);
       return `<div class="dc-carte dc-decl">
-        <button class="dc-art" data-dj-pro="${esc(d.nom)}" ${d.photo ? `style="--photo:url('${d.photo}')"` : ''}>
+        <button class="dc-art" data-dj-pro="${esc(d.nom)}" ${d.photo ? `style="--photo:url('${esc(urlSure(d.photo))}')"` : ''}>
           <span class="dc-badge">${ok ? '<i></i>Live · ' + x.conf : 'Déclaré'}</span>
           <span class="dc-type">${esc(x.style || '')}</span><b class="dc-nom">${esc(d.nom)}${d.officiel ? ' <em class="dc-off">✓</em>' : ''}</b><span class="dc-lieu">${esc(l.nom)}${l.zone ? ' · ' + esc(l.zone) : ''}</span></button>
         <span class="dc-bas"><small>${hm(x.debut)} → ${hm(x.fin)}</small></span>
@@ -5533,7 +5617,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const c = (DEST[state.dest] || {}).centre, dist = (la, lo) => c && la != null ? distKm(c, [la, lo]) : null;
     const kmTxt = (k) => k == null ? '' : ' · ' + (k < 1 ? '< 1' : Math.round(k)) + ' km';
     const ds = declsVisibles().map((x) => { const d = djDe(x), l = lieuDe(x); return `<button class="mc-carte mc-decl" data-mc-ll="${l.lat},${l.lng}">
-        <span class="mc-photo">${d.photo ? `<img src="${d.photo}" alt="">` : 'DJ'}</span>
+        <span class="mc-photo">${d.photo ? `<img src="${esc(urlSure(d.photo))}" alt="">` : 'DJ'}</span>
         <span class="mc-txt"><span class="mc-badge">${declConfirmee(x) ? '<i></i>Live confirmé' : 'DJ déclaré'}</span><b>${esc(d.nom)}</b>
           <small>${esc(l.nom)}${kmTxt(dist(l.lat, l.lng))}</small><small>${esc(x.style || '')}${x.style ? ' · ' : ''}jusqu'à ${hm(x.fin)}</small></span></button>`; });
     const ss = spotsVisibles().sort((a, b) => b.maj - a.maj).map((sp) => `<button class="mc-carte mc-spot" data-mc-ll="${sp.lat},${sp.lng}">
@@ -5615,7 +5699,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       ? `<button class="btn-yt" data-stream-demo="1"><span aria-hidden="true">▶</span> Regarder sur YouTube</button>`
       : `<a class="btn-yt" href="${esc(st.url)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Regarder sur YouTube</a>`;
     return `<div class="card stream">
-      ${court ? '' : `<div class="dj-row"><div class="dj-tete-g">${d.photo ? `<img class="avatar petit" src="${d.photo}" alt="">` : avatarDj(d.nom)}<div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
+      ${court ? '' : `<div class="dj-row"><div class="dj-tete-g">${d.photo ? `<img class="avatar petit" src="${esc(urlSure(d.photo))}" alt="">` : avatarDj(d.nom)}<div><button class="dj lien-dj" data-dj-pro="${esc(d.nom)}">${esc(d.nom)}</button> ${badgeOfficiel(d)}
         <div class="slot">${d.styles.map(esc).join(' · ')}${d.ville ? ' · ' + esc(d.ville) : ''}</div></div></div></div>`}
       <div class="stream-titre"><span class="badge b-yt"><span class="pt-rouge" aria-hidden="true"></span>EN LIVE</span> ${esc(st.titre)}</div>
       <div class="slot">Depuis ${depuisTxt(st.depuis)}${st.vues ? ' · ' + st.vues.toLocaleString('fr-FR') + ' spectateurs' : ''}</div>
@@ -5642,7 +5726,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const on = enStream(d), mins = (d.stream.depuis - Date.now()) / 60000;
       const statut = on ? '<span class="dep-statut live"><span class="pt-live" aria-hidden="true"></span>En live</span>' : mins <= 20 ? '<span class="dep-statut embarq">Embarquement</span>' : '<span class="dep-statut prevu">Prévu ' + hm(d.stream.depuis) + '</span>';
       return `<button class="dep-ligne${on ? ' on' : ''}" data-dj-pro="${esc(d.nom)}" aria-label="${esc(d.nom)}, ${on ? 'en live' : 'live prévu à ' + hm(d.stream.depuis)}">
-        <span class="dep-av">${d.photo ? `<img class="avatar" src="${d.photo}" alt="">` : avatarDj(d.nom)}</span>
+        <span class="dep-av">${d.photo ? `<img class="avatar" src="${esc(urlSure(d.photo))}" alt="">` : avatarDj(d.nom)}</span>
         <span class="dep-centre">
           <span class="dep-dj">${flap(d.nom.normalize('NFD').replace(/[̀-ͯ]/g, ''), 12)}</span>
           <span class="dep-info">${d.pays || '🌍'} ${esc(d.ville || '')} · ${esc(d.styles[0] || '')} · ${on ? 'depuis ' + hm(d.stream.depuis) : 'à ' + hm(d.stream.depuis)}</span>
@@ -6330,11 +6414,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <small class="lect-titre">${esc(d.pays || '')} ${esc(st.titre || d.ville || '')}</small>
     </div>`;
     return `<button class="lecteur" data-dj-pro="${esc(d.nom)}" style="--gc:${c}">
-      <span class="lect-image${d.photo ? ' photo' : ''}"${d.photo ? ` style="--photo:url('${d.photo}')"` : ''}>
+      <span class="lect-image${d.photo ? ' photo' : ''}"${d.photo ? ` style="--photo:url('${esc(urlSure(d.photo))}')"` : ''}>
         ${prevu ? `<span class="lect-live prevu">À ${hm(st.depuis)}</span>` : '<span class="lect-live"><i></i>Live<span class="lect-eq"><b></b><b></b><b></b></span></span>'}
         <span class="lect-vues" title="personnes à l'écoute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>${(st.vues || 0).toLocaleString('fr-FR')}</span>
         <span class="lect-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="lect-vinyle"><span>${d.photo ? `<img src="${d.photo}" alt="">` : esc(accInit(d.nom))}</span></span>
+        <span class="lect-vinyle"><span>${d.photo ? `<img src="${esc(urlSure(d.photo))}" alt="">` : esc(accInit(d.nom))}</span></span>
       </span>
       <span class="lect-genre">${esc(g)}</span>
       <b class="lect-nom">${esc(d.nom)}</b>

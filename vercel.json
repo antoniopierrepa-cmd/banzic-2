@@ -18,8 +18,90 @@
           "value": "application/manifest+json"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), payment=()"
+        }
+      ]
+    },
+    {
+      "source": "/((?!maquette-v3).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss://khhczvdaqavckldvktuj.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'"
+        }
+      ]
     }
   ],
   "buildCommand": "node scripts/radar.mjs",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/data/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/scripts/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/supabase/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/tests/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.github/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/app-mobile/:p*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/README.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/RADAR.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.gitignore",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

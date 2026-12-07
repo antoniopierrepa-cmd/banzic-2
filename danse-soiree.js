@@ -53,7 +53,7 @@
   // Soirées annoncées hier et aujourd'hui (une soirée de la veille dure jusqu'au matin).
   let soirees = null;
   const chargerSoirees = () => soirees || (soirees = fetch(`${DB.url}/rest/v1/soirees?select=id,nom,lieu_nom,lat,lng,date&date=in.(${isoJ(new Date(Date.now() - 864e5))},${isoJ(new Date())})`, { headers: H })
-    .then((r) => (r.ok ? r.json() : [])).catch(() => []));
+    .then((r) => (r.ok ? r.json() : [])).then((j) => (window.BANZIC_NETTOYER ? window.BANZIC_NETTOYER(j) : j)).catch(() => []));
   const position = () => new Promise((ok, ko) => {
     if (!navigator.geolocation) return ko(new Error('pas de GPS'));
     navigator.geolocation.getCurrentPosition((p) => ok([p.coords.latitude, p.coords.longitude]), ko, { enableHighAccuracy: true, maximumAge: 60000, timeout: 12000 });

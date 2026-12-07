@@ -14,6 +14,8 @@ window.LANGUES = [
 
 window.I18N = {
   fr: {
+    dj_dabord: "Tu es DJ ? Crée d'abord ton compte Banger : tu pourras ensuite créer ta fiche DJ.",
+    lien_email: "Recevoir un lien par e-mail", lien_envoye: "Lien envoyé à {e}", lien_aide: "Ouvre ta boîte mail sur ce téléphone et touche le lien : tu es connecté, sans mot de passe. Pense à regarder dans les spams.", lien_changer: "Changer d'adresse ou renvoyer le lien", lien_recevoir: "Recevoir mon lien de connexion", lien_note: "Pas de compte Google ? Reçois un lien par e-mail : un toucher et tu es connecté. Jamais de mot de passe.", ton_email: "Ton e-mail",
     aucun: 'Rien trouvé pour « {q} »',
     tab_live: 'Accueil', tab_map: 'Carte', tab_agenda: 'Agenda', tab_fav: 'Mes DJ', tab_profil: 'Profil', tab_checkin: 'Check-in',
     recherche: 'Un DJ, un club, une ville…', recherche_lieu: 'Un club, une plage…',
@@ -30,6 +32,8 @@ window.I18N = {
     meme_heure: 'même heure que chez toi', decalage: '{h} h par rapport à chez toi'
   },
   en: {
+    dj_dabord: "Are you a DJ? First create your Banger account: you can then create your DJ profile.",
+    lien_email: "Get a link by email", lien_envoye: "Link sent to {e}", lien_aide: "Open your inbox on this phone and tap the link: you're signed in, no password. Check your spam folder too.", lien_changer: "Change address or resend the link", lien_recevoir: "Send my sign-in link", lien_note: "No Google account? Get a link by email: one tap and you're in. Never a password.", ton_email: "Your email",
     aucun: 'Nothing found for “{q}”',
     tab_live: 'Home', tab_map: 'Map', tab_agenda: 'Calendar', tab_fav: 'My DJs', tab_profil: 'Profile', tab_checkin: 'Check-in',
     recherche: 'A DJ, a club, a city…', recherche_lieu: 'A club, a beach…',
@@ -46,6 +50,8 @@ window.I18N = {
     meme_heure: 'same time as home', decalage: '{h} h from home'
   },
   es: {
+    dj_dabord: "¿Eres DJ? Crea primero tu cuenta Banger: después podrás crear tu ficha de DJ.",
+    lien_email: "Recibir un enlace por email", lien_envoye: "Enlace enviado a {e}", lien_aide: "Abre tu correo en este teléfono y toca el enlace: ya estás dentro, sin contraseña. Mira también en spam.", lien_changer: "Cambiar de dirección o reenviar el enlace", lien_recevoir: "Recibir mi enlace de acceso", lien_note: "¿Sin cuenta de Google? Recibe un enlace por email: un toque y entras. Nunca una contraseña.", ton_email: "Tu email",
     aucun: 'Nada encontrado para «{q}»',
     tab_live: 'Inicio', tab_map: 'Mapa', tab_agenda: 'Agenda', tab_fav: 'Mis DJ', tab_profil: 'Perfil', tab_checkin: 'Check-in',
     recherche: 'Un DJ, un club, una ciudad…', recherche_lieu: 'Un club, una playa…',
@@ -62,6 +68,8 @@ window.I18N = {
     meme_heure: 'misma hora que en casa', decalage: '{h} h respecto a tu casa'
   },
   el: {
+    dj_dabord: "Είσαι DJ; Δημιούργησε πρώτα λογαριασμό Banger: μετά θα φτιάξεις το προφίλ DJ σου.",
+    lien_email: "Λήψη συνδέσμου με email", lien_envoye: "Ο σύνδεσμος στάλθηκε στο {e}", lien_aide: "Άνοιξε το email σου σε αυτό το κινητό και πάτησε τον σύνδεσμο: συνδέθηκες, χωρίς κωδικό. Κοίτα και στα ανεπιθύμητα.", lien_changer: "Αλλαγή διεύθυνσης ή νέα αποστολή", lien_recevoir: "Στείλε μου τον σύνδεσμο", lien_note: "Δεν έχεις λογαριασμό Google; Λάβε σύνδεσμο με email: ένα πάτημα και μπήκες. Ποτέ κωδικός.", ton_email: "Το email σου",
     aucun: 'Δεν βρέθηκε τίποτα για «{q}»',
     tab_live: 'Αρχική', tab_map: 'Χάρτης', tab_agenda: 'Ημερολόγιο', tab_fav: 'Οι DJ μου', tab_profil: 'Προφίλ', tab_checkin: 'Check-in',
     recherche: 'Ένας DJ, ένα κλαμπ, μια παραλία…', recherche_lieu: 'Ένα κλαμπ, μια παραλία…',
@@ -78,6 +86,8 @@ window.I18N = {
     meme_heure: 'ίδια ώρα με το σπίτι σου', decalage: '{h} ώρ. από το σπίτι σου'
   },
   ar: {
+    dj_dabord: "هل أنت DJ؟ أنشئ أولًا حساب Banger، ثم يمكنك إنشاء ملفك كـ DJ.",
+    lien_email: "استلام رابط عبر البريد", lien_envoye: "تم إرسال الرابط إلى {e}", lien_aide: "افتح بريدك على هذا الهاتف واضغط على الرابط: تم تسجيل دخولك بدون كلمة مرور. تحقق أيضًا من البريد العشوائي.", lien_changer: "تغيير العنوان أو إعادة إرسال الرابط", lien_recevoir: "أرسل رابط الدخول", lien_note: "ليس لديك حساب Google؟ استلم رابطًا عبر البريد: لمسة واحدة وتدخل. بدون كلمة مرور أبدًا.", ton_email: "بريدك الإلكتروني",
     aucun: 'لا توجد نتائج لـ «{q}»',
     tab_live: 'الرئيسية', tab_map: 'الخريطة', tab_agenda: 'الأجندة', tab_fav: 'الـDJ المفضلون', tab_profil: 'الملف الشخصي', tab_checkin: 'Check-in',
     recherche: 'DJ، نادٍ، شاطئ…', recherche_lieu: 'نادٍ، شاطئ…',
@@ -94,6 +104,8 @@ window.I18N = {
     meme_heure: 'نفس توقيتك', decalage: '{h} ساعة عن توقيتك'
   },
   it: {
+    dj_dabord: "Sei un DJ? Crea prima il tuo account Banger: poi potrai creare la tua scheda DJ.",
+    lien_email: "Ricevi un link via email", lien_envoye: "Link inviato a {e}", lien_aide: "Apri la tua email su questo telefono e tocca il link: sei dentro, senza password. Controlla anche lo spam.", lien_changer: "Cambia indirizzo o invia di nuovo il link", lien_recevoir: "Ricevi il mio link di accesso", lien_note: "Niente account Google? Ricevi un link via email: un tocco e sei dentro. Mai una password.", ton_email: "La tua email",
     aucun: 'Nessun risultato per «{q}»',
     tab_live: 'Home', tab_map: 'Mappa', tab_agenda: 'Agenda', tab_fav: 'I miei DJ', tab_profil: 'Profilo', tab_checkin: 'Check-in',
     recherche: 'Un DJ, un club, una città…', recherche_lieu: 'Un club, una spiaggia…',
@@ -110,6 +122,8 @@ window.I18N = {
     meme_heure: 'stessa ora di casa', decalage: '{h} h rispetto a casa'
   },
   de: {
+    dj_dabord: "Du bist DJ? Erstelle zuerst dein Banger-Konto: danach kannst du dein DJ-Profil anlegen.",
+    lien_email: "Link per E-Mail erhalten", lien_envoye: "Link gesendet an {e}", lien_aide: "Öffne dein Postfach auf diesem Handy und tippe auf den Link: Du bist angemeldet, ohne Passwort. Schau auch im Spam nach.", lien_changer: "Adresse ändern oder Link erneut senden", lien_recevoir: "Anmeldelink senden", lien_note: "Kein Google-Konto? Hol dir einen Link per E-Mail: ein Tipp und du bist drin. Nie ein Passwort.", ton_email: "Deine E-Mail",
     aucun: 'Nichts gefunden für „{q}“',
     tab_live: 'Start', tab_map: 'Karte', tab_agenda: 'Kalender', tab_fav: 'Meine DJs', tab_profil: 'Profil', tab_checkin: 'Check-in',
     recherche: 'Ein DJ, ein Club, eine Stadt…', recherche_lieu: 'Ein Club, ein Strand…',
@@ -126,6 +140,8 @@ window.I18N = {
     meme_heure: 'gleiche Zeit wie zu Hause', decalage: '{h} Std. zu deiner Zeit'
   },
   pt: {
+    dj_dabord: "És DJ? Cria primeiro a tua conta Banger: depois podes criar a tua ficha de DJ.",
+    lien_email: "Receber um link por e-mail", lien_envoye: "Link enviado para {e}", lien_aide: "Abre o teu e-mail neste telemóvel e toca no link: entraste, sem palavra-passe. Vê também no spam.", lien_changer: "Mudar de endereço ou reenviar o link", lien_recevoir: "Receber o meu link de acesso", lien_note: "Sem conta Google? Recebe um link por e-mail: um toque e entras. Nunca uma palavra-passe.", ton_email: "O teu e-mail",
     aucun: 'Nada encontrado para “{q}”',
     tab_live: 'Início', tab_map: 'Mapa', tab_agenda: 'Agenda', tab_fav: 'Meus DJs', tab_profil: 'Perfil', tab_checkin: 'Check-in',
     recherche: 'Um DJ, um clube, uma cidade…', recherche_lieu: 'Um clube, uma praia…',
