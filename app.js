@@ -6780,6 +6780,17 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     scr.querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
     document.querySelectorAll('.app > .screen').forEach((x) => { x.hidden = x !== scr; });
     scr.hidden = false; scr.scrollTop = 0; window.scrollTo(0, 0);
+    // 07/12/2026 : pas de photo ni de logo chez nous → la photo Google du lieu dans le rond (redemandée à Google, jamais enregistrée, avec son auteur)
+    if (!info.logo && GKEY) {
+      const nom = info.nom;
+      gidPour({ nom: info.nom, adresse: info.ville || '', lat: info.lat, lng: info.lng }).then((gid) => gid ? photoGoogle(gid) : null).then((ph) => {
+        if (!ph || !state.pageLieuOuverte || state.pageLieuOuverte.nom !== nom) return;
+        const rond = scr.querySelector('.pc-logo'); if (!rond) return;
+        rond.className = 'pc-logo pc-logo-photo'; rond.innerHTML = `<img src="${gPhotoUrl(ph, 400)}" alt="">`;
+        const au = gAuteur(ph), st = scr.querySelector('.pc-stats');
+        if (st && !scr.querySelector('.pc-credit-g')) st.insertAdjacentHTML('afterend', `<p class="pc-credit-g">Photo${au ? ' : ' + esc(au.displayName || '') : ''} · Google</p>`);
+      }).catch(() => {});
+    }
   }
   const rafraichirPageLieu = () => { const scr = $('#screen-soiree'); if (state.pageLieuOuverte && scr && !scr.hidden && scr.querySelector('.pc-page')) ouvrirPageLieu(state.pageLieuOuverte); else renderPageClub(); };
   document.addEventListener('click', (e) => {

@@ -3998,3 +3998,4 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 #screen-soiree .pc-logo-logo, #screen-soiree .pc-logo-blanc { background: #0b0b10; }
 #screen-soiree .pc-logo-logo img, #screen-soiree .pc-logo-blanc img { width: 74%; height: 74%; object-fit: contain; display: block; }
 #screen-soiree .pc-logo-blanc img { filter: brightness(0) invert(1); }
+#screen-soiree .pc-credit-g { margin: 4px 0 0; text-align: center; font-size: 11px; color: rgba(255,255,255,.45); }
