@@ -1,5 +1,5 @@
 -- Banzic · Supabase · étape 7 (07/12/2026) : seuls les Bangers connectés peuvent liker ou suivre un lieu.
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio.
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio.
 -- Chaque geste porte l'identifiant du compte connecté : impossible de liker sans compte ou au nom d'un autre.
 
 revoke insert on public.lieux_gestes from anon;

@@ -1,5 +1,5 @@
 -- Banzic · Supabase · étape 8 (07/12/2026) : « Ça m'intéresse » sur les soirées, compté et partagé (statistiques des partenaires).
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio.
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio.
 -- Seuls les Bangers connectés comptent ; chaque geste porte l'identifiant du compte ; le dernier geste de chacun compte.
 
 create table if not exists public.soirees_interets (
