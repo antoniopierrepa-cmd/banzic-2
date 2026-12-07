@@ -2352,10 +2352,12 @@
         .then(() => true).catch(() => { toast('Hors connexion : ton live reste visible seulement sur ton téléphone'); }); };
     // Notifications des DJ : un Banger bangue un DJ (casque) ou commente sa fiche → une ligne « interactions » que le DJ reçoit dans sa cloche
     const appareil = (() => { let a = store.get('appareil', ''); if (!a) { a = 'a' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('appareil', a); } return a; })();
-    const envoyerInteraction = (djNom, type, texte) => { const cle = sansAccent(String(djNom || '')).trim().slice(0, 40); if (cle.length < 2) return;
+    // 07/12/2026 : bangs, abonnements et commentaires des DJ réservés aux Bangers connectés ; la ligne part au nom du compte
+    const envoyerInteraction = async (djNom, type, texte) => { const cle = sansAccent(String(djNom || '')).trim().slice(0, 40); if (cle.length < 2) return;
       if (MON_DJ && sansAccent(MON_DJ.nom) === cle) return; // pas de notification pour soi-même
-      req('interactions', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
-        par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
+      const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!x || !tok) return;
+      fetch(C.url + '/rest/v1/interactions', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
+        par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil: x.id }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
     // Les chiffres d'un DJ d'après la base : Bangers (un par téléphone), abonnés (dernier choix de chaque téléphone), commentaires
     // Sécurité (07/12/2026) : la base ne montre plus l'identifiant des téléphones, seulement une empreinte propre à chaque fiche (« qui »)
     const empreinte = async (txt) => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
@@ -2368,7 +2370,7 @@
       return { likes: likes.size, moiLike: likes.has(moi), abonnes: Object.values(abo).filter(Boolean).length, coms }; };
     const chargerStatsDj = (nom) => { const cle = sansAccent(String(nom || '')).slice(0, 40); if (cle.length < 2) return Promise.resolve(null);
       const filtre = '&dj_cle=eq.' + encodeURIComponent(cle) + '&order=cree_le.desc&limit=500';
-      return Promise.all([empreinte(appareil + '|' + cle), req('interactions_publiques?select=type,par,texte,qui,test,cree_le' + filtre).then((r) => ({ r, neuf: true }))
+      return Promise.all([empreinte(((AUTH.session() || {}).id || appareil) + '|' + cle), req('interactions_publiques?select=type,par,texte,qui,test,cree_le' + filtre).then((r) => ({ r, neuf: true }))
         .catch(() => req('interactions?select=type,par,texte,appareil,cree_le' + filtre).then((r) => ({ r, neuf: false })))])
         .then(([moi, { r: rows, neuf }]) => { STATS_DJ[cle] = statsDe(rows || [], neuf ? moi : appareil); return rows || []; }).catch(() => null); };
     // Après un geste sur une fiche (casque, suivre), on recharge ses chiffres et on met à jour la fiche ouverte sans la redessiner (le lecteur continue)
@@ -6281,6 +6283,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.preventDefault();
     const f = new FormData(e.target), texte = String(f.get('texte') || '').trim();
     if (texte.length < 2) return;
+    if (!AUTH.session()) { toast('Crée ton compte Banger pour commenter'); setTab('profil'); return; }
     const k = e.target.dataset.comCle, parent = e.target.dataset.comParent;
     const enDj = MON_DJ && f.get('enDj');
     const c = { id: 'm' + Date.now(), auteur: enDj ? MON_DJ.nom : state.profil.pseudo, dj: !!enDj, texte, t: Date.now(), likes: 0, mien: true, reponses: [] };
