@@ -1664,6 +1664,14 @@
       h = h.slice(0, coupe) + `<div class="espace-dj-avant">${blocEspaceDj()}</div>` + h.slice(coupe) + reglages + banniereClub();
       $('#profil-contenu').innerHTML = h; return;
     }
+    // 07/12/2026 : un Banger sans fiche DJ n'a plus les deux cartes du haut ; en bas, trois encarts fins :
+    // Mes réglages, Vous gérez un club ?, et « Devenir DJ » plus discret
+    if (!MON_DJ) {
+      const reglages = banniereProfil('reglages', 'Mes réglages', 'Compte, alertes, confidentialité', esc(p.ville || 'Ville à renseigner') + ' · ' + FOURNISSEURS[state.compte.fournisseur], '⚙');
+      h = h.replace(reglages, '');
+      const devenirDj = `<button class="ech-banniere bp-devenir-dj" data-devenir-dj="1"><span class="bp-ico" aria-hidden="true">🎧</span><span class="ech-txt"><small>Tu mixes ?</small><b>Devenir DJ ici</b><span>Ta fiche DJ, validée par Banzic</span></span><svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+      $('#profil-contenu').innerHTML = h + `<div class="bans-fins">${reglages}${banniereClub()}${devenirDj}</div>`; return;
+    }
     // Deux onglets en haut : Banger (la fiche Banger se déroule) ou Espace DJ (l'espace DJ se déroule), sur la même page
     const og = state.ongletProfil || (MON_DJ ? 'dj' : 'banger');
     const onglets = `<div class="onglets-profil" role="tablist">
@@ -1678,6 +1686,7 @@
   }
 
   function clicProfil(e) {
+    if (e.target.closest('[data-devenir-dj]') && state.profil && !MON_DJ) { state.djAValider = { nom: state.profil.pseudo || '', fiche: '', email: state.profil.emailContact || '' }; state.vueDj = 'creer'; renderProfil(); window.scrollTo(0, 0); const ec = $('#screen-profil'); if (ec) ec.scrollTop = 0; return true; }
     { const o = e.target.closest('[data-onglet-profil]'); if (o) { state.ongletProfil = o.dataset.ongletProfil; renderProfil(); return true; } }
     const lab = e.target.closest('#form-profil label.chip, #form-profil label.seg');
     if (lab) {
@@ -7083,7 +7092,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const MAX_RANG = 4;
   function limiterRangees(racine) {
     if (!racine) return;
-    racine.querySelectorAll('.fs-rang, .top-rangee, .lg-sais-rang').forEach((r) => {
+    // 07/12/2026 : la rangée des saisons (Ibiza…) montre toutes ses photos, sans tuile « + »
+    racine.querySelectorAll('.fs-rang, .top-rangee').forEach((r) => {
       if (r.dataset.deplie || r.querySelector(':scope > .rang-plus')) return;
       const items = [...r.children]; if (items.length <= MAX_RANG + 1) return;
       items.slice(MAX_RANG).forEach((n) => n.classList.add('rang-cache'));
