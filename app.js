@@ -7484,6 +7484,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const chip = e.target.closest('[data-filtre]');
     if (chip) { state.filtre = chip.dataset.filtre; render(); return; }
     const tab = e.target.closest('[data-tab]');
+    // 07/12/2026 : la petite maison quand on est déjà sur l'accueil (fil) : on remonte en haut en douceur, sans recharger
+    if (tab && tab.dataset.tab === 'live' && state.tab === 'live' && tab.closest('nav') && !state.pageMontent && !state.pageTendance && !state.pageChercheDj && !state.pageClub && !state.djOuvert && !$('#sheet')?.classList.contains('open')) {
+      const sc = document.querySelector('#screen-live'); window.scrollTo({ top: 0, behavior: 'smooth' }); if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
     if (tab) { setTab(tab.dataset.tab, tab.dataset.tab === 'map' && !!tab.closest('nav')); return; }
     const lieu = e.target.closest('[data-lieu]');
     if (lieu) { if (map) map.closePopup(); ouvrirLieu(lieu.dataset.lieu); }
