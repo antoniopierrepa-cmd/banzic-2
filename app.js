@@ -4984,7 +4984,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (gardes.some((g) => g.k === k && distKm([g.lat, g.lng], [l.lat, l.lng]) < 3)) return false; gardes.push({ k, lat: l.lat, lng: l.lng }); return true; });
   }
   // Rayon : 100 m autour de la vraie position GPS ; 1,5 km en démo (sans GPS, position = centre de la carte)
-  const rayonSpot = () => 10; // essai : 10 km pour pouvoir banguer de loin (à remettre à 100 m plus tard)
+  const rayonSpot = () => 100; // essai : 100 km pour voir les stories de loin (à remettre à 100 m plus tard)
   // Lieux publics réels autour (OpenStreetMap, gratuit, sans clé) : bars, restos, cafés, boîtes, beach clubs
   const OSM_TYPES = { nightclub: ['club', 'Club'], bar: ['bar', 'Bar'], pub: ['bar', 'Pub'], biergarten: ['bar', 'Bar'], restaurant: ['bar', 'Restaurant'], cafe: ['bar', 'Café'], fast_food: ['bar', 'Snack'], beach_resort: ['beach', 'Beach club'], dance: ['club', 'Salle de danse'] };
   const avecDelai = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
