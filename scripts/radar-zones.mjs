@@ -1,12 +1,15 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { cityDirectory, catalogueVenues } from './agenda-cities.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const compact = value => JSON.stringify(value) + '\n';
 
 export async function writeRadarZones(data, directory = 'radar-zones') {
   await mkdir(directory, { recursive: true });
+  const directoryData = cityDirectory(data, await catalogueVenues());
+  await writeFile(directory + '/villes.json', compact(directoryData));
   const { soirees, lieux, ...metadata } = data;
   const zones = new Map(), recherche = [];
   for (const event of soirees) {
