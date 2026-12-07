@@ -42,6 +42,16 @@
 
   // ---------- Stockage local (favoris, confirmations)
   const LANCEMENT_GRATUIT = true; // 07/12/2026 : pas d'argent ni de niveaux Banger affichés pour l'instant (on crée d'abord la communauté)
+  // 07/12/2026 : slogans éphémères sous le logo de l'accueil (fondu qui remonte, une phrase après l'autre)
+  const SLOGANS = ['La France qui bouge, détectée en temps réel.', 'Electro, house, rap : on scrute pour toi.', 'Chaque nuit, chaque ville, chaque flyer.', 'Ton radar nocturne sur toute la France.', 'Zéro soirée ratée.',
+    'Toutes les soirées de France, au même endroit.', 'Le son de ce soir, repéré avant tout le monde.', 'Du club au warehouse, rien ne nous échappe.', 'Ta prochaine nuit commence ici.', '101 départements, une seule appli.'];
+  let sloganI = 0;
+  setInterval(() => {
+    const box = document.querySelector('#accueil .acc-slogans'); if (!box || document.hidden) return;
+    sloganI = (sloganI + 1) % SLOGANS.length;
+    const ancien = box.querySelector('.as-txt'); if (ancien) { ancien.classList.add('sort'); setTimeout(() => ancien.remove(), 650); }
+    const n = document.createElement('span'); n.className = 'as-txt'; n.textContent = SLOGANS[sloganI]; box.appendChild(n);
+  }, 3400);
   const store = {
     get(k, d) { try { const v = localStorage.getItem('setly.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('setly.' + k, JSON.stringify(v)); } catch (e) { /* mode privé */ } }
@@ -5841,7 +5851,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (viaRev) { const r = MON_DJ.revendication, pp = state.profil || {};
         const corps = ['Demande de fiche DJ sur Banzic', '', 'Nom d\'artiste : ' + MON_DJ.nom, 'Fiche revendiquée : ' + (r.fiche || 'nouvelle fiche'), 'Pseudo Banger : ' + (pp.pseudo || ''), 'E-mail : ' + (r.email || ''),
           'Styles : ' + MON_DJ.styles.join(', '), 'Ville : ' + MON_DJ.ville, 'Région : ' + (MON_DJ.region || ''), 'Matériel : ' + MON_DJ.materiel.concat(MON_DJ.materielAutre ? [MON_DJ.materielAutre] : []).join(', '), '', 'Date : ' + r.date].join('\n');
-        const href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Banzic — Fiche DJ à valider : ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps);
+        const href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Validation DJ — ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps);
         setTimeout(() => { try { location.href = href; } catch (er) { /* */ } }, 600); }
       sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast(viaRev ? 'Fiche DJ prête : envoie l\'e-mail qui s\'ouvre, Banzic l\'étudie et te répond par écrit' : LANCEMENT_GRATUIT ? 'Fiche DJ créée' : 'Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
     }
@@ -6833,7 +6843,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (state.pageChercheDj) { renderPageChercheDj(); return; }
     if (state.pageClub) { renderPageClub(); return; }
     const t = state.t;
-    let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"></div>';
+    let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"><div class="acc-slogans" aria-live="polite"><span class="as-txt">' + esc(SLOGANS[sloganI % SLOGANS.length]) + '</span></div></div>';
     h += `<section class="acc-rub dc-rub">${carrouselAccueil(centreCarrouselAccueil())}</section>`;
     compterAccueil();
     const rayonAg = RAYONS[state.rayonIdx];

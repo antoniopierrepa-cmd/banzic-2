@@ -1,0 +1,8 @@
+/* 07/12/2026 : tous les intitulés de rubrique (accueil, Mes soirées, Agenda, Check-in…) dans la même police, un peu plus gros */
+:root { --titre-police: 'Syne', sans-serif; --titre-taille: 25px; }
+#accueil .dc-tete h2, #accueil .acc-tete h2, #accueil .lg-pub-haut h2, .acc-tete h2, .dc-tete h2,
+.fs-tete h3, .ck-tete h2, .ag-titre-bloc h2, .lg-rub .acc-tete h2,
+#screen-checkin .ck-tete h2, #screen-agenda .ag-titre-bloc h2, #screen-checkin #checkin .ck-tete h2 {
+  font-family: var(--titre-police) !important; font-weight: 800 !important; font-size: var(--titre-taille) !important;
+  line-height: 1.1 !important; letter-spacing: -.01em !important; text-transform: none !important; color: #F4F1EA !important; white-space: normal !important;
+}
