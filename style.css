@@ -3985,3 +3985,10 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 /* 07/12/2026 : plus de « Tout / Clubs / Plage / Mes DJ » sur la photo (Ibiza) : les filtres du bas s'en occupent */
 #screen-live > #chips { display: none !important; }
 .dest-retour { margin: 6px 0 10px; }
+/* 07/12/2026 : plus de bandeau orange sur les fiches lieux / partenaires / soirées : dégradé violet-rose de Banzic */
+.sf-btn.plein { background: linear-gradient(135deg, #7B2FFF, #FF4FA3) !important; border-color: transparent !important; color: #fff !important; box-shadow: 0 6px 18px rgba(123,47,255,.3); }
+.sf-btn.plein.sf-confirmer-dj { width: calc(100% - 32px) !important; margin-left: 16px !important; margin-right: 16px !important; border-radius: 999px !important; font-weight: 700; }
+/* 07/12/2026 : ménage des boutons orange : tous les grands boutons pleins passent au dégradé violet-rose de Banzic */
+.btn-plein { background: linear-gradient(135deg, #7B2FFF, #FF4FA3) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(123,47,255,.28); }
+.btn-plein:disabled, .btn-plein[disabled] { opacity: .5; box-shadow: none; }
+.btn-main, .pop-btn, .pm-go, .av-btn, .splash-entrer { background: linear-gradient(135deg, #7B2FFF, #FF4FA3) !important; color: #fff !important; border-color: transparent !important; }

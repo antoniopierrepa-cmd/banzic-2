@@ -2198,6 +2198,8 @@
   const LIKES_DJ = store.get('likesDj', {});
   const baseLikes = (nom) => { if (SANS_DEMO) return 0; // test réel : plus de faux chiffres
  let g = 7; for (const ch of nom) g = (g * 31 + ch.charCodeAt(0)) >>> 0; const r = window.DJMAG2026 ? DJMAG2026.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) + 1 : 0; return r ? 2000 + (101 - r) * 180 + g % 900 : 40 + g % 600; };
+  // 07/12/2026 : plus de stars du Top 100 : « Les DJ Bangers qui montent » = seulement les DJ inscrits sur Banzic (validés)
+  const djsBangers = () => { try { return tousDjsPro().filter((d) => !d.demo && !(d.revendication && d.revendication.statut === 'en_attente')).sort((a, b) => nbLikes(b.nom) - nbLikes(a.nom)); } catch (e) { return []; } };
   const nbLikes = (nom) => { const s = STATS_DJ[sansAccent(nom).slice(0, 40)]; return s ? s.likes + (LIKES_DJ[sansAccent(nom)] && !s.moiLike ? 1 : 0) : baseLikes(nom) + (LIKES_DJ[sansAccent(nom)] ? 1 : 0); };
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n);
   const boutonCasque = (nom) => { const on = !!LIKES_DJ[sansAccent(nom)];
@@ -6956,7 +6958,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const MONTEES = [['John Summit', 22], ['Mau P', 22], ['CHRIS STASSY', 22], ['GORDO', 18], ['Fred again..', 17], ['The Martinez Brothers', 15], ['Korolova', 14], ['Solomun', 14], ['Miss Monique', 14], ['B Jones', 14], ['Michael Bibi', 11], ['Indira Paganotto', 10], ['Mochakk', 10], ['Anyma', 7]];
     window.__MONTEES = MONTEES;
     // Bannière « Les DJ qui montent » (visuel fourni par Antonio, textes dans la police de l'appli) : un appui ouvre la page de tous les DJ qui montent
-    const ligneMonte = `<button class="lg-ligne" data-page-montent="1" aria-label="Les DJ qui montent : découvre la nouvelle vague"><img class="lg-vign lg-vign-montent" data-photo-accueil="montent-banniere-poster.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ qui montent</b><small>Découvre la nouvelle vague</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+    const ligneMonte = `<button class="lg-ligne" data-page-montent="1" aria-label="Les DJ Bangers qui montent : découvre la nouvelle vague"><img class="lg-vign lg-vign-montent" data-photo-accueil="montent-banniere-poster.jpg" alt="" loading="lazy" decoding="async"><span class="lg-txt"><b>Les DJ Bangers qui montent</b><small>Découvre la nouvelle vague</small></span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
     // 02/12/2026 : « Les DJ en live » et « Les DJ qui montent » deviennent des rangées de photos, même gabarit que « Mes DJ »
     const teteRang = (titre, sousTitre, attr) => `<div class="fs-tete"><div><h3>${titre}</h3><p>${sousTitre}</p></div><button type="button" class="fs-tout" ${attr}>Voir tout<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
     const livesRang = streamsActifs().slice(0, 12);
@@ -6967,13 +6969,14 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const blocLive = `<section class="fs-banniere md-rangee cd-live" aria-label="Les DJ en live"><div class="fs-tete cd-ban-tete"><div><h3>Les DJ en live</h3><p>Écoute les DJ en direct</p></div></div>${banLive}${livesRang.length ? `<div class="fs-rang">${livesRang.map(carteLive).join('')}</div>` : ''}</section>`;
     const rangTop = (n) => TOP ? TOP.djs.findIndex((x) => x[0] === n) + 1 : 0;
     const carteMonte = ([n, k]) => `<button type="button" class="fs-carte fs-dj" data-dj-pro="${esc(n)}" aria-label="Fiche du DJ ${esc(n)}"><span class="fs-img">${avatarDj(n, 'fs-tete')}</span><b>${esc(n)}</b><em>+${k} · ${rangTop(n)}e</em></button>`;
-    const blocMonte = `<section class="fs-banniere md-rangee" aria-label="Les DJ qui montent">${teteRang('Les DJ qui montent', 'Découvre la nouvelle vague', 'data-page-montent="1"')}<div class="fs-rang">${MONTEES.slice(0, 12).map(carteMonte).join('')}</div></section>`;
+    const blocMonte = `<section class="fs-banniere md-rangee" aria-label="Les DJ Bangers qui montent">${teteRang('Les DJ Bangers qui montent', 'Découvre la nouvelle vague', 'data-page-montent="1"')}${(() => { const L = djsBangers().slice(0, 12); return L.length ? `<div class="fs-rang">${L.map((d) => `<button type="button" class="fs-carte fs-dj" data-dj-pro="${esc(d.nom)}" aria-label="Fiche du DJ ${esc(d.nom)}"><span class="fs-img">${avatarDj(d.nom, 'fs-tete')}</span><b>${esc(d.nom)}</b><em>${fmtLikes(nbLikes(d.nom))} bangs</em></button>`).join('')}</div>` : '<p class="conseil mt-vide">Les premiers DJ Bangers arrivent : inscris-toi comme DJ et fais-toi banguer par les Bangers.</p>'; })()}</section>`;
     const secMonte = `<section class="acc-rub lg-rub"><div class="acc-tete"><div><h2>Côté DJ</h2></div></div><div class="md-rangees cd-rangees">${blocLive}${blocMonte}</div><div class="cd-tend"><div class="fs-tete cd-ban-tete"><div><h3>La tendance du moment</h3><p>Les coups de cœur des Bangers</p></div></div><button type="button" class="cd-ban-live cd-ban-tend" data-page-tendance="1" aria-label="La tendance du moment : explorer les tendances"><img src="tendance-poster-grand.webp" alt="" loading="lazy" decoding="async"></button></div></section>`;
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="fs-tete cd-ban-tete"><div><h3>Tu cherches un DJ ?</h3><p>Club, mariage, soirée privée, cours…</p></div></div><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="cherche-dj-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
     const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="fs-tete cd-ban-tete"><div><h3>Boutique BANZIC</h3><p>La boutique officielle</p></div></div><div class="cd-ban-live cd-ban-boutique"><img src="boutique-banzic.webp" alt="" loading="lazy" decoding="async"></div></section>`;
-    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) + secTop : h + secMonte + secCherche) + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
+    // 07/12/2026 : plus de rangée « Top 100 2026 » sur l'accueil (que des stars : elles se revendiquent comme tout le monde)
+    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) : h + secMonte + secCherche) + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
     mediasAccueil.disconnect();
     poserHtmlGardantDefilement($('#accueil'), h);
     // « Mes DJ » vit maintenant dans la rubrique « Côté DJ » (02/12/2026) ; sous la photo, c'est la première affiche du fil
@@ -7037,13 +7040,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const PAYS_DJ = {"David Guetta": "France", "Martin Garrix": "Pays-Bas", "Anyma": "Italie", "Alok": "Brésil", "Dimitri Vegas & Like Mike": "Belgique", "Charlotte de Witte": "Belgique", "Armin van Buuren": "Pays-Bas", "Timmy Trumpet": "Australie", "FISHER": "Australie", "Vintage Culture": "Brésil", "Calvin Harris": "Royaume-Uni", "Don Diablo": "Pays-Bas", "Peggy Gou": "Corée du Sud", "Black Coffee": "Afrique du Sud", "Afrojack": "Pays-Bas", "Fred again..": "Royaume-Uni", "Lost Frequencies": "Belgique", "Steve Aoki": "États-Unis", "KSHMR": "États-Unis", "W&W": "Pays-Bas", "Reinier Zonneveld": "Pays-Bas", "Tiësto": "Pays-Bas", "Carl Cox": "Royaume-Uni", "John Summit": "États-Unis", "Skrillex": "États-Unis", "Indira Paganotto": "Espagne", "Nicky Romero": "Pays-Bas", "The Martinez Brothers": "États-Unis", "Hardwell": "Pays-Bas", "Illenium": "États-Unis", "Keinemusik": "Allemagne", "Alan Walker": "Norvège", "Jamie Jones": "Royaume-Uni", "Swedish House Mafia": "Suède", "Paul van Dyk": "Allemagne", "Korolova": "Ukraine", "Michael Bibi": "Royaume-Uni", "Dom Dolla": "Australie", "Oliver Heldens": "Pays-Bas", "Josh Baker": "Royaume-Uni", "Solomun": "Allemagne", "Mahmut Orhan": "Turquie", "Claptone": "Allemagne", "Joel Corry": "Royaume-Uni", "R3hab": "Pays-Bas", "Mochakk": "Brésil", "Amelie Lens": "Belgique", "HUGEL": "France", "Lilly Palmer": "Allemagne", "GORDO": "États-Unis", "James Hype": "Royaume-Uni", "Maddix": "Pays-Bas", "Marshmello": "États-Unis", "Zedd": "Allemagne", "Mau P": "Pays-Bas", "Alesso": "Suède", "Boris Brejcha": "Allemagne", "Bassjackers": "Pays-Bas", "CHRIS STASSY": "Royaume-Uni", "DJ Snake": "France", "Miss Monique": "Ukraine", "Eric Prydz": "Suède", "ATB": "Allemagne", "Sara Landry": "États-Unis", "Kölsch": "Danemark", "Ben Nicky": "Royaume-Uni", "Sub Zero Project": "Pays-Bas", "Joseph Capriati": "Italie", "ARTBAT": "Ukraine", "Vini Vici": "Israël", "Wade": "Espagne", "Nora En Pure": "Suisse", "Shimza": "Afrique du Sud", "Quintino": "Pays-Bas", "Lucas & Steve": "Pays-Bas", "Giuseppe Ottaviani": "Italie", "Padre Guilherme": "Brésil", "Sonny Fodera": "Australie", "Deborah De Luca": "Italie", "Nico Moreno": "France", "Ferry Corsten": "Pays-Bas", "Cloonee": "Royaume-Uni", "Mosimann": "France", "PAWSA": "Royaume-Uni", "Above & Beyond": "Royaume-Uni", "Marnik": "Inde", "The Chainsmokers": "États-Unis", "Plastik Funk": "Allemagne", "Deadmau5": "Canada", "MATTN": "Belgique", "Nils van Zandt": "Pays-Bas", "Prospa": "Royaume-Uni", "¥ØU$UK€ ¥UK1MAT$U": "Japon", "Cuebrick": "Pays-Bas", "Marlon Hoffstadt": "Allemagne", "Honey Dijon": "États-Unis", "DubVision": "Pays-Bas", "KI/KI": "Pays-Bas"};
   state.mtOnglet = 'montent';
   function renderPageMontent() {
-    const TOP = window.DJMAG2026; if (!TOP) return;
-    const rang = (n) => TOP.djs.findIndex((x) => x[0] === n) + 1, mvDe = (n) => (TOP.djs.find((x) => x[0] === n) || [])[1];
+    const TOP = { djs: [] };
+    const rang = () => 0, mvDe = () => '';
     const MV = { '+': ['En hausse', 'monte'], '-': ['En baisse', 'descend'], '=': ['Stable', 'stable'], N: ['Nouveau', 'nouveau'], R: ['Retour', 'retour'] };
     const listes = {
-      montent: (window.__MONTEES || []).map(([n, k]) => ({ n, badge: '+' + k, cls: 'monte' })),
-      nouveaux: TOP.djs.filter((x) => x[1] === 'N' || x[1] === 'R').map(([n, m]) => ({ n, badge: m === 'N' ? 'NEW' : 'RETOUR', cls: 'nouveau' })),
-      notes: TOP.djs.map(([n]) => n).sort((x, y) => nbLikes(y) - nbLikes(x)).slice(0, 30).map((n) => ({ n, badge: fmtLikes(nbLikes(n)), cls: 'note' }))
+      montent: djsBangers().map((d) => ({ n: d.nom, badge: fmtLikes(nbLikes(d.nom)), cls: 'note' })),
+      notes: djsBangers().filter((d) => d.avis).sort((a, b) => ((b.avis.top || 0) - (a.avis.top || 0))).map((d) => ({ n: d.nom, badge: (d.avis.top || 0) + ' Top', cls: 'monte' })),
+      nouveaux: djsBangers().slice().reverse().map((d) => ({ n: d.nom, badge: 'NEW', cls: 'nouveau' }))
     };
     const ong = state.mtOnglet, L = listes[ong] || [];
     const ligne = (o, i) => { const r = rang(o.n), mv = MV[mvDe(o.n)] || ['', ''], pays = PAYS_DJ[o.n] || '';
@@ -7051,9 +7054,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
         <span class="mt-txt"><b>${esc(o.n)}</b><small>${r ? r + (r === 1 ? 'er' : 'e') + ' au Top 100' : ''}${pays ? ' · ' + esc(pays) : ''}${mv[0] && ong !== 'montent' ? ' · ' + mv[0] : ''}</small></span>
         <span class="mt-badge ${o.cls}">${o.cls === 'note' ? `<img src="banger-casque.png" alt="">` : ''}${esc(o.badge)}</span></button>`; };
     poserHtmlGardantDefilement($('#accueil'), `<div class="mt-page"><button class="mt-retour" data-montent-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
-      <div class="ag-banniere mt-banniere mt-tete"><img src="montent-banniere.jpg?v=1" alt=""><span class="ag-txt"><small class="ag-kick">Top 100 · 2026</small><b class="ag-titre">Les DJ<br><span class="banner-live-accent">qui montent</span></b><span class="ag-sous">Découvre la nouvelle vague</span></span></div>
-      <div class="segs mt-segs">${[['montent', 'Ceux qui montent'], ['nouveaux', 'Les nouveaux'], ['notes', 'Les mieux notés']].map(([k, t]) => `<button class="seg${k === ong ? ' on' : ''}" data-mt-onglet="${k}">${t}</button>`).join('')}</div>
-      <p class="mt-aide">${ong === 'montent' ? 'Les plus fortes progressions du classement DJ Mag 2026.' : ong === 'nouveaux' ? 'Les nouvelles entrées et les retours dans le Top 100 2026.' : 'Les DJ du Top 100 les plus bangués par les Bangers sur leur fiche.'}</p>
+      <div class="ag-banniere mt-banniere mt-tete"><img src="montent-banniere.jpg?v=1" alt=""><span class="ag-txt"><small class="ag-kick">Banzic · 2026</small><b class="ag-titre">Les DJ Bangers<br><span class="banner-live-accent">qui montent</span></b><span class="ag-sous">Découvre la nouvelle vague</span></span></div>
+      <div class="segs mt-segs">${[['montent', 'Ceux qui montent'], ['notes', 'Les mieux notés'], ['nouveaux', 'Les nouveaux']].map(([k, t]) => `<button class="seg${k === ong ? ' on' : ''}" data-mt-onglet="${k}">${t}</button>`).join('')}</div>
+      <p class="mt-aide">${ong === 'montent' ? 'Les DJ inscrits sur Banzic les plus bangués par les Bangers.' : ong === 'nouveaux' ? 'Les derniers DJ arrivés sur Banzic.' : 'Les DJ les mieux notés « Top » par les Bangers.'}${L.length ? '' : ' Pour l’instant, personne : les premiers DJ Bangers arrivent.'}</p>
       <div class="mt-liste">${L.map(ligne).join('')}</div></div>`);
     remplirAvatars($('#accueil'));
     window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0;
@@ -7532,6 +7535,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     }
     if (tab) { setTab(tab.dataset.tab, tab.dataset.tab === 'map' && !!tab.closest('nav')); return; }
     const lieu = e.target.closest('[data-lieu]');
+    // 07/12/2026 : dans les villes de saison (Ibiza, Dubaï…), un lieu ouvre la même fiche que partout (Suivre, Revendiquer ce lieu, soirées)
+    if (lieu && lieu.classList.contains('ibz-tuile') && (lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu])) { const L = lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu]; ouvrirPageLieu({ nom: L.nom, ville: L.zone || L.ville || (DEST[state.dest] || {}).nom || '', lat: L.lat, lng: L.lng, gid: L.gid }); return; }
     if (lieu) { if (map) map.closePopup(); ouvrirLieu(lieu.dataset.lieu); }
   });
   document.addEventListener('keydown', (e) => {
