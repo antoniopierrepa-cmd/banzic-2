@@ -1,10 +1,10 @@
 name: Vérifier le radar national
 on:
   pull_request:
-    paths: ['app.js', 'agenda-radar.js', 'scripts/**', 'tests/**', 'lib/agenda-match.js', 'lib/radar-zones.js', 'radar-zones/**', 'data/radar-openagenda-priorites.json', 'data/radar-sites-valides.json', 'data/radar-events.json', 'data/radar-belgium.json', 'data/radar-spain.json', '.github/workflows/radar.yml']
+    paths: ['data/flyers-france/**', 'vercel.json', 'app.js', 'agenda-radar.js', 'scripts/**', 'tests/**', 'lib/agenda-match.js', 'lib/radar-zones.js', 'radar-zones/**', 'data/radar-openagenda-priorites.json', 'data/radar-sites-valides.json', 'data/radar-events.json', 'data/radar-belgium.json', 'data/radar-spain.json', '.github/workflows/radar.yml']
   push:
     branches: [main]
-    paths: ['app.js', 'agenda-radar.js', 'scripts/**', 'tests/**', 'lib/agenda-match.js', 'lib/radar-zones.js', 'radar-zones/**', 'data/radar-openagenda-priorites.json', 'data/radar-sites-valides.json', 'data/radar-events.json', 'data/radar-belgium.json', 'data/radar-spain.json', '.github/workflows/radar.yml']
+    paths: ['data/flyers-france/**', 'vercel.json', 'app.js', 'agenda-radar.js', 'scripts/**', 'tests/**', 'lib/agenda-match.js', 'lib/radar-zones.js', 'radar-zones/**', 'data/radar-openagenda-priorites.json', 'data/radar-sites-valides.json', 'data/radar-events.json', 'data/radar-belgium.json', 'data/radar-spain.json', '.github/workflows/radar.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
       - run: node --check scripts/radar-local-hyeres.mjs
       - name: Valider les annonces et le fichier livré
         run: |
+          node scripts/radar.mjs
           cp agenda-radar.js /tmp/radar-delivered.js
           node scripts/radar.mjs
           node --input-type=module - <<'JS'

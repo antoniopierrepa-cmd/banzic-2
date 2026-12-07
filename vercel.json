@@ -19,5 +19,7 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node scripts/radar.mjs",
+  "outputDirectory": "."
 }

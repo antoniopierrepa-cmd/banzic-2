@@ -1,0 +1,26 @@
+{
+  "stats": {
+    "matched": 7,
+    "new": 190,
+    "withoutDate": 66
+  },
+  "imported": 197,
+  "pending": [
+    {
+      "departement_num": "972",
+      "departement": "Martinique",
+      "ville": "inconnu",
+      "nom": "Moonlight — Retour Aux Sources",
+      "date": "2026-12-11",
+      "horaires": "20h00",
+      "lieu": "Lieu tenu secret, Martinique",
+      "artistes": "AMIGO, DAV’, WHYNE, DOV’X, MATT SOUND",
+      "genre": "Soirées",
+      "prix": "dès 20,99 € frais compris",
+      "source_url": "https://www.bizouk.com/events/details/moonlight-retour-aux-sources/132649",
+      "flyer_url": "https://thumb.bizouk.com/t/width=500,height=318,fit=cover/events/images/13/26/49/132649_f2770f9e8d38e467cd5157bdd4f37975.jpg?v=2",
+      "flyer_file": "972_moonlight-retour-aux-sources.jpg",
+      "verification": "Page Bizouk consultée le 07/12/2026 : ville et adresse toujours non annoncées."
+    }
+  ]
+}

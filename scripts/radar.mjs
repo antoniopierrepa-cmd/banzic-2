@@ -34,7 +34,7 @@ export function normalize(row, source, today) {
     djSet: row.djSet !== false && (row.djSet === true || (Array.isArray(row.lineup) ? row.lineup.some(Boolean) : !!text(row.djs))),
     scheduleNote: text(row.scheduleNote), genres: text(row.genres), prix: text(row.prix), url, ticketUrl: safeUrl(row.ticketUrl), flyerUrl: safeUrl(row.flyerUrl),
     verifiedAt: text(row.verifiedAt), sourceName: text(row.sourceName), sourceUpdatedAt: text(row.sourceUpdatedAt), sourceLicense: safeUrl(row.sourceLicense), sourceRecordUrl: safeUrl(row.sourceRecordUrl),
-    venue: { nom: text(row.lieu), ville: text(row.ville), country, dep, lat, lng, approx: row.positionApproximate === true } };
+    venue: { nom: text(row.lieu), adresse: text(row.adresse), ville: text(row.ville), country, dep, lat, lng, approx: row.positionApproximate === true } };
 }
 export const { wordsInTitle: motsTitre, sameEvent: memeSoiree } = agendaMatch;
 export function snapshot(rows, sources, now = new Date()) {
@@ -88,6 +88,7 @@ async function main() {
   for (const countryFile of ['data/radar-belgium.json', 'data/radar-spain.json']) {
     input.events.push(...await lire(countryFile, input));
   }
+  for (let i = 0; i < 14; i++) input.events.unshift(...await lire('data/flyers-france/' + String(i).padStart(2, '0') + '.json', input));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();
