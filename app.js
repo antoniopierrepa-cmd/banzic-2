@@ -6847,6 +6847,21 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2></div></div></div>
       ${slides ? `<div class="dc-cadre dc-flux"><div class="dc-rail" id="dc-rail">${slides}</div><span class="dc-flux-indice" aria-hidden="true">Glisse vers le haut</span></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;
   }
+  // 07/12/2026 : quand l'accueil se rafraîchit (toutes les 30 s), les rangées qu'on fait défiler (Mes DJ, DJ qui montent, Top 100…)
+  // gardent leur position au lieu de revenir au début
+  function poserHtmlGardantDefilement(el, html) {
+    if (!el) return;
+    const cle = (x) => { const c = (x.className && typeof x.className === 'string' ? x.className : '').trim().split(/\s+/).slice(0, 2).join('.'); const sec = x.closest('section'); return x.tagName + '.' + c + '|' + (sec ? (sec.className || '').split(' ').slice(0, 3).join('.') : ''); };
+    const pos = {}, dep = {};
+    el.querySelectorAll('*').forEach((x) => { const k = cle(x); if (x.scrollLeft > 0) (pos[k] = pos[k] || [])[[...el.querySelectorAll('*')].filter((y) => cle(y) === k).indexOf(x)] = x.scrollLeft; if (x.dataset && x.dataset.deplie) (dep[k] = dep[k] || []).push([...el.querySelectorAll('*')].filter((y) => cle(y) === k).indexOf(x)); });
+    el.innerHTML = html;
+    if (!Object.keys(pos).length && !Object.keys(dep).length) return;
+    const groupes = {}; el.querySelectorAll('*').forEach((x) => { const k = cle(x); if (pos[k] || dep[k]) (groupes[k] = groupes[k] || []).push(x); });
+    // les rangées dépliées (« Voir tout ») restent dépliées
+    Object.entries(dep).forEach(([k, l]) => l.forEach((i) => { const x = groupes[k] && groupes[k][i]; if (x) x.dataset.deplie = '1'; }));
+    // la position est remise après le découpage des rangées (tuile « + »)
+    requestAnimationFrame(() => Object.entries(pos).forEach(([k, l]) => l.forEach((v, i) => { const x = groupes[k] && groupes[k][i]; if (x && v) x.scrollLeft = v; })));
+  }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
     if (state.pageTendance) { renderPageTendance(); return; }
@@ -6919,7 +6934,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="fs-tete cd-ban-tete"><div><h3>Boutique BANZIC</h3><p>La boutique officielle</p></div></div><div class="cd-ban-live cd-ban-boutique"><img src="boutique-banzic.webp" alt="" loading="lazy" decoding="async"></div></section>`;
     h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) + secTop : h + secMonte + secCherche) + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
     mediasAccueil.disconnect();
-    $('#accueil').innerHTML = h;
+    poserHtmlGardantDefilement($('#accueil'), h);
     // « Mes DJ » vit maintenant dans la rubrique « Côté DJ » (02/12/2026) ; sous la photo, c'est la première affiche du fil
     { const cote = [...$('#accueil').querySelectorAll('.acc-rub')].find((r) => { const t = r.querySelector('h2'); return t && t.textContent.trim() === 'Côté DJ'; });
       const tmp = document.createElement('div'); tmp.innerHTML = bandeauMesDj(); const md = tmp.firstElementChild;
@@ -6964,11 +6979,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <span class="mt-txt"><b>${esc(n)}</b><small>${r ? r + (r === 1 ? 'er' : 'e') + ' au Top 100' : pro ? 'DJ Pro · ' + esc(pro.ville || '') : ''}${PAYS_DJ[n] ? ' · ' + esc(PAYS_DJ[n]) : ''}</small><small class="td-pourquoi">${fmtLikes(nbLikes(n))} Bangers banguent ses sets</small></span>
           <span class="mt-badge note"><img src="banger-casque.png" alt="">${fmtLikes(nbLikes(n))}</span></button>`; }).join('');
     }
-    $('#accueil').innerHTML = `<div class="mt-page"><button class="mt-retour" data-page-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
+    poserHtmlGardantDefilement($('#accueil'), `<div class="mt-page"><button class="mt-retour" data-page-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
       <div class="ag-banniere td-banniere mt-tete"><img src="tendance-banniere.jpg?v=1" alt=""><span class="ag-txt"><small class="ag-kick">Ce soir</small><b class="ag-titre">La tendance<br><span class="banner-live-accent">du moment</span></b><span class="ag-sous">Les coups de cœur des Bangers</span></span></div>
       <div class="segs mt-segs">${[['sets', `Sets du moment`], ['lives', `Lives en ligne`], ['bangues', 'Les plus bangués']].map(([k, tt]) => `<button class="seg${k === ong ? ' on' : ''}" data-td-onglet="${k}">${tt}</button>`).join('')}</div>
       <p class="mt-aide">${aide}</p>
-      <div class="mt-liste">${liste || '<div class="empty">Rien pour l\'instant, reviens ce soir.</div>'}</div></div>`;
+      <div class="mt-liste">${liste || '<div class="empty">Rien pour l\'instant, reviens ce soir.</div>'}</div></div>`);
     remplirAvatars($('#accueil'));
     window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0;
   }
@@ -6994,11 +7009,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       return `<button class="mt-ligne" data-dj-pro="${esc(o.n)}"><span class="mt-num">${i + 1}</span><span class="mt-av">${avatarDj(o.n)}</span>
         <span class="mt-txt"><b>${esc(o.n)}</b><small>${r ? r + (r === 1 ? 'er' : 'e') + ' au Top 100' : ''}${pays ? ' · ' + esc(pays) : ''}${mv[0] && ong !== 'montent' ? ' · ' + mv[0] : ''}</small></span>
         <span class="mt-badge ${o.cls}">${o.cls === 'note' ? `<img src="banger-casque.png" alt="">` : ''}${esc(o.badge)}</span></button>`; };
-    $('#accueil').innerHTML = `<div class="mt-page"><button class="mt-retour" data-montent-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
+    poserHtmlGardantDefilement($('#accueil'), `<div class="mt-page"><button class="mt-retour" data-montent-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
       <div class="ag-banniere mt-banniere mt-tete"><img src="montent-banniere.jpg?v=1" alt=""><span class="ag-txt"><small class="ag-kick">Top 100 · 2026</small><b class="ag-titre">Les DJ<br><span class="banner-live-accent">qui montent</span></b><span class="ag-sous">Découvre la nouvelle vague</span></span></div>
       <div class="segs mt-segs">${[['montent', 'Ceux qui montent'], ['nouveaux', 'Les nouveaux'], ['notes', 'Les mieux notés']].map(([k, t]) => `<button class="seg${k === ong ? ' on' : ''}" data-mt-onglet="${k}">${t}</button>`).join('')}</div>
       <p class="mt-aide">${ong === 'montent' ? 'Les plus fortes progressions du classement DJ Mag 2026.' : ong === 'nouveaux' ? 'Les nouvelles entrées et les retours dans le Top 100 2026.' : 'Les DJ du Top 100 les plus bangués par les Bangers sur leur fiche.'}</p>
-      <div class="mt-liste">${L.map(ligne).join('')}</div></div>`;
+      <div class="mt-liste">${L.map(ligne).join('')}</div></div>`);
     remplirAvatars($('#accueil'));
     window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0;
   }
@@ -7031,9 +7046,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <div class="cd-sep"></div>${pastilles('pour', 'Tous les événements', POUR_DJ)}${pastilles('propose', 'Tout ce que propose le DJ', PROPOSE_DJ)}</div>`;
     const ligne = (x) => { const r = rechDj(x.d), tags = (r.pour || []).concat(r.propose || []).slice(0, 4);
       return `<button class="mt-ligne cd-dj" data-dj-pro="${esc(x.d.nom)}"><span class="mt-av">${avatarDj(x.d.nom)}</span><span class="mt-txt"><b>${esc(x.d.nom)}</b><small>${esc([x.d.ville, x.km != null && f.pays ? (x.km < 1 ? 'moins de 1 km' : Math.round(x.km) + ' km') : ''].filter(Boolean).join(' · '))}</small>${tags.length ? `<span class="cd-tags">${tags.map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : ''}</span><svg class="lg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`; };
-    $('#accueil').innerHTML = `<div class="mt-page cd-page"><button class="mt-retour" data-cherche-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
+    poserHtmlGardantDefilement($('#accueil'), `<div class="mt-page cd-page"><button class="mt-retour" data-cherche-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>
       <div class="cd-haut"><h2>Tu cherches un DJ ?</h2><button type="button" class="cd-filtres" data-cd-filtres="1" aria-expanded="${!!f.filtres}">Filtres${nbF ? ' · ' + nbF : ''}</button></div>${panneau}
-      <div class="mt-liste">${liste.map(ligne).join('') || `<p class="aide cd-vide">${tous.length ? 'Aucun DJ avec ces filtres. Agrandis le rayon ou choisis « Tous les événements ».' : 'Les DJ arrivent : chaque DJ peut s’ajouter à cette liste depuis sa fiche.'}</p>`}</div></div>`;
+      <div class="mt-liste">${liste.map(ligne).join('') || `<p class="aide cd-vide">${tous.length ? 'Aucun DJ avec ces filtres. Agrandis le rayon ou choisis « Tous les événements ».' : 'Les DJ arrivent : chaque DJ peut s’ajouter à cette liste depuis sa fiche.'}</p>`}</div></div>`);
     remplirAvatars($('#accueil'));
   }
   document.addEventListener('click', (e) => {
