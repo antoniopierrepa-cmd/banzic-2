@@ -6610,6 +6610,15 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const INTERETS = {};
   const nbInterets = (id) => Math.max(0, INTERETS[id] || 0);
   // Même logo que le bouton « Ça m'intéresse » (marque-page), en vert comme le bouton BANGER
+  // 07/12/2026 · Agenda : un flyer qui n'est pas au format portrait (paysage, carré) ne laisse plus de bandes noires :
+  // le cadre se remplit avec une copie floutée et assombrie du même flyer, le flyer entier reste net au milieu.
+  document.addEventListener('load', (e) => {
+    const im = e.target; if (!(im instanceof HTMLImageElement)) return;
+    const cadre = im.closest('.dc-slide.lg-flyer .dc-media'); if (!cadre || !im.naturalWidth || !im.naturalHeight) return;
+    const ecart = Math.abs(im.naturalWidth / im.naturalHeight - 0.8) > 0.08 && !/^data:/.test(im.currentSrc || im.src);
+    cadre.classList.toggle('fond-flou', ecart);
+    if (ecart) cadre.style.setProperty('--fond-flyer', 'url("' + String(im.currentSrc || im.src).replace(/["\\\n]/g, '') + '")'); else cadre.style.removeProperty('--fond-flyer');
+  }, true);
   const ICO_INTERET = '<svg class="ico-interet" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
   const txtInterets = (n) => n + ' intéressé' + (n > 1 ? 's' : '');
   const pastilleInterets = (id) => { const n = nbInterets(id); return `<span class="fp-interets" data-interets="${esc(id)}"${n ? '' : ' hidden'}>${n ? ICO_INTERET + txtInterets(n) : ''}</span>`; };

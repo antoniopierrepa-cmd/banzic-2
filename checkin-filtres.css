@@ -131,3 +131,7 @@
 #screen-agenda #ag-carrousel-jour .ag-slide > .ag-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
 #accueil .dc-rail .dc-slide.lg-flyer .lg-etiquette .lg-et-bang { top: auto !important; bottom: 72px !important; right: 10px !important; }
 #accueil .lg-pub-haut h2 { font-size: 18px !important; white-space: nowrap; }
+/* 07/12/2026 · flyers paysage ou carrés : fond flouté du même flyer au lieu des bandes noires */
+#accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou { position: relative; overflow: hidden; isolation: isolate; }
+#accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou::before { content: ""; position: absolute; inset: -30px; z-index: -1; background: var(--fond-flyer) center / cover no-repeat; filter: blur(24px) brightness(.5) saturate(1.2); }
+#accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou img { position: relative; z-index: 0; }
