@@ -1,6 +1,6 @@
 -- Banzic · Supabase · étape 10 (07/12/2026) : bangs sur place et relevés d'ambiance réservés aux Bangers connectés,
 -- visibles 24 h, puis seulement des chiffres anonymes gardés pour les statistiques des clubs (évolution d'une année sur l'autre).
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio, juste après la mise en ligne de l'appli correspondante.
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio, juste après la mise en ligne de l'appli correspondante.
 
 -- 1. Seul un compte connecté bangue ou envoie un relevé, et seulement en son nom.
 revoke insert on public.bangs, public.ambiances from anon;
