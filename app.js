@@ -1593,7 +1593,20 @@
   const estPierrotCarteMonde = (nom) => ['djpierro', 'djpierrot'].includes(nomFicheCarteMonde(nom));
   const estManuCarteMonde = (nom) => ['manuelagazelle', 'manulagazelle', 'manugazelle'].includes(nomFicheCarteMonde(nom));
 
+  // 07/12/2026 : la photo du Banger (ou le visuel de son style) dans le rond du profil, en haut à droite
+  function majIcoProfil() {
+    let url = ''; try { url = state.profil ? photoProfil() : ''; } catch (e) { url = ''; }
+    document.querySelectorAll('#barre-haut .bh-profil, .tab-profil').forEach((b) => {
+      let img = b.querySelector('img.tp-photo');
+      if (!url) { if (img) img.remove(); b.classList.remove('avec-photo'); return; }
+      if (!img) { img = document.createElement('img'); img.className = 'tp-photo'; img.alt = ''; b.insertBefore(img, b.firstChild); }
+      if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+      b.classList.add('avec-photo');
+    });
+  }
+  setTimeout(majIcoProfil, 1500); setInterval(majIcoProfil, 4000);
   function renderProfil() {
+    setTimeout(majIcoProfil, 0);
     const p = state.profil;
     if (!state.compte) { $('#profil-contenu').innerHTML = ecranConnexion(); return; }
     if (!p || state.editProfil) { $('#profil-contenu').innerHTML = formProfil(p); return; }

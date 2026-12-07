@@ -3961,3 +3961,11 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .djlive-banniere .dlb-point { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.25); animation: dlb-pulse 1.6s ease-in-out infinite; }
 @keyframes dlb-pulse { 50% { box-shadow: 0 0 0 9px rgba(255,255,255,.08); } }
 .djlive-banniere .ech-txt > span { white-space: normal; }
+/* 07/12/2026 : photo du profil dans le rond en haut à droite */
+.tab-profil.avec-photo > svg { display: none !important; }
+.tab-profil .tp-photo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+#barre-haut .bh-profil.avec-photo { padding: 0; overflow: hidden; background: none; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+#barre-haut .bh-profil.avec-photo > svg { display: none !important; }
+#barre-haut .bh-profil .tp-photo { width: 100%; height: 100%; box-shadow: none; }
+/* 07/12/2026 : « Modifier mon profil » sur la fiche Banger, plus d'orange : dégradé violet/rose de Banzic */
+.fp-actions .fp-btn.plein { background: linear-gradient(135deg, #7B2FFF, #FF4FA3); color: #fff; box-shadow: 0 6px 18px rgba(123,47,255,.35); }
