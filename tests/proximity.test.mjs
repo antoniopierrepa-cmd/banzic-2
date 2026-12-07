@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-test('présence sur place : en essai, Bangers, DJ et bateaux limités à 10 km', () => {
+test('présence sur place : en essai, Bangers, DJ et bateaux limités à 10 km ; story et formulaire BANGER à 100 km', () => {
   assert.match(app, /const RAYON_M = 10000;/);
   assert.match(app, /const RAYON_BATEAU_M = 10000;/);
-  assert.match(app, /const rayonSpot = \(\) => 10;/);
+  assert.match(app, /const rayonSpot = \(\) => 100;/);
   assert.match(app, /rapproche-toi du lieu pour confirmer/);
 });
 
