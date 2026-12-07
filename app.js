@@ -1397,6 +1397,7 @@
     return { google, lienEmail, retourConnexion, lireFiche, sauverFiche, deconnecter, supprimerCompte, session: lire, jeton };
   })();
   window.BANZIC_AUTH = { session: AUTH.session, jeton: AUTH.jeton };
+  const invitCompte = (action) => (state.profil && state.profil.pseudo ? 'Connecte-toi à ton compte Banger pour ' : 'Crée ton compte Banger pour ') + action;
   setTimeout(() => AUTH.retourConnexion().then(async (x) => {
     if (!x) return; if (x.erreur) { toast('Connexion impossible : ' + x.erreur); return; }
     state.compte = { fournisseur: x.fournisseur, email: x.email, id: x.id, date: new Date().toISOString().slice(0, 10) }; store.set('compte', state.compte);
@@ -1416,9 +1417,10 @@
     else state.typeCompte = 'banger';
     return `<div class="connexion">
       <label class="langue-ligne"><span>${T('langue')}</span>${selectLangue()}</label>
-      <div class="section-title">${T('creer_compte')}</div>
+      <div class="section-title">${state.profil && state.profil.pseudo ? 'Connecte-toi' : T('creer_compte')}</div>
+      ${state.profil && state.profil.pseudo ? `<p class="conseil dj-dabord" style="margin:0 0 4px">Ton profil « ${esc(state.profil.pseudo)} » est sur ce téléphone. Connecte-toi avec Google ou un lien e-mail : il sera gardé dans ton compte, et tu pourras liker, banguer et commenter.</p>` : ''}
       <!-- 07/12/2026 : plus de choix Banger / DJ ici ; tout le monde crée un profil Banger, les DJ cochent « Tu es DJ ? » sur la fiche -->
-      ${viaRevendication ? '' : `<p class="conseil dj-dabord" style="margin:0 0 4px">🎧 ${T('dj_dabord')}</p>`}
+      ${viaRevendication || (state.profil && state.profil.pseudo) ? '' : `<p class="conseil dj-dabord" style="margin:0 0 4px">🎧 ${T('dj_dabord')}</p>`}
       ${LANCEMENT_GRATUIT ? '' : state.typeCompte === 'dj' && !viaRevendication
         ? `<div class="avantages-banger av-dj"><b class="ab-titre">Tes avantages DJ</b>
           <table class="tab-formules"><thead><tr><th></th><th>DJ Live</th><th class="pro">DJ Pro</th></tr></thead><tbody><tr><th><b>Je mixe maintenant</b><small>te déclarer en un geste quand tu joues</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Ton profil sur la carte en direct</b><small>les Bangers autour te voient</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Bandeau et Check-in</b><small>ton set dans le fil et les départs</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Note de crédibilité</b><small>grandit à chaque set confirmé</small></th><td class="oui">●</td><td class="oui">●</td></tr><tr><th><b>Tes dates à l'avance</b><small>annonce tes soirées dans ton agenda</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes liens sur ta fiche</b><small>YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok</small></th><td class="non">–</td><td class="oui">●</td></tr><tr><th><b>Tes lives diffusés</b><small>dans « Les DJ en live » de l'accueil</small></th><td class="non">–</td><td class="oui">●</td></tr></tbody><tfoot><tr><th>Par mois</th><td>${FORMULES_DJ.live.prix.replace(' / mois', '')}</td><td class="pro">${FORMULES_DJ.pro.prix.replace(' / mois', '')}</td></tr></tfoot></table>
@@ -1676,7 +1678,7 @@
   function renderProfil() {
     setTimeout(majIcoProfil, 0);
     const p = state.profil;
-    if (!state.compte) { $('#profil-contenu').innerHTML = ecranConnexion(); return; }
+    if (!state.compte || !AUTH.session()) { $('#profil-contenu').innerHTML = ecranConnexion(); return; } // 07/12/2026 : vrai compte obligatoire
     if (!p || state.editProfil) { $('#profil-contenu').innerHTML = formProfil(p); return; }
     if (state.vueDj === 'creer') { $('#profil-contenu').innerHTML = formDjPro(); return; }
     if (state.vueDj === 'mixe' && MON_DJ) { $('#profil-contenu').innerHTML = formMixe(); return; }
@@ -2298,7 +2300,7 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-casque]'); if (!b) return;
-    if (!AUTH.session()) { toast('Crée ton compte Banger pour banguer ce DJ'); setTab('profil'); return; }
+    if (!AUTH.session()) { toast(invitCompte('banguer ce DJ')); setTab('profil'); return; }
     const nom = b.dataset.casque, k = sansAccent(nom), on = !LIKES_DJ[k];
     if (on) LIKES_DJ[k] = Date.now(); else delete LIKES_DJ[k]; store.set('likesDj', LIKES_DJ);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
@@ -4512,7 +4514,7 @@
   // Depuis la page d'une soirée : ouvrir le panneau BANGER (« Qui est aux platines ? »)
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tab-plus, #btn-spot, [data-sf-banger]') || AUTH.session()) return;
-    e.preventDefault(); e.stopImmediatePropagation(); toast('Crée ton compte Banger pour banguer et filmer ta story'); setTab('profil');
+    e.preventDefault(); e.stopImmediatePropagation(); toast(invitCompte('banguer et filmer ta story')); setTab('profil');
   }, true);
   document.addEventListener('click', (e) => { if (!e.target.closest('[data-sf-banger]')) return; const r = document.querySelector('#screen-soiree [data-soiree-fermer]'); if (r) r.click(); setTimeout(() => { const b = document.getElementById('tab-plus') || document.getElementById('btn-spot'); if (b) b.click(); }, 50); });
   document.addEventListener('click', (e) => {
@@ -5192,7 +5194,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   });
   // Valider un bang (formulaire BANGER ou story BANGER) : mêmes règles, mêmes compteurs. Renvoie false si refusé.
   function validerBang(o) {
-    if (!AUTH.session()) { toast('Crée ton compte Banger pour banguer une soirée'); setTab('profil'); return false; }
+    if (!AUTH.session()) { toast(invitCompte('banguer une soirée')); setTab('profil'); return false; }
     const f = { get: (k) => (o[k] == null ? null : o[k]) }, dj = String(o.dj || '').trim(), note = o.note || null;
     const { lat, lng, src, connu } = posSpot || {};
     if (!connu) { toast('Choisis d\'abord le lieu public où tu es : on ne bangue pas chez un particulier'); const l = $('#ps-lieux'); if (l) l.hidden = false; return false; }
@@ -6291,7 +6293,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     e.preventDefault();
     const f = new FormData(e.target), texte = String(f.get('texte') || '').trim();
     if (texte.length < 2) return;
-    if (!AUTH.session()) { toast('Crée ton compte Banger pour commenter'); setTab('profil'); return; }
+    if (!AUTH.session()) { toast(invitCompte('commenter')); setTab('profil'); return; }
     const k = e.target.dataset.comCle, parent = e.target.dataset.comParent;
     const enDj = MON_DJ && f.get('enDj');
     const c = { id: 'm' + Date.now(), auteur: enDj ? MON_DJ.nom : state.profil.pseudo, dj: !!enDj, texte, t: Date.now(), likes: 0, mien: true, reponses: [] };
@@ -6939,7 +6941,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   document.addEventListener('click', (e) => {
     const s = e.target.closest('[data-club-suivre]'), v = e.target.closest('[data-club-vue]'), r = e.target.closest('[data-club-revendiquer-page]');
     const lk = e.target.closest('[data-lieu-like]');
-    if (lk && !AUTH.session()) { toast('Crée ton compte Banger pour liker ce lieu'); setTab('profil'); return; }
+    if (lk && !AUTH.session()) { toast(invitCompte('liker ce lieu')); setTab('profil'); return; }
     if (lk) { const k = lk.dataset.lieuLike, l = lieuxAimes(), on = !l.includes(k), c = compteurLieu(k);
       store.set('lieuxAimes', on ? l.concat(k) : l.filter((x) => x !== k)); COMPTEURS_LIEU[k] = { ...c, likes: Math.max(0, c.likes + (on ? 1 : -1)) };
       envoyerGesteLieu(k, on ? 'like' : 'unlike'); rafraichirPageLieu(); return; }
