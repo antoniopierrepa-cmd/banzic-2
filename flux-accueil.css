@@ -277,3 +277,9 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
    qui faisait dépasser les cartes de l'écran du téléphone. */
 .fil-cartes { grid-template-columns: minmax(0, 1fr) !important; }
 .fil-cartes > *, .fil-cartes .dc-flux, .fil-cartes .dc-rail { min-width: 0 !important; max-width: 100% !important; }
+/* 07/12/2026 · fiche club, vue « Affiches » : grille de carrés façon Instagram (3 par ligne), toucher = fiche de la soirée */
+.pc-mosaique { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 6px 0 14px; width: 100%; }
+.pc-carre { position: relative; display: block; aspect-ratio: 1 / 1; padding: 0; border: 0; overflow: hidden; background: #1a1430; cursor: pointer; }
+.pc-carre img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.pc-carre-date { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; background: rgba(10, 8, 20, .78); color: #fff; font: 700 11px/1.2 'DM Sans', sans-serif; }
+.pc-carre:active { opacity: .8; }

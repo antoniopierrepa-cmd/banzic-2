@@ -6908,7 +6908,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       ${insta ? `<a class="pc-insta" href="${esc(insta)}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg></a>` : ''}
       ${ouvert ? '<button type="button" class="sf-btn plein sf-confirmer-dj" data-sf-banger="1" style="margin:10px 0;width:100%">Je suis sur place : signaler qui joue</button>' : ''}
       <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-club-vue="${o}">${ico[o]}</button>`).join('')}</div>
-      ${vue === 'grille' ? (liste.length ? `<div class="fil-cartes pc-fil"><div class="dc-flux"><div class="dc-rail">${liste.map((x) => carteFil(x)).join('')}</div></div></div>` : vide) : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || vide}</div>`}
+      ${vue === 'grille' ? (liste.length ? `<div class="pc-mosaique">${liste.map((x) => carreInsta(x)).join('')}</div>` : vide) : `<div class="pc-agenda">${liste.map(ligneAgenda).join('') || vide}</div>`}
       ${info.source ? `<p class="aide sf-source">Source : ${esc(info.source)}</p>` : ''}</div>`;
   }
   // Depuis le fil de l'accueil (rond du club) : la page s'affiche dans l'accueil
@@ -7009,7 +7009,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function pubEnLive(x, now = Date.now()) { const h = horairesCheckin(x); return h.fin > now && (x.date === jourSortie(now) || (h.debut != null && h.debut <= now)); }
   function logoLive() { return '<span class="bz-live" aria-label="Live : à retrouver dans le Check-in"><i></i>LIVE</span>'; }
   // Une carte flyer du fil de l'accueil, réutilisée partout où l'on fait défiler des soirées (Agenda, pages lieu et DJ) — 03/12/2026
-  function carteFil(x) { if (x.km == null && x.l && x.l.lat != null) x = { ...x, km: distKm(centreGeographique(), [+x.l.lat, +x.l.lng]) }; if (!x.l) x = { ...x, l: SUD.lieux[x.lieu] || {} }; const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
+  function carreInsta(x) { if (!x.l) x = { ...x, l: SUD.lieux[x.lieu] || {} }; const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x), dt = new Date(x.date + 'T12:00:00');
+      return `<button type="button" class="pc-carre" data-ag-fiche="${esc(cle)}" aria-label="Voir la soirée ${esc(x.nom)}"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="pc-carre-date">${dt.getDate()}/${String(dt.getMonth() + 1).padStart(2, '0')}</span></button>`; }
+    function carteFil(x) { if (x.km == null && x.l && x.l.lat != null) x = { ...x, km: distKm(centreGeographique(), [+x.l.lat, +x.l.lng]) }; if (!x.l) x = { ...x, l: SUD.lieux[x.lieu] || {} }; const cle = enregistrerFicheAgenda(x); const dt = new Date(x.date + 'T12:00:00'), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       const garde = mesSoirees().includes(x.id);
       const jourLong = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('fr-FR', { month: 'long' });
       const club = x.l.nom || x.l.ville || 'Le lieu', djs = String(x.djs || '').split(/\s*[,&+\/]\s*|\s+b2b\s+/i).map((d) => d.replace(/\(.*?\)/g, '').trim()).filter((d) => d && d.length < 40);
