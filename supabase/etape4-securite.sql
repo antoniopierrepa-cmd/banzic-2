@@ -1,6 +1,6 @@
 -- Banzic · Supabase · étape 4 (07/12/2026) : sécurité après la revue du code.
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio, APRÈS la mise en ligne de la version de l'appli
--- qui lit « interactions_publiques » et « bangs_publics » (sinon les compteurs de l'ancienne version s'arrêtent).
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio, juste après la mise en ligne de l'appli
+-- qui lit « interactions_publiques » et « bangs_publics ».
 -- Peut être relancée sans risque.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -9,6 +9,8 @@ create extension if not exists pgcrypto with schema extensions;
 revoke update, delete, truncate, references, trigger on all tables in schema public from anon, authenticated;
 -- Tables remplies seulement par Banzic (radar, imports) : aucun ajout depuis l'appli.
 revoke insert on public.soirees, public.nightlife_events_catalog, public.djs from anon, authenticated;
+-- La fiche Banger (étape 5) reste modifiable par son propriétaire connecté.
+grant update on public.bangers to authenticated;
 
 -- 2. Le journal des erreurs n'est plus lisible par le public (il contenait l'identifiant du téléphone et le navigateur).
 drop policy if exists "lire erreurs" on public.erreurs;
