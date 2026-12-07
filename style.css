@@ -3984,3 +3984,4 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 .bans-fins .ech-fl { width: 18px !important; height: 18px !important; }
 /* 07/12/2026 : plus de « Tout / Clubs / Plage / Mes DJ » sur la photo (Ibiza) : les filtres du bas s'en occupent */
 #screen-live > #chips { display: none !important; }
+.dest-retour { margin: 6px 0 10px; }

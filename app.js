@@ -306,6 +306,7 @@
     if (voirAcc) { $('#chips').hidden = true; $('#live-note').hidden = true; $('#live-list').innerHTML = ''; renderAccueil(); return; }
     if (!estInscrit()) { $('#chips').hidden = true; $('#live-note').hidden = true; $('#live-list').innerHTML = portail('live'); return; }
     const ibiza = state.dest === 'ibiza';
+    setTimeout(() => { const l = $('#live-list'); if (l && !l.querySelector('.dest-retour') && state.vueAcc !== 'accueil') l.insertAdjacentHTML('afterbegin', '<button type="button" class="mt-retour dest-retour" data-dest-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>'); }, 0);
     $('#chips').hidden = !ibiza; $('#live-note').hidden = true; // petit texte « Démo : … » retiré (01/12/2026)
     if (!ibiza) { renderDestLive(); return; }
     const t = state.t;
@@ -3425,7 +3426,7 @@
     scr.hidden = false; scr.scrollTop = 0;
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-soiree-fermer]')) { setTab(state.tab); return; }
+    if (e.target.closest('[data-soiree-fermer]')) { setTab(state.tab); revenirOuJetais(state.tab); return; }
     const linkedVenue = e.target.closest('[data-linked-venue]'); if (linkedVenue) { ouvrirFicheSoiree(linkedVenue.dataset.linkedVenue); return; }
     const vc = e.target.closest('[data-soiree-carte]');
     if (vc) { const f = CK_FICHES[vc.dataset.soireeCarte]; if (!f || f.lieu.lat == null) return; setTab('map').then(ouvert => { if (ouvert) map.setView([f.lieu.lat, f.lieu.lng], 16); }); return; }
@@ -4748,7 +4749,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     state.mode = id === 'ibiza' ? 'ibiza' : 'monde'; store.set('mode', state.mode);
     changerDest(id);
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dest-puce]'); if (b) { state.menuDest = false; state.vueAcc = 'liste'; store.set('vueAcc', 'liste'); choisirDestMonde(b.dataset.destPuce); setTab('live'); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dest-puce]'); if (b) { state.menuDest = false; state.vueAcc = 'liste'; store.set('vueAcc', 'liste'); choisirDestMonde(b.dataset.destPuce); setTab('live'); window.scrollTo(0, 0); const sc = $('#screen-live'); if (sc) sc.scrollTop = 0; } });
   function majModeUI() {
     majDestLigne();
     document.querySelectorAll('[data-mode]').forEach((b) => { const on = b.dataset.mode === state.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -6781,7 +6782,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (!c && !d && !p && !r) return; e.preventDefault();
     if (c && !c.closest('#accueil')) { if (state.djOuvert) fermerDj(); ouvrirPageLieu({ cle: c.dataset.pageClub }); return; } // hors de l'accueil : la page lieu s'ouvre par-dessus
     if (c) { state.pageClub = c.dataset.pageClub; state.pageClubInfo = null; renderPageClub(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
-    if (r) { state.pageClub = null; renderAccueil(); return; }
+    if (r) { state.pageClub = null; renderAccueil(); revenirOuJetais('live'); return; }
     if (d) { ouvrirDj(d.dataset.filDj); return; }
     if (p) { const t = p.dataset.titre + ' — sur Banzic', u = location.origin + location.pathname; if (navigator.share) navigator.share({ title: t, url: u }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t + ' ' + u); toast('Lien copié'); } }
   }, true);
@@ -6884,6 +6885,23 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     Object.entries(dep).forEach(([k, l]) => l.forEach((i) => { const x = groupes[k] && groupes[k][i]; if (x) x.dataset.deplie = '1'; }));
     // la position est remise après le découpage des rangées (tuile « + »)
     requestAnimationFrame(() => Object.entries(pos).forEach(([k, l]) => l.forEach((v, i) => { const x = groupes[k] && groupes[k][i]; if (x && v) x.scrollLeft = v; })));
+  }
+  // 07/12/2026 : Retour = on revient exactement là d'où on vient (même position dans la page)
+  const memoDefil = {};
+  const ecranDe = (tab) => document.querySelector('#screen-' + tab);
+  const dansSousPage = () => !!(state.pageMontent || state.pageTendance || state.pageChercheDj || state.pageClub);
+  window.addEventListener('click', () => {
+    state.avantClic = { vueAcc: state.vueAcc, sousPage: dansSousPage(), tab: state.tab };
+    if (state.tab === 'live' && (dansSousPage() || state.vueAcc !== 'accueil')) return;
+    const sc = ecranDe(state.tab), soiree = document.querySelector('#screen-soiree');
+    if (soiree && !soiree.hidden) return;
+    memoDefil[state.tab] = { win: window.scrollY, sc: sc ? sc.scrollTop : 0 };
+  }, true);
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-dest-retour]')) return; state.vueAcc = 'accueil'; store.set('vueAcc', 'accueil'); setTab('live'); revenirOuJetais('live'); });
+  function revenirOuJetais(tab) {
+    const m = memoDefil[tab || state.tab]; if (!m) return;
+    const go = () => { const sc = ecranDe(tab || state.tab); window.scrollTo(0, m.win); if (sc) sc.scrollTop = m.sc; };
+    requestAnimationFrame(() => { go(); requestAnimationFrame(go); setTimeout(go, 120); });
   }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
@@ -7012,7 +7030,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-page-tendance]')) { state.pageTendance = true; renderPageTendance(); return; }
-    if (e.target.closest('[data-page-retour]')) { state.pageTendance = false; renderAccueil(); return; }
+    if (e.target.closest('[data-page-retour]')) { state.pageTendance = false; renderAccueil(); revenirOuJetais('live'); return; }
     const o = e.target.closest('[data-td-onglet]'); if (o) { state.tdOnglet = o.dataset.tdOnglet; renderPageTendance(); }
   });
   // ---- Page « Les DJ qui montent » : les progressions, les nouveaux, les mieux notés par les Bangers, avec leur pays
@@ -7042,7 +7060,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-page-montent]')) { state.pageMontent = true; renderPageMontent(); return; }
-    if (e.target.closest('[data-montent-retour]')) { state.pageMontent = false; renderAccueil(); return; }
+    if (e.target.closest('[data-montent-retour]')) { state.pageMontent = false; renderAccueil(); revenirOuJetais('live'); return; }
     const o = e.target.closest('[data-mt-onglet]'); if (o) { state.mtOnglet = o.dataset.mtOnglet; renderPageMontent(); }
   });
   // ---------- Page « Tu cherches un DJ ? » : mêmes Filtres que l'Agenda (Pays, Rayon, puis pastilles)
@@ -7076,7 +7094,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-page-cherche-dj]')) { state.pageChercheDj = true; renderPageChercheDj(); window.scrollTo(0, 0); const sc = document.querySelector('#screen-live'); if (sc) sc.scrollTop = 0; return; }
-    if (e.target.closest('[data-cherche-retour]')) { state.pageChercheDj = false; renderAccueil(); return; }
+    if (e.target.closest('[data-cherche-retour]')) { state.pageChercheDj = false; renderAccueil(); revenirOuJetais('live'); return; }
     if (!state.pageChercheDj) return;
     if (e.target.closest('[data-cd-filtres]')) { state.cd.filtres = !state.cd.filtres; renderPageChercheDj(); return; }
     const p = e.target.closest('[data-cd-pour]'), q = e.target.closest('[data-cd-propose]');
@@ -7509,7 +7527,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (chip) { state.filtre = chip.dataset.filtre; render(); return; }
     const tab = e.target.closest('[data-tab]');
     // 07/12/2026 : la petite maison quand on est déjà sur l'accueil (fil) : on remonte en haut en douceur, sans recharger
-    if (tab && tab.dataset.tab === 'live' && state.tab === 'live' && tab.closest('nav') && !state.pageMontent && !state.pageTendance && !state.pageChercheDj && !state.pageClub && !state.djOuvert && !$('#sheet')?.classList.contains('open')) {
+    if (tab && tab.dataset.tab === 'live' && state.tab === 'live' && tab.closest('nav') && state.avantClic && state.avantClic.vueAcc === 'accueil' && !state.avantClic.sousPage && !state.pageMontent && !state.pageTendance && !state.pageChercheDj && !state.pageClub && !state.djOuvert && !$('#sheet')?.classList.contains('open')) {
       const sc = document.querySelector('#screen-live'); window.scrollTo({ top: 0, behavior: 'smooth' }); if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }
     if (tab) { setTab(tab.dataset.tab, tab.dataset.tab === 'map' && !!tab.closest('nav')); return; }
