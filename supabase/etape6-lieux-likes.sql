@@ -1,5 +1,5 @@
 -- Banzic · Supabase · étape 6 (07/12/2026) : likes et abonnés des lieux (clubs, bars, partenaires), partagés entre tous.
--- PAS ENCORE APPLIQUÉE : à lancer seulement avec l'accord d'Antonio.
+-- Appliquée sur Supabase le 07/12/2026 avec l'accord d'Antonio.
 -- Chaque geste est une ligne (like / unlike / suivi / plus_suivi) ; le dernier geste de chaque personne compte.
 -- « appareil » = l'identifiant du compte si le Banger est connecté, sinon celui du téléphone. Il n'est jamais lisible.
 
