@@ -38,6 +38,21 @@
         panel('Organisateurs · Lieux · Collectifs', 'Vous organisez une soirée ?', 'Clubs, bars et lieux de fête : retrouvez l’espace Banzic pour préparer votre fiche et vos soirées. Vous représentez un collectif ? Contactez-nous pour présenter votre événement.', 'Accéder à l’espace organisateur', false),
         panel('Partenaires Banzic', 'Faisons vibrer la nuit ensemble.', 'Marques, médias et acteurs de la nuit : proposez votre collaboration et construisons ensemble de nouvelles expériences pour les Bangers.', 'Devenir partenaire', true)
       );
+      const partners=document.createElement('div');
+      partners.setAttribute('aria-label','Découvrir nos partenaires');
+      partners.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px;';
+      for(const [name,subtitle,url,logo] of [
+        ['Ombrage Méditerranée','Pergolas · Voiles d’ombrage · Extérieurs','https://ombrage-mediterranee.com/',''],
+        ['Mago Shop','Vêtements · Soleil · Voyages','https://mago-shop.com/','https://mago-shop.com/wp-content/uploads/2026/06/Logo-Mago-shop-300x97.png']
+      ]){
+        const card=document.createElement('a');card.href=url;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','Découvrir '+name);
+        card.style.cssText='display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;min-height:130px;padding:18px;border:1px solid #9a7a4d;border-radius:6px;background:#1a140f;text-decoration:none;color:#f5eee4;box-sizing:border-box;';
+        if(logo){const image=document.createElement('img');image.src=logo;image.alt=name;image.style.cssText='display:block;width:110px;height:auto;padding:8px 10px;background:#fff;border-radius:3px;box-sizing:content-box;';card.append(image);}
+        else{const nameLabel=document.createElement('strong');nameLabel.textContent=name;nameLabel.style.cssText='font:600 19px/1.2 Georgia,serif;color:#edce9a;';card.append(nameLabel);}
+        const detail=document.createElement('span');detail.textContent=subtitle;detail.style.cssText='font:11px/1.5 system-ui;color:#cbbdab;';
+        const visit=document.createElement('span');visit.textContent='Découvrir ↗';visit.style.cssText='font:600 12px/1.4 system-ui;color:#edce9a;margin-top:auto;';card.append(detail,visit);partners.append(card);
+      }
+      area.lastElementChild.insertBefore(partners,area.lastElementChild.lastElementChild);
       const contact=document.createElement('a');contact.href='mailto:contact@banzic.com?subject=Proposer%20un%20%C3%A9v%C3%A9nement%20Banzic';contact.textContent='Proposer un événement par e-mail';contact.style.cssText='display:block;color:#e8c78c;font:12px/1.5 system-ui;margin-top:12px;text-underline-offset:3px;';area.firstElementChild.append(contact);
       accueil.append(area);
     }
