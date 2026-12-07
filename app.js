@@ -2279,7 +2279,7 @@
   const fmtLikes = (n) => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n);
   const boutonCasque = (nom, stats) => { const on = !!LIKES_DJ[sansAccent(nom)];
     // 07/12/2026 : sur la fiche DJ, même présentation que les likes des fiches partenaires (gros chiffre, petit casque + « je bangue »)
-    if (stats) return `<button class="casque-like casque-stats${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu bangues ce DJ' : 'Je bangue ce DJ'}"><b class="cl-nb">${fmtLikes(nbLikes(nom))}</b><span class="cl-lab"><img src="banger-casque.png" alt=""><span class="cl-txt">${on ? 'Tu bangues' : 'Je bangue'}</span></span></button>`;
+    if (stats) return `<button class="casque-like casque-stats${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu bangues ce DJ' : 'Je bangue ce DJ'}"><b class="cl-nb">${fmtLikes(nbLikes(nom))}</b><span class="cl-lab"><img src="banger-casque.png" alt=""><span class="cl-txt">${nbLikes(nom) > 1 ? 'bangers' : 'banger'}</span></span></button>`;
     return `<button class="casque-like${on ? ' on' : ''}" data-casque="${esc(nom)}" aria-pressed="${on}" aria-label="${on ? 'Tu aimes ce DJ' : 'J\'aime ce DJ'}"><img src="banger-casque.png" alt=""><span class="cl-nb">${fmtLikes(nbLikes(nom))}</span><span class="cl-txt">${on ? 'Tu bangues' : 'Je bangue'}</span></button>`; };
   let audioCtx = null;
   function sonBanger() {
@@ -2301,7 +2301,7 @@
     const nom = b.dataset.casque, k = sansAccent(nom), on = !LIKES_DJ[k];
     if (on) LIKES_DJ[k] = Date.now(); else delete LIKES_DJ[k]; store.set('likesDj', LIKES_DJ);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-    b.querySelector('.cl-nb').textContent = fmtLikes(nbLikes(nom)); b.querySelector('.cl-txt').textContent = on ? 'Tu bangues' : 'Je bangue';
+    b.querySelector('.cl-nb').textContent = fmtLikes(nbLikes(nom)); b.querySelector('.cl-txt').textContent = b.classList.contains('casque-stats') ? (nbLikes(nom) > 1 ? 'bangers' : 'banger') : on ? 'Tu bangues' : 'Je bangue';
     if (on) { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); sonBanger(); if (navigator.vibrate) navigator.vibrate(30); toast('Tu bangues ' + nom); BDD.envoyerInteraction(nom, 'like'); }
   });
 
