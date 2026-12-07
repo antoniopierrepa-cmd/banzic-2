@@ -2346,12 +2346,14 @@
     setTimeout(actualiserCatalogue, 800);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiserCatalogue(); });
     const ms = (s) => s ? new Date(s).getTime() : 0, iso = (n) => new Date(n).toISOString();
-    const envoyerDecl = (x) => { if (!x || !MON_DJ) return; const l = lieuDe(x) || {};
-      req('declarations', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: x.id, dj_nom: MON_DJ.nom, dj_photo: (photoProfil() || '').startsWith('data:') ? null : photoProfil(), lieu_nom: (l.nom || x.nomLieu || 'Spot').slice(0, 60),
+    // 07/12/2026 : déclarations, signalements et confirmations réservés aux comptes connectés (jeton du compte au lieu de la clé publique)
+    const HC = async () => { const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; return x && tok ? Object.assign({}, H, { Authorization: 'Bearer ' + tok }) : null; };
+    const envoyerDecl = async (x) => { if (!x || !MON_DJ) return; const l = lieuDe(x) || {}; const HU = await HC(); if (!HU) return;
+      req('declarations', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HU), body: JSON.stringify({ id: x.id, dj_nom: MON_DJ.nom, dj_photo: (photoProfil() || '').startsWith('data:') ? null : photoProfil(), lieu_nom: (l.nom || x.nomLieu || 'Spot').slice(0, 60),
         lat: l.lat != null ? l.lat : x.lat, lng: l.lng != null ? l.lng : x.lng, style: (x.style || '').slice(0, 30), debut: iso(x.debut), fin: iso(x.fin), liens_live: x.liensLive || {} }) }).catch(() => toast('Hors connexion : ta déclaration reste sur ton téléphone')); };
     // Live YouTube d'un DJ : publié comme une déclaration sans position (« Live YouTube »), pour que les autres Bangers le voient dans « DJ en live »
-    const envoyerLive = (st) => { if (!st || !MON_DJ) return;
-      req('declarations', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: 'live-' + sansAccent(MON_DJ.nom).replace(/[^a-z0-9]+/g, '-') + '-' + st.depuis, dj_nom: MON_DJ.nom.slice(0, 40),
+    const envoyerLive = async (st) => { if (!st || !MON_DJ) return; const HU = await HC(); if (!HU) return;
+      req('declarations', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HU), body: JSON.stringify({ id: 'live-' + sansAccent(MON_DJ.nom).replace(/[^a-z0-9]+/g, '-') + '-' + st.depuis, dj_nom: MON_DJ.nom.slice(0, 40),
         dj_photo: (photoProfil() || '').startsWith('data:') ? null : photoProfil(), lieu_nom: 'Live YouTube', lat: null, lng: null, style: ((MON_DJ.styles || [])[0] || '').slice(0, 30),
         debut: iso(st.depuis), fin: iso(st.depuis + 6 * 3600000 - 60000), liens_live: { youtube: st.url, titre: (st.titre || '').slice(0, 80) } }) })
         .then(() => true).catch(() => { toast('Hors connexion : ton live reste visible seulement sur ton téléphone'); }); };
@@ -2390,8 +2392,8 @@
         photo: ph.startsWith('data:') ? '' : ph, residence: MON_DJ.residence || null, confirmes: setsConfirmes(MON_DJ), region: MON_DJ.region || '', materiel: MON_DJ.materiel || [], materielAutre: MON_DJ.materielAutre || '', recherche: MON_DJ.recherche || null };
       req('rpc/publier_dj', { method: 'POST', body: JSON.stringify({ p_cle: sansAccent(MON_DJ.nom).slice(0, 40), p_nom: MON_DJ.nom.slice(0, 40), p_jeton: jeton, p_profil: profil }) })
         .then((ok) => { if (ok === false) toast('Ce nom de DJ est déjà pris par un autre téléphone : choisis-en un autre pour être visible de tous'); }).catch(() => {}); };
-    const envoyerSpot = (s) => req('spots', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, H), body: JSON.stringify({ id: s.id, nom: (s.nom || '').slice(0, 60), type: s.type, dj: (s.dj || '').slice(0, 40), lat: s.lat, lng: s.lng,
-      par: ((state.profil && state.profil.pseudo) || '').slice(0, 30), temp: s.temp, com: s.com || null }) }).catch(() => toast('Hors connexion : ton signalement reste sur ton téléphone'));
+    const envoyerSpot = async (s) => { const HU = await HC(); if (!HU) return; return req('spots', { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HU), body: JSON.stringify({ id: s.id, nom: (s.nom || '').slice(0, 60), type: s.type, dj: (s.dj || '').slice(0, 40), lat: s.lat, lng: s.lng,
+      par: ((state.profil && state.profil.pseudo) || '').slice(0, 30), temp: s.temp, com: s.com || null }) }).catch(() => toast('Hors connexion : ton signalement reste sur ton téléphone')); };
     // Bangs sur une soirée annoncée ou une discothèque (table « bangs », voir supabase/etape3-bangs.sql) : un par téléphone et par nuit.
     // Tant que la table n'existe pas, les appels échouent sans bruit et le compteur reste celui du téléphone.
     // 07/12/2026 : bang sur place réservé aux Bangers connectés, au nom du compte (un bang par compte et par soirée)
@@ -2405,7 +2407,7 @@
       BANGS_BASE.ok = true; BANGS_BASE.m = m; BANGS_BASE.moi = appareil; BANGS_BASE.moiPar = neuf ? moiPar : null;
       if (state.tab === 'checkin') renderCheckin(); else if (state.tab === 'map') renderMap(); }).catch(() => {});
     setTimeout(chargerBangs, 1200); setInterval(chargerBangs, 30000);
-    const banguer = (table, id, temp, com) => req('rpc/banguer', { method: 'POST', body: JSON.stringify({ p_table: table, p_id: id, p_temp: temp == null ? null : temp, p_com: com || null }) }).catch(() => {});
+    const banguer = async (table, id, temp, com) => { const HU = await HC(); if (!HU) return; return req('rpc/banguer', { method: 'POST', headers: HU, body: JSON.stringify({ p_table: table, p_id: id, p_temp: temp == null ? null : temp, p_com: com || null }) }).catch(() => {}); };
     // Mode test : ce que publient les faux comptes (mode-test.js) reste invisible pour les vrais utilisateurs
     const T0 = window.BANZIC_TEST || { actif: false, noms: [] }, cacheTest = (nom) => !T0.actif && T0.noms.indexOf(nom) >= 0;
     let enCours = false;
