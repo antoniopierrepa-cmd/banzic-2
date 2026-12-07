@@ -3478,7 +3478,7 @@
       <hr class="fx-sep">
       <div class="fx-label">${ico.cal}<span>Date de la soirée</span></div>
       <div class="fx-date"><b>${esc(dateTxt)}</b><span>${esc(plageTxt)}</span>${etatTxt ? `<small>${esc(etatTxt)}</small>` : ''}${chronoValide && Date.now() >= debutChrono && Date.now() < finChrono ? `<i class="fx-barre"><i style="width:${chronoPct.toFixed(1)}%"></i></i>` : ''}</div>
-      ${f.id ? `<div class="fx-going"><span>${garde ? 'Tu es intéressé : rappel le jour J' : nbInterets(f.id) ? txtInterets(nbInterets(f.id)) : 'Sois le premier intéressé'}</span><button type="button" class="fx-going-btn${garde ? ' on' : ''}" data-garder="${esc(f.id)}" data-lib-on="✓ Intéressé" data-lib-off="Ça m'intéresse" aria-pressed="${garde}"><span>${garde ? '✓ Intéressé' : 'Ça m\'intéresse'}</span></button></div>` : ''}
+      ${f.id ? `<div class="fx-going"><span class="fx-interets">${ICO_INTERET}${garde ? 'Tu es intéressé : rappel le jour J' : nbInterets(f.id) ? txtInterets(nbInterets(f.id)) : 'Sois le premier intéressé'}</span><button type="button" class="fx-going-btn${garde ? ' on' : ''}" data-garder="${esc(f.id)}" data-lib-on="✓ Intéressé" data-lib-off="Ça m'intéresse" aria-pressed="${garde}"><span>${garde ? '✓ Intéressé' : 'Ça m\'intéresse'}</span></button></div>` : ''}
       ${f.surPlace && !f.club ? `<button type="button" class="fx-banger" data-sf-banger="1">${f.djs && f.djs.length ? 'Je suis sur place : confirmer qui joue' : 'Je suis sur place : signaler qui joue'}</button>` : ''}
       <hr class="fx-sep">
       <div class="fx-ligne">${ico.pin}<div>${f.lieuCle ? `<button type="button" class="fx-lien" data-linked-venue="${esc(f.lieuCle)}">${esc(l.nom || 'Lieu')}</button>` : `<b>${esc(l.nom || 'Lieu à confirmer')}</b>`}<small>${esc([l.adresse, f.km != null ? 'à ' + fK(f.km) + ' de toi' : ''].filter(Boolean).join(' · '))}</small>
@@ -6607,9 +6607,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // (table « soirees_interets »), pour les statistiques des partenaires. Seuls les Bangers connectés comptent.
   const INTERETS = {};
   const nbInterets = (id) => Math.max(0, INTERETS[id] || 0);
-  const txtInterets = (n) => '♥ ' + n + ' intéressé' + (n > 1 ? 's' : '');
-  const pastilleInterets = (id) => { const n = nbInterets(id); return `<span class="fp-interets" data-interets="${esc(id)}"${n ? '' : ' hidden'}>${n ? txtInterets(n) : ''}</span>`; };
-  const majPastillesInterets = () => document.querySelectorAll('[data-interets]').forEach((el) => { const n = nbInterets(el.dataset.interets); el.hidden = !n; el.textContent = n ? txtInterets(n) : ''; });
+  // Même logo que le bouton « Ça m'intéresse » (marque-page), en vert comme le bouton BANGER
+  const ICO_INTERET = '<svg class="ico-interet" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>';
+  const txtInterets = (n) => n + ' intéressé' + (n > 1 ? 's' : '');
+  const pastilleInterets = (id) => { const n = nbInterets(id); return `<span class="fp-interets" data-interets="${esc(id)}"${n ? '' : ' hidden'}>${n ? ICO_INTERET + txtInterets(n) : ''}</span>`; };
+  const majPastillesInterets = () => document.querySelectorAll('[data-interets]').forEach((el) => { const n = nbInterets(el.dataset.interets); el.hidden = !n; el.innerHTML = n ? ICO_INTERET + txtInterets(n) : ''; });
   function chargerInterets() {
     const C = window.BANZIC_DB; if (!C || !C.url || document.hidden) return;
     fetch(C.url + '/rest/v1/soirees_interets_compteurs?select=soiree_id,interesses&interesses=gt.0', { headers: { apikey: C.cle, Authorization: 'Bearer ' + C.cle } })
@@ -6887,7 +6889,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return `<div class="pc-page pc-profil">
       <div class="pc-couv"${couverture ? ` style="--pc-couv:url('${esc(couverture)}')"` : ''}><button class="pc-retour" ${retourAttr} aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>${esc(nom)}</h1></div>
       <div class="pc-stats"><div class="pc-gauche"><b>${liste.length}</b><span>soirée${liste.length > 1 ? 's' : ''}</span><small class="pc-km">${km == null ? '' : '📍 ' + (km < 1 ? '< 1' : Math.round(km)) + ' km'}</small></div><span class="pc-logo${info.logo ? ' pc-logo-' + (info.logoMode || 'photo') : ''}">${info.logo ? `<img src="${esc(info.logo)}" alt="">` : monogramme(nom)}</span><button type="button" class="pc-like${lieuxAimes().includes(k) ? ' on' : ''}" data-lieu-like="${esc(k)}" aria-pressed="${lieuxAimes().includes(k)}" aria-label="J'aime ce lieu"><b>${compteurLieu(k).likes}</b><span><i class="pc-coeur" aria-hidden="true">♥</i> like${compteurLieu(k).likes > 1 ? 's' : ''}</span></button></div>
-      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}${compteurLieu(k).abonnes ? ' · ' + compteurLieu(k).abonnes + ' abonné' + (compteurLieu(k).abonnes > 1 ? 's' : '') : ''}${(() => { const n = liste.reduce((t, x) => t + nbInterets(x.id), 0); return n ? ' · ' + n + ' intéressé' + (n > 1 ? 's' : '') : ''; })()}</p>
+      <p class="pc-cat">${esc(cat)}${info.officiel ? ' · <b>Club officiel</b>' : ''}${compteurLieu(k).abonnes ? ' · ' + compteurLieu(k).abonnes + ' abonné' + (compteurLieu(k).abonnes > 1 ? 's' : '') : ''}${(() => { const n = liste.reduce((t, x) => t + nbInterets(x.id), 0); return n ? ' · <span class="pc-interets">' + n + ' intéressé' + (n > 1 ? 's' : '') + '</span>' : ''; })()}</p>
       <div class="pc-boutons"><button type="button" class="pc-suivre${suivi ? ' on' : ''}" data-club-suivre="${esc(k)}" aria-pressed="${suivi}">${suivi ? 'Suivi' : 'Suivre'}</button>${info.officiel ? '' : '<button type="button" class="pc-revendiquer" data-club-revendiquer-page="1">Revendiquer ce lieu</button>'}</div>
       <p class="pc-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${horaire}</span></p>
       ${lat != null ? `<a class="pc-info" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat + ',' + lng)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc([nom, ville].filter(Boolean).join(', '))}${km != null ? ' · ' + (km < 1 ? '< 1 km' : Math.round(km) + ' km') : ''}</span></a>` : ''}

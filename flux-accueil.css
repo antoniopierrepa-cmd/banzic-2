@@ -249,3 +249,21 @@ h1.brand { font-family: 'Syne', sans-serif; } /* le logo BANZIC garde sa police 
 .pc-stats .casque-stats .cl-nb { line-height: 1 !important; }
 /* 07/12/2026 · la pastille des intéressés remplace l'icône message dans la ligne d'actions du fil */
 .fp-actions .fp-interets { margin: 0; align-self: center; }
+/* 07/12/2026 · « intéressés » en vert, comme le bouton BANGER, pour le distinguer des likes (rose) */
+.fp-interets { color: #5BF08F; background: rgba(43, 212, 106, .14); border-color: rgba(43, 212, 106, .45); }
+.pc-cat .pc-interets, .fx-going .fx-interets { color: #5BF08F; }
+/* 07/12/2026 · tout ce qui est « intéressé » en vert (bouton, pastille, fiche), avec le logo marque-page */
+.ico-interet { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.fp-interets .ico-interet { fill: currentColor; }
+.fx-going .fx-interets { display: inline-flex; align-items: center; gap: 6px; }
+.fx-going .fx-interets .ico-interet { width: 16px; height: 16px; fill: currentColor; }
+.fp-actions .fp-garde, .fp-actions .fp-garde .fp-garde-txt { color: #5BF08F; }
+.fp-actions .fp-garde svg { stroke: #5BF08F; }
+.fp-actions .fp-garde.on svg { fill: #5BF08F; }
+.fx-going .fx-going-btn { color: #5BF08F; border-color: rgba(43, 212, 106, .6); }
+.fx-going .fx-going-btn.on { background: #2BD46A; color: #0B1A10; border-color: #2BD46A; }
+.fp-actions .fp-garde svg, .fp-actions .fp-garde svg path { stroke: #5BF08F !important; color: #5BF08F !important; }
+.fp-actions .fp-garde.on svg path { fill: #5BF08F !important; }
+.fx-going .fx-going-btn, .fx-going .fx-going-btn span { color: #5BF08F !important; }
+.fx-going .fx-going-btn { border-color: rgba(43, 212, 106, .6) !important; }
+.fx-going .fx-going-btn.on, .fx-going .fx-going-btn.on span { background: #2BD46A !important; color: #0B1A10 !important; }
