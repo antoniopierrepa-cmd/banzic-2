@@ -29,6 +29,7 @@ export function normalize(row, source, today) {
   if (!/^[A-Z]{2}$/.test(country) || /^(AA|Q[M-Z]|X[A-Z]|ZZ)$/.test(country) || (country === 'FR' && !departments[dep]) || !url || !text(row.nom) || !text(row.lieu)) return null;
   return { id: source.id + ':' + text(row.id || url), src: source.id, nom: text(row.nom), date,
     heure: /^([01]\d|2[0-3]):[0-5]\d$/.test(row.heure || '') ? row.heure : '',
+    ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(row.heureFin || '') ? { heureFin: row.heureFin } : {}),
     djs: Array.isArray(row.lineup) ? row.lineup.map(text).filter(Boolean).join(', ') : text(row.djs),
     type: ['club', 'festival', 'concert', 'bar', 'restaurant', 'soiree'].includes(row.type) ? row.type : 'club',
     djSet: row.djSet !== false && (row.djSet === true || (Array.isArray(row.lineup) ? row.lineup.some(Boolean) : !!text(row.djs))),
@@ -89,6 +90,9 @@ async function main() {
     input.events.push(...await lire(countryFile, input));
   }
   for (let i = 0; i < 14; i++) input.events.unshift(...await lire('data/flyers-france/' + String(i).padStart(2, '0') + '.json', input));
+  // Tableaux du radar soirées (France + Monde), importés par scripts/import-radar-csv.py : flyer, date, heures de début et de fin, lieu
+  input.events.unshift(...await lire('data/radar-csv-france.json', input));
+  input.events.push(...await lire('data/radar-csv-monde.json', input));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();
