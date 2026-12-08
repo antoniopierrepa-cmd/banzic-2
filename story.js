@@ -79,9 +79,7 @@
     if (!API()) { $('lieux').innerHTML = '<p class="lieux-vide">Lieux indisponibles pour le moment.</p>'; return; }
     API().chercher((proches, p, enCours) => {
       if (etat === 'ferme') return; pos = p;
-      // ESSAI 08/12/2026 (à retirer avec le retour à 100 m) : les lieux avec une soirée ce soir (ou un DJ signalé) passent devant, même s'ils sont plus loin que les 12 plus proches
-      const fort = (l) => { const f = API().infos(l) || {}; return !!(f.soiree || f.ici || f.checkin); };
-      lieux = proches.map((o) => Object.assign({ f: fort(o.l) }, o)).sort((a, b) => (b.f - a.f) || (a.km - b.km)).slice(0, 20).map(({ l, km }, i) => { const inf = API().infos(l) || {};
+      lieux = proches.sort((a, b) => a.km - b.km).slice(0, 12).map(({ l, km }, i) => { const inf = API().infos(l) || {};
         const x = { i, l, km, nom: l.nom, sous: inf.soiree ? inf.soiree.nom : (l.lib || l.zone || l.ville || 'En direct'), flyer: (inf.soiree && inf.soiree.flyer) || inf.image || '', lineup: inf.lineup || [], ici: inf.ici || '', gid: inf.gid };
         x.img = imgCors(x.flyer);
         if (!(inf.soiree && inf.soiree.flyer) && x.gid) API().photoLieu(x.gid).then((u) => { if (!u) return; x.flyer = u; x.img = imgCors(u); if (etat === 'lieu') majLieux(); });
