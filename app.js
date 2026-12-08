@@ -5073,7 +5073,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const R = rayonSpot(src), fm = (km) => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1).replace('.', ',') + ' km';
       const banzic = lieuxPublics().map((l) => ({ l, km: distKm([lat, lng], [l.lat, l.lng]) })).filter((o) => o.km <= R);
       const dessiner = (proches, cherche) => {
-        // 08/12/2026 : les lieux avec une soirée ce soir (ou un DJ signalé) passent devant, même loin, pour pouvoir signaler qui joue
+        // ESSAI 08/12/2026 (à retirer avec le retour à 100 m) : les lieux avec une soirée ce soir (ou un DJ signalé) passent devant, même loin, pour pouvoir signaler qui joue
         const fort = (l) => !!(soireeIci(l) || declIci(l));
         const auto = (proches.slice().sort((a, b) => a.km - b.km)[0] || {}).km < 0.05 ? proches.slice().sort((a, b) => a.km - b.km)[0].l : null;
         proches = proches.map((o) => Object.assign({ f: fort(o.l) }, o)).sort((a, b) => (b.f - a.f) || (a.km - b.km)).slice(0, 25);
