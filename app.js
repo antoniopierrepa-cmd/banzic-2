@@ -5073,8 +5073,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const R = rayonSpot(src), fm = (km) => km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1).replace('.', ',') + ' km';
       const banzic = lieuxPublics().map((l) => ({ l, km: distKm([lat, lng], [l.lat, l.lng]) })).filter((o) => o.km <= R);
       const dessiner = (proches, cherche) => {
-        proches = proches.sort((a, b) => a.km - b.km).slice(0, 25);
-        const auto = proches[0] && proches[0].km < 0.05 ? proches[0].l : null;
+        // 08/12/2026 : les lieux avec une soirée ce soir (ou un DJ signalé) passent devant, même loin, pour pouvoir signaler qui joue
+        const fort = (l) => !!(soireeIci(l) || declIci(l));
+        const auto = (proches.slice().sort((a, b) => a.km - b.km)[0] || {}).km < 0.05 ? proches.slice().sort((a, b) => a.km - b.km)[0].l : null;
+        proches = proches.map((o) => Object.assign({ f: fort(o.l) }, o)).sort((a, b) => (b.f - a.f) || (a.km - b.km)).slice(0, 25);
         posSpot = { lat, lng, src, connu: (posSpot && posSpot.connu && proches.some((o) => o.l === posSpot.connu)) ? posSpot.connu : auto, proches };
         const lib = (l) => l.lib || ({ club: 'Club', pool: 'Pool party', bar: 'Bar', beach: 'Beach club' })[typeLieu(l)];
         const liste = proches.length ? proches.map(({ l, km }, i) => `<button type="button" class="ps-lieu${posSpot.connu === l ? ' on' : ''}" data-ps-lieu="${i}"><img src="${l.genre ? 'pins-lieux/' + l.genre + '.png' : pinLieu(l)}" alt=""><span><b>${esc(l.nom)}</b><small>${esc(lib(l))}${l.zone ? ' · ' + esc(String(l.zone).split('·')[0].trim()) : ''} · ${fm(km)}</small></span></button>`).join('')
