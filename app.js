@@ -3720,6 +3720,8 @@
     const finDe = (o) => o.fin || (o.t || 0) + 5 * 3600000;
     // Ordre de commencement : ce qui commence (ou a commencé) le plus tôt en premier ; à heure égale, le plus proche
     L.sort((a, b) => (a.t || 0) - (b.t || 0) || a.km - b.km);
+    // ESSAI 08/12/2026 : lieux des départs d'aujourd'hui, pour les mettre en tête des listes BANGER / story
+    if (!zoneCarte) state.ckAuj = L.filter((o) => o.ev && o.ev.l && o.ev.l.lat != null && (o.t || 0) <= now + 12 * 3600000).map((o) => [+o.ev.l.lat, +o.ev.l.lng]);
     const vis = (nom) => nom ? visFil(nom) : '';
     const rangee = (o) => { const nbSoiree = o.fiche ? nbBangs(o.fiche) : 0;
       // Badge Bangers : sur une soirée annoncée en cours, ou dès qu'un Banger a bangué ici (plus de « 0 Banger » clignotant sur toutes les discothèques)
@@ -5074,7 +5076,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const banzic = lieuxPublics().map((l) => ({ l, km: distKm([lat, lng], [l.lat, l.lng]) })).filter((o) => o.km <= R);
       const dessiner = (proches, cherche) => {
         // ESSAI 08/12/2026 (à retirer avec le retour à 100 m) : les lieux avec une soirée ce soir (ou un DJ signalé) passent devant, même loin, pour pouvoir signaler qui joue
-        const fort = (l) => !!(soireeIci(l) || declIci(l));
+        const fort = (l) => !!(soireeIci(l) || declIci(l) || auCheckin(l));
         const auto = (proches.slice().sort((a, b) => a.km - b.km)[0] || {}).km < 0.05 ? proches.slice().sort((a, b) => a.km - b.km)[0].l : null;
         proches = proches.map((o) => Object.assign({ f: fort(o.l) }, o)).sort((a, b) => (b.f - a.f) || (a.km - b.km)).slice(0, 25);
         posSpot = { lat, lng, src, connu: (posSpot && posSpot.connu && proches.some((o) => o.l === posSpot.connu)) ? posSpot.connu : auto, proches };
@@ -5172,6 +5174,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   const spotIci = (l) => !l || l.lat == null ? null : SPOTS.find((s) => !s.mien && spotActif(s) && s.type !== 'bateau' && (distKm([+l.lat, +l.lng], [s.lat, s.lng]) < 0.08 || (posSpot && posSpot.src === 'gps' && distKm([posSpot.lat, posSpot.lng], [s.lat, s.lng]) < 0.08))) || null;
   const declIci = (l) => !l ? null : DECLS.find((x) => declActive(x) && (() => { const ll = lieuDe(x); return ll && ll.lat != null && distKm([l.lat, l.lng], [ll.lat, ll.lng]) < 0.08; })()) || null;
   // Une soirée annoncée en ce moment dans ce lieu (même endroit, à 150 m près) : on la montre, avec son line-up à toucher
+  const auCheckin = (l) => !!l && l.lat != null && (state.ckAuj || []).some(([a, b]) => distKm([+l.lat, +l.lng], [a, b]) < 0.15);
   const soireeIci = (l) => !l || l.lat == null ? null : SUD.soirees.find((ev) => { const ll = SUD.lieux[ev.lieu];
     return ll && ll.lat != null && distKm([+l.lat, +l.lng], [ll.lat, ll.lng]) <= 0.15 && soireeCheckinVisible(ev, Date.now(), false) && ev.date <= iso(new Date()); }) || null;
   function majDjIci() {
@@ -5285,7 +5288,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     infos(l) {
       const sv = soireeIci(l), x = declIci(l), sp = !x && spotIci(l);
       return { soiree: sv ? { nom: sv.nom, flyer: radarUrl(sv.flyerUrl) || afficheSoiree(sv) } : null, lineup: sv ? djsDe(sv.djs) : [],
-        ici: x ? ((djDe(x) || {}).nom || '') : sp ? (sp.dj || '') : '', image: l.genre ? 'pins-lieux/' + l.genre + '.png' : pinLieu(l), gid: l.gid || null };
+        ici: x ? ((djDe(x) || {}).nom || '') : sp ? (sp.dj || '') : '', checkin: auCheckin(l), image: l.genre ? 'pins-lieux/' + l.genre + '.png' : pinLieu(l), gid: l.gid || null };
     },
     photoLieu: (gid) => photoGoogle(gid).then((p) => p ? gPhotoUrl(p, 520) : null).catch(() => null),
     photoDj: (nom) => srcImg(avatarDj(nom)),
