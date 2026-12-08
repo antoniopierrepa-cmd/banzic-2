@@ -716,8 +716,8 @@
   }
 
   // ---------- Règle des Bangers : on ne confirme que là où le téléphone se trouve vraiment
-  const RAYON_M = 10000;              // essai : 10 km pour les Bangers et DJ dans un lieu (règle normale : 30 m)
-  const RAYON_BATEAU_M = 10000;        // essai : 10 km aussi pour un bateau (règle normale : 500 m)
+  const RAYON_M = 30;                 // 30 m pour les Bangers et DJ dans un lieu (08/12/2026)
+  const RAYON_BATEAU_M = 500;         // 500 m pour un bateau (il bouge)
   let posDemo = null;                  // prototype seulement : position simulée pour tester sans être à Ibiza
   const fmtDist = (m) => m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' km';
   function calqueGeo(html) {

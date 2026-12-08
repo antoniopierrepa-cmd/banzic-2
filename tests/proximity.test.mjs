@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
-test('présence sur place : en essai, Bangers, DJ et bateaux limités à 10 km ; story et formulaire BANGER à 30 m', () => {
-  assert.match(app, /const RAYON_M = 10000;/);
-  assert.match(app, /const RAYON_BATEAU_M = 10000;/);
+test('présence sur place : Bangers et DJ à 30 m, bateaux à 500 m, story et formulaire BANGER à 30 m', () => {
+  assert.match(app, /const RAYON_M = 30;/);
+  assert.match(app, /const RAYON_BATEAU_M = 500;/);
   assert.match(app, /const rayonSpot = \(\) => 0\.03;/);
   assert.match(app, /rapproche-toi du lieu pour confirmer/);
 });
