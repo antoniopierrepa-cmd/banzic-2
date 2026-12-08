@@ -2921,13 +2921,13 @@
   const LIEUX_LOGOS = Object.assign({ ibiza: window.IBIZA_LIEUX || [] }, window.DEST_LIEUX || {});
   const IBZ_CAT_FICHE = { 'Clubs': 'club', 'Beach clubs': 'plage', 'Pool clubs': 'pool' };
   Object.entries(LIEUX_LOGOS).forEach(([dest, liste]) => liste.forEach((v) => { const id = cleX(v.n); if (!LIEUX_IBIZA_PLUS[id]) LIEUX_IBIZA_PLUS[id] = { id, nom: v.n, zone: v.s, cat: IBZ_CAT_FICHE[v.c] || 'bar', type: v.c === 'Beach clubs' ? 'plage' : 'club', ville: DEST[dest] ? DEST[dest].nom : 'Ibiza', gmaps: v.g || '', site: v.w || '', statut: v.f || '' }; }));
-  const ibz = { dest: '', q: '', cat: '', zone: '', filtres: false };
+  const ibz = { dest: '', q: '', cats: [], zone: '', filtres: false }; // 08/12/2026 : plusieurs types de lieux cochables à la fois
   const sansAccentIbz = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const lieuxLogos = () => LIEUX_LOGOS[state.dest] || [];
   function grilleLogosIbiza() {
     const q = sansAccentIbz(ibz.q.trim());
     const adulte = /libert|18\+|echangis/.test(q); // les lieux réservés aux adultes n'apparaissent que si on les cherche
-    const liste = lieuxLogos().filter((v) => (!v.a18 || adulte) && (!ibz.cat || v.c === ibz.cat) && (!ibz.zone || v.z === ibz.zone) && (!q || sansAccentIbz(v.n + ' ' + v.s).includes(q)));
+    const liste = lieuxLogos().filter((v) => (!v.a18 || adulte) && (!ibz.cats.length || ibz.cats.includes(v.c)) && (!ibz.zone || v.z === ibz.zone) && (!q || sansAccentIbz(v.n + ' ' + v.s).includes(q)));
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v); return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
@@ -2937,17 +2937,17 @@
   function puceIbz(attr, val, label, on) { return `<button type="button" class="ibz-puce${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`; }
   function blocLogosIbiza() {
     const tous = lieuxLogos().filter((v) => !v.a18); if (!tous.length) return '';
-    if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cat = ''; ibz.zone = ''; ibz.filtres = false; }
+    if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cats = []; ibz.zone = ''; ibz.filtres = false; }
     const cats = ORDRE_CATS.filter((c) => tous.some((v) => v.c === c)), zones = [...new Set(tous.map((v) => v.z))];
-    const g = grilleLogosIbiza(), filtre = ibz.q || ibz.cat || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
+    const g = grilleLogosIbiza(), filtre = ibz.q || ibz.cats.length || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
     // Pages Saisons allégées (01/12/2026) : titre + bouton « Filtres » sur une ligne, comme l'Agenda ; recherche, type et zone dans le menu replié
-    const nbFiltresIbz = (ibz.q ? 1 : 0) + (ibz.cat ? 1 : 0) + (ibz.zone ? 1 : 0);
+    const nbFiltresIbz = (ibz.q ? 1 : 0) + ibz.cats.length + (ibz.zone ? 1 : 0);
     return `<section class="ibz-bloc" aria-labelledby="ibz-titre">
       <div class="ibz-haut"><h3 id="ibz-titre" class="ibz-titre">Clubs &amp; beach bars</h3><button type="button" class="ibz-filtres" data-ibz-filtres aria-controls="ibz-panneau" aria-expanded="${!!ibz.filtres}">Filtres${nbFiltresIbz ? ' · ' + nbFiltresIbz : ''}</button></div>
       <div class="ibz-panneau" id="ibz-panneau"${ibz.filtres ? '' : ' hidden'}>
       ${zones.length > 1 ? `<label class="ibz-ligne">Zone <select id="ibz-zone"><option value="">Partout</option>${zones.map((z) => `<option value="${esc(z)}"${ibz.zone === z ? ' selected' : ''}>${esc(z)}</option>`).join('')}</select></label>` : ''}
       <label class="ibz-ligne">Nom <input type="search" id="ibz-q" placeholder="Club, plage…" value="${esc(ibz.q)}" autocomplete="off"></label>
-      <div class="ibz-types" role="group" aria-label="Type de lieu"><button type="button" data-ibz-cat="" aria-pressed="${!ibz.cat}">Tous les lieux</button>${cats.map((c) => `<button type="button" data-ibz-cat="${esc(c)}" aria-pressed="${ibz.cat === c}">${esc(c)}</button>`).join('')}</div>
+      <div class="ibz-types" role="group" aria-label="Type de lieu"><button type="button" data-ibz-cat="" aria-pressed="${!ibz.cats.length}">Tous les lieux</button>${cats.map((c) => `<button type="button" data-ibz-cat="${esc(c)}" aria-pressed="${ibz.cats.includes(c)}">${esc(c)}</button>`).join('')}</div>
       ${filtre ? '<div class="ibz-compte"><span><b id="ibz-n">' + g.n + '</b> lieux</span><button type="button" class="ibz-reset" data-ibz-reset>Tout effacer</button></div>' : ''}
       </div>
       <div class="ibz-grille" id="ibz-grille">${g.html}</div>
@@ -2962,9 +2962,9 @@
     if (e.target.closest('[data-ibz-filtres]')) { ibz.filtres = !ibz.filtres; majBlocIbiza(false); return; }
     const c = e.target.closest('[data-ibz-cat]'), z = e.target.closest('[data-ibz-zone]'), r = e.target.closest('[data-ibz-reset]');
     if (!c && !z && !r) return;
-    if (c) ibz.cat = c.dataset.ibzCat === ibz.cat ? '' : c.dataset.ibzCat;
+    if (c) { const k = c.dataset.ibzCat; ibz.cats = !k ? [] : ibz.cats.includes(k) ? ibz.cats.filter((x) => x !== k) : ibz.cats.concat(k); }
     if (z) ibz.zone = z.dataset.ibzZone === ibz.zone ? '' : z.dataset.ibzZone;
-    if (r) { ibz.q = ''; ibz.cat = ''; ibz.zone = ''; }
+    if (r) { ibz.q = ''; ibz.cats = []; ibz.zone = ''; }
     majBlocIbiza(false);
   });
   document.addEventListener('input', (e) => { if (e.target.id !== 'ibz-q') return; ibz.q = e.target.value; majBlocIbiza(true); });
