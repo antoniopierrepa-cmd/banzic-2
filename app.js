@@ -329,6 +329,7 @@
     setTimeout(() => { const l = $('#live-list'); if (l && !l.querySelector('.dest-retour') && state.vueAcc !== 'accueil') l.insertAdjacentHTML('afterbegin', '<button type="button" class="mt-retour dest-retour" data-dest-retour="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button>'); }, 0);
     $('#chips').hidden = !ibiza; $('#live-note').hidden = true; // petit texte « Démo : … » retiré (01/12/2026)
     if (!ibiza) { renderDestLive(); return; }
+    actualiserRadarSaison('ibiza');
     const t = state.t;
     const now = passages.filter((p) => t >= p.d && t < p.f && matchQ(p) && matchFiltre(p))
       .sort((a, b) => (b.tete ? 1 : 0) - (a.tete ? 1 : 0) || (a.inconnu ? 1 : 0) - (b.inconnu ? 1 : 0) || lieux[a.lieu].nom.localeCompare(lieux[b.lieu].nom));
@@ -2924,14 +2925,11 @@
   const ibz = { dest: '', q: '', cats: [], zone: '', filtres: false }; // 08/12/2026 : plusieurs types de lieux cochables à la fois
   const sansAccentIbz = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const lieuxLogos = () => LIEUX_LOGOS[state.dest] || [];
-  function grilleLogosIbiza() {
+  function grilleLogosIbiza(avenir = soireesAVenirSaison(state.dest)) {
     const q = sansAccentIbz(ibz.q.trim());
     const adulte = /libert|18\+|echangis/.test(q); // les lieux réservés aux adultes n'apparaissent que si on les cherche
     const liste = lieuxLogos().filter((v) => (!v.a18 || adulte) && (!ibz.cats.length || ibz.cats.includes(v.c)) && (!ibz.zone || v.z === ibz.zone) && (!q || sansAccentIbz(v.n + ' ' + v.s).includes(q)));
-    // 09/12/2026 : nombre de soirées à venir sous chaque lieu des pages saison (Ibiza, Dubaï, Miami, Tulum, Mykonos, Phuket, Santa Catarina)
-    const auj0 = jourSortie(Date.now());
-    const avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => SUD.lieux[x.lieu].nom);
-    const nbSoireesLieu = (v) => avenir.filter((ln) => nomLieuCorrespond(ln, v.n)).length; // même règle que l'agenda de la fiche partenaire
+    const nbSoireesLieu = (v) => avenir.filter(({ l }) => nomLieuCorrespond(l.nom, v.n)).length;
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v); return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
@@ -2943,10 +2941,10 @@
     const tous = lieuxLogos().filter((v) => !v.a18); if (!tous.length) return '';
     if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cats = []; ibz.zone = ''; ibz.filtres = false; }
     // 09/12/2026 : nombre de soirées à venir par type de lieu (clubs, beach clubs, pool clubs, bars de plage, sunset bars, rooftops, bars & restos festifs)
-    const auj0 = jourSortie(Date.now()), avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => SUD.lieux[x.lieu].nom);
-    const nbSoireesCat = (c) => avenir.filter((ln) => tous.some((v) => v.c === c && nomLieuCorrespond(ln, v.n))).length;
+    const avenir = soireesAVenirSaison(state.dest);
+    const nbSoireesCat = (c) => avenir.filter(({ l }) => tous.some((v) => v.c === c && nomLieuCorrespond(l.nom, v.n))).length;
     const cats = ORDRE_CATS.filter((c) => tous.some((v) => v.c === c)), zones = [...new Set(tous.map((v) => v.z))];
-    const g = grilleLogosIbiza(), filtre = ibz.q || ibz.cats.length || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
+    const g = grilleLogosIbiza(avenir), filtre = ibz.q || ibz.cats.length || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
     // Pages Saisons allégées (01/12/2026) : titre + bouton « Filtres » sur une ligne, comme l'Agenda ; recherche, type et zone dans le menu replié
     const nbFiltresIbz = (ibz.q ? 1 : 0) + ibz.cats.length + (ibz.zone ? 1 : 0);
     return `<section class="ibz-bloc" aria-labelledby="ibz-titre">
@@ -3837,7 +3835,7 @@
 
   function renderDestLive() {
     const d = DEST[state.dest], m = MOIS_NOW, n = d.mois[m];
-    if (!d.local) actualiserRadar(radarAutour(d.centre, 100), 'live');
+    if (!d.local) actualiserRadarSaison(d.id);
     if (d.local) {
       const coin = Object.values(LIEUX_DEST).filter((l) => l.dest === 'local').map((l) => ({ l, km: distKm(DEST.local.centre, [l.lat, l.lng]) })).filter((x) => x.km <= 60).sort((x, y) => x.km - y.km);
       const xs = blocDecls() + blocSpots() + (coin.length ? `<div class="section-title">Clubs du coin <small>${coin.length} · DJ à confirmer</small></div>` + rangCartes(coin.map(({ l, km }) =>
@@ -6916,11 +6914,46 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (b.length < 3 || !a) return false;
     return a === b || (b.length >= 5 && (' ' + a + ' ').includes(' ' + b + ' '));
   }
+  // Périmètres propres aux Saisons, distincts du rayon général de découverte.
+  const PERIMETRES_SAISONS = {
+    ibiza: ['ES', 35], mykonos: ['GR', 15], tulum: ['MX', 35],
+    miami: ['US', 40], dubai: ['AE', 45], phuket: ['TH', 55], 'santa-catarina': ['BR', 95]
+  };
+  function actualiserRadarSaison(id) {
+    const limites = PERIMETRES_SAISONS[id];
+    if (!limites) return;
+    chargerRadar(radarAutour(DEST[id].centre, limites[1])).then((changement) => {
+      if (!changement || state.dest !== id || state.tab !== 'live' || state.vueAcc === 'accueil') return;
+      majBlocIbiza(false);
+      const ecran = $('#screen-soiree');
+      if (state.pageLieuOuverte?.saison === id && ecran && !ecran.hidden && ecran.querySelector('.pc-page')) {
+        const scroll = ecran.scrollTop;
+        ouvrirPageLieu(state.pageLieuOuverte);
+        ecran.scrollTop = scroll;
+      }
+    }).catch(error => console.warn('Radar saison', error));
+  }
+  function lieuDansSaison(lieu, id) {
+    const d = DEST[id], limites = PERIMETRES_SAISONS[id];
+    if (!d || !limites || !lieu) return false;
+    const [pays, rayon] = limites, paysLieu = String(lieu.country || '').trim().toUpperCase();
+    if (paysLieu && paysLieu !== pays) return false;
+    const lat = lieu.lat, lng = lieu.lng;
+    if (lat == null || lng == null || lat === '' || lng === '' || !Number.isFinite(+lat) || !Number.isFinite(+lng)) return false;
+    return Math.abs(+lat) <= 90 && Math.abs(+lng) <= 180 && distKm(d.centre, [+lat, +lng]) <= rayon;
+  }
+  function soireesAVenirSaison(id) {
+    const auj0 = jourSortie(Date.now());
+    return SUD.soirees.filter((x) => x.date >= auj0 && lieuDansSaison(SUD.lieux[x.lieu], id) && !statutSoiree(x).finie)
+      .map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
+  }
   function soireesDuLieu(info) {
+    const trier = (a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''));
+    if (info.saison) return soireesAVenirSaison(info.saison).filter(({ l }) => nomLieuCorrespond(l.nom, info.nom)).sort(trier);
     const auj0 = jourSortie(Date.now());
     return SUD.soirees.filter((x) => { const l = SUD.lieux[x.lieu]; if (!l || x.date < auj0 || statutSoiree(x).finie) return false;
-      return (info.saison && nomLieuCorrespond(l.nom, info.nom)) || (info.cle && cleClub(l) === info.cle) || (info.lat != null && l.lat != null && distKm([+info.lat, +info.lng], [+l.lat, +l.lng]) < 0.12 && sansAccent(String(l.nom || '')).slice(0, 4) === sansAccent(String(info.nom || '')).slice(0, 4)); })
-      .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
+      return (info.cle && cleClub(l) === info.cle) || (info.lat != null && l.lat != null && distKm([+info.lat, +info.lng], [+l.lat, +l.lng]) < 0.12 && sansAccent(String(l.nom || '')).slice(0, 4) === sansAccent(String(info.nom || '')).slice(0, 4)); })
+      .sort(trier).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
   }
   function pageLieuHtml(info, retourAttr) {
     const k = info.cle || cleClub(info), now = Date.now(), centre = centreGeographique();
@@ -7783,7 +7816,14 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (tab) { setTab(tab.dataset.tab, tab.dataset.tab === 'map' && !!tab.closest('nav')); return; }
     const lieu = e.target.closest('[data-lieu]');
     // 07/12/2026 : dans les villes de saison (Ibiza, Dubaï…), un lieu ouvre la même fiche que partout (Suivre, Revendiquer ce lieu, soirées)
-    if (lieu && lieu.classList.contains('ibz-tuile') && (lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu])) { const L = lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu]; ouvrirPageLieu({ nom: L.nom, ville: L.zone || L.ville || (DEST[state.dest] || {}).nom || '', lat: L.lat, lng: L.lng, gid: L.gid, saison: true }); return; }
+    if (lieu && lieu.classList.contains('ibz-tuile')) {
+      const id = lieu.dataset.lieu, saison = state.dest;
+      const tuile = lieuxLogos().find((v) => cleX(v.n) === id);
+      if (!tuile) return;
+      const L = saison === 'ibiza' ? lieux[id] : LIEUX_DEST[id]?.dest === saison ? LIEUX_DEST[id] : null;
+      ouvrirPageLieu({ nom: tuile.n, ville: tuile.s || DEST[saison].nom, lat: L?.lat, lng: L?.lng, gid: L?.gid, saison });
+      return;
+    }
     if (lieu) { if (map) map.closePopup(); ouvrirLieu(lieu.dataset.lieu); }
   });
   document.addEventListener('keydown', (e) => {
