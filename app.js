@@ -2942,6 +2942,9 @@
   function blocLogosIbiza() {
     const tous = lieuxLogos().filter((v) => !v.a18); if (!tous.length) return '';
     if (ibz.dest !== state.dest) { ibz.dest = state.dest; ibz.q = ''; ibz.cats = []; ibz.zone = ''; ibz.filtres = false; }
+    // 09/12/2026 : nombre de soirées à venir par type de lieu (clubs, beach clubs, pool clubs, bars de plage, sunset bars, rooftops, bars & restos festifs)
+    const auj0 = jourSortie(Date.now()), avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => SUD.lieux[x.lieu].nom);
+    const nbSoireesCat = (c) => avenir.filter((ln) => tous.some((v) => v.c === c && nomLieuCorrespond(ln, v.n))).length;
     const cats = ORDRE_CATS.filter((c) => tous.some((v) => v.c === c)), zones = [...new Set(tous.map((v) => v.z))];
     const g = grilleLogosIbiza(), filtre = ibz.q || ibz.cats.length || ibz.zone, nomDest = DEST[state.dest] ? DEST[state.dest].nom : '';
     // Pages Saisons allégées (01/12/2026) : titre + bouton « Filtres » sur une ligne, comme l'Agenda ; recherche, type et zone dans le menu replié
@@ -2951,7 +2954,7 @@
       <div class="ibz-panneau" id="ibz-panneau"${ibz.filtres ? '' : ' hidden'}>
       ${zones.length > 1 ? `<label class="ibz-ligne">Zone <select id="ibz-zone"><option value="">Partout</option>${zones.map((z) => `<option value="${esc(z)}"${ibz.zone === z ? ' selected' : ''}>${esc(z)}</option>`).join('')}</select></label>` : ''}
       <label class="ibz-ligne">Nom <input type="search" id="ibz-q" placeholder="Club, plage…" value="${esc(ibz.q)}" autocomplete="off"></label>
-      <div class="ibz-types" role="group" aria-label="Type de lieu"><button type="button" data-ibz-cat="" aria-pressed="${!ibz.cats.length}">Tous les lieux</button>${cats.map((c) => `<button type="button" data-ibz-cat="${esc(c)}" aria-pressed="${ibz.cats.includes(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="ibz-types" role="group" aria-label="Type de lieu"><button type="button" data-ibz-cat="" aria-pressed="${!ibz.cats.length}">Tous les lieux</button>${cats.map((c) => { const k = nbSoireesCat(c); return `<button type="button" data-ibz-cat="${esc(c)}" aria-pressed="${ibz.cats.includes(c)}">${esc(c)}${k ? ` · ${k} soirée${k > 1 ? 's' : ''}` : ''}</button>`; }).join('')}</div>
       ${filtre ? '<div class="ibz-compte"><span><b id="ibz-n">' + g.n + '</b> lieux</span><button type="button" class="ibz-reset" data-ibz-reset>Tout effacer</button></div>' : ''}
       </div>
       <div class="ibz-grille" id="ibz-grille">${g.html}</div>
