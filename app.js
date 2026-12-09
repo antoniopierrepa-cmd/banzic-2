@@ -2929,9 +2929,9 @@
     const adulte = /libert|18\+|echangis/.test(q); // les lieux réservés aux adultes n'apparaissent que si on les cherche
     const liste = lieuxLogos().filter((v) => (!v.a18 || adulte) && (!ibz.cats.length || ibz.cats.includes(v.c)) && (!ibz.zone || v.z === ibz.zone) && (!q || sansAccentIbz(v.n + ' ' + v.s).includes(q)));
     // 09/12/2026 : nombre de soirées à venir sous chaque lieu des pages saison (Ibiza, Dubaï, Miami, Tulum, Mykonos, Phuket, Santa Catarina)
-    const nomN = (t) => sansAccentIbz(t).replace(/[^a-z0-9]+/g, ' ').trim(), auj0 = jourSortie(Date.now());
-    const avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => nomN(SUD.lieux[x.lieu].nom));
-    const nbSoireesLieu = (v) => { const n = nomN(v.n); if (n.length < 3) return 0; return avenir.filter((ln) => ln === n || (n.length >= 5 && (' ' + ln + ' ').includes(' ' + n + ' '))).length; };
+    const auj0 = jourSortie(Date.now());
+    const avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => SUD.lieux[x.lieu].nom);
+    const nbSoireesLieu = (v) => avenir.filter((ln) => nomLieuCorrespond(ln, v.n)).length; // même règle que l'agenda de la fiche partenaire
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v); return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
@@ -6907,10 +6907,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Une seule page pour un lieu (club, bar, resto, discothèque), quel que soit le chemin pour y arriver (03/12/2026) :
   // rond du club dans le fil, bouton du lieu dans une fiche soirée, Check-in, carte, recherche.
   // info = { cle, nom, ville, lat, lng, gid, site, source, officiel, logo, horaire: { debutMs, finMs, estime, osm } }
+  // 09/12/2026 : même nom de lieu (pages saison) : identique, ou le nom de l'encart contenu dans celui de la soirée
+  function nomLieuCorrespond(nomSoiree, nomEncart) {
+    const N = (t) => sansAccent(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), a = N(nomSoiree), b = N(nomEncart);
+    if (b.length < 3 || !a) return false;
+    return a === b || (b.length >= 5 && (' ' + a + ' ').includes(' ' + b + ' '));
+  }
   function soireesDuLieu(info) {
     const auj0 = jourSortie(Date.now());
     return SUD.soirees.filter((x) => { const l = SUD.lieux[x.lieu]; if (!l || x.date < auj0 || statutSoiree(x).finie) return false;
-      return (info.cle && cleClub(l) === info.cle) || (info.lat != null && l.lat != null && distKm([+info.lat, +info.lng], [+l.lat, +l.lng]) < 0.12 && sansAccent(String(l.nom || '')).slice(0, 4) === sansAccent(String(info.nom || '')).slice(0, 4)); })
+      return (info.saison && nomLieuCorrespond(l.nom, info.nom)) || (info.cle && cleClub(l) === info.cle) || (info.lat != null && l.lat != null && distKm([+info.lat, +info.lng], [+l.lat, +l.lng]) < 0.12 && sansAccent(String(l.nom || '')).slice(0, 4) === sansAccent(String(info.nom || '')).slice(0, 4)); })
       .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
   }
   function pageLieuHtml(info, retourAttr) {
@@ -7774,7 +7780,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (tab) { setTab(tab.dataset.tab, tab.dataset.tab === 'map' && !!tab.closest('nav')); return; }
     const lieu = e.target.closest('[data-lieu]');
     // 07/12/2026 : dans les villes de saison (Ibiza, Dubaï…), un lieu ouvre la même fiche que partout (Suivre, Revendiquer ce lieu, soirées)
-    if (lieu && lieu.classList.contains('ibz-tuile') && (lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu])) { const L = lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu]; ouvrirPageLieu({ nom: L.nom, ville: L.zone || L.ville || (DEST[state.dest] || {}).nom || '', lat: L.lat, lng: L.lng, gid: L.gid }); return; }
+    if (lieu && lieu.classList.contains('ibz-tuile') && (lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu])) { const L = lieux[lieu.dataset.lieu] || LIEUX_DEST[lieu.dataset.lieu] || LIEUX_IBIZA_PLUS[lieu.dataset.lieu]; ouvrirPageLieu({ nom: L.nom, ville: L.zone || L.ville || (DEST[state.dest] || {}).nom || '', lat: L.lat, lng: L.lng, gid: L.gid, saison: true }); return; }
     if (lieu) { if (map) map.closePopup(); ouvrirLieu(lieu.dataset.lieu); }
   });
   document.addEventListener('keydown', (e) => {
