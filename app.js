@@ -1915,7 +1915,9 @@
   function resumeDjCeSoir(nom) {
     const xs = soireesDuDj(nom), ce = xs.find((x) => statutSoiree(x).ceSoir);
     if (ce) return 'Ce soir · ' + esc(ce.l.nom || '') + (ce.heure ? ' · ' + esc(ce.heure) : '');
-    if (xs[0]) { const dt = new Date(xs[0].date + 'T12:00:00'); return 'Prochaine date · ' + ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()] + ' · ' + esc(xs[0].l.nom || ''); }
+    const externe = datesExternesDj(nom, xs)[0], locale = xs[0];
+    const prochaine = !locale || (externe && externe.date < locale.date) ? externe : locale;
+    if (prochaine) { const dt = new Date(prochaine.date + 'T12:00:00'); return 'Prochaine date · ' + ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()] + ' · ' + esc(prochaine.l?.nom || prochaine.lieu || ''); }
     return 'Pas de date annoncée pour l’instant';
   }
 
@@ -1925,6 +1927,7 @@
     passages.filter((p) => !p.inconnu).forEach((p) => decouperDjs(p.dj).forEach(ajoute));
     SAISON.lignes.forEach((r) => decouperDjs(r.djs).forEach(ajoute));
     (window.DJS_INDEX || []).forEach(ajoute);
+    Object.keys(window.AGENDA_DJS || {}).forEach(ajoute); // les fiches qui ont un agenda, sans rétablir le flux Top 100
     tousDjsPro().forEach((d) => ajoute(d.nom)); // les DJ inscrits sur Banzic
     (SUD.soirees || []).forEach((x) => x.djs && djsDe(x.djs).forEach(ajoute)); // les DJ à l'affiche des soirées de l'Agenda (03/12/2026)
     return m;
@@ -1942,7 +1945,12 @@
     const k = sansAccent(q.trim());
     if (k.length < 2) return [];
     const res = [];
-    tousLesDjs().forEach((nom, cle) => { const i = cle.indexOf(k); if (i >= 0) res.push({ nom, rang: (i === 0 ? 0 : cle.includes(' ' + k) ? 1 : 2) }); });
+    tousLesDjs().forEach((nom, cle) => {
+      const visible = nom === '¥ØU$UK€ ¥UK1MAT$U' ? 'yousuke yukimatsu' : '';
+      const i = cle.indexOf(k);
+      if (cle === k || visible === k) res.push({ nom, rang: -1 });
+      else if (i >= 0 || (visible && visible.includes(k))) res.push({ nom, rang: i === 0 || visible.startsWith(k) ? 0 : cle.includes(' ' + k) ? 1 : 2 });
+    });
     return res.sort((a, b) => a.rang - b.rang || a.nom.localeCompare(b.nom)).slice(0, 8).map((x) => x.nom);
   }
 
@@ -2240,14 +2248,42 @@
   }
 
   // Menu « Agenda » d'une fiche DJ (agenda-djs.js) : à venir à partir d'aujourd'hui, saison Ibiza 2026, dates passées
-  const agendaDj = (nom) => { const A = window.AGENDA_DJS || {}; const k = Object.keys(A).find((n) => sansAccent(n) === sansAccent(nom)); return k ? A[k] : null; };
+  const cleAgendaDj = (nom) => sansAccent(String(nom || '')).replace(/[.]+$/g, '').trim();
+  const agendaDj = (nom) => {
+    const A = window.AGENDA_DJS || {};
+    const k = Object.keys(A).find((n) => cleAgendaDj(n) === cleAgendaDj(nom));
+    return k ? A[k] : null;
+  };
+  const lireDateDj = (r) => ({ date: r[0], fin: r[1], lieu: r[2], ville: r[3], pays: r[4], titre: r[5], url: radarUrl(r[6]), heure: r[7], radarId: r[8] });
+  function doublonDateDj(a, b) {
+    if (a.date !== b.date) return false;
+    if (a.radarId && a.radarId === b.radarId) return true;
+    const norm = (x) => sansAccent(String(x || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+    const villeA = norm(a.ville), villeB = norm(b.ville);
+    const lieuSansVille = (lieu, ville) => {
+      const n = norm(lieu);
+      return ville && n.endsWith(' ' + ville) ? n.slice(0, -ville.length - 1) : n;
+    };
+    const lieuA = lieuSansVille(a.lieu, villeA), lieuB = lieuSansVille(b.lieu, villeB);
+    const titreA = norm(a.titre), titreB = norm(b.titre);
+    if (a.heure && b.heure && a.heure !== b.heure && (!titreA || titreA !== titreB)) return false;
+    if (villeA && villeA === villeB && lieuA && lieuA === lieuB) return true;
+    if (villeA && villeA === villeB && titreA && titreA === titreB && (!lieuA || !lieuB)) return true;
+    return Boolean(lieuA && lieuA === lieuB && a.url && a.url === b.url);
+  }
+  function datesExternesDj(nom, banzic, auj = isoAuj()) {
+    const A = agendaDj(nom);
+    const radar = banzic.map((x) => ({ date: x.date, lieu: x.l.nom, ville: x.l.ville, titre: x.nom,
+      url: radarUrl(x.ticketUrl || x.url), heure: x.heure, radarId: x.id }));
+    return (A?.avenir || []).map(lireDateDj).filter((x) => x.url && (x.fin || x.date) >= auj
+      && !radar.some((b) => doublonDateDj(x, b)));
+  }
   function blocAgendaDj(nom) {
     const banzic = soireesDuDj(nom);
     const A = agendaDj(nom) || (banzic.length ? { avenir: [], ibiza: [], monde: [], maj: isoAuj() } : null); if (!A) return '';
-    const auj = isoAuj(), lig = (r) => ({ date: r[0], fin: r[1], lieu: r[2], ville: r[3], pays: r[4], titre: r[5], url: r[6], heure: r[7] });
-    // Les soirées de l'Agenda Banzic où il est à l'affiche s'ajoutent à ses dates (sans doublon : même jour, même ville)
+    const auj = isoAuj();
     const deBanzic = banzic.map((x) => ({ date: x.date, fin: '', lieu: x.l.nom || '', ville: x.l.ville || '', pays: x.l.dep === 'ES' ? 'Espagne' : x.l.dep === 'PT' ? 'Portugal' : x.l.country && x.l.country !== 'FR' ? x.l.country : 'France', titre: x.nom, url: '', heure: x.heure || '', fiche: enregistrerFicheAgenda(x), img: radarUrl(x.flyerUrl) }));
-    const avenir = A.avenir.map(lig).filter((x) => (x.fin || x.date) >= auj && !deBanzic.some((b) => b.date === x.date && sansAccent(b.ville) === sansAccent(x.ville || ''))).concat(deBanzic).sort((a, b) => a.date.localeCompare(b.date)), ibiza = A.ibiza.map(lig), passe = A.monde.map(lig).concat(ibiza).filter((x) => (x.fin || x.date) < auj).sort((a, b) => b.date.localeCompare(a.date));
+    const avenir = datesExternesDj(nom, banzic, auj).concat(deBanzic).sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))), ibiza = A.ibiza.map(lireDateDj), passe = A.monde.map(lireDateDj).concat(ibiza).filter((x) => (x.fin || x.date) < auj).sort((a, b) => b.date.localeCompare(a.date));
     const ong = state.agendaDj && state.agendaDj.dj === nom ? state.agendaDj.o : 'avenir';
     const liste = ong === 'ibiza' ? ibiza : ong === 'passe' ? passe : avenir;
     const fmtJ = (iso) => { const x = new Date(iso + 'T12:00'); return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getDay()] + ' ' + x.getDate() + ' ' + MOIS[x.getMonth()] + (x.getFullYear() !== new Date().getFullYear() ? ' ' + x.getFullYear() : ''); };
@@ -2564,29 +2600,32 @@
     const nom = d.nom, liens = d.liens || {}, now = Date.now();
     const sheet = $('#sheet-dj'); if (sheet) sheet.classList.add('pc-mode');
     const soirees = soireesDuDj(nom);
-    const A = agendaDj(nom), auj = isoAuj();
-    const ailleurs = A ? A.avenir.map((r) => ({ date: r[0], fin: r[1], lieu: r[2], ville: r[3], pays: r[4], titre: r[5], url: r[6], heure: r[7] }))
-      .filter((x) => (x.fin || x.date) >= auj && !soirees.some((b) => b.date === x.date)) : [];
+    const auj = isoAuj(), ailleurs = datesExternesDj(nom, soirees, auj);
     const nbDates = soirees.length + ailleurs.length + (d.libre ? 0 : annoncesAVenir(d).length);
-    const ceSoir = soirees.find((x) => statutSoiree(x, now).ceSoir), prochaine = ceSoir || soirees[0];
+    const ceSoir = soirees.find((x) => statutSoiree(x, now).ceSoir);
+    const toutes = soirees.concat(ailleurs).sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || '')));
+    const prochaine = ceSoir || toutes[0];
     const suivi = state.favs.includes(nom), alerte = !!ALERTES_DJ[sansAccent(nom)], vue = state.djVue || 'grille';
     const certifie = d.formule === 'pro' && d.officiel === true;
     const T = window.DJMAG2026, iTop = T ? T.djs.findIndex((x) => sansAccent(x[0]) === sansAccent(nom)) : -1;
     const styles = (d.styles || []).slice(0, 4);
     const cat = ['DJ' + (d.formule === 'pro' ? ' Pro' : ''), ...styles].join(' · ');
     const contact = urlPropre(liens.instagram || liens.soundcloud || liens.youtube || '');
-    const couverture = prochaine ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : (avatarIllusDj(nom) || 'mesdj-banniere.webp');
+    const couverture = prochaine?.l ? (radarUrl(prochaine.flyerUrl) || afficheSoiree(prochaine)) : (avatarIllusDj(nom) || 'mesdj-banniere.webp');
     const hh = (h) => String(h || '').replace(':', 'h');
     const jour = (x) => new Date(x.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
     const horaire = ceSoir ? 'Ce soir · ' + esc(ceSoir.l.nom || '') + (ceSoir.heure ? ', ' + hh(ceSoir.heure) : '')
-      : prochaine ? 'Prochaine date ' + jour(prochaine) + ' · ' + esc(prochaine.l.nom || '') : ailleurs[0] ? 'Prochaine date ' + jour(ailleurs[0]) + ' · ' + esc(ailleurs[0].lieu || ailleurs[0].ville || '') : 'Pas de date annoncée pour l’instant';
-    const ville = d.ville || (prochaine && prochaine.l.ville) || '';
+      : prochaine ? 'Prochaine date ' + jour(prochaine) + ' · ' + esc(prochaine.l?.nom || prochaine.lieu || prochaine.ville || '') : 'Pas de date annoncée pour l’instant';
+    const ville = d.ville || prochaine?.l?.ville || '';
     const carte = (x) => { const cle = enregistrerFicheAgenda(x), img = radarUrl(x.flyerUrl) || afficheSoiree(x);
       return `<button type="button" class="pc-soiree" data-ag-fiche="${esc(cle)}"><span class="pc-img"><img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" alt="" loading="lazy"></span><b>${esc(x.nom)}</b><small>${esc(String(x.l.nom || '').toUpperCase())}</small></button>`; };
     const ligne = (x) => { const dt = new Date(x.date + 'T12:00:00'), fiche = x.l ? enregistrerFicheAgenda(x) : '';
-      const corps = `<span class="pc-ag-date"><b>${dt.getDate()}</b><small>${esc(dt.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="pc-ag-txt"><b>${esc(x.l ? x.l.nom || x.nom : x.lieu || x.titre || '')}</b><small>${esc(['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()])}${x.heure ? ' · ' + esc(hh(x.heure)) : ''}${(x.l ? x.l.ville : x.ville) ? ' · ' + esc(x.l ? x.l.ville : x.ville) : ''}</small></span>`;
+      const titre = x.l ? x.l.nom || x.nom : x.titre || x.lieu || '';
+      const details = [['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][dt.getDay()],
+        dt.getFullYear() !== new Date(now).getFullYear() ? String(dt.getFullYear()) : '', hh(x.heure),
+        !x.l && x.lieu !== titre ? x.lieu : '', x.l ? x.l.ville : x.ville].filter(Boolean).join(' · ');
+      const corps = `<span class="pc-ag-date"><b>${dt.getDate()}</b><small>${esc(dt.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="pc-ag-txt"><b>${esc(titre)}</b><small>${esc(details)}</small></span>`;
       return fiche ? `<button type="button" class="pc-ag" data-ag-fiche="${esc(fiche)}">${corps}</button>` : `<a class="pc-ag" href="${esc(x.url || '#')}" target="_blank" rel="noopener">${corps}</a>`; };
-    const toutes = soirees.concat(ailleurs).sort((a, b) => a.date.localeCompare(b.date));
     const reseaux = RESEAUX.filter((r) => urlPropre(liens[r.id]));
     const ico = { grille: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', agenda: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>' };
     const vide = '<p class="aide">Pas de date annoncée pour l’instant. Touche « Suivre » : l’appli te prévient dès qu’une date est publiée.</p>';
