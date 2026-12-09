@@ -15,6 +15,7 @@ const c = vm.createContext({
   cleClub: l => l.nom + '|' + l.ville,
 });
 vm.runInContext(app.match(/^  const distKm = .*$/m)[0], c);
+vm.runInContext(app.match(/^  const ALIAS_ENCARTS_SAISONS = \{[\s\S]*?^  \};/m)[0], c);
 vm.runInContext(app.slice(app.indexOf('  function nomLieuCorrespond('), app.indexOf('  function pageLieuHtml(')), c);
 
 test('chaque saison distingue les coordonnées et refuse les lieux sans position fiable', () => {
@@ -53,4 +54,21 @@ test('la fiche Saisons exclut aussi un nom et une ville identiques dont le GPS n
   });
   assert.deepEqual(Array.from(c.soireesDuLieu({ saison: 'ibiza', nom: 'Ocean Drive', cle: 'Ocean Drive|Ibiza' }), x => x.id), ['bon']);
   assert.deepEqual(Array.from(c.soireesDuLieu({ nom: 'Ocean Drive', cle: 'Ocean Drive|Ibiza' }), x => x.id), ['autre'], 'hors Saisons, logique existante inchangée');
+});
+
+test('le lot vérifié Miami correspond aux fiches existantes et ne crée pas d’homonymes', () => {
+  vm.runInNewContext(read('dest-lieux.js'), { window });
+  const { events, withdrawn } = JSON.parse(read('data/radar-miami-verifie.json'));
+  assert.ok(events.length > 0);
+  assert.equal(new Set(events.map(x => x.id)).size, events.length);
+  for (const x of events) {
+    assert.ok(c.lieuDansSaison(x, 'miami'), x.id);
+    assert.equal(c.lieuDansSaison(x, 'ibiza'), false, x.id);
+    assert.equal(c.lieuDansSaison(x, 'mykonos'), false, x.id);
+    assert.equal(window.DEST_LIEUX.miami.filter(v => c.nomLieuCorrespond(x.lieu, v.n, 'miami')).length, 1, x.id);
+    assert.ok(x.sourceRecordUrl.startsWith('https://'), x.id);
+    assert.ok(!x.flyerUrl, x.id);
+  }
+  assert.equal(events.filter(x => /VICE AFTER DARK/.test(x.nom)).length, 1);
+  assert.ok(withdrawn.some(x => x.lieu === 'Blackbird Ordinary'));
 });

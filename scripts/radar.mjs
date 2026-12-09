@@ -92,7 +92,12 @@ async function main() {
   for (let i = 0; i < 14; i++) input.events.unshift(...await lire('data/flyers-france/' + String(i).padStart(2, '0') + '.json', input));
   // Tableaux du radar soirées (France + Monde), importés par scripts/import-radar-csv.py : flyer, date, heures de début et de fin, lieu
   input.events.unshift(...await lire('data/radar-csv-france.json', input));
-  input.events.push(...await lire('data/radar-csv-monde.json', input));
+  const monde = await lire('data/radar-csv-monde.json', input);
+  // Complément vérifié, séparé des exports Monde pour survivre à leur prochain import.
+  const miami = JSON.parse(await readFile('data/radar-miami-verifie.json', 'utf8'));
+  const retires = new Map(miami.withdrawn.map(e => [e.src + ':' + e.id, e.lieu]));
+  input.events.push(...monde.filter(e => retires.get(e.src + ':' + e.id) !== e.lieu));
+  input.events.push(...await lire('data/radar-miami-verifie.json', input));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();
