@@ -135,3 +135,9 @@
 #accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou { position: relative; overflow: hidden; isolation: isolate; }
 #accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou::before { content: ""; position: absolute; inset: -30px; z-index: -1; background: var(--fond-flyer) center / cover no-repeat; filter: blur(24px) brightness(.5) saturate(1.2); }
 #accueil .dc-rail .dc-slide.lg-flyer .dc-media.fond-flou img { position: relative; z-index: 0; }
+
+/* 09/12/2026 : line-up du Check-in en petits encarts DJ (photo carrée + nom), comme sur les fiches, même hauteur que les anciennes pastilles */
+#screen-checkin .ck-dj.ck-dj-carte { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: #241915; color: #F4F1EA; }
+#screen-checkin .ck-dj-carte .ck-dj-av { flex: none; width: 20px; height: 20px; border-radius: 22%; overflow: hidden; display: grid; place-items: center; }
+#screen-checkin .ck-dj-carte .ck-dj-av > * { width: 100% !important; height: 100% !important; border-radius: 0 !important; object-fit: cover; font-size: 9px; }
+#screen-checkin .ck-dj-carte b { font: 600 12px/1.2 inherit; font-family: inherit; white-space: nowrap; }
