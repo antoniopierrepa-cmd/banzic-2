@@ -2928,10 +2928,14 @@
     const q = sansAccentIbz(ibz.q.trim());
     const adulte = /libert|18\+|echangis/.test(q); // les lieux réservés aux adultes n'apparaissent que si on les cherche
     const liste = lieuxLogos().filter((v) => (!v.a18 || adulte) && (!ibz.cats.length || ibz.cats.includes(v.c)) && (!ibz.zone || v.z === ibz.zone) && (!q || sansAccentIbz(v.n + ' ' + v.s).includes(q)));
+    // 09/12/2026 : nombre de soirées à venir sous chaque lieu des pages saison (Ibiza, Dubaï, Miami, Tulum, Mykonos, Phuket, Santa Catarina)
+    const nomN = (t) => sansAccentIbz(t).replace(/[^a-z0-9]+/g, ' ').trim(), auj0 = jourSortie(Date.now());
+    const avenir = (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie).map((x) => nomN(SUD.lieux[x.lieu].nom));
+    const nbSoireesLieu = (v) => { const n = nomN(v.n); if (n.length < 3) return 0; return avenir.filter((ln) => ln === n || (n.length >= 5 && (' ' + ln + ' ').includes(' ' + n + ' '))).length; };
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v); return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
-        <b>${esc(v.n)}</b>${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
+        <b>${esc(v.n)}</b>${(() => { const k = nbSoireesLieu(v); return k ? `<small class="ibz-nb">${k} soirée${k > 1 ? 's' : ''}</small>` : ''; })()}${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
     return { n: liste.length, html: tuiles || '<p class="ibz-vide">Aucun lieu ne correspond. Essaie une autre zone ou un autre type.</p>' };
   }
   function puceIbz(attr, val, label, on) { return `<button type="button" class="ibz-puce${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`; }
