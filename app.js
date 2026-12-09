@@ -3660,7 +3660,7 @@
         <button type="button" class="btn-plein" data-ck-gps="1" style="margin-top:12px">📍 Me localiser</button></div>`;
       return;
     }
-    const km = (la, lo) => la == null ? 0 : distKm(c, [la, lo]), fK = (x) => x < 1 ? '< 1 km' : Math.round(x) + ' km';
+    const km = (la, lo) => la == null || lo == null ? Infinity : distKm(c, [la, lo]), fK = (x) => x < 1 ? '< 1 km' : Math.round(x) + ' km';
     const dur = (m) => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min';
     const jours = joursCheckin(now), [auj, dem, apres] = jours, veilleCk = (() => { const d = new Date(auj + 'T12:00:00'); d.setDate(d.getDate() - 1); return iso(d); })();
     if (state.tab === 'checkin' && !lignesSeules && !zoneCarte && !compteursSeuls) {
@@ -3673,18 +3673,17 @@
     const L = [];
     const ligne = (o) => L.push(o);
     if (MODE_TEST) ajouterSoireesTest(c);
-    let idsPub = new Set(); try { idsPub = new Set(pubsCarrousel(c).map((x) => x.id)); } catch (e) { /* */ }
     // Les validations individuelles des BANGERS ne créent plus de bandeaux Check-in.
     // Seules les soirées annoncées alimentent ce tableau ; les compteurs restent sur leurs fiches.
     // Check-in : trois jours glissants ; carte : aujourd’hui uniquement, avec ou sans DJ.
-    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng), pub = idsPub.has(x.id); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : d > (pub ? 100 : r)) return; // une soirée du carrousel (pub) reste dans le Check-in, mais jamais au-delà de 100 km de toi
+    SUD.soirees.filter((x) => soireeCheckinVisible(x, now, zoneCarte) && SUD.lieux[x.lieu]).forEach((x) => { const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : !(d <= r)) return;
       // 03/12/2026 : dans le Check-in (et la carte du jour), seulement les soirées avec une heure de début ET une heure de fin
       if (!x.heure || !x.heureFin) return;
       const { debut: deb, fin } = horairesCheckin(x), avant = deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
       const sx = statutSoiree(x, now), st = sx.st;
       if (sx.finie) return;
       const fiche = ficheSoireeJour({ ...x, l }), lineup = fiche.djs;
-      ligne({ pub: pub && pubEnLive(x, now), pubToujours: pub, img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
+      ligne({ img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
         ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: deb || msDe(x.date, '23:59'), heure: x.heure || (x.type === 'club' ? '23:30' : '--:--'), porte: l.nom, st, k: 'decl', tag: fiche.tag, attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : 'ce soir'),
         l2: [[esc(l.nom) + ' · ' + fK(d)], [x.type === 'club' ? ((x.heure || '23:30') + ' → ' + (x.heureFin || '08:00') + (!x.heureFin || !x.heure ? ' · estimé' : '')) : (x.heureFin ? (x.heure || '?') + ' → ' + x.heureFin : ''), 'fil-att'], [x.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj }); });
@@ -3756,7 +3755,7 @@
         <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStory}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
     if (lignesSeules) return L.map(rangee);
-    const visibles = L.filter(o => o.pubToujours || passeFamilles(o.ev, 'ck'));
+    const visibles = L.filter(o => passeFamilles(o.ev, 'ck'));
     if (!zoneCarte) {
       const todayRows = visibles.filter(o => jourSortie(o.t || now) <= auj || (o.t && o.t <= now));
       state.ckTodayRows = todayRows.flatMap(row => {
@@ -6748,9 +6747,9 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Carrousel « À découvrir près de toi » : un flyer à la fois, change tout seul toutes les 5 secondes ; on peut aussi le faire glisser
   state.pubStyles = store.get('pubStyles', false);
   // Accueil : rayon des « Soirées près de toi » (réglé dans le menu Filtres) et menu ouvert ou fermé
-  const PUB_RAYONS = [10, 30, 50, 100];
-  // Carrousel = encarts publicitaires vendus : plus de bouton Filtres, réglage fixe pour tout le monde (100 km autour du Banger, tous les styles)
-  state.pubRayon = 100; state.pubStyles = false;
+  const PUB_RAYONS = [10, 20, 30];
+  const rayonAccueil = Number(store.get('pubRayon', 30));
+  state.pubRayon = PUB_RAYONS.includes(rayonAccueil) ? rayonAccueil : 30;
   state.pubFiltres = false;
   document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-filtres]')) return; state.pubFiltres = !state.pubFiltres; renderAccueil(); });
   document.addEventListener('change', (e) => { if (e.target.id !== 'pub-rayon') return; const v = +e.target.value; if (!PUB_RAYONS.includes(v)) return; state.pubRayon = v; store.set('pubRayon', v); renderAccueil(); });
@@ -6787,10 +6786,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Même point de départ que le Check-in : les kilomètres affichés sur l'étiquette sont les mêmes des deux côtés
   function centreCarrouselAccueil() { return centreGeographique(); }
   function actualiserCarrouselAccueil(section) {
-    const centre = centreCarrouselAccueil(), soirees = SUD.soirees;
-    chargerRadar(radarAutour(centre, Math.max(50, state.pubRayon || 50))).then(() => {
+    if (!state.maPos) return;
+    const centre = [state.maPos.lat, state.maPos.lng], soirees = SUD.soirees;
+    chargerRadar(radarAutour(centre, state.pubRayon, joursCheckin())).then(() => {
       if (!section.isConnected || state.tab !== 'live' || soirees === SUD.soirees) return;
-      const html = carrouselAccueil(centre);
+      const html = carrouselAccueil();
       const rail = section.querySelector('#dc-rail');
       const scroll = rail?.scrollLeft || 0;
       section.innerHTML = html;
@@ -6813,32 +6813,16 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const fam = famillesDeStyles(prefStyles), t = sansAccent(String(x.genres || '') + ' ' + x.nom).toLowerCase();
     return stylesDe(x).some((k) => fam.has(k)) || prefStyles.some((g) => t.includes(g));
   }
-  // Les soirées du carrousel de l'accueil (encarts « À la une » d'abord) : la même liste sert au Check-in,
-  // où elles apparaissent toujours, quels que soient le rayon et les styles choisis (01/12/2026)
-  function pubsCarrousel(centrePub) {
-    const auj0 = jourSortie(Date.now()), now0 = Date.now(); // journée de sortie : change à 8 h du matin
-    const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
-    const selonStyles = false;
-    const dejaPub = new Set(), pubs = SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu])
-      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centrePub, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]) }))
-      .filter((x) => x.km <= (state.pubRayon || 50) && !estLibertin(x) && radarUrl(x.flyerUrl))
-      .filter((x) => !selonStyles || correspondStyles(x, prefStyles))
-        .sort((a, b) => Number(!!b.encart) - Number(!!a.encart) || a.date.localeCompare(b.date) || a.km - b.km)
-      .filter((x) => { const k = x.date + '|' + x.lieu, f = x.nom + '|' + x.l.lat.toFixed(3) + ',' + x.l.lng.toFixed(3); if (dejaPub.has(k) || dejaPub.has(f)) return false; dejaPub.add(k); dejaPub.add(f); return true; }).slice(0, 12);
-    return pubs;
-  }
-  // « Ces soirées peuvent t'intéresser » (02/12/2026) : des soirées de l'Agenda autour de toi (pas les partenaires),
-  // tes styles d'abord, glissées de temps en temps entre les affiches du fil d'accueil.
-  function suggestionsFil(centre, dejaIds) {
-    const auj0 = jourSortie(Date.now()), now0 = Date.now(), pref = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
-    const vus = new Set(), suivis = new Set(clubsSuivis()); // les lieux suivis passent en premier
-    return SUD.soirees.filter((x) => x.date >= auj0 && (x.date > auj0 || horairesCheckin(x).fin > now0) && SUD.lieux[x.lieu] && !dejaIds.has(x.id) && !estLibertin(x))
-      .map((x) => ({ ...x, l: SUD.lieux[x.lieu], km: distKm(centre, [SUD.lieux[x.lieu].lat, SUD.lieux[x.lieu].lng]), gout: pref.length && correspondStyles(x, pref) ? 1 : 0, suivi: suivis.has(cleClub(SUD.lieux[x.lieu])) ? 1 : 0 }))
-      // Algorithme du Banger (02/12/2026) : seulement les soirées des styles cochés dans son profil, à 100 km ;
-      // tant qu'il n'a choisi aucun style, toutes les soirées autour de lui
-      .filter((x) => x.km <= 100 && radarUrl(x.flyerUrl) && (!pref.length || x.gout || x.suivi))
-      .sort((a, b) => b.suivi - a.suivi || b.gout - a.gout || a.date.localeCompare(b.date) || a.km - b.km)
-      .filter((x) => { const k = x.nom + '|' + x.date; if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 24);
+  function soireesFluxLocal(centre, now = Date.now()) {
+    const jours = joursCheckin(now);
+    const styles = ((state.profil && state.profil.styles) || []).map(g => sansAccent(g.toLowerCase()));
+    return SUD.soirees.filter(x => jours.includes(x.date) && x.heure && x.heureFin &&
+        horairesCheckin(x).fin > now && SUD.lieux[x.lieu] && !estLibertin(x))
+      .map(x => ({ ...x, l: SUD.lieux[x.lieu] }))
+      .filter(x => x.l.lat != null && x.l.lng != null)
+      .map(x => ({ ...x, km: distKm(centre, [x.l.lat, x.l.lng]) }))
+      .filter(x => x.km <= state.pubRayon && (!state.pubStyles || !styles.length || correspondStyles(x, styles)))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure) || a.km - b.km);
   }
   // J'aime (cœur) : gardé sur le téléphone pour l'instant ; le total de tous les Bangers viendra avec une table dans la base
   const aimees = () => store.get('soireesAimees', []);
@@ -7130,32 +7114,24 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <div class="fp-ligne"><span class="fp-date">${esc(dateFil(x))} · <span class="lg-et-dist">${x.km < 1 ? '< 1 km' : Math.round(x.km) + ' km'}</span></span>${prixFil(x) ? `<b class="fp-prix">${esc(prixFil(x))}</b>` : ''}</div>
           <div class="fp-actions">${pastilleInterets(x.id)}
             <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Ça m\'intéresse'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
-  function carrouselAccueil(centrePub) {
-    // ---- « À découvrir près de toi » : grand carrousel de flyers (futurs encarts publicitaires vendus aux clubs) ----
-    // En attendant les pubs vendues : les soirées à venir autour de chez lui, flyers d'abord ; tous styles mélangés,
-    // sauf si le Banger active « Selon mes styles ». Les clubs libertins n'y sont jamais.
-    // Les flyers des soirées à venir à moins de 50 km du Banger (sa position, ou la ville qu'il a choisie ; Hyères tant qu'on ne la connaît pas).
-    // Les encarts payés par les clubs, bars et DJ du coin (champ « encart » de la soirée) passent en premier, marqués « À la une ».
-    const auj0 = iso(new Date());
-    const nomCentrePub = state.villeChoisie ? (state.zoneGeo && state.zoneGeo.nom) || 'ta ville' : state.maPos ? 'toi' : 'Hyères';
-    const prefStyles = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
-    const selonStyles = false; // carrousel publicitaire : tous les styles, sans choix du Banger
-    const pubs = pubsCarrousel(centrePub); // un festival de plusieurs jours : une seule affiche
-    const demoFlyers = '';
-    const sugg = suggestionsFil(centrePub, new Set(pubs.map((x) => x.id)));
-    const cartesFil = demoFlyers ? [] : pubs.map((x) => carteFil(x));
-    // Toutes les 3 affiches, une bannière « Ces soirées peuvent t'intéresser » (3 soirées à chaque fois)
-    // Toutes les 3 affiches, une rangée : soirées, puis DJ, puis soirées…
-    const rangee = (b) => banniereSuggestions(sugg.slice(b * 6, b * 6 + 6)); // seulement les soirées (les DJ suivis sont en haut, dans « Mes DJ »)
-    const slides = demoFlyers ? demoFlyers + blocAgendaFil() : cartesFil.map((html, n) => html + (n === 0 ? blocMesSoirees() : '') + (n === 1 ? blocAgendaFil() : '') + (n === 2 ? rangee(0) : '')).join('') + (cartesFil.length < 2 ? blocAgendaFil() : '') + (cartesFil.length && cartesFil.length < 3 ? banniereSuggestions(sugg.slice(0, 6)) : ''); // 03/12/2026 : une seule rangée « Ces soirées peuvent t'intéresser »
-    // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
+  function carrouselAccueil() {
+    const selonStyles = state.pubStyles;
+    const soirees = state.maPos ? soireesFluxLocal([state.maPos.lat, state.maPos.lng]) : [];
+    const groupes = joursCheckin().map((date, i) => {
+      const cartes = soirees.filter(x => x.date === date).map(x => carteFil({ ...x, encart: false }));
+      const titres = ['Aujourd’hui', 'Demain', 'Après-demain'];
+      return cartes.length ? '<h3>' + titres[i] + '</h3>' + cartes.join('') : '';
+    }).join('');
+    const vide = state.maPos ? 'Aucune soirée dans ce rayon sur les trois jours.' : 'Autorise ta position pour voir les soirées près de toi.';
+    const slides = (groupes || '<p class="aide">' + vide + '</p>') + blocMesSoirees() + blocAgendaFil();
+  // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
     const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
     // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
     // Les soirées gardées sont réunies avec Mes DJ dans le bandeau commun.
     // Menu « Filtres » comme dans l'Agenda : la distance (rayon) et les styles (Tous les styles / Selon mes styles)
-    const nbPubFiltres = selonStyles ? 1 : 0, ouvertPub = !!state.pubFiltres;
+    const ouvertPub = !!state.pubFiltres;
     const panneauPub = `<div class="lg-pub-panneau" id="pub-panneau"${ouvertPub ? '' : ' hidden'}><label class="lg-pub-rayon">Rayon <select id="pub-rayon">${PUB_RAYONS.map((km) => `<option value="${km}"${km === state.pubRayon ? ' selected' : ''}>${km} km</option>`).join('')}</select></label>${interStyles}</div>`;
-    return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2></div></div></div>
+    return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2></div><button type="button" data-pub-filtres aria-expanded="${ouvertPub}">Filtres · ${state.pubRayon} km</button></div>${panneauPub}</div>
       ${slides ? `<div class="dc-cadre dc-flux"><div class="dc-rail" id="dc-rail">${slides}</div><span class="dc-flux-indice" aria-hidden="true">Glisse vers le haut</span></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;
   }
   // 07/12/2026 : quand l'accueil se rafraîchit (toutes les 30 s), les rangées qu'on fait défiler (Mes DJ, DJ qui montent, Top 100…)
@@ -7197,7 +7173,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (state.pageClub) { renderPageClub(); return; }
     const t = state.t;
     let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"><div class="acc-slogans" aria-live="polite"><span class="as-txt">' + esc(SLOGANS[sloganI % SLOGANS.length]) + '</span></div></div>';
-    h += `<section class="acc-rub dc-rub">${carrouselAccueil(centreCarrouselAccueil())}</section>`;
+    h += `<section class="acc-rub dc-rub">${carrouselAccueil()}</section>`;
     compterAccueil();
     const rayonAg = RAYONS[state.rayonIdx];
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
