@@ -30,3 +30,31 @@ test('calendar dates handle month/year boundaries and DST', () => {
  for(const [now,expected] of [ ['2026-12-31T23:59',['2026-12-31','2027-01-01','2027-01-02']], ['2026-10-24T23:59',['2026-10-24','2026-10-25','2026-10-26']] ])
  assert.deepEqual(Array.from(c.joursCheckin(new Date(now).getTime())),expected);
 });
+test('le Check-in garde les annonces même sans horaire complet, sans changer la carte', () => {
+ const now = new Date('2026-11-12T14:00').getTime();
+ const x = [
+  {id:'fin-manquante', lieu:'lou', date:'2026-11-12', heure:'21:00'},
+  {id:'complet', lieu:'lou', date:'2026-11-12', heure:'20:00', heureFin:'23:00'},
+  {id:'demain-tot', lieu:'lou', date:'2026-11-13', heure:'02:00', heureFin:'04:00'},
+  {id:'apres-demain', lieu:'lou', date:'2026-11-14'},
+  {id:'hors-3j', lieu:'lou', date:'2026-11-15'},
+  {id:'sans-lieu', lieu:'x', date:'2026-11-14'},
+ ];
+ assert.deepEqual(Array.from(c.annoncesCheckin(x, {lou:{}}, now), x=>x.id), ['fin-manquante','complet','demain-tot','apres-demain']);
+ assert.deepEqual(Array.from(c.annoncesCheckin(x, {lou:{}}, now, true), x=>x.id), ['complet']);
+ assert.equal(c.jourLigneCheckin({ev:x[2],t:new Date('2026-11-13T02:00').getTime()},'2026-11-12',now),'2026-11-13');
+ assert.equal(c.jourLigneCheckin({ev:x[3]},'2026-11-12',now),'2026-11-14');
+ assert.equal(c.jourLigneCheckin({ev:{date:'2026-11-11'}},'2026-11-12',now),'2026-11-12');
+});
+test('après minuit, trois dates civiles restent disponibles et la soirée de la veille peut continuer', () => {
+ const now = new Date('2026-11-13T02:35').getTime();
+ const x = [
+   {id:'veille', date:'2026-11-12', lieu:'lou', heure:'23:00', heureFin:'04:00'},
+   {id:'apres-demain', date:'2026-11-15', lieu:'lou'},
+   {id:'dans-3-jours', date:'2026-11-16', lieu:'lou'},
+ ];
+ assert.deepEqual(Array.from(c.datesAfficheesCheckin(now)), ['2026-11-13','2026-11-14','2026-11-15']);
+ assert.deepEqual(Array.from(c.annoncesCheckin(x, {lou:{}}, now), x=>x.id), ['veille','apres-demain']);
+ assert.equal(c.jourLigneCheckin({ev:x[0]},'2026-11-13',now),'2026-11-13');
+ assert.equal(c.joursCheckin(now)[0],'2026-11-12'); // la règle de la nuit reste distincte pour carte et présence
+});
