@@ -5914,28 +5914,11 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   const lieuDe_json = (v) => { try { const o = JSON.parse(v || ''); return o && o.lat != null ? o : null; } catch (e) { return null; } };
   function formDjPro() {
-    return `<form id="form-djpro" class="profil-form" novalidate>
-      <div class="section-title">Mon profil DJ</div>
-      <label class="champ"><span>Nom d'artiste</span><input class="search" name="nom" maxlength="30" placeholder="DJ Nightowl" value="${esc(state.nomRevendique || (state.djAValider && state.djAValider.nom) || '')}"></label>
-      <p class="erreur" id="err-djnom" hidden>Choisis un nom d'artiste</p>
-      <div class="champ"><span>Tes styles <small class="aide">(fais défiler)</small></span>${cartesGenres('styles', [])}</div>
-      <label class="champ" id="champ-ville-dj"><span>Ta ville, zone d'activité <small class="aide">(obligatoire)</small></span>
-        <span class="ville-ligne"><input class="search" name="ville" list="liste-villes-dj" maxlength="40" value="${esc((state.profil && state.profil.ville) || '')}" placeholder="Toulon, Marseille, Ibiza…" autocomplete="address-level2">
-        <button type="button" class="ville-gps" data-ville-gps="1" aria-label="Utiliser ma position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg>Ma position</button></span>
-        <datalist id="liste-villes-dj">${(window.VILLES || []).map((v) => `<option value="${esc(v[0])}">`).join('')}</datalist></label>
-      <p class="erreur" id="err-ville-dj" hidden>Indique la ville où tu mixes</p>
-      ${choixRegionHtml('')}
-      ${choixMaterielHtml(null)}
-      ${choixRechercheHtml(null)}
-      ${choixLieuHtml('resid', 'Résident d\'un club ?', '(facultatif) ta boîte, ton club ou ton bar attitré', null)}
-      <div class="champ"><span>Ton profil sur la carte <small class="aide">c'est ta photo de profil, elle s'affiche dans ta bulle, ta fiche et le bandeau</small></span>
-        <div class="tete-dj-apercu"><span class="tda-rond"><img src="${photoProfil() || 'avatars-banzic/h01.jpg'}" alt=""></span><small>Pour la changer, modifie ta photo dans ton profil Banger.</small></div></div>
-      ${LANCEMENT_GRATUIT ? '<input type="hidden" name="formule" value="pro">' : `<div class="champ"><span>Ta formule</span>
-        ${Object.entries(FORMULES_DJ).map(([k, f], i) => `<label class="formule ${i === 0 ? 'on' : ''}"><input type="radio" name="formule" value="${k}" ${i === 0 ? 'checked' : ''}><span><b>${f.nom} · ${f.prix}</b><small>${f.aide}</small></span></label>`).join('')}
-        <small class="aide">Sans engagement.</small></div>`}
-      <button type="submit" class="btn-plein">${LANCEMENT_GRATUIT ? 'Créer ma fiche DJ' : 'M\'abonner et créer mon profil DJ'}</button>
-      <button type="button" class="alerte" data-djpro-annuler="1">Annuler</button>
-    </form>`;
+    return `<section class="profil-form">
+      <h2>Devenir DJ</h2>
+      <p>Les demandes de fiche DJ sont temporairement fermées.</p>
+      <button type="button" class="btn-plein" data-djpro-annuler="1">Retour au profil</button>
+    </section>`;
   }
   function formLiens() {
     return `<form id="form-liens" class="profil-form" novalidate>
@@ -5994,25 +5977,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   state.vueDj = null; // null | 'creer' | 'mixe'
 
   document.addEventListener('submit', (e) => {
-    if (e.target.id === 'form-djpro') {
-      e.preventDefault();
-      const f = new FormData(e.target), nom = String(f.get('nom') || '').trim();
-      if (nom.length < 2) { $('#err-djnom').hidden = false; return; }
-      if (String(f.get('ville') || '').trim().length < 2) { $('#err-ville-dj').hidden = false; $('#champ-ville-dj').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      MON_DJ = { id: 'moi', formule: f.get('formule') || 'live', liens: {}, annonces: [], nom, styles: f.getAll('styles'), ville: String(f.get('ville') || '').trim(), residence: lieuDe_json(f.get('residLieu')), confirmes: 0, contestes: 0, expires: 0, avis: { top: 0, bien: 0, bof: 0 }, mien: true,
-        region: String(f.get('region') || ''), materiel: f.getAll('materiel'), materielAutre: String(f.get('materielAutre') || '').trim().slice(0, 80), recherche: lireRecherche(f) }; INDEX_DJ = null;
-      // 07/12/2026 : fiche revendiquée → inscrit comme Banger, fiche DJ remplie, mention DJ donnée seulement après validation par Banzic
-      const viaRev = !!state.nomRevendique || !!state.djAValider;
-      if (viaRev) MON_DJ.revendication = { statut: 'en_attente', fiche: state.nomRevendique || (state.djAValider && state.djAValider.fiche) || '', email: (state.djAValider && state.djAValider.email) || (state.profil && state.profil.emailContact) || '', date: new Date().toISOString().slice(0, 10) };
-      state.djAValider = null;
-      // 07/12/2026 : la fiche part vers contact@banzic.com (messagerie du DJ, comme pour les clubs) pour que Banzic l'étudie
-      if (viaRev) { const r = MON_DJ.revendication, pp = state.profil || {};
-        const corps = ['Demande de fiche DJ sur Banzic', '', 'Nom d\'artiste : ' + MON_DJ.nom, 'Fiche revendiquée : ' + (r.fiche || 'nouvelle fiche'), 'Pseudo Banger : ' + (pp.pseudo || ''), 'E-mail : ' + (r.email || ''),
-          'Styles : ' + MON_DJ.styles.join(', '), 'Ville : ' + MON_DJ.ville, 'Région : ' + (MON_DJ.region || ''), 'Matériel : ' + MON_DJ.materiel.concat(MON_DJ.materielAutre ? [MON_DJ.materielAutre] : []).join(', '), '', 'Date : ' + r.date].join('\n');
-        const href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Validation DJ — ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps);
-        setTimeout(() => { try { location.href = href; } catch (er) { /* */ } }, 600); }
-      sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast(viaRev ? 'Fiche DJ prête : envoie l\'e-mail qui s\'ouvre, Banzic l\'étudie et te répond par écrit' : LANCEMENT_GRATUIT ? 'Fiche DJ créée' : 'Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
-    }
     if (e.target.id === 'form-liens') {
       e.preventDefault();
       const f = new FormData(e.target); MON_DJ.liens = {};
