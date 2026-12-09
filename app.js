@@ -2943,7 +2943,7 @@
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v), k = nbSoireesLieu(v), compteur = k ? `${k} soirée${k > 1 ? 's' : ''} à venir` : '0 soirée annoncée'; return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}, ${compteur}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
-        <b>${esc(v.n)}</b><small class="ibz-nb">${compteur}</small>${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
+        <b>${esc(v.n)}</b>${k ? `<small class="ibz-nb">${compteur}</small>` : ''}${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
     return { n: liste.length, html: tuiles || '<p class="ibz-vide">Aucun lieu ne correspond. Essaie une autre zone ou un autre type.</p>' };
   }
   function puceIbz(attr, val, label, on) { return `<button type="button" class="ibz-puce${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`; }
@@ -6745,19 +6745,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   setTimeout(rappelsSoirees, 4000); setInterval(rappelsSoirees, 30 * 60000);
   // Carrousel « À découvrir près de toi » : un flyer à la fois, change tout seul toutes les 5 secondes ; on peut aussi le faire glisser
-  state.pubStyles = store.get('pubStyles', false);
-  // Accueil : rayon des « Soirées près de toi » (réglé dans le menu Filtres) et menu ouvert ou fermé
-  const PUB_RAYONS = [10, 20, 30];
-  const rayonAccueil = Number(store.get('pubRayon', 30));
-  state.pubRayon = PUB_RAYONS.includes(rayonAccueil) ? rayonAccueil : 30;
-  state.pubFiltres = false;
-  document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-filtres]')) return; state.pubFiltres = !state.pubFiltres; renderAccueil(); });
-  document.addEventListener('change', (e) => { if (e.target.id !== 'pub-rayon') return; const v = +e.target.value; if (!PUB_RAYONS.includes(v)) return; state.pubRayon = v; store.set('pubRayon', v); renderAccueil(); });
+  const RAYON_FLUX_KM = 30;
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#dc-rail')) dcPause = Date.now() + 12000; });
-  document.addEventListener('click', (e) => { if (!e.target.closest('[data-pub-styles]')) return;
-    const mesStyles = (state.profil && state.profil.styles) || [];
-    if (!state.pubStyles && !mesStyles.length) { toast('Choisis tes styles dans ton profil pour voir les soirées selon tes goûts'); return; }
-    state.pubStyles = !state.pubStyles; store.set('pubStyles', state.pubStyles); renderAccueil(); });
   document.addEventListener('scroll', (e) => { const r = e.target; if (!r || r.id !== 'dc-rail') return; const n = Math.round(r.scrollLeft / Math.max(1, r.clientWidth));
     r.parentNode.querySelectorAll('.dc-points i').forEach((p, i) => p.classList.toggle('on', i === n)); }, true);
   setInterval(() => {
@@ -6788,7 +6777,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function actualiserCarrouselAccueil(section) {
     if (!state.maPos) return;
     const centre = [state.maPos.lat, state.maPos.lng], soirees = SUD.soirees;
-    chargerRadar(radarAutour(centre, state.pubRayon, joursCheckin())).then(() => {
+    chargerRadar(radarAutour(centre, RAYON_FLUX_KM, joursCheckin())).then(() => {
       if (!section.isConnected || state.tab !== 'live' || soirees === SUD.soirees) return;
       const html = carrouselAccueil();
       const rail = section.querySelector('#dc-rail');
@@ -6815,13 +6804,12 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   function soireesFluxLocal(centre, now = Date.now()) {
     const jours = joursCheckin(now);
-    const styles = ((state.profil && state.profil.styles) || []).map(g => sansAccent(g.toLowerCase()));
     return SUD.soirees.filter(x => jours.includes(x.date) && x.heure && x.heureFin &&
         horairesCheckin(x).fin > now && SUD.lieux[x.lieu] && !estLibertin(x))
       .map(x => ({ ...x, l: SUD.lieux[x.lieu] }))
       .filter(x => x.l.lat != null && x.l.lng != null)
       .map(x => ({ ...x, km: distKm(centre, [x.l.lat, x.l.lng]) }))
-      .filter(x => x.km <= state.pubRayon && (!state.pubStyles || !styles.length || correspondStyles(x, styles)))
+      .filter(x => x.km < RAYON_FLUX_KM)
       .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure) || a.km - b.km);
   }
   // J'aime (cœur) : gardé sur le téléphone pour l'instant ; le total de tous les Bangers viendra avec une table dans la base
@@ -7115,7 +7103,6 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <div class="fp-actions">${pastilleInterets(x.id)}
             <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Ça m\'intéresse'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
   function carrouselAccueil() {
-    const selonStyles = state.pubStyles;
     const soirees = state.maPos ? soireesFluxLocal([state.maPos.lat, state.maPos.lng]) : [];
     const groupes = joursCheckin().map((date, i) => {
       const cartes = soirees.filter(x => x.date === date).map(x => carteFil({ ...x, encart: false }));
@@ -7124,14 +7111,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     }).join('');
     const vide = state.maPos ? 'Aucune soirée dans ce rayon sur les trois jours.' : 'Autorise ta position pour voir les soirées près de toi.';
     const slides = (groupes || '<p class="aide">' + vide + '</p>') + blocMesSoirees() + blocAgendaFil();
-  // Accueil allégé (test) : deux boutons « Tous les styles » / « Selon mes styles » ; un appui sur celui qui n'est pas choisi bascule
-    const interStyles = `<div class="lg-styles" role="group" aria-label="Styles des soirées"><button type="button" class="lg-puce${selonStyles ? '' : ' on'}"${selonStyles ? ' data-pub-styles="1"' : ''} aria-pressed="${!selonStyles}">Tous les styles</button><button type="button" class="lg-puce${selonStyles ? ' on' : ''}"${selonStyles ? '' : ' data-pub-styles="1"'} aria-pressed="${selonStyles}">Selon mes styles</button></div>`;
-    // « Mes soirées » juste sous « Mes DJ » : les soirées gardées avec le bouton Banger
-    // Les soirées gardées sont réunies avec Mes DJ dans le bandeau commun.
-    // Menu « Filtres » comme dans l'Agenda : la distance (rayon) et les styles (Tous les styles / Selon mes styles)
-    const ouvertPub = !!state.pubFiltres;
-    const panneauPub = `<div class="lg-pub-panneau" id="pub-panneau"${ouvertPub ? '' : ' hidden'}><label class="lg-pub-rayon">Rayon <select id="pub-rayon">${PUB_RAYONS.map((km) => `<option value="${km}"${km === state.pubRayon ? ' selected' : ''}>${km} km</option>`).join('')}</select></label>${interStyles}</div>`;
-    return `<div class="dc-tete"><div class="lg-pub-haut"><div><h2>Les soirées près de toi</h2></div><button type="button" data-pub-filtres aria-expanded="${ouvertPub}">Filtres · ${state.pubRayon} km</button></div>${panneauPub}</div>
+    return `<div class="dc-tete"><h2>Les soirées près de toi</h2></div>
       ${slides ? `<div class="dc-cadre dc-flux"><div class="dc-rail" id="dc-rail">${slides}</div><span class="dc-flux-indice" aria-hidden="true">Glisse vers le haut</span></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;
   }
   // 07/12/2026 : quand l'accueil se rafraîchit (toutes les 30 s), les rangées qu'on fait défiler (Mes DJ, DJ qui montent, Top 100…)
