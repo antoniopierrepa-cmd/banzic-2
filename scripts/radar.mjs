@@ -95,9 +95,22 @@ async function main() {
   const monde = await lire('data/radar-csv-monde.json', input);
   // Complément vérifié, séparé des exports Monde pour survivre à leur prochain import.
   const miami = JSON.parse(await readFile('data/radar-miami-verifie.json', 'utf8'));
+  const saisons = JSON.parse(await readFile('data/radar-saisons-verifiees.json', 'utf8'));
   const retires = new Map(miami.withdrawn.map(e => [e.src + ':' + e.id, e.lieu]));
-  input.events.push(...monde.filter(e => retires.get(e.src + ':' + e.id) !== e.lieu));
+  const verifiees = await lire('data/radar-saisons-verifiees.json', input);
+  const parId = new Map(verifiees.map(e => [e.id, e]));
+  const rectifications = new Map(saisons.corrections.map(e => [JSON.stringify([e.src, e.id, e.lieu]), e.remplacePar]));
+  const utilisees = new Set();
+  input.events.push(...monde.filter(e => retires.get(e.src + ':' + e.id) !== e.lieu).map(annonce => {
+    const cle = JSON.stringify([annonce.src, annonce.id, annonce.lieu]);
+    const verifie = parId.get(rectifications.get(cle));
+    if (!verifie) return annonce;
+    utilisees.add(verifie.id);
+    // Garder l'identifiant de l'événement et ses favoris quand sa fiche est corrigée.
+    return { ...annonce, ...verifie, id: annonce.id, src: annonce.src };
+  }));
   input.events.push(...await lire('data/radar-miami-verifie.json', input));
+  input.events.push(...verifiees.filter(e => !utilisees.has(e.id)));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();

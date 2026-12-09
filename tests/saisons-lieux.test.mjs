@@ -72,3 +72,31 @@ test('le lot vérifié Miami correspond aux fiches existantes et ne crée pas d�
   assert.equal(events.filter(x => /VICE AFTER DARK/.test(x.nom)).length, 1);
   assert.ok(withdrawn.some(x => x.lieu === 'Blackbird Ordinary'));
 });
+
+test('les dates vérifiées des six Saisons correspondent à un seul établissement de la bonne destination', () => {
+  const { events, corrections } = JSON.parse(read('data/radar-saisons-verifiees.json'));
+  vm.runInNewContext(read('dest-lieux.js'), { window });
+  vm.runInNewContext(read('ibiza-lieux.js'), { window });
+  const lieux = { ibiza: window.IBIZA_LIEUX, ...window.DEST_LIEUX };
+  const attendu = ['dubai', 'phuket', 'tulum', 'ibiza', 'mykonos', 'santa-catarina'];
+  const ids = new Set(), presents = new Set();
+  for (const e of events) {
+    const id = e.id.split(':')[0];
+    assert.ok(attendu.includes(id), e.id);
+    assert.ok(!ids.has(e.id), e.id);
+    ids.add(e.id);
+    presents.add(id);
+    assert.deepEqual(Object.keys(lieux).filter(k => c.lieuDansSaison(e, k)), [id], e.id);
+    assert.equal(lieux[id].filter(v => c.nomLieuCorrespond(e.lieu, v.n, id)).length, 1, e.id);
+    assert.ok(new URL(e.sourceRecordUrl).protocol === 'https:' && !e.flyerUrl, e.id);
+  }
+  assert.equal(presents.size, attendu.length);
+  for (const x of corrections) assert.ok(ids.has(x.remplacePar), x.id);
+
+  const ux = events.filter(e => e.lieu === 'UX Arena');
+  assert.ok(ux.some(e => e.date === '2027-01-04' && /Anyma/.test(e.djs)));
+  assert.ok(ux.some(e => e.date === '2026-12-31' && /Renaissance/.test(e.nom)));
+  assert.ok(corrections.some(e => e.lieu === 'Zamna Tulum' && e.remplacePar.includes(':ux-arena:')));
+  assert.ok(events.filter(e => e.lieu === 'Safari Beach').every(e => e.ville === 'Governador Celso Ramos'));
+  assert.equal(events.filter(e => e.lieu === 'Paradise Beach Club' && e.date === '2027-04-03').length, 2);
+});
