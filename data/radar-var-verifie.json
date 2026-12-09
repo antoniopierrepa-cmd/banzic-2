@@ -1,0 +1,159 @@
+{
+  "sources": [
+    {
+      "id": "halles-victoria",
+      "homepage": "https://gestionhallesvictoria.com/public/"
+    }
+  ],
+  "events": [
+    {
+      "id": "halles-169",
+      "src": "halles-victoria",
+      "nom": "Soirée années 80/90 avec DJ Matteis",
+      "date": "2026-12-12",
+      "heure": "21:00",
+      "lieu": "Halles Victoria",
+      "adresse": "3 avenue des Îles d’Or, 83400 Hyères",
+      "ville": "Hyères",
+      "country": "FR",
+      "dep": "83",
+      "lat": 43.12024,
+      "lng": 6.12807,
+      "type": "bar",
+      "lineup": [
+        "DJ Matteis"
+      ],
+      "djSet": true,
+      "url": "https://gestionhallesvictoria.com/public/evenement.php?id=169",
+      "sourceRecordUrl": "https://gestionhallesvictoria.com/public/evenement.php?id=169",
+      "sourceName": "Halles Victoria",
+      "verifiedAt": "2026-12-09T23:36:24Z",
+      "evidence": "Date, heure et adresse publiées dans l’agenda officiel du lieu."
+    },
+    {
+      "id": "halles-149",
+      "src": "halles-victoria",
+      "nom": "Soul & Sun live PopSoul",
+      "date": "2026-12-18",
+      "heure": "19:30",
+      "lieu": "Halles Victoria",
+      "adresse": "3 avenue des Îles d’Or, 83400 Hyères",
+      "ville": "Hyères",
+      "country": "FR",
+      "dep": "83",
+      "lat": 43.12024,
+      "lng": 6.12807,
+      "type": "concert",
+      "lineup": [],
+      "djSet": false,
+      "url": "https://gestionhallesvictoria.com/public/evenement.php?id=149",
+      "sourceRecordUrl": "https://gestionhallesvictoria.com/public/evenement.php?id=149",
+      "sourceName": "Halles Victoria",
+      "verifiedAt": "2026-12-09T23:36:24Z",
+      "evidence": "Date, heure et adresse publiées dans l’agenda officiel du lieu."
+    },
+    {
+      "id": "halles-167",
+      "src": "halles-victoria",
+      "nom": "Réveillon Tapis rouge : concert et DJ set",
+      "date": "2026-12-31",
+      "heure": "18:00",
+      "lieu": "Halles Victoria",
+      "adresse": "3 avenue des Îles d’Or, 83400 Hyères",
+      "ville": "Hyères",
+      "country": "FR",
+      "dep": "83",
+      "lat": 43.12024,
+      "lng": 6.12807,
+      "type": "soiree",
+      "lineup": [],
+      "djSet": true,
+      "url": "https://gestionhallesvictoria.com/public/evenement.php?id=167",
+      "sourceRecordUrl": "https://gestionhallesvictoria.com/public/evenement.php?id=167",
+      "sourceName": "Halles Victoria",
+      "verifiedAt": "2026-12-09T23:36:24Z",
+      "evidence": "Date, heure et adresse publiées dans l’agenda officiel du lieu."
+    }
+  ],
+  "rectificationsInstagram": [
+    {
+      "id": "instagram-lefactory-2026-12-10",
+      "date": "2026-12-10",
+      "url": "https://www.instagram.com/p/DgqZM3hPVII",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "nom": "Rap vs Shatta avec DJ Y-Wine",
+        "heure": "21:00",
+        "heureFin": "01:00",
+        "lineup": [
+          "DJ Y-Wine"
+        ],
+        "genres": "Rap, Shatta",
+        "prix": "Gratuit",
+        "scheduleNote": "Présenté par le Bôbar « de secours », au Factory.",
+        "verifiedAt": "2026-12-09T23:36:24Z",
+        "evidence": "Flyer du 10 décembre : Le Factory, 640 RN 97 à La Farlède, 21:00–01:00. Le Bôbar présente la soirée."
+      }
+    },
+    {
+      "id": "instagram-lefactory-2026-12-11",
+      "date": "2026-12-11",
+      "url": "https://www.instagram.com/p/Dgsak0Lxu9D",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "nom": "Bobhard Factory 2",
+        "heure": "21:00",
+        "heureFin": "01:30",
+        "lineup": [
+          "PSYKAZE",
+          "FRACTURE",
+          "ZERKO",
+          "KRXCH"
+        ],
+        "genres": "Hardcore, Rawstyle, Uptempo",
+        "prix": "Gratuit",
+        "scheduleNote": "Présenté par le Bôbar « de secours », au Factory.",
+        "verifiedAt": "2026-12-09T23:36:24Z",
+        "evidence": "Flyer du 11 décembre : Le Factory, 640 RN 97 à La Farlède, 21:00–01:30. Le Bôbar présente la soirée.",
+        "ticketUrl": "https://shotgun.live/fr/events/bobhard-factory-2"
+      }
+    },
+    {
+      "id": "instagram-bo-bar-2026-12-11",
+      "date": "2026-12-11",
+      "url": "https://www.instagram.com/p/Dgbz0ZBMn8J",
+      "duplicateOf": "instagram-lefactory-2026-12-11",
+      "evidence": "Le flyer mentionne le Factory à La Farlède. Même Bobhard Factory 2.",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "nom": "Bobhard Factory 2",
+        "heure": "21:00",
+        "heureFin": "01:30",
+        "lineup": [
+          "PSYKAZE",
+          "FRACTURE",
+          "ZERKO",
+          "KRXCH"
+        ],
+        "genres": "Hardcore, Rawstyle, Uptempo",
+        "prix": "Gratuit",
+        "scheduleNote": "Présenté par le Bôbar « de secours », au Factory.",
+        "verifiedAt": "2026-12-09T23:36:24Z",
+        "evidence": "Flyer du 11 décembre : Le Factory, 640 RN 97 à La Farlède, 21:00–01:30. Le Bôbar présente la soirée.",
+        "ticketUrl": "https://shotgun.live/fr/events/bobhard-factory-2"
+      }
+    }
+  ]
+}

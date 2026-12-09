@@ -30,3 +30,30 @@ test('la sélection conserve les zones à 100 km, outre-mer et au passage du mé
   assert.deepEqual(zones.select(region, { bounds: zones.circle([0, 179.9], 100) }).map(z => z.id), ['vers-est']);
   assert.equal(zones.select(region, { dates: ['2026-12-31'] }).length, 0);
 });
+
+test('un radar ouvert revalide son index après une minute, sans perdre le dernier index hors ligne', async () => {
+  const vm = await import('node:vm');
+  const js = await readFile(new URL('../lib/radar-zones.js', import.meta.url), 'utf8');
+  let now = 1000, hits = 0, version = 'v1', online = true;
+  const ctx = vm.createContext({
+    Date: { now: () => now },
+    fetch: async () => {
+      hits++;
+      if (!online) throw new Error('hors ligne');
+      return { ok: true, json: async () => ({ maj: version, index: [] }) };
+    },
+  });
+  vm.runInContext(js, ctx);
+  const api = ctx.BANZIC_RADAR_ZONES;
+  assert.equal((await api.index()).maj, 'v1');
+  version = 'v2'; now += 59_999;
+  assert.equal((await api.index()).maj, 'v1');
+  assert.equal(hits, 1);
+  now++;
+  const [a, b] = await Promise.all([api.index(), api.index()]);
+  assert.equal(a.maj, 'v2');
+  assert.equal(b.maj, 'v2');
+  assert.equal(hits, 2);
+  now += 60_000; online = false;
+  assert.equal((await api.index()).maj, 'v2');
+});

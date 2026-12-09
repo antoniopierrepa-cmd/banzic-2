@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { rectifierInstagramVar } from '../scripts/radar.mjs';
+const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const revue = read('data/radar-var-verifie.json');
+test('le lieu du flyer Factory prévaut sur le compte Bôbar sans réaffecter d’autres soirées', () => {
+ const [rap, hard, copie] = revue.rectificationsInstagram;
+ const autre = { id: 'autre-bobar', date: '2026-12-10', url: 'https://www.instagram.com/p/Autre', lieu: 'Bôbar' };
+ const rectifier = rows => rectifierInstagramVar(rows, revue.rectificationsInstagram);
+ const [jeudi, vendredi, intact] = rectifier([rap, hard, copie, autre]);
+ assert.equal(jeudi.lieu, 'Le Factory');
+ assert.equal(jeudi.ville, 'La Farlède');
+ assert.equal(jeudi.heureFin, '01:00');
+ assert.equal(vendredi.ticketUrl, 'https://shotgun.live/fr/events/bobhard-factory-2');
+ assert.equal(intact, autre);
+ assert.equal(rectifier([copie])[0].lieu, 'Le Factory');
+ assert.ok(revue.events.some(e => e.date === '2026-12-12' && e.heure === '21:00' && e.lineup.includes('DJ Matteis')));
+ assert.ok(!revue.events.some(e => e.date === '2026-12-10' && /Victoria/.test(e.lieu)));
+});

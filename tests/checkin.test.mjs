@@ -58,3 +58,18 @@ test('après minuit, trois dates civiles restent disponibles et la soirée de la
  assert.equal(c.jourLigneCheckin({ev:x[0]},'2026-11-13',now),'2026-11-13');
  assert.equal(c.joursCheckin(now)[0],'2026-11-12'); // la règle de la nuit reste distincte pour carte et présence
 });
+test('la liste et le badge du Check-in comptent les soirées annoncées de l’Agenda uniquement', () => {
+ const jours = ['2026-11-13','2026-11-14','2026-11-15'];
+ const line = (date, annonceAgenda, fiche) => ({ ev: { date }, annonceAgenda, fiche });
+ const rows = [
+   line(jours[0], false, 'c:horaires-ouverture'),
+   line(jours[0], false, 'l:horaires-osm-18-plus'),
+   line('2026-11-12', true, 's:veille-encore-en-cours'),
+   line(jours[0], true, 's:vraie-soiree'),
+   line(jours[2], true, 's:horaire-inconnu'),
+   line('2026-11-16', true, 's:hors-delai'),
+ ];
+ assert.deepEqual(Array.from(c.lignesAgendaCheckin(rows, jours), x=>x.fiche), ['s:vraie-soiree','s:horaire-inconnu']);
+ assert.match(app, /state\.ckTotalCount = visibles\.length/);
+ assert.match(app, /const todayRows = filtrees\.filter/); // la Carte conserve ses propres repères
+});

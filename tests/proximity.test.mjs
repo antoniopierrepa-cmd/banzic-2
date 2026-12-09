@@ -48,3 +48,24 @@ test('anciennes préférences de 1 000 km ramenées à 100 km au chargement', ()
     assert.equal(saved.ckRayon, state.ckRayon);
   }
 });
+test('le rayon local de l’Agenda et du Check-in est partagé, sans déplacer le GPS en voyage', () => {
+  const prefs = { rayonIdx: 2 };
+  const c = vm.createContext({
+    state: { ckRayon: 100 },
+    store: { get: (k, fallback) => prefs[k] ?? fallback, set: (k, v) => prefs[k] = v },
+  });
+  vm.runInContext(app.match(/^  const CK_RAYONS = .*$/m)[0] + '\n' +
+    app.match(/^  const FRANCE_KM = .*$/m)[0] + '\n' +
+    app.slice(app.indexOf('  const ancienRayonAgenda'), app.indexOf('  // L\'Agenda ne suit')), c);
+  assert.equal(vm.runInContext('RAYONS[state.rayonIdx]', c), 30);
+  assert.equal(c.state.ckRayon, 30);
+  c.partagerRayonCheckin(25);
+  assert.equal(vm.runInContext('RAYONS[state.rayonIdx]', c), 25);
+  assert.equal(prefs.rayonAgendaKm, 25);
+  c.state.agVille = {nom:'Marseille', c:[43.29,5.37]};
+  c.partagerRayonCheckin(50);
+  assert.equal(vm.runInContext('RAYONS[state.rayonIdx]', c), 25);
+  assert.equal(c.state.ckRayon, 50);
+  c.partagerRayonCheckin(10000);
+  assert.equal(c.state.ckRayon, 50);
+});

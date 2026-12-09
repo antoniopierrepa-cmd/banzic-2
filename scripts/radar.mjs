@@ -77,13 +77,27 @@ async function lire(fichier, input) {
   input.sources.push(...d.sources.filter(s => !input.sources.some(x => x.id === s.id)));
   return d.events;
 }
+export function rectifierInstagramVar(rows, rectifications) {
+  const cle = ({ id, date, url }) => JSON.stringify([id, date, safeUrl(url).replace(/\/$/, '')]);
+  const corrections = new Map(rectifications.map(e => [cle(e), e]));
+  const presents = new Set(rows.filter(r => corrections.get(cle(r))?.changes).map(r => r.id));
+  return rows.flatMap(row => {
+    const r = corrections.get(cle(row));
+    if (!r) return [row];
+    if (r.duplicateOf && presents.has(r.duplicateOf)) return [];
+    return [r.changes ? { ...row, ...r.changes } : row];
+  });
+}
 async function main() {
   const input = JSON.parse(await readFile('data/radar-events.json', 'utf8'));
   // Les sources les plus complètes (line-up) passent d'abord : en cas de doublon, c'est leur fiche qui est gardée
   input.events.unshift(...await lire('data/radar-shotgun-direct.json', input), ...await lire('data/radar-xceed.json', input));
   const priorites = await lire('data/radar-openagenda-priorites.json', input);
   input.events.push(...priorites);
-  input.events.push(...await lire('data/radar-instagram.json', input)); // soirées des comptes Instagram suivis (flyer, date, lieu)
+  const varVerifie = 'data/radar-var-verifie.json';
+  const { rectificationsInstagram } = JSON.parse(await readFile(varVerifie, 'utf8'));
+  input.events.push(...rectifierInstagramVar(await lire('data/radar-instagram.json', input), rectificationsInstagram));
+  input.events.push(...await lire(varVerifie, input));
   const sites = await lire('data/radar-sites-valides.json', input);
   input.events.push(...sites.filter(row => row.reviewRequired === false));
   for (const countryFile of ['data/radar-belgium.json', 'data/radar-spain.json']) {

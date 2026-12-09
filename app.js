@@ -2126,7 +2126,7 @@
     const p = e.target.closest('[data-sugg-pays]');
     if (p) { fermerRecherche(); state.paysAgenda = p.dataset.suggPays; state.rayonIdx = RAYONS.length - 1; state.radarDep = ''; state.agVille = null; state.agDate = null;
       setTab('agenda'); toast('🌍 ' + paysAgenda.of(state.paysAgenda) + ' · toutes les soirées du pays'); return; }
-    if (e.target.closest('[data-ag-ville-reset]')) { state.agVille = null; state.paysAgenda = 'FR'; state.rayonIdx = RAYONS.indexOf(50) >= 0 ? RAYONS.indexOf(50) : state.rayonIdx; renderAgendaSud(); }
+    if (e.target.closest('[data-ag-ville-reset]')) { state.agVille = null; state.paysAgenda = 'FR'; state.rayonIdx = RAYONS.indexOf(state.ckRayon); renderAgendaSud(); }
   });
   function ouvrirLieuRecherche(id) {
     $('#suggestions-dj').hidden = true; $('#recherche-dj').value = ''; $('#recherche-dj').blur();
@@ -3641,12 +3641,21 @@
       return h.fin > now && (jours.includes(x.date) || (x.date < jours[0] && h.debut <= now));
     });
   }
+  function lignesAgendaCheckin(lignes, jours) {
+    // Les horaires d'ouverture alimentent la Carte, jamais les départs annoncés de l'Agenda.
+    return lignes.filter(o => o.annonceAgenda && jours.includes(o.ev.date));
+  }
   function jourLigneCheckin(ligne, aujourdHui, now) {
     // Une date annoncée reste dans sa journée : un début à 02 h ne la fait pas glisser au jour précédent.
     const date = ligne.ev?.date || jourSortie(ligne.t || now);
     return date <= aujourdHui || (ligne.t && ligne.t <= now) ? aujourdHui : date;
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.tab === 'checkin') renderCheckin(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (state.tab === 'checkin') renderCheckin();
+    else if (state.tab === 'agenda') radarPourAgenda();
+  });
+  setInterval(() => { if (!document.hidden && state.tab === 'agenda') radarPourAgenda(); }, 60_000);
   let filtreTypeCheckin = 'tous';
   // Ville d'un lieu sans adresse (beaucoup de discothèques OpenStreetMap) : celle du lieu connu le plus proche, à moins de 8 km
   const _villeCache = {};
@@ -3748,7 +3757,7 @@
       const horaire = x.heure && x.heureFin ? x.heure + ' → ' + x.heureFin :
         x.heure ? 'Heure de fin non communiquée' : x.heureFin ? 'Fin à ' + x.heureFin + ' · Début non communiqué' : 'Horaires non communiqués';
       ligne({ img: radarUrl(x.flyerUrl) || (x.src === 'club' && MON_CLUB && MON_CLUB.logo) || '', gp: { nom: l.nom, adresse: l.ville || '', lat: l.lat, lng: l.lng }, festif: x.type === 'bar' && /^(Karaoké|Blind test|Afterwork|Apéro musical)$/.test(x.genres || '') ? x.genres : '',
-        ev: { ...x, l }, ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: x.heure && deb || msDe(x.date, '23:59'), heure: x.heure || '--:--', progressionConnue: !!(x.heure && x.heureFin), porte: l.nom, st, k: 'decl', tag: fiche.tag, attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
+        ev: { ...x, l }, annonceAgenda: x.src !== 'catalogue', ville: l.ville || villeProche(l.lat, l.lng), categorie: typeCheckin(x, l), adulte: soireeAdulte(x), fin, lieuId: x.lieu, fiche: 's:' + x.id, djs: lineup, lieuPin: pinLieu({ nom: l.nom, style: x.type }), km: d, t: x.heure && deb || msDe(x.date, '23:59'), heure: x.heure || '--:--', progressionConnue: !!(x.heure && x.heureFin), porte: l.nom, st, k: 'decl', tag: fiche.tag, attr: `data-ck-fiche="s:${x.id}"`, nom: x.nom,
         l1: (x.src === 'club' ? '<span class="ck-officiel">Club officiel</span> ' : '') + (x.date > auj ? nomJour(x.date).toLowerCase() + (x.heure ? ' à ' + x.heure : '') : avant != null && avant > 0 ? 'dans ' + dur(Math.round(avant)) : x.heure ? 'depuis ' + x.heure : ''),
         l2: [[esc(l.nom) + ' · ' + fK(d)], [horaire, 'fil-att'], [lineup.length ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], vol: dj });
     });
@@ -3819,11 +3828,12 @@
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
         <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStory}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
-    if (lignesSeules) return L.map(rangee);
-    const visibles = L.filter(o => passeFamilles(o.ev, 'ck'));
+    if (lignesSeules) return (zoneCarte ? L : lignesAgendaCheckin(L, jours)).map(rangee);
+    const filtrees = L.filter(o => passeFamilles(o.ev, 'ck'));
+    const visibles = zoneCarte ? filtrees : lignesAgendaCheckin(filtrees, jours);
     if (!zoneCarte) {
       // Les repères et le compteur de la Carte gardent leur périmètre existant.
-      const todayRows = visibles.filter(o => o.progressionConnue !== false && o.ev?.src !== 'dj'
+      const todayRows = filtrees.filter(o => o.progressionConnue !== false && o.ev?.src !== 'dj'
         && (jourSortie(o.t || now) <= aujCarte || (o.t && o.t <= now)));
       state.ckTodayRows = todayRows.flatMap(row => {
         const loc = row.gp;
@@ -3898,9 +3908,9 @@
     bouton.setAttribute('aria-expanded', String(state.ckFiltresOuverts));
     $('#ck-pan-filtres').hidden = !state.ckFiltresOuverts;
   });
-  const reglerCk = (j) => { state.ckRayon = CK_RAYONS[Math.max(0, Math.min(CK_RAYONS.length - 1, j))]; store.set('ckRayon', state.ckRayon); renderCheckin(); };
+  const reglerCk = (j) => { partagerRayonCheckin(CK_RAYONS[Math.max(0, Math.min(CK_RAYONS.length - 1, j))]); renderCheckin(); };
   document.addEventListener('change', (e) => { if (e.target.id === 'fader-ck') reglerCk(+e.target.value); });
-  document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; state.ckRayon = CK_RAYONS[j]; store.set('ckRayon', state.ckRayon); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; partagerRayonCheckin(CK_RAYONS[j]); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-ck-rayon]'); if (g) reglerCk(+g.dataset.ckRayon); });
 
   // Photos des saisons fournies le 02/12/2026 (Miami ajoutée ensuite)
@@ -4011,12 +4021,19 @@
   // ---------- Agenda « Autour de moi » : soirées relevées dans le Var, les Alpes-Maritimes et les Bouches-du-Rhône
   const SUD = window.AGENDA_SUD || { lieux: {}, sources: {}, soirees: [] };
   const RADAR = { departments: {}, coverage: {} };
-  const zonesRadar = window.BANZIC_RADAR_ZONES, zonesIntegrees = new Set();
-  let soireesAvantSupabase = new Map(), soireesDistantes = [], radarLocal;
+  const zonesRadar = window.BANZIC_RADAR_ZONES, zonesIntegrees = new Set(), lieuxRadarIntegres = new Set();
+  let soireesAvantSupabase = new Map(), soireesAvantRadar = new WeakMap(), soireesDistantes = [], radarLocal;
+  let fileRadar = Promise.resolve();
+  function chargerRadar(critere) {
+    const prochaine = fileRadar.then(() => chargerRadarLot(critere));
+    fileRadar = prochaine.catch(() => {});
+    return prochaine;
+  }
   function fusionnerSoirees(annonces) {
     const base = SUD.soirees.flatMap(x => x.src === 'bdd' ? [] : [soireesAvantSupabase.get(x) || x]);
-    const locales = annonces.length ? window.BANZIC_AGENDA_MATCH.mergeFeeds(base, annonces, SUD.lieux).events : base;
-    const fusion = window.BANZIC_AGENDA_MATCH.mergeFeeds(locales, soireesDistantes, SUD.lieux);
+    const locales = annonces.length ? window.BANZIC_AGENDA_MATCH.mergeFeeds(base, annonces, SUD.lieux) : { events: base, originals: [] };
+    for (const [fusionnee, originale] of locales.originals) soireesAvantRadar.set(fusionnee, soireesAvantRadar.get(originale) || originale);
+    const fusion = window.BANZIC_AGENDA_MATCH.mergeFeeds(locales.events, soireesDistantes, SUD.lieux);
     SUD.soirees = fusion.events;
     soireesAvantSupabase = fusion.originals;
     SUD.soirees.forEach(normaliserSoiree);
@@ -4035,7 +4052,7 @@
     const o = note.match(/ouvert\s+de\s+(\d{1,2})\s*h\s*(\d{2})?\s*à\s*(\d{1,2})\s*h\s*(\d{2})?/i);
     if (o) { if (!x.heure) x.heure = hh(o[1], o[2]); if (!x.heureFin) x.heureFin = hh(o[3], o[4]); }
   }
-  async function chargerRadar(critere) {
+  async function chargerRadarLot(critere) {
     if (location.protocol === 'file:') {
       if (radarLocal) { await radarLocal; return false; }
       radarLocal = chargerRessource(fichierRadarLocal).catch(error => { radarLocal = null; throw error; });
@@ -4048,23 +4065,42 @@
       return true;
     }
     const data = await zonesRadar.index();
-    const premiere = !RADAR.maj;
-    if (premiere) {
+    const premiere = !RADAR.maj, versionChangee = !premiere && data.maj !== RADAR.maj;
+    const selection = zonesRadar.select(data.index, critere);
+    // Les identifiants de lieu sont attribués par le build : ne jamais mélanger deux générations de zones.
+    const ids = new Set(selection.map(z => z.id));
+    const zones = versionChangee ? data.index.filter(z => ids.has(z.id) || zonesIntegrees.has(z.id))
+      : selection.filter(z => !zonesIntegrees.has(z.id));
+    const resultats = await zonesRadar.load(zones);
+    if (versionChangee && resultats.some(result => !result.data)) return false; // l’ancienne version reste cohérente, nouvelle tentative au prochain passage
+    if (versionChangee) {
+      SUD.soirees = SUD.soirees.flatMap(x => {
+        if (x.src === 'bdd') return [];
+        const sansDistant = soireesAvantSupabase.get(x) || x;
+        const original = soireesAvantRadar.get(sansDistant) || sansDistant;
+        return lieuxRadarIntegres.has(original.lieu) ? [] : [original];
+      });
+      for (const id of lieuxRadarIntegres) delete SUD.lieux[id];
+      lieuxRadarIntegres.clear();
+      zonesIntegrees.clear();
+      soireesAvantRadar = new WeakMap();
+      soireesAvantSupabase = new Map();
+    }
+    if (premiere || versionChangee) {
       Object.assign(RADAR, data);
       Object.assign(SUD.sources, data.sources);
     }
-    const zones = zonesRadar.select(data.index, critere).filter(zone => !zonesIntegrees.has(zone.id));
-    const resultats = await zonesRadar.load(zones);
     const annonces = [];
-    let changement = premiere;
+    let changement = premiere || versionChangee;
     for (const { zone, data: lot } of resultats) {
       if (!lot || zonesIntegrees.has(zone.id)) continue;
       zonesIntegrees.add(zone.id);
+      for (const id of Object.keys(lot.lieux)) lieuxRadarIntegres.add(id);
       Object.assign(SUD.lieux, lot.lieux);
       annonces.push(...lot.soirees);
       changement = true;
     }
-    if (annonces.length) fusionnerSoirees(annonces);
+    if (annonces.length || versionChangee) fusionnerSoirees(annonces);
     if (resultats.some(result => !result.data) && !changement) throw new Error('Zone radar indisponible');
     return changement;
   }
@@ -4394,7 +4430,7 @@
     '31': 'Haute-Garonne', '34': 'Hérault', '44': 'Loire-Atlantique', '35': 'Ille-et-Vilaine' };
   // Agenda autour de moi : un fader façon table de mixage règle le rayon (10 → 100 km) autour de ma position
   // Dernier cran : toute la France (soirées des lieux français uniquement, sans limite de distance)
-  const FRANCE_KM = 1e4, RAYONS = [10, 20, 30, 50, 100, FRANCE_KM];
+  const FRANCE_KM = 1e4, RAYONS = [...CK_RAYONS, FRANCE_KM];
   const paysAgenda = new Intl.DisplayNames(['fr'], {type: 'region'});
   const codesPaysAgenda = 'AW AF AO AI AX AL AD AE AR AM AS AQ TF AG AU AT AZ BI BE BJ BQ BF BD BG BH BS BA BL BY BZ BM BO BR BB BN BT BV BW CF CA CC CH CL CN CI CM CD CG CK CO KM CV CR CU CW CX KY CY CZ DE DJ DM DK DO DZ EC EG ER EH ES EE ET FI FJ FK FR FO FM GA GB GE GG GH GI GN GP GM GW GQ GR GD GL GT GF GU GY HK HM HN HR HT HU ID IM IN IO IE IR IQ IS IL IT JM JE JO JP KZ KE KG KH KI KN KR KW LA LB LR LY LC LI LK LS LT LU LV MO MF MA MC MD MG MV MX MH MK ML MT MM ME MN MP MZ MR MS MQ MU MW MY YT NA NC NE NF NG NI NU NL NO NP NR NZ OM PK PA PN PE PH PW PG PL PR KP PT PY PS PF QA RE RO RU RW SA SD SN SG GS SH SJ SB SL SV SM SO PM RS SS ST SR SK SI SE SZ SX SC SY TC TD TG TH TJ TK TM TL TO TT TN TR TV TW TZ UG UA UM UY US UZ VA VC VE VG VI VN VU WF WS YE ZA ZM ZW'.split(' ').sort((a,b) => paysAgenda.of(a).localeCompare(paysAgenda.of(b), 'fr'));
   state.paysAgenda = 'FR';
@@ -4479,8 +4515,20 @@
     'quand|weekend': (x) => x.date >= debutWeekend() && x.date <= finWeekend(), 'quand|semaine': (x) => x.date < auJour(7),
     'mesdj|oui': (x) => !!x.djs && state.favs.some((f) => sansAccent(x.djs).includes(sansAccent(f)))
   };
-  // Rayon par défaut : 100 km, comme l'accueil et le Check-in (03/12/2026)
-  state.rayonIdx = Math.max(0, Math.min(RAYONS.length - 1, Number(store.get('rayonIdx', 4)) || 0));
+  // Une seule préférence de distance locale ; un pays entier ou une ville de voyage ne déplace pas le Check-in GPS.
+  const ancienRayonAgenda = [10, 20, 30, 50, 100, FRANCE_KM][store.get('rayonIdx', null)];
+  const rayonAgendaSauve = store.get('rayonAgendaKm', ancienRayonAgenda || state.ckRayon);
+  state.rayonIdx = RAYONS.includes(rayonAgendaSauve) ? RAYONS.indexOf(rayonAgendaSauve) : RAYONS.indexOf(state.ckRayon);
+  if (CK_RAYONS.includes(RAYONS[state.rayonIdx])) partagerRayonCheckin(RAYONS[state.rayonIdx]);
+  function partagerRayonCheckin(rayon) {
+    if (!CK_RAYONS.includes(rayon)) return;
+    state.ckRayon = rayon;
+    store.set('ckRayon', rayon);
+    if (!state.agVille && !state.radarDep && RAYONS[state.rayonIdx] < FRANCE_KM) {
+      state.rayonIdx = RAYONS.indexOf(rayon);
+      store.set('rayonAgendaKm', rayon);
+    }
+  }
   // L'Agenda ne suit que ta vraie position (GPS), jamais la ville choisie sur la carte ou dans le Check-in, et ne la change pas non plus
   function centreAgenda() { return state.agVille ? state.agVille.c : state.maPos ? [state.maPos.lat, state.maPos.lng] : DEST.local.centre; }
   // ---------- Dates annoncées par les DJ Banzic
@@ -4536,7 +4584,7 @@
         ${state.agVille || state.paysAgenda !== 'FR' ? '<button type="button" class="ag-retour-moi" data-ag-ville-reset="1">Autour de moi</button>' : ''}
         ${state.paysAgenda === 'FR' ? `<label class="radar-dep">Zone <select id="radar-departement"><option value="">${state.agVille ? 'Autour de ' + esc(state.agVille.nom) : 'Autour de moi'}</option>${Object.entries(RADAR.departments).sort(([a], [b]) => Number(a.replace('2A', '20.1').replace('2B', '20.2')) - Number(b.replace('2A', '20.1').replace('2B', '20.2'))).map(([code, nom]) => `<option value="${esc(code)}" ${state.radarDep === code ? 'selected' : ''}>${esc(code)} · ${esc(nom)}</option>`).join('')}</select></label>` : ''}
         <label>Rayon <select id="ag-rayon">
-          ${RAYONS.map((km, index) => ([10, 30, 50, 100].includes(km) || index === state.rayonIdx) ? `<option value="${index}"${index === state.rayonIdx ? ' selected' : ''}>${esc(kmTxt(km))}</option>` : '').join('')}
+          ${RAYONS.map((km, index) => (km < FRANCE_KM || index === state.rayonIdx) ? `<option value="${index}"${index === state.rayonIdx ? ' selected' : ''}>${esc(kmTxt(km))}</option>` : '').join('')}
         </select></label>
         </div>
         <div id="ag-filtres" class="ag-panneau"${agendaPanneau === 'filtres' ? '' : ' hidden'}></div>
@@ -4723,8 +4771,12 @@
         radarPourAgenda();
         break;
       case 'ag-rayon':
+        if (RAYONS[Number(champ.value)] == null) return;
         state.rayonIdx = Number(champ.value);
-        store.set('rayonIdx', state.rayonIdx);
+        if (!state.agVille && !state.radarDep) {
+          store.set('rayonAgendaKm', RAYONS[state.rayonIdx]);
+          partagerRayonCheckin(RAYONS[state.rayonIdx]);
+        }
         radarPourAgenda();
         break;
       case 'ag-choisir-date':
