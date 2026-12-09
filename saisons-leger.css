@@ -31,4 +31,5 @@
 #live-list .ibz-tuile b { font-size: 13px; font-weight: 650; color: #F4F1EA; }
 
 /* 09/12/2026 : nombre de soirées sous chaque lieu des pages saison */
-.ibz-tuile .ibz-nb { display: block; margin-top: -3px; font-size: 11px; font-weight: 700; color: #FF8A3D; letter-spacing: .02em; }
+.ibz-tuile .ibz-nb { display: block; margin-top: -3px; font-size: 11px; font-weight: 700; color: #ff7474; letter-spacing: .02em; }
+.ibz-tuile .ibz-nb.ibz-nb-actif { color: #67df91; }

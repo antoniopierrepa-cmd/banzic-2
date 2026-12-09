@@ -2943,7 +2943,7 @@
     const visuelIbz = (v) => { const p = (window.PHOTOS_LIEUX || {})[cleX(v.n)]; return p && /photos-lieux\/ibiza\//.test(p.f) ? p.f : ''; };
     const tuiles = liste.map((v) => { const vis = visuelIbz(v), k = nbSoireesLieu(v), compteur = k ? `${k} soirée${k > 1 ? 's' : ''} à venir` : '0 soirée annoncée'; return `<button type="button" class="ibz-tuile${vis ? ' ibz-avec-visuel' : ''}" data-lieu="${cleX(v.n)}" aria-label="${esc(v.n)}, ${esc(v.s)}, ${compteur}">
         ${vis ? `<span class="ibz-logo ibz-visuel"><img src="${vis}" alt="" loading="lazy"></span>` : `<span class="ibz-logo">${v.logo ? `<img src="${v.logo}" alt="" loading="lazy" class="ibz-${v.m || 'white'}">` : `<i class="ibz-ini">${esc(v.ini)}</i>`}</span>`}
-        <b>${esc(v.n)}</b>${k ? `<small class="ibz-nb">${compteur}</small>` : ''}${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
+        <b>${esc(v.n)}</b><small class="ibz-nb${k ? ' ibz-nb-actif' : ''}">${compteur}</small>${v.f ? `<em class="ibz-ferme">${/temporaire/i.test(v.f) ? 'Fermé pour l’instant' : 'Fermé'}</em>` : ''}${v.a18 ? '<em class="ibz-ferme">18+</em>' : ''}</button>`; }).join('');
     return { n: liste.length, html: tuiles || '<p class="ibz-vide">Aucun lieu ne correspond. Essaie une autre zone ou un autre type.</p>' };
   }
   function puceIbz(attr, val, label, on) { return `<button type="button" class="ibz-puce${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`; }
