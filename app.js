@@ -3643,7 +3643,9 @@
   }
   function lignesAgendaCheckin(lignes, jours) {
     // Les horaires d'ouverture alimentent la Carte, jamais les départs annoncés de l'Agenda.
-    return lignes.filter(o => o.annonceAgenda && jours.includes(o.ev.date));
+    // 11/12/2026 : une soirée de la veille encore en cours (jusqu'à 8 h du matin si la fin n'est pas annoncée) reste dans « Aujourd'hui »,
+    // et les lieux bangués / signalés par les Bangers ce soir ont aussi leur ligne
+    return lignes.filter(o => o.signale || (o.annonceAgenda && (jours.includes(o.ev.date) || o.ev.date < jours[0])));
   }
   function jourLigneCheckin(ligne, aujourdHui, now) {
     // Une date annoncée reste dans sa journée : un début à 02 h ne la fait pas glisser au jour précédent.
@@ -3780,7 +3782,7 @@
       const off = clubOfficiel(la, lo);
       CK_FICHES['c:' + id] = { officiel: !!off, logo: off ? off.logo : '', titre: nom, sous: off && !choix.estime ? 'Horaires du club : ' + choix.hd + ' → ' + choix.hf : choix.estime ? 'Horaires estimés : 23 h 30 → 8 h' : 'Horaires OpenStreetMap : ' + choix.hd + ' → ' + choix.hf, tag: 'Discothèque', st, date: choix.date, heure: choix.hd, heureFin: choix.hf, debutMs: choix.deb, finMs: choix.fin, debutEstime: choix.estime, finEstimee: choix.estime,
         quand: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) : 'ouvert jusqu’à ' + choix.hf, lieu: { nom, adresse: ville || '', lat: la, lng: lo, gid }, km: d, djs: [], url: site || '', club: true, source: 'OpenStreetMap (© contributeurs OpenStreetMap)' + '' };
-      ligne({ ville: ville || villeProche(la, lo), ev: { id: 'c:' + id, type: 'club', nom, genres: '', l: { nom, lat: la, lng: lo, ville } }, gp: cle, img: off && off.logo ? off.logo : '', categorie: 'club', fin: choix.fin, fiche: 'c:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(aujCarte, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Discothèque', attr: `data-ck-fiche="c:${id}"`, nom,
+      ligne({ signale: nbBangs('c:' + id) > 0, ville: ville || villeProche(la, lo), ev: { id: 'c:' + id, type: 'club', nom, genres: '', l: { nom, lat: la, lng: lo, ville } }, gp: cle, img: off && off.logo ? off.logo : '', categorie: 'club', fin: choix.fin, fiche: 'c:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(aujCarte, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Discothèque', attr: `data-ck-fiche="c:${id}"`, nom,
         l1: (off ? '<span class="ck-officiel">Club officiel</span> ' : '') + (avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) + ' · ' + plage : 'ouvert jusqu’à ' + choix.hf + (choix.estime ? ' · estimé' : '')), l2: [[(ville || villeProche(la, lo) ? esc(ville || villeProche(la, lo)) + ' · ' : '') + fK(d)]] });
     });
     // Clubs libertins (OpenStreetMap, amenity=swingerclub) : réservés aux plus de 18 ans ; horaires OpenStreetMap, sinon 22 h → 8 h estimés
@@ -3802,6 +3804,18 @@
       ligne({ ville: ville || villeProche(la, lo), ev: { id: 'l:' + id, type: 'club', libertin: true, nom, genres: '', l: { nom, lat: la, lng: lo, ville, libertin: true } }, gp: cle, categorie: 'libertin', adulte: true, fin: choix.fin, fiche: 'l:' + id, djs: [], km: d, t: Math.max(choix.deb, msDe(aujCarte, '00:00')), heure: choix.hd, porte: nom, st, k: 'decl', tag: 'Club', attr: `data-ck-fiche="l:${id}"`, nom,
         l1: avant > 0 ? 'ouvre dans ' + dur(Math.round(avant)) + ' · ' + plage : 'ouvert jusqu’à ' + choix.hf + (choix.estime ? ' · à confirmer' : ''), l2: [[(ville || villeProche(la, lo) ? esc(ville || villeProche(la, lo)) + ' · ' : '') + fK(d)]] });
     });
+    // 11/12/2026 : les soirées signalées par les Bangers (bouton BANGER, « il y a une soirée ici ») reviennent dans le Check-in,
+    // jusqu'à 8 h du matin, avec leur compteur 1/3 → validé à 3. Pas de doublon avec une soirée annoncée ou une discothèque déjà listée.
+    if (!lignesSeules && !zoneCarte) { let spots = []; try { spots = SPOTS; } catch (e) { /* pas encore chargés */ }
+      spots.filter((s) => !s.demo && s.lat != null && jourSortie(s.maj || s.t) === jourSortie(now) && (spotPublic(s) || s.mien || spotProche(s))).forEach((s) => {
+        const d = km(s.lat, s.lng); if (d > r) return;
+        if (L.some((o) => (o.signale || o.annonceAgenda) && o.gp && o.gp.lat != null && distKm([s.lat, s.lng], [+o.gp.lat, +o.gp.lng]) < 0.15)) return;
+        ficheSpotCarte(s); const nom = s.nom || TYPES_SPOT[s.type] || 'Soirée signalée', ville = villeProche(s.lat, s.lng);
+        ligne({ signale: true, sp: s, nbBang: Math.min(99, (s.conf || 0) + 1), ville, ev: { id: 'p:' + s.id, type: s.type, nom, genres: '', l: { nom, lat: s.lat, lng: s.lng, ville } }, gp: { nom, adresse: ville || '', lat: s.lat, lng: s.lng }, categorie: s.type === 'club' ? 'club' : s.type === 'bar' ? 'bar' : 'soiree',
+          fiche: 'p:' + s.id, djs: s.dj ? [s.dj] : [], km: d, t: s.t || s.maj, heure: hm(s.t || s.maj), progressionConnue: false, porte: nom, st: ['Signalé', 'violet'], k: 'spot', tag: 'Signalée par un Banger', attr: `data-ck-fiche="p:${s.id}"`, nom,
+          l1: 'signalée ' + ilYa(s.t || s.maj) + (s.dj ? ' · ' + esc(s.dj) + ' aux platines' : ''), l2: [[(ville ? esc(ville) + ' · ' : '') + fK(d)], ['visible jusqu’à 8 h', 'fil-att']] });
+        });
+    }
     // D'abord ce qui est en live en ce moment (DJ en cours, dernier appel, spots signalés), puis le reste ; dans chaque groupe, du plus proche au plus loin
     const enLive = (o) => o.k === 'spot' || o.k === 'live' || o.st[1] === 'vert';
     // Ordre : ce qui est en live d'abord, et parmi eux celui qui se termine le plus tôt ; puis les départs à venir, par heure de fin estimée (début + 5 h si on ne la connaît pas)
@@ -3809,7 +3823,7 @@
     // Ordre de commencement : ce qui commence (ou a commencé) le plus tôt en premier ; à heure égale, le plus proche
     L.sort((a, b) => (a.t || 0) - (b.t || 0) || a.km - b.km);
     const vis = (nom) => nom ? visFil(nom) : '';
-    const rangee = (o) => { const nbSoiree = o.fiche ? nbBangs(o.fiche) : 0;
+    const rangee = (o) => { const nbSoiree = o.nbBang != null ? o.nbBang : o.fiche ? nbBangs(o.fiche) : 0;
       // Badge Bangers : sur une soirée annoncée en cours, ou dès qu'un Banger a bangué ici (plus de « 0 Banger » clignotant sur toutes les discothèques)
       // 09/12/2026 : le compteur BANGERS sur toutes les lignes du Check-in (soirées, discothèques, clubs), même à 0/3
       const montrerBang = !!o.fiche;
@@ -5057,7 +5071,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   };
   let SPOTS = store.get('spots', []).concat(SPOTS_DEMO());
   const sauverSpots = () => store.set('spots', SPOTS.filter((s) => !s.demo));
-  const spotActif = (s) => Date.now() - s.maj < DUREE_SPOT;
+  // 11/12/2026 : un signalement reste actif jusqu'à 8 h du matin (fin de la nuit de sortie), et au moins 3 h
+  const spotActif = (s) => Date.now() - s.maj < DUREE_SPOT || jourSortie(s.maj || s.t) === jourSortie(Date.now());
   const spotPublic = (s) => s.conf >= SEUIL_SPOT;
   // Un signalement pas encore validé se voit aussi par les Bangers à moins de 2 km : ce sont eux qui peuvent le confirmer sur place
   const spotProche = (s) => !!(state.maPos && Date.now() - state.maPos.t < 600000 && distKm([state.maPos.lat, state.maPos.lng], [s.lat, s.lng]) <= 2);
