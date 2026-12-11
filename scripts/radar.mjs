@@ -17,6 +17,40 @@ export function departmentFromPostal(value) {
   const d = p.startsWith('97') ? p.slice(0, 3) : p.slice(0, 2);
   return departments[d] ? d : '';
 }
+// 11/12/2026 : un organisateur = une seule fiche lieu.
+// 1. Doublons connus (même lieu écrit autrement) → nom et ville de la fiche gardée.
+// 2. Adresse collée à la fin du nom (« Le Makeda 103 rue Ferrari ») → enlevée.
+// 3. Lieu qui n'est qu'un nom de ville (« Paris ») → pas de fiche lieu, sauf s'il est exactement au Zénith de Paris.
+const cleNom = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const LIEUX_FUSIONNES = [
+  [['lemakeda'], 'Le Makeda', 'Marseille'],
+  [['lasirene'], 'La Sirène', 'La Rochelle'],
+  [['letriplefive', 'barafterworkletriplefive'], 'Le Triple Five', 'Bourg-de-Péage'],
+  [['placedupinplancherdesvaches', 'placedupinleplancherdesvaches'], 'Le Plancher des Vaches', 'Agen'],
+  [['100ruedebrestcasinopartoucheplouescat'], 'Casino Partouche', 'Plouescat'],
+  [['lemetronumscenedemusiquesactuellesdetoulouse'], 'Le Metronum', 'Toulouse'],
+  [['lacordo', 'citedelamusique3quaisainteclairelacordonneriescenesdemusiquesactuelles'], 'La Cordonnerie', 'Romans-sur-Isère'],
+  [['arkeaarena'], 'Arkéa Arena', 'Floirac'],
+];
+const ALIAS_LIEUX = new Map(LIEUX_FUSIONNES.flatMap(([cles, nom, ville]) => cles.map(c => [c, { nom, ville }])));
+const ZENITH_PARIS = { nom: 'Zénith Paris - La Villette', lat: 48.8942, lng: 2.3932 };
+const kmEntre = (a, b, c, d) => { const r = x => x * Math.PI / 180; return 2 * 6371 * Math.asin(Math.sqrt(Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2)); };
+export function nettoyerLieu(nom, ville, lat, lng) {
+  let n = String(nom || '').trim();
+  // « Ville 87 rue X Nom du bar » : le vrai nom est après l'adresse, on n'y touche pas
+  const sansAdresse = n.replace(/[\s,–—-]+\d+\s*(?:bis|ter)?,?\s+(?:rue|avenue|av\.?|boulevard|bd|allée|allee|chemin|place|quai|route|impasse|cours)\b.*$/i, '').replace(/[\s,–—-]+$/, '').trim();
+  if (sansAdresse.length >= 3 && cleNom(sansAdresse) !== cleNom(ville)) n = sansAdresse;
+  const alias = ALIAS_LIEUX.get(cleNom(n)) || ALIAS_LIEUX.get(cleNom(nom));
+  if (alias && ville && cleNom(ville).slice(0, 4) !== cleNom(alias.ville).slice(0, 4) && !(alias.nom === 'Arkéa Arena' && /bordeaux/i.test(ville))) return { nom: n, ville };
+  if (alias) return { nom: alias.nom, ville: alias.ville };
+  const k = cleNom(n);
+  const pasUnLieu = k === cleNom(ville) || ['paris', 'toulouse', 'lyon', 'marseille', 'zenith'].includes(k);
+  if (pasUnLieu) {
+    if (Number.isFinite(lat) && kmEntre(lat, lng, ZENITH_PARIS.lat, ZENITH_PARIS.lng) < 0.3) return { nom: ZENITH_PARIS.nom, ville: 'Paris' };
+    return { nom: n, ville, sansFiche: true };
+  }
+  return { nom: n, ville };
+}
 export function normalize(row, source, today) {
   const lat = Number(row.lat), lng = Number(row.lng), date = text(row.date);
   if (row.lat == null || row.lng == null || row.lat === '' || row.lng === '' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
@@ -35,7 +69,8 @@ export function normalize(row, source, today) {
     djSet: row.djSet !== false && (row.djSet === true || (Array.isArray(row.lineup) ? row.lineup.some(Boolean) : !!text(row.djs))),
     scheduleNote: text(row.scheduleNote), genres: text(row.genres), prix: text(row.prix), url, ticketUrl: safeUrl(row.ticketUrl), flyerUrl: safeUrl(row.flyerUrl),
     verifiedAt: text(row.verifiedAt), sourceName: text(row.sourceName), sourceUpdatedAt: text(row.sourceUpdatedAt), sourceLicense: safeUrl(row.sourceLicense), sourceRecordUrl: safeUrl(row.sourceRecordUrl),
-    venue: { nom: text(row.lieu), adresse: text(row.adresse), ville: text(row.ville), country, dep, lat, lng, approx: row.positionApproximate === true } };
+    venue: (() => { const p = nettoyerLieu(text(row.lieu), text(row.ville), lat, lng);
+      return { nom: p.nom, adresse: text(row.adresse), ville: p.ville, country, dep, lat, lng, approx: row.positionApproximate === true, ...(p.sansFiche ? { sansFiche: true } : {}) }; })() };
 }
 export const { wordsInTitle: motsTitre, sameEvent: memeSoiree } = agendaMatch;
 export function snapshot(rows, sources, now = new Date()) {

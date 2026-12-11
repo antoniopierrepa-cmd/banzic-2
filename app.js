@@ -1997,7 +1997,7 @@
       .sort((a, b) => (sansAccent(b.nom).startsWith(k0) ? 1 : 0) - (sansAccent(a.nom).startsWith(k0) ? 1 : 0) || distKm(centreGeographique(), [a.lat, a.lng]) - distKm(centreGeographique(), [b.lat, b.lng])).slice(0, f === 'lieu' ? 12 : 5) : [];
     // Les clubs, bars et restos des soirées de l'Agenda (Le Makeda, Brew Pub…) : trouvables comme lieux, pas seulement par leurs soirées
     const vusLieux = new Set(discos.map((c) => sansAccent(c.nom)));
-    const lieuxSud = (f === 'tout' || f === 'lieu') && k0.length >= 3 ? Object.entries(SUD.lieux).filter(([, l]) => l && l.nom && l.lat != null && !l.libertin && sansAccent(l.nom).includes(k0))
+    const lieuxSud = (f === 'tout' || f === 'lieu') && k0.length >= 3 ? Object.entries(SUD.lieux).filter(([, l]) => l && l.nom && l.lat != null && !l.libertin && !l.sansFiche && sansAccent(l.nom).includes(k0))
       .filter(([, l]) => { const c = cleClub(l); if (vusLieux.has(sansAccent(l.nom)) || vusLieux.has(c)) return false; vusLieux.add(c); return true; })
       .map(([id, l]) => ({ id, l, km: distKm(centreGeographique(), [+l.lat, +l.lng]) })).sort((a, b) => a.km - b.km).slice(0, f === 'lieu' ? 12 : 5) : [];
     const djs = f === 'tout' || f === 'dj' ? suggestions(q).slice(0, f === 'dj' ? 10 : 5) : [];
@@ -3548,7 +3548,7 @@
     const etatTxt = !chronoValide ? '' : Date.now() < debutChrono ? 'Commence dans ' + durTxt(Math.round((debutChrono - Date.now()) / 60000)) : Date.now() >= finChrono ? 'Terminée' : 'En cours · ' + Math.round(chronoPct) + ' %';
     const tags = [f.tag, ...String(f.genres || '').split(/[,·/]/)].map((t) => String(t || '').trim()).filter(Boolean).filter((t, k, a) => a.findIndex((u) => sansAccent(u) === sansAccent(t)) === k).slice(0, 8);
     const desc = String(f.description || '').trim();
-    const cleLieu = l.nom ? cleClub({ nom: l.nom, ville: l.ville || l.adresse || '' }) : '', suitLieu = cleLieu && clubsSuivis().includes(cleLieu);
+    const cleLieu = l.nom && !l.sansFiche ? cleClub({ nom: l.nom, ville: l.ville || l.adresse || '' }) : '', suitLieu = cleLieu && clubsSuivis().includes(cleLieu);
     scr.innerHTML = `<div class="fx">
       <div class="fx-media">${f.affiche ? `<img src="${esc(f.affiche)}" alt="Affiche — ${esc(f.titre)}" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('fx-sans');this.remove()">` : ''}${f.affiche ? '' : `<span class="fx-media-titre">${esc(f.titre)}</span>`}
         <button type="button" class="fx-rond fx-retour" data-soiree-fermer="1" aria-label="Retour">${ico.retour}</button>
@@ -7240,7 +7240,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       // Fil façon réseau social (02/12/2026) : rond du club (lien vers sa page) + son nom, rond du DJ (lien vers sa fiche),
       // l'affiche, puis le titre, les DJ, la date et les actions
       return `<article class="dc-slide lg-flyer fp-carte">
-        <div class="fp-tete"><a href="#" class="fp-rond fp-club" data-page-club="${esc(cleClub(x.l))}" aria-label="Page du lieu ${esc(club)}">${monogramme(club)}</a><a href="#" class="fp-nom" data-page-club="${esc(cleClub(x.l))}">${esc(club)}</a>
+        <div class="fp-tete">${x.l.sansFiche ? `<span class="fp-rond fp-club">${monogramme(club)}</span><span class="fp-nom">${esc(club)}</span>` : `<a href="#" class="fp-rond fp-club" data-page-club="${esc(cleClub(x.l))}" aria-label="Page du lieu ${esc(club)}">${monogramme(club)}</a><a href="#" class="fp-nom" data-page-club="${esc(cleClub(x.l))}">${esc(club)}</a>`}
           ${dj ? pastilleBangsDj(dj) + `<a href="#" class="fp-rond fp-dj" data-fil-dj="${esc(dj)}" aria-label="Fiche du DJ ${esc(dj)}">${avatarDj(dj)}<i>DJ</i></a>` : ''}</div>
         <span class="dc-media" data-ag-fiche="${esc(cle)}" role="button" tabindex="0" aria-label="Voir la soirée ${esc(x.nom)}">${x.encart ? '<em class="dc-une">À la une</em>' : ''}${pubEnLive(x) ? logoLive() : ''}<img data-photo-accueil="${esc(img)}" data-fallback="${afficheSoiree(x)}" onerror="this.onerror=null;this.removeAttribute('src');this.alt='Affiche officielle momentanément indisponible'" alt="${esc('Affiche — ' + x.nom)}" loading="${x.featuredOfficialFlyer ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></span>
         <div class="fp-corps"><b class="fp-titre" data-ag-fiche="${esc(cle)}">${esc(x.nom)}</b>
