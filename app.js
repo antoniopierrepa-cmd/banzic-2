@@ -3638,7 +3638,8 @@
     return soirees.filter(x => {
       if (!lieux[x.lieu]) return false;
       const h = horairesCheckin(x);
-      return h.fin > now && (jours.includes(x.date) || (x.date < jours[0] && h.debut <= now));
+      // 11/12/2026 : une soirée de la nuit en cours reste affichée (« Terminé ») jusqu'à 8 h du matin, même finie
+      return jours.includes(x.date) || (h.fin > now && x.date < jours[0] && h.debut <= now);
     });
   }
   function lignesAgendaCheckin(lignes, jours) {
