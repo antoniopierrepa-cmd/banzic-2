@@ -3186,7 +3186,7 @@
       xs.push(item('decl', 'Ce soir', `data-dj-pro="${esc(dj || r.titre)}"`, dj || r.titre, r.heure ? 'à ' + esc(r.heure) : '', [[esc(r.nomLieu)], [esc(r.titre)], [r.djs ? 'line-up annoncé' : 'line-up non communiqué', 'fil-att']], visFil(dj || r.titre, 0, ''))); });
     if (!jourSeulement) {
     // Agendas du Top 100 : les DJ qui passent dans cette destination dans les 7 jours
-    const villes = { dubai: ['dubai', 'dubaï'], miami: ['miami', 'miami beach'], mykonos: ['mykonos', 'mýkonos'], tulum: ['tulum'], phuket: ['phuket', 'patong', 'kamala', 'choeng thale', 'tambon choeng thale'], ibiza: ['ibiza', 'sant antoni de portmany', 'sant josep de sa talaia', 'eivissa'] }[d.id] || [];
+    const villes = { dubai: ['dubai', 'dubaï'], miami: ['miami', 'miami beach'], mykonos: ['mykonos', 'mýkonos'], tulum: ['tulum'], phuket: ['phuket', 'patong', 'kamala', 'choeng thale', 'tambon choeng thale'], ibiza: ['ibiza', 'sant antoni de portmany', 'sant josep de sa talaia', 'eivissa'], 'santa-catarina': ['florianopolis', 'camboriu', 'balneario camboriu', 'itajai', 'jurere', 'garopaba', 'itapema'] }[d.id] || [];
     const fin7 = iso(new Date(Date.now() + 7 * 86400000));
     Object.entries(window.AGENDA_DJS || {}).forEach(([nom, o]) => (o.avenir || []).forEach((r) => { if (r[0] >= auj && r[0] <= fin7 && villes.includes(sansAccent(String(r[3] || '')).toLowerCase())) {
       const j = Math.round((new Date(r[0] + 'T12:00') - new Date(auj + 'T12:00')) / 86400000);
