@@ -1902,13 +1902,25 @@
 
   // ---------- Recherche d'un DJ : où et quand il joue
   const sansAccent = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // 11/12/2026 : un même DJ = une seule fiche. « Ben Böhmer (live) », « Âme (DJ set) », « Space92 », « Mousse T »
+  // vont sur la fiche principale (Ben Böhmer, Âme, Space 92, Mousse T.). « DJ X » et « X » restent séparés (peuvent être deux personnes).
+  const SUFFIXE_DJ = /\s*\((?:live|live pa|dj set)\)\s*$/i;
+  const cleBruteDj = (s) => sansAccent(String(s || '').replace(SUFFIXE_DJ, '')).replace(/[^a-z0-9]/g, '');
+  const NOMS_DJ_CHOISIS = { ibanmendoza: 'Ibán Mendoza', malandrajr: 'Malandra Jr.', mousset: 'Mousse T.', omri: 'Omri', smokeybubblinb: "Smokey Bubblin' B", space92: 'Space 92' };
+  let CANON_DJ = null;
+  const nomDjCanon = (nom) => {
+    const brut = String(nom || '').trim(); if (!brut) return brut;
+    if (!CANON_DJ) { CANON_DJ = new Map(Object.entries(NOMS_DJ_CHOISIS)); (window.DJS_INDEX || []).forEach((n) => { const c = cleBruteDj(n); if (c && !CANON_DJ.has(c) && !SUFFIXE_DJ.test(n)) CANON_DJ.set(c, n); }); }
+    const c = cleBruteDj(brut);
+    return CANON_DJ.get(c) || brut.replace(SUFFIXE_DJ, '').trim() || brut;
+  };
   const decouperDjs = (txt) => txt.split(',').map((x) => x.trim()).filter(Boolean)
-    .flatMap((x) => x.split(/\s+(?:B2B|b2b|feat\.)\s+/)).map((x) => x.trim()).filter(Boolean);
+    .flatMap((x) => x.split(/\s+(?:B2B|b2b|feat\.)\s+/)).map((x) => nomDjCanon(x.trim())).filter(Boolean);
   // Les vraies soirées d'un DJ (Agenda Banzic + dates annoncées par le DJ), à partir de la journée de sortie en cours (03/12/2026)
   function soireesDuDj(nom) {
-    const k = sansAccent(String(nom || '')), auj0 = jourSortie(Date.now());
+    const k = sansAccent(nomDjCanon(nom)), auj0 = jourSortie(Date.now());
     return (SUD.soirees || []).filter((x) => x.date >= auj0 && SUD.lieux[x.lieu] && !statutSoiree(x).finie
-      && djsDe(x.djs).concat(decouperDjs(String(x.djs || '')), x.djBanzic || liensDjs().parId[cleSoiree(x)] || []).some((d) => sansAccent(d) === k))
+      && djsDe(x.djs).concat(decouperDjs(String(x.djs || '')), x.djBanzic || liensDjs().parId[cleSoiree(x)] || []).some((d) => sansAccent(nomDjCanon(d)) === k))
       .sort((a, b) => a.date.localeCompare(b.date) || String(a.heure || '').localeCompare(String(b.heure || ''))).map((x) => ({ ...x, l: SUD.lieux[x.lieu] }));
   }
   const djCeSoir = (nom) => soireesDuDj(nom).filter((x) => statutSoiree(x).ceSoir);
@@ -1923,7 +1935,7 @@
 
   function indexDjs() {
     const m = new Map();
-    const ajoute = (nom) => { const k = sansAccent(nom); if (!m.has(k)) m.set(k, nom); };
+    const ajoute = (nom) => { nom = nomDjCanon(nom); const k = sansAccent(nom); if (!m.has(k)) m.set(k, nom); };
     passages.filter((p) => !p.inconnu).forEach((p) => decouperDjs(p.dj).forEach(ajoute));
     SAISON.lignes.forEach((r) => decouperDjs(r.djs).forEach(ajoute));
     (window.DJS_INDEX || []).forEach(ajoute);
@@ -2195,7 +2207,7 @@
 
   // Carte « Résident » : le lieu d'Ibiza où il a le plus joué en 2025 (sa résidence), mise en avant en premier
   function carteResident(nom) {
-    const k = sansAccent(nom), xs = (SAISON.lignes || []).filter((r) => decouperDjs(r.djs).some((d) => sansAccent(d) === k));
+    const k = sansAccent(nomDjCanon(nom)), xs = (SAISON.lignes || []).filter((r) => decouperDjs(r.djs).some((d) => sansAccent(nomDjCanon(d)) === k));
     if (!xs.length) return '';
     const c = {}; xs.forEach((r) => { c[r.lieu] = (c[r.lieu] || 0) + 1; });
     const [top, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
@@ -3214,7 +3226,7 @@
   setInterval(() => { if (state.tab === 'checkin' && !document.hidden) { try { renderCheckin(); } catch (e) { /* */ } } }, 60000);
   // ---- Fiche d'une soirée (Check-in) : tout le bandeau ouvre une page avec le lieu et le line-up en grand
   const CK_FICHES = {};
-  const djsDe = (txt) => String(txt || '').split(/,| b2b | & | \/ | x /i).map((x) => x.trim()).filter((x) => x.length > 1);
+  const djsDe = (txt) => String(txt || '').split(/,| b2b | & | \/ | x /i).map((x) => nomDjCanon(x.trim())).filter((x) => x.length > 1);
   const MODE_TEST = /[?&]test=1/.test(location.search);
   let testsAjoutes = false;
   // Mode test (?test=1 dans l'adresse) : 3 soirées fictives autour de toi, pour essayer le Check-in et la fiche soirée
