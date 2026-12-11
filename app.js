@@ -1328,7 +1328,7 @@
   // Loupe : sur les fiches profil, toucher ou survoler un petit avatar, un style ou un pin l'affiche en grand au-dessus du doigt
   (function () {
     let loupe = null, cible = null;
-    const SEL = '.profil-form .av-illus-chip, .profil-form .genre-carte, .profil-form .choix-pin';
+    const SEL = '.profil-form .av-illus-chip, .profil-form .genre-carte:not(.sm-grille .genre-carte), .profil-form .choix-pin'; // pas de loupe dans la page Style musical : les cartes sont déjà grandes
     const fermer = () => { if (loupe) { loupe.remove(); loupe = null; } cible = null; };
     const ouvrir = (el) => {
       if (el === cible) return; fermer(); cible = el;
@@ -1351,6 +1351,29 @@
     return `<div class="genres-rang">${(liste || GENRES).map((g) => { const on = sel.includes(g);
       return `<label class="genre-carte ${on ? 'on' : ''}" style="--gi:url('${visuGenre(g)}')"><input type="${type || 'checkbox'}" name="${nom}" value="${esc(g)}" ${on ? 'checked' : ''} hidden><span>${esc(g)}</span><i class="gc-coche" aria-hidden="true"></i></label>`; }).join('')}</div>`;
   }
+  // 11/12/2026 : dans la fiche profil, une petite bannière « Style musical » ; un toucher ouvre une page avec tous les styles en quadrillage
+  function banniereStyles(styles) {
+    const st = (styles || []).filter(Boolean);
+    return `<button type="button" class="sm-ban" data-sm-ouvrir="1"><span class="sm-vig">${(st.length ? st.slice(0, 3) : ['House', 'Techno', 'Afro house']).map((g) => `<b style="background-image:url('${visuGenre(g)}')"></b>`).join('')}</span>
+      <span class="sm-txt"><strong>${st.length ? esc(st.slice(0, 3).join(', ')) + (st.length > 3 ? ' +' + (st.length - 3) : '') : 'Choisis tes styles'}</strong><small>${st.length ? 'Touche pour changer tes styles' : 'Ton fil de soirées s’adapte à tes goûts'}</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  }
+  const stylesCoches = (page) => [...page.querySelectorAll('input[name="styles"]:checked')].map((i) => i.value);
+  document.addEventListener('click', (e) => {
+    const ouvrir = e.target.closest('[data-sm-ouvrir]');
+    if (ouvrir) { const pg = ouvrir.parentNode.querySelector('.sm-page'); if (pg) { pg.hidden = false; document.body.classList.add('sm-ouverte'); pg.scrollTop = 0; } return; }
+    const fermer = e.target.closest('[data-sm-fermer], [data-sm-valider]'); if (!fermer) return;
+    const pg = fermer.closest('.sm-page'); if (!pg) return;
+    const st = stylesCoches(pg);
+    pg.hidden = true; document.body.classList.remove('sm-ouverte');
+    const ban = pg.parentNode.querySelector('.sm-ban'); if (ban) ban.outerHTML = banniereStyles(st);
+    if (st.length && $('#err-styles')) $('#err-styles').hidden = true;
+    // Profil déjà créé : les styles sont enregistrés tout de suite, et le fil de l'accueil suit
+    if (fermer.dataset.smValider && state.profil && st.length) { state.profil = { ...state.profil, styles: st }; store.set('profil', state.profil); AUTH.sauverFiche(state.profil); toast('Tes styles sont enregistrés'); }
+  });
+  document.addEventListener('change', (e) => {
+    const pg = e.target.closest('.sm-page'); if (pg) { const n = stylesCoches(pg).length, c = pg.querySelector('.sm-compte'); if (c) c.textContent = n + ' choisi' + (n > 1 ? 's' : ''); }
+  });
   document.addEventListener('change', (e) => {
     const c = e.target.closest('.genre-carte'); if (!c) return;
     c.closest('.genres-rang').querySelectorAll('.genre-carte').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
@@ -1581,8 +1604,15 @@
           <button type="button" class="av-retirer" id="av-retirer" data-av-retirer="1" ${p.photo ? '' : 'hidden'}>Retirer la photo</button></div></div>
         ${SANS_AVATARS ? '' : [['h', 'Hommes'], ['f', 'Femmes']].map(([g, t]) => `<div class="av-rang-titre">${t}</div><div class="av-rang">${AV_ILLUS[g].map((id) => { const v = 'av:' + id, on = (avIllus(p.avatar) ? p.avatar : 'av:h01') === v; return `<label class="chip av-chip av-illus-chip ${on ? 'on' : ''}"><input type="radio" name="avatar" value="${v}" ${on ? 'checked' : ''} hidden><img src="avatars-banzic/${id}.jpg" alt="" loading="lazy"></label>`; }).join('')}</div>`).join('')}
         <small class="aide">${SANS_AVATARS ? 'Sans photo, ton profil prend le visuel de ton style de musique préféré.' : 'Fais défiler et touche ton avatar, ou mets ta photo à la place.'}</small></div>
-      <div class="champ" id="champ-styles"><span>Ce que tu aimes en musique <small class="aide">(un ou plusieurs)</small></span>
-        ${cartesGenres('styles', p.styles)}
+      <div class="champ" id="champ-styles"><span>Style musical</span>
+        ${banniereStyles(p.styles || [])}
+        <div class="sm-page" hidden role="dialog" aria-label="Style musical">
+          <div class="sm-tete"><button type="button" class="sm-retour" data-sm-fermer="1" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Style musical</h2></div>
+          <div class="sm-info"><b>Ton fil d'actu</b>Sur l'accueil, tu retrouves les soirées qui peuvent t'intéresser à ${Math.min(100, state.ckRayon || 100)} km autour de chez toi, dans les styles que tu choisis ici. Tu peux les changer quand tu veux. La distance se règle dans le Check-in : elle vaut pour toute l'appli.</div>
+          <p class="sm-sous"><b>Tes styles</b> · un ou plusieurs · <em class="sm-compte">${(p.styles || []).length} choisi${(p.styles || []).length > 1 ? 's' : ''}</em></p>
+          ${cartesGenres('styles', p.styles).replace('class="genres-rang"', 'class="genres-rang sm-grille"')}
+          <button type="button" class="sm-valider" data-sm-valider="1">Valider mes styles</button>
+        </div>
       <p class="erreur" id="err-styles" hidden>Choisis au moins un style</p></div>
       <label class="champ" id="champ-ville"><span>Ta ville <small class="aide">(obligatoire : c'est elle qui règle la carte et ce qui se passe autour de toi)</small></span>
         <span class="ville-ligne"><input class="search" name="ville" list="liste-villes-profil" maxlength="40" value="${esc(p.ville || '')}" placeholder="Toulon, Marseille, Ibiza…" autocomplete="address-level2">
@@ -6891,7 +6921,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   }
   setTimeout(rappelsSoirees, 4000); setInterval(rappelsSoirees, 30 * 60000);
   // Carrousel « À découvrir près de toi » : un flyer à la fois, change tout seul toutes les 5 secondes ; on peut aussi le faire glisser
-  const RAYON_FLUX_KM = 30;
+  // 11/12/2026 : un seul réglage de distance pour tout (Check-in, Agenda, fil de l'accueil) : 100 km au départ, le Banger le réduit où il veut
+  const rayonFlux = () => Math.min(100, state.ckRayon || 100);
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#dc-rail')) dcPause = Date.now() + 12000; });
   document.addEventListener('scroll', (e) => { const r = e.target; if (!r || r.id !== 'dc-rail') return; const n = Math.round(r.scrollLeft / Math.max(1, r.clientWidth));
     r.parentNode.querySelectorAll('.dc-points i').forEach((p, i) => p.classList.toggle('on', i === n)); }, true);
@@ -6923,7 +6954,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   function actualiserCarrouselAccueil(section) {
     if (!state.maPos) return;
     const centre = [state.maPos.lat, state.maPos.lng], soirees = SUD.soirees;
-    chargerRadar(radarAutour(centre, RAYON_FLUX_KM, joursCheckin())).then(() => {
+    chargerRadar(radarAutour(centre, rayonFlux(), joursCheckin())).then(() => {
       if (!section.isConnected || state.tab !== 'live' || soirees === SUD.soirees) return;
       const html = carrouselAccueil();
       const rail = section.querySelector('#dc-rail');
@@ -6955,7 +6986,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       .map(x => ({ ...x, l: SUD.lieux[x.lieu] }))
       .filter(x => x.l.lat != null && x.l.lng != null)
       .map(x => ({ ...x, km: distKm(centre, [x.l.lat, x.l.lng]) }))
-      .filter(x => x.km < RAYON_FLUX_KM)
+      .filter(x => x.km < rayonFlux())
       .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure) || a.km - b.km);
   }
   // J'aime (cœur) : gardé sur le téléphone pour l'instant ; le total de tous les Bangers viendra avec une table dans la base
@@ -7249,13 +7280,15 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
           <div class="fp-actions">${pastilleInterets(x.id)}
             <span class="fp-esp"></span><button type="button" class="fp-ico fp-garde${garde ? ' on' : ''}" data-garder="${esc(x.id)}" aria-pressed="${garde}" aria-label="${garde ? 'Retirer de mes soirées' : 'Garder dans mes soirées'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="fp-garde-txt">${garde ? 'Intéressé' : 'Ça m\'intéresse'}</span></button><a href="#" class="fp-ico fp-partage" data-fil-partage="${esc(cle)}" data-titre="${esc(x.nom)}" aria-label="Partager la soirée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H9a6 6 0 0 0-6 6"/></svg></a></div></div></article>`; }
   function carrouselAccueil() {
-    const soirees = state.maPos ? soireesFluxLocal([state.maPos.lat, state.maPos.lng]) : [];
+    // 11/12/2026 : le fil ne montre que les styles choisis dans la fiche profil (aucun style choisi = tout)
+    const pref = ((state.profil && state.profil.styles) || []).map((g) => sansAccent(String(g).toLowerCase())).filter(Boolean);
+    const soirees = (state.maPos ? soireesFluxLocal([state.maPos.lat, state.maPos.lng]) : []).filter((x) => !pref.length || correspondStyles(x, pref));
     const groupes = joursCheckin().map((date, i) => {
       const cartes = soirees.filter(x => x.date === date).map(x => carteFil({ ...x, encart: false }));
       const titres = ['Aujourd’hui', 'Demain', 'Après-demain'];
       return cartes.length ? '<h3>' + titres[i] + '</h3>' + cartes.join('') : '';
     }).join('');
-    const vide = state.maPos ? 'Aucune soirée dans ce rayon sur les trois jours.' : 'Autorise ta position pour voir les soirées près de toi.';
+    const vide = state.maPos ? (pref.length ? 'Aucune soirée dans tes styles à ' + rayonFlux() + ' km sur les trois jours.' : 'Aucune soirée dans ce rayon sur les trois jours.') : 'Autorise ta position pour voir les soirées près de toi.';
     const slides = (groupes || '<p class="aide">' + vide + '</p>') + blocMesSoirees() + blocAgendaFil();
     return `<div class="dc-tete"><h2>Les soirées près de toi</h2></div>
       ${slides ? `<div class="dc-cadre dc-flux"><div class="dc-rail" id="dc-rail">${slides}</div><span class="dc-flux-indice" aria-hidden="true">Glisse vers le haut</span></div>` : '<p class="aide">Pas encore de soirée annoncée près de toi.</p>'}`;

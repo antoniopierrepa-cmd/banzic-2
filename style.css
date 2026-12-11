@@ -3999,3 +3999,29 @@ nav.tabs .tab[data-tab="checkin"] svg.nav-calendar > path.calendar-rings { strok
 #screen-soiree .pc-logo-logo img, #screen-soiree .pc-logo-blanc img { width: 74%; height: 74%; object-fit: contain; display: block; }
 #screen-soiree .pc-logo-blanc img { filter: brightness(0) invert(1); }
 #screen-soiree .pc-credit-g { margin: 4px 0 0; text-align: center; font-size: 11px; color: rgba(255,255,255,.45); }
+
+/* 11/12/2026 : fiche profil, bannière « Style musical » + page des styles en quadrillage */
+.sm-ban { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(100deg, rgba(123,47,255,.35), rgba(255,79,163,.22)); color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.sm-vig { display: flex; flex: none; }
+.sm-vig b { width: 34px; height: 34px; border-radius: 9px; background-size: cover; border: 2px solid #0A0D16; margin-left: -10px; }
+.sm-vig b:first-child { margin-left: 0; }
+.sm-txt { flex: 1; min-width: 0; }
+.sm-txt strong { display: block; font-size: 15px; line-height: 1.2; }
+.sm-txt small { display: block; color: #C9CFDD; font-size: 12.5px; margin-top: 2px; }
+.sm-ban > svg { width: 20px; height: 20px; flex: none; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sm-page { position: fixed; inset: 0; z-index: 100000; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); background: radial-gradient(120% 60% at 50% 0, #2a1150, #0A0D16 60%); color: #fff; }
+.sm-page[hidden] { display: none; }
+body.sm-ouverte { overflow: hidden; }
+.sm-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sm-tete h2 { margin: 0; font-size: 22px; font-weight: 800; font-family: inherit; }
+.sm-retour { background: none; border: 0; padding: 4px; color: #fff; cursor: pointer; }
+.sm-retour svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sm-info { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.4; color: #DDE1EC; }
+.sm-info b { display: block; color: #fff; font-size: 15px; margin-bottom: 3px; }
+.sm-sous { margin: 16px 0 10px; color: #C9CFDD; font-size: 13px; }
+.sm-sous b { color: #fff; }
+.sm-sous em { color: #FF8A3D; font-style: normal; font-weight: 800; }
+.profil-form .sm-page .genres-rang.sm-grille, .sm-page .genres-rang.sm-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow: visible; padding: 0; margin: 0; scroll-snap-type: none; }
+.profil-form .sm-page .sm-grille .genre-carte, .sm-page .sm-grille .genre-carte { width: auto; height: auto; aspect-ratio: 3 / 2; border-radius: 11px; padding: 6px 7px; }
+.sm-grille .genre-carte span { font-size: 12px; }
+.sm-valider { position: fixed; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 100001; padding: 14px; border: 0; border-radius: 14px; background: #FF8A3D; color: #0A0D16; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
