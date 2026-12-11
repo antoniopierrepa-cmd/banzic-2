@@ -5856,10 +5856,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     setTimeout(() => layer.eachLayer((m) => { if (m.getLatLng && m.getPopup && m.getPopup()) { const p = m.getLatLng(); if (Math.abs(p.lat - la) < 1e-6 && Math.abs(p.lng - lo) < 1e-6) m.openPopup(); } }), 650);
   });
 
+  // 11/12/2026 : « Je mixe maintenant » (le DJ se déclare en live à un endroit) est retiré pour le lancement gratuit.
+  // Gardé dans le cahier des charges pour plus tard : passer à true pour le remettre.
+  const DJ_SE_DECLARE_EN_LIVE = false;
   // Espace DJ dans le profil
   function blocEspaceDj() {
     if (!MON_DJ) return `<div class="section-title">Espace DJ <small>profil DJ · payant</small></div>
-      <div class="jour"><p class="conseil" style="margin:0 0 10px">Tu es DJ ? Crée ton profil DJ${LANCEMENT_GRATUIT ? '' : ` : avec la formule <b>${FORMULE_DJ.nom}</b> (${FORMULE_DJ.prix})`}, tu signales toi-même quand tu mixes, et ta note de crédibilité grandit à chaque set confirmé par le public.</p>
+      <div class="jour"><p class="conseil" style="margin:0 0 10px">Tu es DJ ? Crée ton profil DJ${LANCEMENT_GRATUIT ? '' : ` : avec la formule <b>${FORMULE_DJ.nom}</b> (${FORMULE_DJ.prix})`}, tu annonces tes dates, et ta note de crédibilité grandit à chaque set confirmé par le public.</p>
         <button class="btn-plein" data-djpro-creer="1">Créer mon profil DJ</button></div>`;
     if (djEnAttente()) return `<div class="section-title">Espace DJ <small>en cours de validation</small></div>
       <div class="jour dj-attente"><span class="dja-etat">⏳ En attente de validation</span>
@@ -5872,7 +5875,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       <button class="ech-banniere ma-fiche-dj" data-dj-pro="${esc(MON_DJ.nom)}" aria-label="Voir ma fiche DJ, celle que les autres voient">
         <span class="mfd-rond"><img src="${photoProfil() || 'avatars-banzic/h01.jpg'}" alt=""></span>
         <span class="ech-txt"><small>Ma fiche DJ</small><b>${esc(MON_DJ.nom)} ${badgeOfficiel(MON_DJ)}</b><span>${MON_DJ.styles.map(esc).join(' · ')} · ${esc(MON_DJ.ville)}</span><em class="mfd-voir">Voir ma fiche publique</em></span><svg class="ech-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      ${actif ? carteDecl(actif) : `<button class="btn-plein btn-mixe" data-djpro-mixe="1">Je mixe maintenant</button>`}
+      ${!DJ_SE_DECLARE_EN_LIVE ? '' : actif ? carteDecl(actif) : `<button class="btn-plein btn-mixe" data-djpro-mixe="1">Je mixe maintenant</button>`}
       ${pro ? `${blocLiens(MON_DJ) || '<p class="conseil">Ajoute tes liens pour montrer ce que tu fais : YouTube, SoundCloud, Mixcloud, Twitch, Instagram, TikTok.</p>'}
           ${blocMateriel(MON_DJ)}${blocRecherche(MON_DJ)}<button class="alerte" data-djpro-liens="1">Modifier ma fiche : liens, matériel, région</button>
           ${blocAnnonces(MON_DJ, true)}
@@ -6484,7 +6487,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     return `<form class="form-com" data-com-cle="${esc(k)}" ${parent ? `data-com-parent="${parent}"` : ''} novalidate>
       <textarea class="search" name="texte" maxlength="280" rows="2" placeholder="${parent ? 'Ta réponse…' : 'Ton commentaire sur ce DJ, un set, une soirée…'}"></textarea>
       <div class="form-com-bas">
-        ${MON_DJ ? `<label class="com-en-dj"><input type="checkbox" name="enDj" checked> En tant que ${/^dj\b/i.test(MON_DJ.nom) ? esc(MON_DJ.nom) : 'DJ ' + esc(MON_DJ.nom)}</label>` : `<small>Publié en tant que ${esc(state.profil.pseudo)}</small>`}
+        <small>Publié en tant que ${esc(state.profil.pseudo)}</small>
         <button type="submit" class="btn-plein petit">${parent ? 'Répondre' : 'Publier'}</button>
       </div>
     </form>`;
@@ -6507,7 +6510,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (texte.length < 2) return;
     if (!AUTH.session()) { toast(invitCompte('commenter')); setTab('profil'); return; }
     const k = e.target.dataset.comCle, parent = e.target.dataset.comParent;
-    const enDj = MON_DJ && f.get('enDj');
+    const enDj = false; // 11/12/2026 : un DJ commente comme un Banger (plus de case « En tant que DJ »)
     const c = { id: 'm' + Date.now(), auteur: enDj ? MON_DJ.nom : state.profil.pseudo, dj: !!enDj, texte, t: Date.now(), likes: 0, mien: true, reponses: [] };
     const p = parent ? trouverCom(k, parent) : null;
     if (p) { delete c.reponses; p.reponses = (p.reponses || []).concat([c]); } // sous un commentaire de la base : affichée tout de suite, puis relue depuis la base
@@ -7726,7 +7729,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     f.innerHTML = `<div class="plus-feuille" role="dialog" aria-label="Ajouter"><div class="plus-poignee"></div>
       <div class="plus-grandes">
         <button class="plus-carte" data-plus="spot" style="--g:linear-gradient(145deg,#A77BFF,#2A1052)">${ACC_ANNEAUX}<span class="pc-ico">${ICO('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}</span><b>Un DJ joue ici</b><small>Je suis sur place, je bangue</small></button>
-        <button class="plus-carte" data-plus="mixe" style="--g:linear-gradient(145deg,#FF8A3D,#7A1E4F)">${ACC_ANNEAUX}<span class="pc-ico">${ICO('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>')}</span><b>${dj ? 'Je mixe maintenant' : 'Je suis DJ'}</b><small>${dj ? 'Apparais sur la carte' : 'Crée ton profil DJ'}</small></button>
+        ${DJ_SE_DECLARE_EN_LIVE ? `<button class="plus-carte" data-plus="mixe" style="--g:linear-gradient(145deg,#FF8A3D,#7A1E4F)">${ACC_ANNEAUX}<span class="pc-ico">${ICO('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>')}</span><b>${dj ? 'Je mixe maintenant' : 'Je suis DJ'}</b><small>${dj ? 'Apparais sur la carte' : 'Crée ton profil DJ'}</small></button>` : ''}
       </div>
       <button class="plus-fermer" data-plus="fermer">Fermer</button></div>`;
     f.hidden = false; requestAnimationFrame(() => f.classList.add('ouvert'));
@@ -7782,7 +7785,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       const formBang = document.querySelector('#form-spot');
       if (formBang && !document.querySelector('#panel-spot').hidden) { formBang.requestSubmit(); return; }
       const ici = djIci(); if (ici) { ouvrirNoteDj(ici); return; }
-      if (MON_DJ && (state.ongletProfil || 'dj') === 'dj') { setTab('profil'); state.ongletProfil = 'dj'; state.vueDj = 'mixe'; renderProfil(); } else { setTab('map').then(ouvert => { if (ouvert) $('#btn-spot')?.click(); }); } return; }
+      if (DJ_SE_DECLARE_EN_LIVE && MON_DJ && (state.ongletProfil || 'dj') === 'dj') { setTab('profil'); state.ongletProfil = 'dj'; state.vueDj = 'mixe'; renderProfil(); } else { setTab('map').then(ouvert => { if (ouvert) $('#btn-spot')?.click(); }); } return; }
     const f = $('#plus-feuille'); if (!f || f.hidden) return;
     const b = e.target.closest('[data-plus]');
     if (!b) { if (e.target === f) fermerPlus(); return; }
