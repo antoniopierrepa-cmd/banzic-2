@@ -3810,11 +3810,13 @@
     if (!lignesSeules && !zoneCarte) { let spots = []; try { spots = SPOTS; } catch (e) { /* pas encore chargés */ }
       spots.filter((s) => !s.demo && s.lat != null && jourSortie(s.maj || s.t) === jourSortie(now) && (spotPublic(s) || s.mien || spotProche(s))).forEach((s) => {
         const d = km(s.lat, s.lng); if (d > r) return;
+        // Règle du 11/12/2026 : 3 h sans nouveau bang → la soirée est fermée. Validée (3 Bangers) avec des stories : elle reste « Fermée » jusqu'à 8 h ; sinon elle part.
+        const fermee = !spotActif(s); if (fermee && !(spotPublic(s) && storiesPres({ lat: s.lat, lng: s.lng }) > 0)) return;
         if (L.some((o) => (o.signale || o.annonceAgenda) && o.gp && o.gp.lat != null && distKm([s.lat, s.lng], [+o.gp.lat, +o.gp.lng]) < 0.15)) return;
         ficheSpotCarte(s); const nom = s.nom || TYPES_SPOT[s.type] || 'Soirée signalée', ville = villeProche(s.lat, s.lng);
         ligne({ signale: true, sp: s, nbBang: Math.min(99, (s.conf || 0) + 1), ville, ev: { id: 'p:' + s.id, type: s.type, nom, genres: '', l: { nom, lat: s.lat, lng: s.lng, ville } }, gp: { nom, adresse: ville || '', lat: s.lat, lng: s.lng }, categorie: s.type === 'club' ? 'club' : s.type === 'bar' ? 'bar' : 'soiree',
-          fiche: 'p:' + s.id, djs: s.dj ? [s.dj] : [], km: d, t: s.t || s.maj, heure: hm(s.t || s.maj), progressionConnue: false, porte: nom, st: ['Signalé', 'violet'], k: 'spot', tag: 'Signalée par un Banger', attr: `data-ck-fiche="p:${s.id}"`, nom,
-          l1: 'signalée ' + ilYa(s.t || s.maj) + (s.dj ? ' · ' + esc(s.dj) + ' aux platines' : ''), l2: [[(ville ? esc(ville) + ' · ' : '') + fK(d)], ['visible jusqu’à 8 h', 'fil-att']] });
+          fiche: 'p:' + s.id, djs: s.dj ? [s.dj] : [], km: d, t: s.t || s.maj, heure: hm(s.t || s.maj), progressionConnue: false, porte: nom, st: fermee ? ['Fermée', 'gris'] : ['Signalé', 'violet'], k: fermee ? 'spot-ferme' : 'spot', tag: 'Signalée par un Banger', attr: `data-ck-fiche="p:${s.id}"`, nom,
+          l1: fermee ? 'soirée fermée · stories visibles jusqu’à 8 h' : 'signalée ' + ilYa(s.t || s.maj) + (s.dj ? ' · ' + esc(s.dj) + ' aux platines' : ''), l2: [[(ville ? esc(ville) + ' · ' : '') + fK(d)]] });
         });
     }
     // D'abord ce qui est en live en ce moment (DJ en cours, dernier appel, spots signalés), puis le reste ; dans chaque groupe, du plus proche au plus loin
@@ -5072,8 +5074,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   };
   let SPOTS = store.get('spots', []).concat(SPOTS_DEMO());
   const sauverSpots = () => store.set('spots', SPOTS.filter((s) => !s.demo));
-  // 11/12/2026 : un signalement reste actif jusqu'à 8 h du matin (fin de la nuit de sortie), et au moins 3 h
-  const spotActif = (s) => Date.now() - s.maj < DUREE_SPOT || jourSortie(s.maj || s.t) === jourSortie(Date.now());
+  // Un signalement est actif 3 h après son dernier bang (11/12/2026 : validé à 3 Bangers + stories → reste « Fermée » dans le Check-in jusqu'à 8 h)
+  const spotActif = (s) => Date.now() - s.maj < DUREE_SPOT;
   const spotPublic = (s) => s.conf >= SEUIL_SPOT;
   // Un signalement pas encore validé se voit aussi par les Bangers à moins de 2 km : ce sont eux qui peuvent le confirmer sur place
   const spotProche = (s) => !!(state.maPos && Date.now() - state.maPos.t < 600000 && distKm([state.maPos.lat, state.maPos.lng], [s.lat, s.lng]) <= 2);
