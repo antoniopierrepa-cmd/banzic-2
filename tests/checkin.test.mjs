@@ -46,17 +46,20 @@ test('le Check-in garde les annonces même sans horaire complet, sans changer la
  assert.equal(c.jourLigneCheckin({ev:x[3]},'2026-11-12',now),'2026-11-14');
  assert.equal(c.jourLigneCheckin({ev:{date:'2026-11-11'}},'2026-11-12',now),'2026-11-12');
 });
-test('après minuit, trois dates civiles restent disponibles et la soirée de la veille peut continuer', () => {
+// 11/12/2026 : les jours du Check-in changent à 8 h du matin, pas à minuit
+test('à 2 h du matin, « Aujourd’hui » est encore la nuit en cours et sa soirée reste affichée', () => {
  const now = new Date('2026-11-13T02:35').getTime();
  const x = [
    {id:'veille', date:'2026-11-12', lieu:'lou', heure:'23:00', heureFin:'04:00'},
    {id:'apres-demain', date:'2026-11-15', lieu:'lou'},
    {id:'dans-3-jours', date:'2026-11-16', lieu:'lou'},
  ];
- assert.deepEqual(Array.from(c.datesAfficheesCheckin(now)), ['2026-11-13','2026-11-14','2026-11-15']);
- assert.deepEqual(Array.from(c.annoncesCheckin(x, {lou:{}}, now), x=>x.id), ['veille','apres-demain']);
- assert.equal(c.jourLigneCheckin({ev:x[0]},'2026-11-13',now),'2026-11-13');
- assert.equal(c.joursCheckin(now)[0],'2026-11-12'); // la règle de la nuit reste distincte pour carte et présence
+ assert.deepEqual(Array.from(c.datesAfficheesCheckin(now)), ['2026-11-12','2026-11-13','2026-11-14']);
+ assert.deepEqual(Array.from(c.annoncesCheckin(x, {lou:{}}, now), x=>x.id), ['veille']);
+ assert.equal(c.jourLigneCheckin({ev:x[0]},'2026-11-12',now),'2026-11-12');
+ assert.equal(c.joursCheckin(now)[0],'2026-11-12');
+ // à 8 h, on passe au jour suivant
+ assert.deepEqual(Array.from(c.datesAfficheesCheckin(new Date('2026-11-13T08:00').getTime())), ['2026-11-13','2026-11-14','2026-11-15']);
 });
 test('la liste et le badge du Check-in comptent les soirées annoncées de l’Agenda uniquement', () => {
  const jours = ['2026-11-13','2026-11-14','2026-11-15'];
@@ -69,7 +72,8 @@ test('la liste et le badge du Check-in comptent les soirées annoncées de l’A
    line(jours[2], true, 's:horaire-inconnu'),
    line('2026-11-16', true, 's:hors-delai'),
  ];
- assert.deepEqual(Array.from(c.lignesAgendaCheckin(rows, jours), x=>x.fiche), ['s:vraie-soiree','s:horaire-inconnu']);
+ // la soirée de la veille encore en cours reste dans « Aujourd'hui » (11/12/2026)
+ assert.deepEqual(Array.from(c.lignesAgendaCheckin(rows, jours), x=>x.fiche), ['s:veille-encore-en-cours','s:vraie-soiree','s:horaire-inconnu']);
  assert.match(app, /state\.ckTotalCount = visibles\.length/);
  assert.match(app, /const todayRows = filtrees\.filter/); // la Carte conserve ses propres repères
 });
