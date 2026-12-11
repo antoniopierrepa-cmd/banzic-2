@@ -3628,9 +3628,9 @@
     return h.fin > now && (zoneCarte ? x.date === jours[0] : jours.includes(x.date) || (x.date < jours[0] && h.debut <= now));
   }
   function datesAfficheesCheckin(now) {
-    // Les trois volets se lisent comme les dates civiles de l'Agenda, même entre minuit et 8 h.
-    const base = new Date(now); base.setHours(0, 0, 0, 0);
-    return [0, 1, 2].map(n => { const d = new Date(base); d.setDate(d.getDate() + n); return iso(d); });
+    // 11/12/2026 : les volets Aujourd'hui / Demain / Après-demain changent à 8 h du matin, pas à minuit
+    // (à 2 h, « Aujourd'hui » est encore la nuit en cours et « Demain » la nuit qui suit).
+    return joursCheckin(now);
   }
   function annoncesCheckin(soirees, lieux, now, zoneCarte = false) {
     if (zoneCarte) return soirees.filter(x => lieux[x.lieu] && x.heure && x.heureFin && soireeCheckinVisible(x, now, true));
