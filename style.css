@@ -4025,3 +4025,15 @@ body.sm-ouverte { overflow: hidden; }
 .profil-form .sm-page .sm-grille .genre-carte, .sm-page .sm-grille .genre-carte { width: auto; height: auto; aspect-ratio: 3 / 2; border-radius: 11px; padding: 6px 7px; }
 .sm-grille .genre-carte span { font-size: 12px; }
 .sm-valider { position: fixed; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 100001; padding: 14px; border: 0; border-radius: 14px; background: #FF8A3D; color: #0A0D16; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+/* 11/12/2026 : champs de saisie lisibles partout (texte clair sur fond sombre, même police que l'appli).
+   Les zones de texte (commentaires, messages) et les listes déroulantes s'affichaient en noir quand on tapait dedans. */
+input, textarea, select { font-family: inherit; color: inherit; color-scheme: dark; }
+.search, textarea.search, select.search { color: var(--text); font-family: inherit; }
+textarea.search { height: auto; min-height: 88px; padding: 10px 14px; line-height: 1.4; resize: vertical; }
+textarea::placeholder { color: var(--dim); }
+select option { background: #101628; color: #F4F1EA; }
+#ag-choisir-date { height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); color: #F4F1EA; padding: 0 10px; }
+/* Saisie automatique de l'iPhone / Chrome : pas de fond jaune ni de texte noir */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: #F4F1EA; caret-color: #F4F1EA; -webkit-box-shadow: 0 0 0 1000px #101628 inset; box-shadow: 0 0 0 1000px #101628 inset; transition: background-color 9999s ease-out 0s; }

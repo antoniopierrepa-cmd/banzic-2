@@ -1739,7 +1739,7 @@
         <div class="fp-puces">${p.styles.map((x) => `<span class="fp-puce">${esc(x)}</span>`).join('') || '<span class="fp-puce">Aucun style choisi</span>'}</div>
         <div class="fp-stats">${sansNiv ? '' : stB(pt.total, 'points')}${stB(pt.confirms, 'DJ confirmés')}${sansNiv ? '' : stB(pt.attente, 'en attente')}${stB(state.favs.length, 'DJ suivis')}</div>
         ${sansNiv ? '' : `<div class="fp-prog"><div class="fp-prog-top"><b>${suiv ? nomNiveau(suiv) : 'Niveau maximum'}</b><small>${suiv ? `encore ${PALIERS[i + 1] - pt.total} points` : 'tu as atteint le Graal'}</small></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
-        <div class="fp-actions"><button class="fp-btn plein" data-modifier-profil="1">Modifier mon profil</button><button class="fp-btn" data-partager-profil="1">Partager ma fiche</button></div>
+        <div class="fp-actions"><button class="fp-btn plein" data-modifier-profil="1">Modifier mon profil</button></div>
       </div></div>
       ${state.favs.length ? `<div class="section-title">Mes DJ préférés <small>${state.favs.length}</small></div><div class="fp-vins">${state.favs.slice(0, 12).map((d) => `<button class="fp-vin" data-dj-pro="${esc(d)}"><span class="fp-disque">${avatarDj(d)}</span><small>${esc(d)}</small></button>`).join('')}</div>` : ''}
       <div class="section-title">Mes contributions <small>${pt.mes.length}</small></div>
@@ -1819,7 +1819,7 @@
     if (e.target.closest('[data-echelle]')) { state.vueEchelle = true; renderProfil(); window.scrollTo(0, 0); return true; }
     if (e.target.closest('[data-echelle-retour]')) { state.vueEchelle = false; renderProfil(); return true; }
     if (e.target.closest('[data-modifier-profil]')) { state.pageProfil = null; state.editProfil = true; renderProfil(); return true; }
-    if (e.target.closest('[data-partager-profil]')) { toast('Démo : ta fiche Banger aura son lien à partager'); return true; }
+    // 11/12/2026 : plus de « Partager ma fiche » : la fiche d'un Banger est privée (seuls DJ et partenaires ont une fiche publique)
     if (e.target.closest('[data-annuler-profil]')) { state.editProfil = false; renderProfil(); return true; }
     if (e.target.closest('[data-supprimer-profil]')) {
       // Confirmation dans l'appli (les fenêtres confirm() sont bloquées dans certains navigateurs et dans l'aperçu)
