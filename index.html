@@ -218,6 +218,15 @@
 @media(prefers-reduced-motion:reduce){.bz-bang-aide{animation:none}}
 </style>
 <link rel="stylesheet" href="agenda-cities.css?v=1">
+<style>
+.bz-actu-carte{padding:clamp(14px,4vw,24px);border:1px solid #805341;border-radius:14px;background:#281811;color:#faeddb;overflow-wrap:anywhere}
+.bz-actu-carte time{color:#efba82;font-size:.85rem}
+.bz-actu-carte h3{margin:.5rem 0;font-size:clamp(1.05rem,3.5vw,1.4rem)}
+.bz-actu-carte p{margin:.5rem 0;line-height:1.5}
+.bz-actu-carte summary,.bz-actu-carte a{color:#ffd3a0}
+.bz-actu-carte summary{min-height:44px;line-height:44px;cursor:pointer}
+.bz-actu-carte a{text-decoration:underline}
+</style>
 </head>
 <body>
 <div id="bz-splash" role="status" aria-label="Chargement de Banzic"><div class="bzs-c"><img src="img/banzic-mot.png" alt="Banzic" width="900" height="445"><span class="bzs-barre"><i></i></span></div></div>
@@ -447,7 +456,7 @@ try { if (/[?&]reinit=1/.test(location.search) || localStorage.getItem('setly.de
 <script defer src="lib/radar-zones.js?v=2"></script>
 <script defer src="ibiza-lieux.js?v=3"></script>
 <script defer src="dest-lieux.js?v=7"></script>
-<script defer src="app.js?v=20261210-checkin-annonces" data-radar-src="agenda-radar.js?v=202612171035"></script>
+<script defer src="app.js?v=20261218-actu-french-touch" data-radar-src="agenda-radar.js?v=202612171035"></script>
 <script defer src="boutique-link.js?v=1"></script>
 <script defer src="legal-nav.js?v=1"></script>
 <script defer src="agenda-cities.js?v=1"></script>

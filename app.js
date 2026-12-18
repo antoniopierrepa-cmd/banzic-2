@@ -7397,9 +7397,21 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="fs-tete cd-ban-tete"><div><h3>Tu cherches un DJ ?</h3><p>Club, mariage, soirée privée, cours…</p></div></div><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="cherche-dj-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
+    const secActualite = `<section class="acc-rub lg-rub bz-actu" aria-labelledby="bz-actu-titre">
+      <div class="acc-tete"><h2 id="bz-actu-titre">Actualités DJ</h2></div>
+      <article id="actu-super-discount-30-ans" class="bz-actu-carte">
+        <time datetime="2026-12-18">18 décembre 2026 · French Touch</time>
+        <h3>30 ans de Super Discount : la French Touch se retrouve à Paris</h3>
+        <p>En 1996, Étienne de Crécy lançait la compilation <i>Super Discount</i>. Trente ans après, il célèbre cet anniversaire au CENTQUATRE-PARIS.</p>
+        <details><summary>Lire l’actualité</summary>
+          <p>Vendredi 18 décembre, il rend hommage à Motorbass, avec notamment Kenny Dope et Kenny Larkin à l’affiche. Samedi 19, il retrouve Bob Sinclar, Cassius, Alan Braxe, DJ Falcon, DJ Gregory, Fred Falke, Demon et Alex Gopher pour un set collectif.</p>
+          <p>Le CENTQUATRE annonce les deux soirées complètes.</p>
+          <a href="https://www.104.fr/fr/programmation/saison-2026-2027/concert/etienne-de-crecy" target="_blank" rel="noopener noreferrer">Source : le programme du CENTQUATRE-PARIS</a>
+        </details>
+      </article></section>`;
     const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="fs-tete cd-ban-tete"><div><h3>Boutique BANZIC</h3><p>La boutique officielle</p></div></div><div class="cd-ban-live cd-ban-boutique"><img src="boutique-banzic.webp" alt="" loading="lazy" decoding="async"></div></section>`;
     // 07/12/2026 : plus de rangée « Top 100 2026 » sur l'accueil (que des stars : elles se revendiquent comme tout le monde)
-    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) : h + secMonte + secCherche) + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
+    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) : h + secMonte + secCherche) + secActualite + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
     mediasAccueil.disconnect();
     poserHtmlGardantDefilement($('#accueil'), h);
     // « Mes DJ » vit maintenant dans la rubrique « Côté DJ » (02/12/2026) ; sous la photo, c'est la première affiche du fil
