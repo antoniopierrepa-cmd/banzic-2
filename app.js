@@ -3750,6 +3750,13 @@
     const lim = Date.now() - 24 * 3600000;
     return xs.filter((x) => x.t > lim && distKm([+gp.lat, +gp.lng], [x.lat, x.lng]) <= 0.15).length;
   }
+  // 18/12/2026 : sans compte, un appui sur un élément verrouillé du Check-in ouvre l'inscription
+  document.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-ck-inscription]'); if (!v) return;
+    e.preventDefault(); e.stopPropagation();
+    toast('Inscris-toi pour voir quel DJ joue et les stories : c’est gratuit');
+    setTab('profil');
+  }, true);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ck-stories]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -3860,7 +3867,7 @@
         ficheSpotCarte(s); const nom = s.nom || TYPES_SPOT[s.type] || 'Soirée signalée', ville = villeProche(s.lat, s.lng);
         ligne({ signale: true, sp: s, nbBang: Math.min(99, (s.conf || 0) + 1), ville, ev: { id: 'p:' + s.id, type: s.type, nom, genres: '', l: { nom, lat: s.lat, lng: s.lng, ville } }, gp: { nom, adresse: ville || '', lat: s.lat, lng: s.lng }, categorie: s.type === 'club' ? 'club' : s.type === 'bar' ? 'bar' : 'soiree',
           fiche: 'p:' + s.id, djs: s.dj ? [s.dj] : [], km: d, t: s.t || s.maj, heure: hm(s.t || s.maj), progressionConnue: false, porte: nom, st: fermee ? ['Fermée', 'gris'] : ['Signalé', 'violet'], k: fermee ? 'spot-ferme' : 'spot', tag: 'Signalée par un Banger', attr: `data-ck-fiche="p:${s.id}"`, nom,
-          l1: fermee ? 'soirée fermée · stories visibles jusqu’à 8 h' : 'signalée ' + ilYa(s.t || s.maj) + (s.dj ? ' · ' + esc(s.dj) + ' aux platines' : ''), l2: [[(ville ? esc(ville) + ' · ' : '') + fK(d)]] });
+          l1: fermee ? 'soirée fermée · stories visibles jusqu’à 8 h' : 'signalée ' + ilYa(s.t || s.maj) + (s.dj ? (AUTH.session() ? ' · ' + esc(s.dj) + ' aux platines' : ' · 🔒 DJ identifié') : ''), l2: [[(ville ? esc(ville) + ' · ' : '') + fK(d)]] });
         });
     }
     // D'abord ce qui est en live en ce moment (DJ en cours, dernier appel, spots signalés), puis le reste ; dans chaque groupe, du plus proche au plus loin
@@ -3878,7 +3885,10 @@
       const pasCommencee = Number.isFinite(o.t) && o.t > Date.now();
       const statutBang = montrerBang ? `<span class="bz-ck-bang ${nbSoiree < SEUIL_BANGERS ? 'bz-ck-bang-attente' + (pasCommencee ? ' bz-ck-bang-avant' : '') : 'bz-ck-bang-valide'}">${nbSoiree < SEUIL_BANGERS ? `${nbSoiree}/${SEUIL_BANGERS} BANGERS · À CONFIRMER` : `${nbSoiree} BANGERS · VALIDÉ`}</span>` : '';
       // Banger stories validées dans ce lieu (dernières 24 h) : un badge à toucher, qui ouvre l'encart des stories
+      // 18/12/2026 : sans compte, on voit les soirées en direct, mais pas quel DJ joue ni les stories (« Inscris-toi pour… »)
+      const invite = !AUTH.session();
       const nbSt = storiesPres(o.gp), statutStory = nbSt ? `<span class="bz-ck-story" role="button" tabindex="0" data-ck-stories="${esc(o.gp.lat + ',' + o.gp.lng)}" data-titre="${esc(o.nom)}" data-fiche="${esc(o.fiche || '')}" aria-label="Voir les ${nbSt} Banger stories de ${esc(o.nom)}"><i aria-hidden="true">▶</i>${nbSt} BANGER STOR${nbSt > 1 ? 'IES' : 'Y'} · VALIDÉE${nbSt > 1 ? 'S' : ''}</span>` : '';
+      const statutStoryV = invite && nbSt ? `<span class="bz-ck-story ck-verrou-story" role="button" tabindex="0" data-ck-inscription="stories" aria-label="Inscris-toi pour voir les ${nbSt} Banger stories"><i aria-hidden="true">🔒</i>${nbSt} BANGER STOR${nbSt > 1 ? 'IES' : 'Y'}</span>` : statutStory;
       // Check-in : plus de pin animé à gauche (bandeau plus fin) ; on le garde dans le bandeau défilant de l'accueil
       const v = !lignesSeules ? '' : o.lieuPin ? `<span class="fil-vis fil-dj fil-pinbox"><img class="fil-pin fil-lieu" src="${o.lieuPin}" alt="">${casqueConf(nbSoiree || BANG_LIEU[o.lieuId] || 0)}</span>` : o.k === 'spot' ? (o.sp ? visSpotC(o.sp) : '') : o.vol ? visFil(o.vol, o.conf || 0, o.act || '') : '';
       // Tout ce qui est en live tourne : le DJ qui joue (son rond), le spot signalé (son épingle)
@@ -3886,10 +3896,10 @@
       // Tout le bandeau devient une barre de progression : du début du set (0 %) jusqu'à la fin (100 %)
       const deb0 = o.t || 0, fin0 = finDe(o), prog = o.progressionConnue !== false && deb0 && now >= deb0 ? Math.min(100, Math.round((now - deb0) / Math.max(1, fin0 - deb0) * 100)) : 0;
       const ferme = prog && prog < 100 && fin0 - now <= 30 * 60000; // dernière demi-heure : « En cours de fermeture »
-      const puces = !lignesSeules && o.djs && o.djs.length ? `<div class="ck-lineup"><small>Line-up</small>${o.djs.slice(0, 8).map((n) => `<button type="button" class="ck-dj ck-dj-carte" data-dj-pro="${esc(n)}"><span class="ck-dj-av">${avatarDj(n)}</span><b>${esc(n)}</b></button>`).join('')}${o.djs.length > 8 ? `<span class="ck-dj plus">+${o.djs.length - 8}</span>` : ''}</div>` : '';
+      const puces = invite ? (!lignesSeules && o.djs && o.djs.length ? `<button type="button" class="ck-verrou" data-ck-inscription="dj"><span aria-hidden="true">🔒</span>Inscris-toi pour voir quel DJ joue</button>` : '') : !lignesSeules && o.djs && o.djs.length ? `<div class="ck-lineup"><small>Line-up</small>${o.djs.slice(0, 8).map((n) => `<button type="button" class="ck-dj ck-dj-carte" data-dj-pro="${esc(n)}"><span class="ck-dj-av">${avatarDj(n)}</span><b>${esc(n)}</b></button>`).join('')}${o.djs.length > 8 ? `<span class="ck-dj plus">+${o.djs.length - 8}</span>` : ''}</div>` : '';
       return `<div ${o.fiche ? `data-ck-fiche="${o.fiche}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
-        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStory}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
+        <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStoryV}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
     const i = CK_RAYONS.indexOf(r);
     if (lignesSeules) return (zoneCarte ? L : lignesAgendaCheckin(L, jours)).map(rangee);
     const filtrees = L.filter(o => passeFamilles(o.ev, 'ck'));
@@ -3922,6 +3932,7 @@
       <div class="ck-panneau" id="ck-pan-filtres"${filtresOuverts ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
         <input type="range" id="fader-ck" min="0" max="${CK_RAYONS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_RAYONS.length - 1) * 100}%" aria-label="Distance autour de toi : ${r} km">
         <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div>${barreFiltres}</div></div>
+      ${AUTH.session() ? '' : `<button type="button" class="ck-invite" data-ck-inscription="bandeau"><span class="ck-invite-ico" aria-hidden="true">🔒</span><span><b>Inscris-toi pour voir quel DJ joue</b><small>et les stories des Bangers en direct. Gratuit, en un toucher avec Google ou ton e-mail.</small></span></button>`}
       <div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>moins de 15 min</span></div>
       ${jours.map((date) => {
         const lignes = visibles.filter(o => jourLigneCheckin(o, auj, now) === date);

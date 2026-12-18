@@ -141,3 +141,12 @@
 #screen-checkin .ck-dj-carte .ck-dj-av { flex: none; width: 20px; height: 20px; border-radius: 22%; overflow: hidden; display: grid; place-items: center; }
 #screen-checkin .ck-dj-carte .ck-dj-av > * { width: 100% !important; height: 100% !important; border-radius: 0 !important; object-fit: cover; font-size: 9px; }
 #screen-checkin .ck-dj-carte b { font: 600 12px/1.2 inherit; font-family: inherit; white-space: nowrap; }
+/* 18/12/2026 : Check-in sans compte (DJ et stories verrouillés) */
+.ck-invite { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 12px; padding: 12px 14px; border: 1px solid rgba(176,48,255,.55); border-radius: 18px;
+  background: linear-gradient(135deg, rgba(110,30,200,.35), rgba(255,61,127,.18)); color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.ck-invite-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #B030FF; font-size: 19px; }
+.ck-invite b { display: block; font: 700 15px/1.25 'DM Sans', sans-serif; }
+.ck-invite small { display: block; margin-top: 2px; color: #E2D4FA; font: 500 12.5px/1.35 'DM Sans', sans-serif; }
+.ck-verrou { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 7px 12px; border: 1px dashed rgba(200,160,255,.7); border-radius: 999px;
+  background: rgba(176,48,255,.14); color: #EBDDFF; font: 700 12.5px/1 'DM Sans', sans-serif; cursor: pointer; }
+.ck-verrou-story { cursor: pointer; }
