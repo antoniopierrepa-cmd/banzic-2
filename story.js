@@ -107,8 +107,19 @@
   }
   const suite = (pop) => allerA(!lieu ? 'lieu' : !dj ? 'dj' : !(bouge && ambi) ? 'mesures' : 'pret', pop);
 
+  // 18/12/2026 : rien à banguer autour (pas sur place) : une carte explique qu'il faut être dans la soirée pour banguer et poster sa story
+  function carteSurPlace(gps) {
+    const R = Math.round(((API() && API().rayonKm && API().rayonKm()) || 0.03) * 1000);
+    return `<div class="st-surplace" role="status">
+      <span class="st-sp-ico" aria-hidden="true"><span class="st-sp-onde"></span><img src="icons/banzic-192-v20261203-2.png" alt=""><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <b>${gps ? 'Pas de soirée ici' : 'Active ta position'}</b>
+      <p>${gps ? `Pour banguer et poster ta story, tu dois être sur place, à moins de ${R} m du club, du bar ou de la soirée.` : 'Banzic a besoin de ta position pour savoir dans quelle soirée tu es. Autorise la localisation, puis réessaie.'}</p>
+      <small>C’est ce qui rend Banzic fiable : chaque story vient d’un vrai Banger, dans la vraie soirée.</small>
+      <button type="button" class="st-sp-btn" data-st-checkin="1">Voir les soirées près de toi</button>
+    </div>`;
+  }
   function majLieux(enCours) {
-    if (!lieux.length) { if (pos) $('lieux').innerHTML = `<p class="lieux-vide">${enCours ? 'Je cherche les lieux autour de toi…' : 'Aucun lieu public autour de toi. On ne bangue que dans un club, un bar, un resto ou un beach club.'}</p>`; return; }
+    if (!lieux.length) { if (pos) $('lieux').innerHTML = enCours ? '<p class="lieux-vide">Je cherche les lieux autour de toi…</p>' : carteSurPlace(pos.src === 'gps'); return; }
     $('lieux').innerHTML = lieux.map((x) => `<button class="lieu-c" data-l="${x.i}" aria-label="${esc(x.nom)}, à ${fmKm(x.km)}"><span class="fly" style="background-image:url('${esc(x.flyer)}')"><em>${fmKm(x.km)}</em></span><b>${esc(x.nom)}</b><small>${esc(x.sous)}</small></button>`).join('');
   }
   function remplirBan() {
@@ -126,6 +137,7 @@
 
   function brancher() {
     $('b-fermer').onclick = () => { if (etat === 'edit') { refaire(); return; } fermer(); };
+    $('lieux').addEventListener('click', (e) => { if (!e.target.closest('[data-st-checkin]')) return; fermer(); const t = document.querySelector('.tabs [data-tab="checkin"]'); if (t) t.click(); });
     $('lieux').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-l]'); if (!b || etat !== 'lieu') return; const x = lieux[+b.dataset.l]; if (!x) return;
       if (lieu !== x) { lieu = x; dj = null; }

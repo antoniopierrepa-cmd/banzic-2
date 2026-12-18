@@ -244,3 +244,17 @@
 #bz-story .vy-centre.photo { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: #222 center / cover; box-shadow: 0 0 0 2.5px #F5A623, 0 0 0 6px rgba(245,166,35,.22); }
 #bz-story .vy-centre.photo .vy-txt { font-size: 18px; color: #fff; text-transform: none; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 #bz-story.edit .logo-b { width: 86px; }
+/* 18/12/2026 : pas sur place → carte « Pas de soirée ici » */
+#bz-story .st-surplace { margin: 8px 16px; padding: 22px 20px 18px; border-radius: 24px; background: rgba(22,10,38,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(176,48,255,.45); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #fff; }
+#bz-story .st-sp-ico { position: relative; width: 76px; height: 76px; margin-bottom: 4px; }
+#bz-story .st-sp-ico img { position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+#bz-story .st-sp-ico svg { position: absolute; z-index: 2; right: -10px; bottom: -8px; width: 34px; height: 34px; fill: #FF3D7F; stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+#bz-story .st-sp-ico svg circle { fill: #fff; stroke: none; }
+#bz-story .st-sp-onde { position: absolute; inset: 0; border-radius: 22px; border: 3px solid #B030FF; animation: st-sp-onde 1.8s ease-out infinite; }
+@keyframes st-sp-onde { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bz-story .st-sp-onde { animation: none; opacity: 0; } }
+#bz-story .st-surplace b { font: 800 21px/1.2 'DM Sans', sans-serif; }
+#bz-story .st-surplace p { margin: 0; font: 500 15px/1.4 'DM Sans', sans-serif; color: #EDE3FF; }
+#bz-story .st-surplace small { font: 500 12.5px/1.4 'DM Sans', sans-serif; color: #B9A8D8; }
+#bz-story .st-sp-btn { margin-top: 6px; border: 0; border-radius: 999px; padding: 12px 20px; background: #B030FF; color: #fff; font: 700 15px/1 'DM Sans', sans-serif; cursor: pointer; }
