@@ -5646,6 +5646,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   // Ma fiche DJ : gardée sur le téléphone, et publiée dans la base partagée pour que tous les Bangers la voient
   const djValide = () => !!(MON_DJ && MON_DJ.revendication && MON_DJ.revendication.statut === 'valide');
   const djEnAttente = () => !!(MON_DJ && MON_DJ.revendication && MON_DJ.revendication.statut === 'en_attente');
+  window.__djValide = () => { if (MON_DJ && MON_DJ.revendication && MON_DJ.revendication.statut === 'en_attente') { MON_DJ.revendication.statut = 'valide'; sauverMonDj(); toast('Banzic a validé ta fiche DJ 🎧'); try { if (state.tab === 'profil') renderProfil(); } catch (e) { /* */ } } };
   function sauverMonDj() { store.set('djPro', MON_DJ); if (djEnAttente()) return; clearTimeout(sauverMonDj.t); sauverMonDj.t = setTimeout(() => { try { BDD.publierDj(); } catch (e) { /* */ } }, 800); }
   // Sans démo : plus aucun DJ Pro fictif (ni fiche, ni live)
   if (SANS_DEMO) DJS_DEMO.length = 0;
@@ -5870,7 +5871,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (djEnAttente()) return `<div class="section-title">Espace DJ <small>en cours de validation</small></div>
       <div class="jour dj-attente"><span class="dja-etat">⏳ En attente de validation</span>
         <b>${esc(MON_DJ.nom)}</b><small>${MON_DJ.styles.map(esc).join(' · ')}${MON_DJ.ville ? ' · ' + esc(MON_DJ.ville) : ''}</small>
-        <p class="conseil" style="margin:8px 0 0">Ta fiche DJ est prête : envoie l'e-mail qui s'est ouvert pour nous la transmettre. L'équipe Banzic l'étudie et te répond par écrit${MON_DJ.revendication.email ? ` à ${esc(MON_DJ.revendication.email)}` : ''}. Une fois ta fiche validée, la mention DJ s'ajoute à ton profil et tu débloques ton Espace DJ (je mixe maintenant, tes dates, tes lives).</p></div>`;
+        <p class="conseil" style="margin:8px 0 0">Ta demande est arrivée chez Banzic. L'équipe l'étudie et te répond par écrit${MON_DJ.revendication.email ? ` à ${esc(MON_DJ.revendication.email)}` : ''}. Une fois ta fiche validée, la mention DJ s'ajoute à ton profil et tu débloques ton Espace DJ (je mixe maintenant, tes dates, tes lives).</p></div>`;
     const actif = DECLS.find((x) => x.mien && declActive(x));
     if (LANCEMENT_GRATUIT && MON_DJ.formule !== 'pro') { MON_DJ.formule = 'pro'; sauverMonDj(); }
     const f = formuleDe(MON_DJ), pro = MON_DJ.formule === 'pro';
@@ -6198,9 +6199,13 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (viaRev) { const r = MON_DJ.revendication, pp = state.profil || {};
         const corps = ['Demande de fiche DJ sur Banzic', '', 'Nom d\'artiste : ' + MON_DJ.nom, 'Fiche revendiquée : ' + (r.fiche || 'nouvelle fiche'), 'Pseudo Banger : ' + (pp.pseudo || ''), 'E-mail : ' + (r.email || ''),
           'Styles : ' + MON_DJ.styles.join(', '), 'Ville : ' + MON_DJ.ville, 'Région : ' + (MON_DJ.region || ''), 'Matériel : ' + MON_DJ.materiel.concat(MON_DJ.materielAutre ? [MON_DJ.materielAutre] : []).join(', '), '', 'Date : ' + r.date].join('\n');
-        const href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Validation DJ — ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps);
-        setTimeout(() => { try { location.href = href; } catch (er) { /* */ } }, 600); }
-      sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast(viaRev ? 'Fiche DJ prête : envoie l\'e-mail qui s\'ouvre, Banzic l\'étudie et te répond par écrit' : LANCEMENT_GRATUIT ? 'Fiche DJ créée' : 'Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
+        // 18/12/2026 : la demande arrive dans « Demandes reçues » (base Banzic), sans passer par l'appli mail
+        const ctx = { nomDj: MON_DJ.nom, fiche: r.fiche || 'nouvelle fiche', pseudo: pp.pseudo || '', styles: MON_DJ.styles.join(', '), ville: MON_DJ.ville || '', region: MON_DJ.region || '', materiel: MON_DJ.materiel.concat(MON_DJ.materielAutre ? [MON_DJ.materielAutre] : []).join(', ') };
+        const parMail = () => { try { location.href = 'mailto:contact@banzic.com?subject=' + encodeURIComponent('Validation DJ — ' + MON_DJ.nom) + '&body=' + encodeURIComponent(corps); } catch (er) { /* */ } };
+        if (window.BzContact && r.email) window.BzContact.envoyer({ type: 'dj', nom: pp.pseudo || MON_DJ.nom, email: r.email, message: 'Demande de fiche DJ : ' + MON_DJ.nom, contexte: ctx }).then((ok) => { if (!ok) parMail(); });
+        else if (window.BzContact) window.BzContact.ouvrir('dj', { titre: 'Valider ma fiche DJ', nom: pp.pseudo || '', message: 'Demande de fiche DJ : ' + MON_DJ.nom, contexte: ctx });
+        else parMail(); }
+      sauverMonDj(); state.vueDj = null; state.nomRevendique = null; renderProfil(); toast(viaRev ? 'Demande envoyée : Banzic étudie ta fiche DJ et te répond par écrit' : LANCEMENT_GRATUIT ? 'Fiche DJ créée' : 'Profil DJ créé · formule ' + formuleDe(MON_DJ).nom + ' (démo)');
     }
     if (e.target.id === 'form-liens') {
       e.preventDefault();

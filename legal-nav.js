@@ -28,7 +28,7 @@
         const text = document.createElement('p');text.textContent=description;
         text.style.cssText='margin:0 0 20px;max-width:560px;font:13px/1.7 system-ui;color:#cbbdab;';
         const action = document.createElement(partner?'a':'button');
-        if(partner)action.href='mailto:contact@banzic.com?subject=Demande%20de%20partenariat%20Banzic';
+        if(partner){action.href='mailto:contact@banzic.com?subject=Demande%20de%20partenariat%20Banzic';action.addEventListener('click',e=>{if(window.BzContact){e.preventDefault();window.BzContact.ouvrir('partenaire',{titre:'Devenir partenaire'});}});}
         else{action.type='button';action.dataset.espaceClub='1';}
         action.textContent=label+' ↗';
         action.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;box-sizing:border-box;border:1px solid #e8c78c;border-radius:6px;background:#e8c78c;color:#24190e;font:600 12px/1.4 system-ui;text-decoration:none;cursor:pointer;';
@@ -57,7 +57,7 @@
         const visit=document.createElement('span');visit.textContent='Découvrir ↗';visit.style.cssText='font:600 12px/1.4 system-ui;color:#edce9a;margin-top:auto;';card.append(detail,visit);partners.append(card);
       }
       area.lastElementChild.insertBefore(partners,area.lastElementChild.lastElementChild);
-      const contact=document.createElement('a');contact.href='mailto:contact@banzic.com?subject=Proposer%20un%20%C3%A9v%C3%A9nement%20Banzic';contact.textContent='Proposer un événement par e-mail';contact.style.cssText='display:block;color:#e8c78c;font:12px/1.5 system-ui;margin-top:12px;text-underline-offset:3px;';area.firstElementChild.append(contact);
+      const contact=document.createElement('a');contact.href='mailto:contact@banzic.com?subject=Proposer%20un%20%C3%A9v%C3%A9nement%20Banzic';contact.addEventListener('click',e=>{if(window.BzContact){e.preventDefault();window.BzContact.ouvrir('evenement',{titre:'Proposer un événement'});}});contact.textContent='Proposer un événement par e-mail';contact.style.cssText='display:block;color:#e8c78c;font:12px/1.5 system-ui;margin-top:12px;text-underline-offset:3px;';area.firstElementChild.append(contact);
       accueil.append(area);
     }
     accueil.append(nav);

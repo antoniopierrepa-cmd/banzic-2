@@ -19,11 +19,15 @@
     if(message){error.textContent=message;error.hidden=false;error.scrollIntoView({block:'center',behavior:'smooth'});return;}
     error.hidden=true;
     const body=['Demande de revendication d’un lieu sur Banzic','', 'Lieu : '+(venue.nom||''),'Ville / adresse : '+(venue.ville||venue.adresse||''),'Nom : '+name,'Rôle : '+values.get('role'),'E-mail : '+email,'Téléphone : '+(values.get('tel')||''),'Site / Instagram : '+(values.get('preuve')||''),'','Merci de me recontacter pour les informations et les tarifs.'].join('\n');
-    const href='mailto:contact@banzic.com?subject='+encodeURIComponent('Banzic — Revendiquer '+(venue.nom||'un lieu'))+'&body='+encodeURIComponent(body);
+    // 18/12/2026 : la demande arrive dans « Demandes reçues » (base Banzic), sans passer par l'appli mail
+    const mail='mailto:contact@banzic.com?subject='+encodeURIComponent('Banzic — Revendiquer '+(venue.nom||'un lieu'))+'&body='+encodeURIComponent(body);
     let notice=form.querySelector('[data-contact-result]');if(!notice){notice=document.createElement('p');notice.dataset.contactResult='true';notice.setAttribute('role','status');notice.style.cssText='font-size:13px;line-height:1.6;margin:14px 0;';form.append(notice);}
-    notice.replaceChildren(document.createTextNode('La demande est prête dans votre messagerie. Envoyez cet e-mail pour nous la transmettre. '));
-    const link=document.createElement('a');link.href=href;link.textContent='Ouvrir de nouveau la demande';notice.append(link);
-    location.href=href;
+    const btn=form.querySelector('[type=submit]');if(btn)btn.disabled=true;notice.textContent='Envoi…';
+    const ctx={lieu:venue.nom||'',ville:venue.ville||venue.adresse||'',role:String(values.get('role')||''),preuve:String(values.get('preuve')||'')};
+    const envoi=window.BzContact?window.BzContact.envoyer({type:'club',nom:name,email,tel:values.get('tel')||'',message:'Revendiquer '+(venue.nom||'mon lieu'),contexte:ctx}):Promise.resolve(false);
+    envoi.then(ok=>{if(btn)btn.disabled=false;
+      if(ok){notice.style.color='#2BD46A';notice.textContent='✓ Demande envoyée : l’équipe Banzic l’a bien reçue et vous répond à '+email+'.';}
+      else{notice.style.color='';notice.replaceChildren(document.createTextNode('L’envoi n’a pas marché (connexion ?). Réessayez, ou '));const l=document.createElement('a');l.href=mail;l.textContent='envoyez-la par e-mail';notice.append(l,document.createTextNode('.'));}});
   },true);
   new MutationObserver(update).observe(screen,{childList:true});update();
 })();

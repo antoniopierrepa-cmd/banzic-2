@@ -4037,3 +4037,46 @@ select option { background: #101628; color: #F4F1EA; }
 /* Saisie automatique de l'iPhone / Chrome : pas de fond jaune ni de texte noir */
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
   -webkit-text-fill-color: #F4F1EA; caret-color: #F4F1EA; -webkit-box-shadow: 0 0 0 1000px #101628 inset; box-shadow: 0 0 0 1000px #101628 inset; transition: background-color 9999s ease-out 0s; }
+
+/* 18/12/2026 : formulaire « Contacter Banzic » et page privée « Demandes reçues » */
+body.ct-ouvert { overflow: hidden; }
+.ct-calque { position: fixed; inset: 0; z-index: 100002; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 60% at 50% 0, #2a1150, #0A0D16 60%); color: #F4F1EA; }
+.ct-page { display: block; max-width: 520px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
+.ct-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ct-tete h2 { margin: 0; font-size: 22px; font-weight: 800; font-family: inherit; }
+.ct-retour { background: none; border: 0; padding: 4px; color: #fff; cursor: pointer; }
+.ct-retour svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ct-sous { color: #C9CFDD; font-size: 13.5px; line-height: 1.45; margin: 0 0 16px; }
+.ct-lab { display: block; font-size: 13.5px; font-weight: 700; margin: 0 0 6px; color: #E6E8F2; }
+.ct-lab small { color: #9AA1B5; font-weight: 400; }
+.ct-page .search { width: 100%; box-sizing: border-box; margin-bottom: 14px; }
+.ct-puces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ct-puce input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-puce span { display: inline-block; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); font-size: 13px; color: #DDE1EC; cursor: pointer; }
+.ct-puce input:checked + span { background: #FF8A3D; color: #1A0E04; border-color: #FF8A3D; font-weight: 800; }
+.ct-puce input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+.ct-err { margin: 0 0 10px; }
+.ct-err a { color: #FFB27A; }
+.ct-envoyer { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; background: linear-gradient(90deg, #8A2BFF, #FF4FA3); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.ct-envoyer:disabled { opacity: .6; }
+.ct-note { font-size: 12px; color: #9AA1B5; text-align: center; margin-top: 10px; }
+.ct-ok { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 22vh; }
+.ct-rond { width: 84px; height: 84px; border-radius: 50%; background: rgba(43,212,106,.15); border: 2px solid #2BD46A; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.ct-rond svg { width: 40px; height: 40px; stroke: #2BD46A; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ct-ok h2 { font-size: 24px; margin: 0 0 10px; font-family: inherit; }
+.ct-ok p { color: #C9CFDD; font-size: 14.5px; line-height: 1.5; margin: 0 0 26px; max-width: 300px; }
+.ct-btn2 { background: none; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 13px 40px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.ct-dem { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.ct-dem.traite { opacity: .6; }
+.ct-dem b { font-size: 15px; } .ct-dem > small { display: block; color: #9AA1B5; font-size: 12px; margin-top: 2px; word-break: break-all; }
+.ct-dem p { margin: 6px 0 8px; font-size: 13.5px; color: #DDE1EC; line-height: 1.4; white-space: pre-wrap; } .ct-dem p.ct-ctx { font-size: 12px; color: #9AA1B5; }
+.ct-l1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; } .ct-l1 small { color: #9AA1B5; font-size: 12px; }
+.ct-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #2a2f3d; color: #C9CFDD; }
+.ct-t-club { background: #3b1d6e; color: #C9A8FF; } .ct-t-dj { background: #5a2a10; color: #FFB27A; } .ct-t-partenaire { background: #103d2a; color: #7BE3A8; } .ct-t-evenement { background: #123554; color: #8CC8FF; }
+.ct-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-act a, .ct-act button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 9px; background: rgba(255,255,255,.08); color: #F4F1EA; border: 0; text-decoration: none; cursor: pointer; }
+.ct-act .ct-rep { background: #FF8A3D; color: #1A0E04; }
+.ct-neuf { width: 8px; height: 8px; border-radius: 50%; background: #FF8A3D; display: inline-block; margin-right: 6px; vertical-align: middle; }
+.ct-bouton-admin { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 14px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(255,138,61,.5); background: rgba(255,138,61,.12); color: #F4F1EA; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.ct-bouton-admin .ct-nb { min-width: 22px; height: 22px; border-radius: 11px; background: #FF8A3D; color: #1A0E04; font-size: 12px; line-height: 22px; text-align: center; padding: 0 6px; }
+.ct-bouton-admin .ct-nb:empty { display: none; }
