@@ -2684,6 +2684,7 @@
       ${live && !/Pas de live en cours/.test(live) ? `<div class="pc-live">${live}</div>` : ''}
       <div class="pc-onglets" role="tablist">${['grille', 'agenda'].map((o) => `<button type="button" role="tab" aria-selected="${vue === o}" aria-label="${o === 'grille' ? 'Affiches' : 'Agenda'}" data-dj-vue="${o}">${ico[o]}</button>`).join('')}</div>
       ${vue === 'grille' ? (soirees.length ? `<div class="fil-cartes pc-fil"><div class="dc-flux"><div class="dc-rail">${soirees.map((x) => carteFil(x)).join('')}</div></div></div>` : toutes.length ? `<div class="pc-agenda">${toutes.map(ligne).join('')}</div>` : vide) : `<div class="pc-agenda">${toutes.map(ligne).join('') || vide}</div>`}
+      ${blocActuFicheDj(nom)}
       <section class="pc-commentaires">${blocCommentaires(nom)}</section></div>`;
     $('#dj-body').querySelectorAll('[data-photo-accueil]').forEach((node) => mediasAccueil.observe(node));
     remplirAvatars($('#dj-body'));
@@ -7397,6 +7398,38 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const go = () => { const sc = ecranDe(tab || state.tab); window.scrollTo(0, m.win); if (sc) sc.scrollTop = m.sc; };
     requestAnimationFrame(() => { go(); requestAnimationFrame(go); setTimeout(go, 120); });
   }
+  // ---- Actualités DJ du monde entier (18/12/2026) : actu-dj.js est refait chaque matin par scripts/actu-dj.mjs.
+  // On ne montre que le titre, la source et la date ; l'article se lit chez le média. Une actu qui cite un DJ
+  // ouvre sa fiche (l'actu y est reprise avec le lien de l'article, et ses soirées juste en dessous).
+  const ACTU = () => ((window.BANZIC_ACTU || {}).items || []).filter((x) => x && x.t && /^https:\/\//.test(x.u || ''));
+  function ilYA(iso) {
+    const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 6e4));
+    if (m < 60) return m <= 1 ? 'à l’instant' : 'il y a ' + m + ' min';
+    const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h';
+    const j = Math.round(h / 24); return j === 1 ? 'hier' : 'il y a ' + j + ' jours';
+  }
+  const actusDuDj = (nom) => { const k = sansAccent(nom); return ACTU().filter((x) => (x.djs || []).some((d) => sansAccent(d) === k)); };
+  function ligneActu(x, dansFiche) {
+    const dj = !dansFiche && (x.djs || [])[0];
+    const vign = dj ? `<span class="ax-vign">${avatarDj(dj, 'ax-tete')}</span>` : `<span class="ax-vign ax-src" aria-hidden="true">${esc(String(x.s || '?').replace(/^Banzic · /, '').slice(0, 2).toUpperCase())}</span>`;
+    const corps = `${dansFiche ? '' : vign}<span class="ax-txt"><b lang="${esc(x.l || 'en')}">${esc(x.t)}</b>${x.r ? `<span class="ax-res">${esc(x.r)}</span>` : ''}<small>${esc(x.s || '')} · ${esc(ilYA(x.d))}${dj ? ' · ' + esc(dj) : ''}</small></span>`;
+    // Avec un DJ : la fiche du DJ ; sans DJ (ou déjà sur sa fiche) : l'article chez le média
+    return dj ? `<button type="button" class="ax-ligne" data-dj-pro="${esc(dj)}" aria-label="${esc(x.t)} : fiche de ${esc(dj)}">${corps}<svg class="ax-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
+      : `<a class="ax-ligne" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${corps}<svg class="ax-chev ax-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`;
+  }
+  function blocActuDj() {
+    const L = ACTU(); if (!L.length) return '';
+    // les actus qui citent un DJ d'abord parmi les plus récentes, pour mener aux fiches
+    const recentes = L.slice(0, 12), une = recentes.filter((x) => (x.djs || []).length).concat(recentes.filter((x) => !(x.djs || []).length));
+    const tete = une.slice(0, 4), suite = L.filter((x) => !tete.includes(x)).slice(0, 16);
+    return `<section class="acc-rub lg-rub ax-rub" aria-labelledby="ax-titre"><div class="acc-tete"><h2 id="ax-titre">L’actu des DJ</h2><small>Le monde des DJ, chaque jour</small></div>
+      <div class="ax-liste">${tete.map((x) => ligneActu(x)).join('')}</div>
+      ${suite.length ? `<details class="ax-plus"><summary>Toute l’actu <span>${suite.length}</span></summary><div class="ax-liste">${suite.map((x) => ligneActu(x)).join('')}</div></details>` : ''}</section>`;
+  }
+  function blocActuFicheDj(nom) {
+    const L = actusDuDj(nom).slice(0, 6); if (!L.length) return '';
+    return `<section class="pc-actu ax-rub" aria-label="L’actu de ${esc(nom)}"><h3>L’actu de ${esc(nom)}</h3><div class="ax-liste">${L.map((x) => ligneActu(x, true)).join('')}</div></section>`;
+  }
   function renderAccueil() {
     if (state.pageMontent) { renderPageMontent(); return; }
     if (state.pageTendance) { renderPageTendance(); return; }
@@ -7405,6 +7438,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const t = state.t;
     let h = '<div class="acc-photo"><img src="img/accueil-banzic.webp" width="1086" height="1448" alt="BANZIC · DJ au coucher du soleil" fetchpriority="high"><div class="acc-slogans" aria-live="polite"><span class="as-txt">' + esc(SLOGANS[sloganI % SLOGANS.length]) + '</span></div></div>';
     h += `<section class="acc-rub dc-rub">${carrouselAccueil()}</section>`;
+    h += blocActuDj();
     compterAccueil();
     const rayonAg = RAYONS[state.rayonIdx];
     // Agenda autour de moi : la bannière « L'agenda » (visuel fourni par Antonio, textes dans la police de l'appli).
@@ -7466,21 +7500,10 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     // « Les DJ qui montent » prend la place du Top 100, qui descend en dernier
     // « Tu cherches un DJ ? » juste après le Top 100 : la liste des DJ qui ont rempli leur fiche (club, mariage, cours…)
     const secCherche = `<section class="acc-rub lg-rub"><div class="fs-tete cd-ban-tete"><div><h3>Tu cherches un DJ ?</h3><p>Club, mariage, soirée privée, cours…</p></div></div><button type="button" class="cd-ban-live cd-ban-cherche" data-page-cherche-dj="1" aria-label="Tu cherches un DJ ? Club, mariage, cours"><img src="cherche-dj-banzic.webp" alt="" loading="lazy" decoding="async"></button></section>`;
-    const secActualite = `<section class="acc-rub lg-rub bz-actu" aria-labelledby="bz-actu-titre">
-      <div class="acc-tete"><h2 id="bz-actu-titre">Actualités DJ</h2></div>
-      <article id="actu-super-discount-30-ans" class="bz-actu-carte">
-        <time datetime="2026-12-18">18 décembre 2026 · French Touch</time>
-        <h3>30 ans de Super Discount : la French Touch se retrouve à Paris</h3>
-        <p>En 1996, Étienne de Crécy lançait la compilation <i>Super Discount</i>. Trente ans après, il célèbre cet anniversaire au CENTQUATRE-PARIS.</p>
-        <details><summary>Lire l’actualité</summary>
-          <p>Vendredi 18 décembre, il rend hommage à Motorbass, avec notamment Kenny Dope et Kenny Larkin à l’affiche. Samedi 19, il retrouve Bob Sinclar, Cassius, Alan Braxe, DJ Falcon, DJ Gregory, Fred Falke, Demon et Alex Gopher pour un set collectif.</p>
-          <p>Le CENTQUATRE annonce les deux soirées complètes.</p>
-          <a href="https://www.104.fr/fr/programmation/saison-2026-2027/concert/etienne-de-crecy" target="_blank" rel="noopener noreferrer">Source : le programme du CENTQUATRE-PARIS</a>
-        </details>
-      </article></section>`;
+    // 18/12/2026 : l'actu des DJ est remontée en haut de l'accueil (voir blocActuDj), juste sous « Les soirées près de toi »
     const secBoutique = `<section class="acc-rub lg-rub" aria-label="Boutique BANZIC"><div class="fs-tete cd-ban-tete"><div><h3>Boutique BANZIC</h3><p>La boutique officielle</p></div></div><div class="cd-ban-live cd-ban-boutique"><img src="boutique-banzic.webp" alt="" loading="lazy" decoding="async"></div></section>`;
     // 07/12/2026 : plus de rangée « Top 100 2026 » sur l'accueil (que des stars : elles se revendiquent comme tout le monde)
-    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) : h + secMonte + secCherche) + secActualite + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
+    h = (h.includes('@@TOP100@@') ? h.replace('@@TOP100@@', secMonte + secCherche) : h + secMonte + secCherche) + secBoutique; // 03/12/2026 : « Tu cherches un DJ ? » au-dessus du Top 100
     mediasAccueil.disconnect();
     poserHtmlGardantDefilement($('#accueil'), h);
     // « Mes DJ » vit maintenant dans la rubrique « Côté DJ » (02/12/2026) ; sous la photo, c'est la première affiche du fil

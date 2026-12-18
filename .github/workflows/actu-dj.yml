@@ -1,0 +1,24 @@
+name: Actualités DJ du monde (chaque matin)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 5 * * *'
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lire les flux des médias DJ (titres, dates et liens seulement)
+        run: node scripts/actu-dj.mjs
+      - run: sed -i -E "s/actu-dj\.js\?v=[^\"]+/actu-dj.js?v=$(date -u +%Y%m%d%H%M)/" index.html
+      - run: |
+          git config user.name "banzic-radar"
+          git config user.email "noreply@anthropic.com"
+          git add actu-dj.js index.html
+          git diff --cached --quiet || (git commit -m "Actu DJ : mise à jour du jour" && git pull --rebase -q && git push)

@@ -1,0 +1,15 @@
+{
+  "aide": "Actus écrites à la main par Banzic, mélangées aux actus automatiques et gardées 14 jours. t = titre, r = résumé court écrit par Banzic, u = lien de la source, s = nom de la source, d = date ISO, djs = DJ à relier (facultatif).",
+  "items": [
+    {
+      "id": "banzic-super-discount-30-ans",
+      "t": "30 ans de Super Discount : la French Touch se retrouve à Paris",
+      "r": "Étienne de Crécy fête les 30 ans de sa compilation au CENTQUATRE-PARIS les 18 et 19 décembre, avec Bob Sinclar, Cassius, Alan Braxe, DJ Falcon et d'autres. Les deux soirées sont complètes.",
+      "u": "https://www.104.fr/fr/programmation/saison-2026-2027/concert/etienne-de-crecy",
+      "s": "Banzic · CENTQUATRE-PARIS",
+      "l": "fr",
+      "d": "2026-12-18T09:00:00.000Z",
+      "djs": ["Bob Sinclar"]
+    }
+  ]
+}
