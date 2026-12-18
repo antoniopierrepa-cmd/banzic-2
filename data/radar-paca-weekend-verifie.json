@@ -1,0 +1,679 @@
+{
+  "sources": [
+    {
+      "id": "paca-weekend-verifie",
+      "homepage": "https://www.banzic.com/"
+    }
+  ],
+  "events": [
+    {
+      "id": "the-first-date-2026-12-20",
+      "src": "paca-weekend-verifie",
+      "nom": "Ma Cherry · The First Date",
+      "date": "2026-12-20",
+      "heure": "17:00",
+      "heureFin": "21:30",
+      "lieu": "Le Petit Bain",
+      "adresse": "1550 boulevard de la Marine, 83400 Hyères",
+      "ville": "Hyères",
+      "dep": "83",
+      "country": "FR",
+      "lat": 43.0928573,
+      "lng": 6.1633965,
+      "positionApproximate": false,
+      "type": "club",
+      "lineup": [
+        "Estarosas",
+        "Alban DWZ",
+        "Sitier",
+        "Mika Mattei"
+      ],
+      "djSet": true,
+      "genres": "Hip-hop, rap, house, électro, shatta",
+      "url": "https://shotgun.live/fr/events/the-first-date",
+      "sourceRecordUrl": "https://shotgun.live/fr/events/the-first-date",
+      "sourceName": "Ma Cherry · Shotgun",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "La billetterie Ma Cherry précise le lieu à Hyères, la date, les horaires et le line-up.",
+      "ticketUrl": "https://shotgun.live/fr/events/the-first-date"
+    },
+    {
+      "id": "nor-oriental-rhythms-2026-12-18",
+      "src": "paca-weekend-verifie",
+      "nom": "Nōr · Nights Oriental Rhythms #2",
+      "date": "2026-12-18",
+      "heure": "19:30",
+      "heureFin": "01:00",
+      "lieu": "So Blue Hôtel Restaurant",
+      "adresse": "1715 route de Nice, 06600 Antibes",
+      "ville": "Antibes",
+      "dep": "06",
+      "country": "FR",
+      "lat": 43.61452,
+      "lng": 7.12694,
+      "positionApproximate": true,
+      "type": "restaurant",
+      "lineup": [
+        "Paul Palmera"
+      ],
+      "djSet": true,
+      "genres": "Afro house, chaâbi",
+      "url": "https://shotgun.live/fr/events/nor-nights-oriental-rhythms-edition-2",
+      "sourceRecordUrl": "https://shotgun.live/fr/events/nor-nights-oriental-rhythms-edition-2",
+      "sourceName": "Maison ALEXIA × HOBI · Shotgun",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Billetterie officielle et fiche touristique du lieu : vendredi 18, DJ Paul Palmera et adresse à Antibes.",
+      "ticketUrl": "https://shotgun.live/fr/events/nor-nights-oriental-rhythms-edition-2"
+    },
+    {
+      "id": "winter-wonderland-toupie-2026-12-18",
+      "src": "paca-weekend-verifie",
+      "nom": "Winter Wonderland × Toupie Sound",
+      "date": "2026-12-18",
+      "heure": "23:00",
+      "heureFin": "05:00",
+      "lieu": "Cabaret Aléatoire",
+      "adresse": "41 rue Jobin, 13003 Marseille",
+      "ville": "Marseille",
+      "dep": "13",
+      "country": "FR",
+      "lat": 43.31048,
+      "lng": 5.390192,
+      "positionApproximate": false,
+      "type": "club",
+      "lineup": [],
+      "djSet": true,
+      "genres": "Techno, trance, hard groove",
+      "url": "https://cabaret-aleatoire.com/18-decembre-2026-club-cabaret-winter-wonderland-x-toupie-sound/",
+      "sourceRecordUrl": "https://cabaret-aleatoire.com/18-decembre-2026-club-cabaret-winter-wonderland-x-toupie-sound/",
+      "sourceName": "Cabaret Aléatoire",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Programmation du lieu et billetterie : 18 décembre, 23 h–5 h, Cabaret Aléatoire.",
+      "ticketUrl": "https://shotgun.live/fr/events/18-12-club-cabaret-winter-wonderland-x-toupie-sound"
+    },
+    {
+      "id": "trust-6-traumer-2026-12-20",
+      "src": "paca-weekend-verifie",
+      "nom": "TrusT #6 · Traumer, daWad & Remain",
+      "date": "2026-12-20",
+      "heure": "18:00",
+      "heureFin": "00:00",
+      "lieu": "Petit Cab",
+      "adresse": "41 rue Jobin, 13003 Marseille",
+      "ville": "Marseille",
+      "dep": "13",
+      "country": "FR",
+      "lat": 43.31048,
+      "lng": 5.390192,
+      "positionApproximate": false,
+      "type": "club",
+      "lineup": [
+        "Traumer",
+        "daWad",
+        "Remain"
+      ],
+      "djSet": true,
+      "genres": "House, techno, acid house",
+      "url": "https://shotgun.live/fr/events/trust-6",
+      "sourceRecordUrl": "https://shotgun.live/fr/events/trust-6",
+      "sourceName": "Remain · Shotgun",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "La billetterie de l’organisateur confirme 18 h–minuit au Petit Cab, 41 rue Jobin.",
+      "ticketUrl": "https://shotgun.live/fr/events/trust-6"
+    },
+    {
+      "id": "kitsch-chic-2026-12-18",
+      "src": "paca-weekend-verifie",
+      "nom": "Kitsch & Chic · Franky Salice",
+      "date": "2026-12-18",
+      "heure": "19:00",
+      "heureFin": "01:00",
+      "lieu": "La Reine Jane",
+      "adresse": "1 quai des Cormorans, 83400 Hyères",
+      "ville": "Hyères",
+      "dep": "83",
+      "country": "FR",
+      "lat": 43.101248,
+      "lng": 6.173466,
+      "positionApproximate": false,
+      "type": "bar",
+      "lineup": [
+        "Franky Salice"
+      ],
+      "djSet": true,
+      "genres": "",
+      "url": "https://www.info83.fr/soiree-kitsch-chic-hyeres-reine-jane/",
+      "sourceRecordUrl": "https://www.info83.fr/soiree-kitsch-chic-hyeres-reine-jane/",
+      "sourceName": "Info83 · organisateurs",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Entretien vidéo d’Info83 avec les organisateurs ; adresse recoupée sur le site de La Reine Jane et l’office de tourisme."
+    },
+    {
+      "id": "damn-peach-cafe-toulon-2026-12-19",
+      "src": "paca-weekend-verifie",
+      "nom": "Damn Peach × Café Toulon",
+      "date": "2026-12-19",
+      "heure": "19:00",
+      "heureFin": "",
+      "lieu": "Café Toulonnais · Les Halles de Toulon",
+      "adresse": "1 place Vincent Raspail, 83000 Toulon",
+      "ville": "Toulon",
+      "dep": "83",
+      "country": "FR",
+      "lat": 43.12224,
+      "lng": 5.93401,
+      "positionApproximate": true,
+      "type": "bar",
+      "lineup": [],
+      "djSet": true,
+      "genres": "",
+      "url": "https://www.instagram.com/p/DgsgN62iC7P/",
+      "sourceRecordUrl": "https://www.instagram.com/p/DgsgN62iC7P/",
+      "sourceName": "Teufy · annonce Instagram",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Teufy relaie la publication Instagram et l’heure de début. Adresse officielle VisitVar ; point du bâtiment, pas du rooftop."
+    },
+    {
+      "id": "decius-rasputin-2026-12-19",
+      "src": "paca-weekend-verifie",
+      "nom": "Decius live + afterparty Rasputin",
+      "date": "2026-12-19",
+      "heure": "22:30",
+      "heureFin": "03:30",
+      "lieu": "Le Makeda",
+      "adresse": "103 rue Ferrari, 13005 Marseille",
+      "ville": "Marseille",
+      "dep": "13",
+      "country": "FR",
+      "lat": 43.293295,
+      "lng": 5.391809,
+      "positionApproximate": false,
+      "type": "club",
+      "lineup": [
+        "Fred Berthet",
+        "Rorre Ecco"
+      ],
+      "djSet": true,
+      "genres": "House, acid house, électro",
+      "url": "https://shotgun.live/fr/events/deciuslivebyrasputin",
+      "sourceRecordUrl": "https://shotgun.live/fr/events/deciuslivebyrasputin",
+      "sourceName": "Rasputin · Shotgun",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Le live Decius commence à 22 h 30 ; les DJ sets sont de 23 h 30 à 3 h 30, selon la billetterie.",
+      "ticketUrl": "https://shotgun.live/fr/events/deciuslivebyrasputin",
+      "scheduleNote": "Live à 22 h 30 puis DJ sets de 23 h 30 à 3 h 30."
+    },
+    {
+      "id": "exit-dual-mode-2026-12-19",
+      "src": "paca-weekend-verifie",
+      "nom": "Dual Mode · Spécial Noël",
+      "date": "2026-12-19",
+      "heure": "",
+      "heureFin": "",
+      "lieu": "Exit Café",
+      "adresse": "12 quai de Rive Neuve, 13007 Marseille",
+      "ville": "Marseille",
+      "dep": "13",
+      "country": "FR",
+      "lat": 43.29308,
+      "lng": 5.3711,
+      "positionApproximate": true,
+      "type": "bar",
+      "lineup": [
+        "Gouraamed",
+        "Yo DJ"
+      ],
+      "djSet": true,
+      "genres": "",
+      "url": "https://eventscard.fr/evenement/exit-cafe-dual-mode-special-noel-19122026-b2f6",
+      "sourceRecordUrl": "https://eventscard.fr/evenement/exit-cafe-dual-mode-special-noel-19122026-b2f6",
+      "sourceName": "Eventscard · annonce relayée",
+      "verifiedAt": "2026-12-18T02:15:00Z",
+      "evidence": "Date et DJs de l’annonce relayée par Eventscard, adresse de l’Exit Café recoupée ; horaire non annoncé.",
+      "scheduleNote": "Horaire à confirmer."
+    }
+  ],
+  "corrections": [
+    {
+      "src": "instagram",
+      "id": "instagram-naho-club-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dg5UCRnEQPN",
+      "changes": {
+        "lieu": "Naho Club",
+        "adresse": "116 avenue de Digne, 83130 La Garde",
+        "ville": "La Garde",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.1485,
+        "lng": 6.03642,
+        "positionApproximate": true,
+        "nom": "Favela",
+        "heure": "",
+        "heureFin": "",
+        "lineup": [],
+        "genres": "",
+        "djSet": true,
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer du 18 décembre : adresse La Garde. Horaire non indiqué. Point d’adresse, pas entrée exacte."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-bo-bar-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dg5hKh8vZFq",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "positionApproximate": false,
+        "nom": "Deck vs Shatta & Zouk",
+        "heure": "21:00",
+        "heureFin": "02:00",
+        "lineup": [
+          "DJ Man’s",
+          "DJ Sodaz"
+        ],
+        "genres": "Shatta, zouk",
+        "djSet": true,
+        "prix": "Gratuit",
+        "scheduleNote": "",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer Bôbar de secours : 18 décembre, 21 h–2 h, entrée gratuite et adresse du Factory."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-bo-bar-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg5hfhkPcB7",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "positionApproximate": false,
+        "nom": "Fèt Kaf au Bôbar",
+        "heure": "20:00",
+        "heureFin": "02:00",
+        "lineup": [
+          "DJ Illan’s",
+          "DJ Mike Sign"
+        ],
+        "genres": "Séga, maloya, shatta, dancehall, zouk",
+        "djSet": true,
+        "ticketUrl": "https://shotgun.live/fr/events/fet-kaf-au-bobar",
+        "scheduleNote": "22 h correspond à la fin de l’offre d’entrée annoncée.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Le flyer et la billetterie désignent Le Factory le samedi 19, 20 h–2 h."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-bo-bar-2026-12-20",
+      "date": "2026-12-20",
+      "url": "https://www.instagram.com/p/Dg5hfhkPcB7",
+      "changes": {
+        "status": "cancelled",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Duplication erronée du flyer du samedi 19 décembre ; aucune seconde séance annoncée."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-le-barathym-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg3jA0no1sO",
+      "changes": {
+        "lieu": "Le Barathym",
+        "adresse": "32 boulevard du Docteur Cunéo, 83000 Toulon",
+        "ville": "Toulon",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.107861,
+        "lng": 5.931614,
+        "positionApproximate": false,
+        "nom": "Delta JNT · DJ set",
+        "heure": "23:00",
+        "heureFin": "04:00",
+        "lineup": [
+          "Delta JNT"
+        ],
+        "genres": "",
+        "djSet": true,
+        "scheduleNote": "",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer daté du Barathym, horaires recoupés avec Teufy, lieu au 32 boulevard du Docteur Cunéo."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-le-petit-bain-2026-12-20",
+      "date": "2026-12-20",
+      "url": "https://www.instagram.com/p/Dg8EL4SmxAK",
+      "changes": {
+        "status": "cancelled",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Visuel hebdomadaire générique, le dimanche est couvert par la fiche précise The First Date ; aucun autre DJ set distinct vérifié."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-le-petit-bain-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dg8EL4SmxAK",
+      "changes": {
+        "lieu": "Le Petit Bain",
+        "adresse": "1550 boulevard de la Marine, 83400 Hyères",
+        "ville": "Hyères",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.0928573,
+        "lng": 6.1633965,
+        "positionApproximate": false,
+        "heure": "",
+        "heureFin": "",
+        "scheduleNote": "Horaire non communiqué sur le visuel hebdomadaire.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Le Petit Bain est à l’Ayguade, Hyères. Le visuel hebdomadaire ne confirme pas les heures de ce jour."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-le-petit-bain-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg8EL4SmxAK",
+      "changes": {
+        "lieu": "Le Petit Bain",
+        "adresse": "1550 boulevard de la Marine, 83400 Hyères",
+        "ville": "Hyères",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.0928573,
+        "lng": 6.1633965,
+        "positionApproximate": false,
+        "heure": "",
+        "heureFin": "",
+        "scheduleNote": "Horaire non communiqué sur le visuel hebdomadaire.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Le Petit Bain est à l’Ayguade, Hyères. Le visuel hebdomadaire ne confirme pas les heures de ce jour."
+      }
+    },
+    {
+      "src": "radar-csv-20261208",
+      "id": "csv-fa5e8096ca85aac2",
+      "date": "2026-12-20",
+      "url": "https://shotgun.live/en/events/shafrotoulon3",
+      "changes": {
+        "lieu": "Le Factory",
+        "adresse": "640 RN 97, La Pierre Blanche, 83210 La Farlède",
+        "ville": "La Farlède",
+        "dep": "83",
+        "country": "FR",
+        "lat": 43.158054272407,
+        "lng": 6.0405836106656,
+        "positionApproximate": false,
+        "nom": "Shafro #3 · Afro, shatta, bouyon",
+        "heure": "20:00",
+        "heureFin": "01:00",
+        "lineup": [
+          "DJ ABI"
+        ],
+        "djSet": true,
+        "genres": "Afro, shatta, bouyon",
+        "prix": "Gratuit sur réservation selon l’annonce",
+        "ticketUrl": "https://shotgun.live/fr/events/shafrotoulon4",
+        "sourceRecordUrl": "https://shotgun.live/fr/events/shafrotoulon4",
+        "sourceName": "SHAFRO · Shotgun",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Page SHAFRO : DJ ABI, dimanche 20 décembre 20 h–1 h au Factory, entrée gratuite sur réservation selon l’annonce."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-trafalbar-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dgx0_moj3Tt",
+      "changes": {
+        "lieu": "Trafalbar",
+        "adresse": "3 rue Barillerie, 06300 Nice",
+        "ville": "Nice",
+        "dep": "06",
+        "country": "FR",
+        "lat": 43.69582,
+        "lng": 7.2768,
+        "positionApproximate": false,
+        "nom": "Techno Pirate Session",
+        "heure": "20:00",
+        "heureFin": "02:30",
+        "lineup": [],
+        "genres": "Techno",
+        "djSet": true,
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer Techno Pirate Session : vendredi 18 décembre, 20 h–2 h 30. Adresse et point recoupés."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-honey-club-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dg5jZVJI7mG",
+      "changes": {
+        "lieu": "Honey Club",
+        "adresse": "5 avenue Georges Gallice, 06160 Juan-les-Pins",
+        "ville": "Juan-les-Pins",
+        "dep": "06",
+        "country": "FR",
+        "lat": 43.56794,
+        "lng": 7.11329,
+        "positionApproximate": false,
+        "nom": "M’Jie en folie",
+        "heure": "00:00",
+        "heureFin": "05:00",
+        "lineup": [],
+        "genres": "",
+        "djSet": true,
+        "ticketUrl": "https://shotgun.live/fr/events/mjieenfolie",
+        "scheduleNote": "Minuit dans la nuit du vendredi au samedi.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer et billetterie Honey Club : vendredi dès minuit, jusqu’à 5 h.",
+        "debutLendemain": true
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-honey-club-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg5jsXtAkTc",
+      "changes": {
+        "lieu": "Honey Club",
+        "adresse": "5 avenue Georges Gallice, 06160 Juan-les-Pins",
+        "ville": "Juan-les-Pins",
+        "dep": "06",
+        "country": "FR",
+        "lat": 43.56794,
+        "lng": 7.11329,
+        "positionApproximate": false,
+        "nom": "Spicy Honey",
+        "heure": "00:00",
+        "heureFin": "05:00",
+        "lineup": [
+          "Gianni Shaylan"
+        ],
+        "genres": "",
+        "djSet": true,
+        "ticketUrl": "https://shotgun.live/fr/events/spicy-honey",
+        "scheduleNote": "Minuit dans la nuit du samedi au dimanche.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Flyer et billetterie Honey Club : samedi dès minuit, jusqu’à 5 h.",
+        "debutLendemain": true
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-2-rue-de-l-abbaye-vieux-nice-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/DgcKWSSoSmZ",
+      "changes": {
+        "lieu": "Wild Club",
+        "adresse": "2 rue de l’Abbaye, 06300 Nice",
+        "ville": "Nice",
+        "dep": "06",
+        "country": "FR",
+        "lat": 43.69705,
+        "lng": 7.274664,
+        "positionApproximate": true,
+        "nom": "Soirée gothique · Oxycat",
+        "heure": "22:00",
+        "heureFin": "03:00",
+        "lineup": [
+          "Oxycat"
+        ],
+        "genres": "Gothique, dark electro",
+        "djSet": true,
+        "prix": "Gratuit",
+        "scheduleNote": "",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Affiche Wild Club : samedi 19 décembre, DJ Oxycat, 22 h–3 h, entrée gratuite."
+      }
+    },
+    {
+      "src": "radar-csv-20261208",
+      "id": "csv-8ffc62770d81fc4a",
+      "date": "2026-12-19",
+      "url": "https://shotgun.live/fr/events/sensoria-nico-v-in-session",
+      "changes": {
+        "djSet": true,
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Date, heure, lieu et programmation DJ annoncés sur la billetterie de l’organisateur."
+      }
+    },
+    {
+      "src": "radar-csv-20261208",
+      "id": "csv-a49a2f10c8a4f66f",
+      "date": "2026-12-19",
+      "url": "https://shotgun.live/fr/events/infinity-connection-4-dnb-dusbtep-jungletek-speedbass",
+      "changes": {
+        "djSet": true,
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Date, heure, lieu et programmation DJ annoncés sur la billetterie de l’organisateur."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-marseille-2026-12-18",
+      "date": "2026-12-18",
+      "url": "https://www.instagram.com/p/Dg5VBZ3i_QL",
+      "changes": {
+        "lieu": "Voûtes Virgo de la Major",
+        "adresse": "17 boulevard Jacques Saadé, 13002 Marseille",
+        "ville": "Marseille",
+        "dep": "13",
+        "country": "FR",
+        "lat": 43.3,
+        "lng": 5.364167,
+        "positionApproximate": true,
+        "nom": "Urban Mix · DJ SLH",
+        "heure": "20:00",
+        "heureFin": "02:00",
+        "lineup": [
+          "DJ SLH"
+        ],
+        "genres": "Urban",
+        "djSet": true,
+        "scheduleNote": "",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Affiche Soon Event : vendredi 18, 20 h–2 h. Entrée des Voûtes à confirmer si check-in physique."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-marseille-france-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg5mNEnNHj0",
+      "changes": {
+        "lieu": "Voûtes Virgo de la Major",
+        "adresse": "17 boulevard Jacques Saadé, 13002 Marseille",
+        "ville": "Marseille",
+        "dep": "13",
+        "country": "FR",
+        "lat": 43.3,
+        "lng": 5.364167,
+        "positionApproximate": true,
+        "nom": "X-Mas Party · DJ Boogie & Sam",
+        "heure": "17:00",
+        "heureFin": "02:00",
+        "lineup": [
+          "DJ Boogie"
+        ],
+        "genres": "",
+        "djSet": true,
+        "scheduleNote": "",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Affiche Soon Event : samedi 19, 17 h–2 h, DJ Boogie et Sam au saxophone."
+      }
+    },
+    {
+      "src": "instagram",
+      "id": "instagram-miami-club-2026-12-19",
+      "date": "2026-12-19",
+      "url": "https://www.instagram.com/p/Dg5NOkKC0tR",
+      "changes": {
+        "lieu": "Miami Club Marseille",
+        "adresse": "1 boulevard de la Cartonnerie, 13011 Marseille",
+        "ville": "Marseille",
+        "dep": "13",
+        "country": "FR",
+        "lat": 43.29208,
+        "lng": 5.44914,
+        "positionApproximate": true,
+        "nom": "Miami Birthday · DJ Tamanda",
+        "heure": "00:00",
+        "heureFin": "05:00",
+        "lineup": [
+          "DJ Tamanda"
+        ],
+        "genres": "",
+        "djSet": true,
+        "scheduleNote": "Minuit dans la nuit du samedi au dimanche.",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Affiche Miami Club : samedi soir, 0 h–5 h, 1 boulevard de la Cartonnerie.",
+        "debutLendemain": true
+      }
+    },
+    {
+      "src": "radar-csv-20261208",
+      "id": "csv-2a104500ed752de8",
+      "date": "2026-12-19",
+      "url": "https://shotgun.live/fr/events/zonadeperreo-19decembre",
+      "changes": {
+        "nom": "Zona de Perreo · Frigo 16",
+        "djSet": true,
+        "genres": "Reggaeton",
+        "heureFin": "02:00",
+        "sourceRecordUrl": "https://www.panda-events.com/evenement/zona-de-perreo-2/",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Panda Events confirme la soirée reggaeton, 20 h–2 h au Frigo 16."
+      }
+    },
+    {
+      "src": "shotgun-fr",
+      "id": "sg-94712506-2026-12-19T20:00:00+01:00",
+      "date": "2026-12-19",
+      "url": "https://openagenda.com/shotgun/events/zona-de-perreo-frigo-16-nice-8210199",
+      "changes": {
+        "status": "cancelled",
+        "verifiedAt": "2026-12-18T02:15:00Z",
+        "evidence": "Doublon de Zona de Perreo au Frigo 16, fiche principale radar CSV conservée."
+      }
+    }
+  ]
+}

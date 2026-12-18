@@ -63,6 +63,7 @@ export function normalize(row, source, today) {
   if (!/^[A-Z]{2}$/.test(country) || /^(AA|Q[M-Z]|X[A-Z]|ZZ)$/.test(country) || (country === 'FR' && !departments[dep]) || !url || !text(row.nom) || !text(row.lieu)) return null;
   return { id: source.id + ':' + text(row.id || url), src: source.id, nom: text(row.nom), date,
     heure: /^([01]\d|2[0-3]):[0-5]\d$/.test(row.heure || '') ? row.heure : '',
+    ...(row.debutLendemain === true ? { debutLendemain: true } : {}),
     ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(row.heureFin || '') ? { heureFin: row.heureFin } : {}),
     djs: Array.isArray(row.lineup) ? row.lineup.map(text).filter(Boolean).join(', ') : text(row.djs),
     type: ['club', 'festival', 'concert', 'bar', 'restaurant', 'soiree'].includes(row.type) ? row.type : 'club',
@@ -160,6 +161,16 @@ async function main() {
   }));
   input.events.push(...await lire('data/radar-miami-verifie.json', input));
   input.events.push(...verifiees.filter(e => !utilisees.has(e.id)));
+  // Les rapprochements éditoriaux corrigent les entrées d’origine sans changer leurs identifiants.
+  const pacaFile = 'data/radar-paca-weekend-verifie.json';
+  const { corrections: pacaCorrections } = JSON.parse(await readFile(pacaFile, 'utf8'));
+  const recordKey = ({ src, id, date, url }) => JSON.stringify([src, id, date, safeUrl(url).replace(/\/$/, '')]);
+  const pacaChanges = new Map(pacaCorrections.map(e => [recordKey(e), e.changes]));
+  input.events = input.events.map(e => {
+    const changes = pacaChanges.get(recordKey(e));
+    return changes ? { ...e, ...changes } : e;
+  });
+  input.events.push(...await lire(pacaFile, input));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();
