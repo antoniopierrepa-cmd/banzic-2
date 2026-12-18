@@ -24,7 +24,7 @@ async function postsRecents(comptes) {
   const entrees = comptes.map((c) => ({ url: `https://www.instagram.com/${c.compte}/`, num_of_posts: PAR_COMPTE, start_date: mmjjaaaa(debut), post_type: 'Post' }));
   const { snapshot_id } = await bd(`/trigger?dataset_id=${DATASET}&include_errors=true&type=discover_new&discover_by=url`, { method: 'POST', body: JSON.stringify(entrees) });
   if (!snapshot_id) throw new Error('Pas de numéro de récupération');
-  for (let i = 0; i < 120; i++) { // 30 minutes au plus
+  for (let i = 0; i < 240; i++) { // 60 minutes au plus (≈ 700 comptes depuis le 18/12/2026)
     await pause(15000);
     const p = await bd('/progress/' + snapshot_id);
     if (p.status === 'ready') break;

@@ -1,6 +1,11 @@
 name: Soirées Instagram (comptes suivis) chaque nuit
 on:
   workflow_dispatch:
+    inputs:
+      jours:
+        description: "Posts des N derniers jours (3 par défaut)"
+        required: false
+        default: "3"
   schedule:
     - cron: '23 2 * * *'
 permissions:
@@ -8,7 +13,7 @@ permissions:
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +24,7 @@ jobs:
         run: node scripts/import-instagram.mjs
         env:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          IG_JOURS: ${{ github.event.inputs.jours || '3' }}
       - run: node scripts/radar.mjs
       - run: sed -i -E "s/agenda-radar\.js\?v=[^\"]+/agenda-radar.js?v=$(date -u +%Y%m%d%H%M)/" index.html
       - run: |
