@@ -35,7 +35,8 @@
       "sourceName": "Ma Cherry · Shotgun",
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "La billetterie Ma Cherry précise le lieu à Hyères, la date, les horaires et le line-up.",
-      "ticketUrl": "https://shotgun.live/fr/events/the-first-date"
+      "ticketUrl": "https://shotgun.live/fr/events/the-first-date",
+      "flyerUrl": "https://assets.shotgun.live/image/upload/c_limit,w_1200,h_630,f_jpg,q_auto:good/production/artworks/IMG_4677_ufbv5s.png"
     },
     {
       "id": "nor-oriental-rhythms-2026-12-18",
@@ -63,7 +64,8 @@
       "sourceName": "Maison ALEXIA × HOBI · Shotgun",
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "Billetterie officielle et fiche touristique du lieu : vendredi 18, DJ Paul Palmera et adresse à Antibes.",
-      "ticketUrl": "https://shotgun.live/fr/events/nor-nights-oriental-rhythms-edition-2"
+      "ticketUrl": "https://shotgun.live/fr/events/nor-nights-oriental-rhythms-edition-2",
+      "flyerUrl": "https://assets.shotgun.live/image/upload/c_limit,w_1200,h_630,f_jpg,q_auto:good/production/artworks/849FCDA3-DB02-4AB2-AE77-4C3C21B1A435_zr3okp.png"
     },
     {
       "id": "winter-wonderland-toupie-2026-12-18",
@@ -89,7 +91,8 @@
       "sourceName": "Cabaret Aléatoire",
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "Programmation du lieu et billetterie : 18 décembre, 23 h–5 h, Cabaret Aléatoire.",
-      "ticketUrl": "https://shotgun.live/fr/events/18-12-club-cabaret-winter-wonderland-x-toupie-sound"
+      "ticketUrl": "https://shotgun.live/fr/events/18-12-club-cabaret-winter-wonderland-x-toupie-sound",
+      "flyerUrl": "https://cabaret-aleatoire.com/wp-content/uploads/2026/12/club_cabaret_winter_wonderland_toupie_sound_18_decembre_2026_cabaret_aleatoire_marseille_home_page.jpg"
     },
     {
       "id": "trust-6-traumer-2026-12-20",
@@ -119,7 +122,8 @@
       "sourceName": "Remain · Shotgun",
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "La billetterie de l’organisateur confirme 18 h–minuit au Petit Cab, 41 rue Jobin.",
-      "ticketUrl": "https://shotgun.live/fr/events/trust-6"
+      "ticketUrl": "https://shotgun.live/fr/events/trust-6",
+      "flyerUrl": "https://assets.shotgun.live/image/upload/c_limit,w_1200,h_630,f_jpg,q_auto:good/production/artworks/CAPC-TRUST_6-261220-1920x1080_lwie5k.png"
     },
     {
       "id": "kitsch-chic-2026-12-18",
@@ -146,7 +150,8 @@
       "sourceRecordUrl": "https://www.info83.fr/soiree-kitsch-chic-hyeres-reine-jane/",
       "sourceName": "Info83 · organisateurs",
       "verifiedAt": "2026-12-18T02:15:00Z",
-      "evidence": "Entretien vidéo d’Info83 avec les organisateurs ; adresse recoupée sur le site de La Reine Jane et l’office de tourisme."
+      "evidence": "Entretien vidéo d’Info83 avec les organisateurs ; adresse recoupée sur le site de La Reine Jane et l’office de tourisme.",
+      "flyerUrl": "https://www.info83.fr/wp-content/uploads/2026/11/soiree-kitsch-chic-hyeres-reine-jane.jpg"
     },
     {
       "id": "damn-peach-cafe-toulon-2026-12-19",
@@ -201,7 +206,8 @@
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "Le live Decius commence à 22 h 30 ; les DJ sets sont de 23 h 30 à 3 h 30, selon la billetterie.",
       "ticketUrl": "https://shotgun.live/fr/events/deciuslivebyrasputin",
-      "scheduleNote": "Live à 22 h 30 puis DJ sets de 23 h 30 à 3 h 30."
+      "scheduleNote": "Live à 22 h 30 puis DJ sets de 23 h 30 à 3 h 30.",
+      "flyerUrl": "https://assets.shotgun.live/image/upload/c_limit,w_1200,h_630,f_jpg,q_auto:good/production/artworks/BAN_FINAL_jg31og.jpg"
     },
     {
       "id": "exit-dual-mode-2026-12-19",
@@ -230,7 +236,8 @@
       "sourceName": "Eventscard · annonce relayée",
       "verifiedAt": "2026-12-18T02:15:00Z",
       "evidence": "Date et DJs de l’annonce relayée par Eventscard, adresse de l’Exit Café recoupée ; horaire non annoncé.",
-      "scheduleNote": "Horaire à confirmer."
+      "scheduleNote": "Horaire à confirmer.",
+      "flyerUrl": "https://jkxiqftlzbpcfzlgtdla.supabase.co/storage/v1/object/public/event-images/scan/84226e03-90a0-441a-9277-9526f1ccc7b9/2026-12-19-9147bb86.jpg"
     }
   ],
   "corrections": [

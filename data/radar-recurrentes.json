@@ -18,7 +18,8 @@
       "type": "bar",
       "url": "https://www.brewpub.online/dj",
       "preuve": "Page DJ du Brew Pub : « La soirée Dj du Jeudi », rendez-vous hebdomadaire à Hyères.",
-      "note": "DJ résidents du Brew Pub : Julien Jhin, DJ ToNy · ouvert de 17 h à 1 h"
+      "note": "DJ résidents du Brew Pub : Julien Jhin, DJ ToNy · ouvert de 17 h à 1 h",
+      "flyerUrl": "https://static.wixstatic.com/media/a86b9d_ddbc71bced094897b03b8371e70cabdf~mv2.jpg/v1/fill/w_1080,h_1080,al_c,q_85/julien%20Jhin.jpg"
     },
     {
       "id": "brewpub-julien-jhin",
@@ -40,7 +41,8 @@
       "type": "bar",
       "url": "https://www.brewpub.online/dj",
       "note": "à partir de minuit · ouvert de 17 h à 1 h · résidents : Julien Jhin, DJ ToNy",
-      "preuve": "Page DJ du Brew Pub : DJ Julien Jhin, résident, « les Vendredis et Samedis », « à partir de Minuit », mix généraliste."
+      "preuve": "Page DJ du Brew Pub : DJ Julien Jhin, résident, « les Vendredis et Samedis », « à partir de Minuit », mix généraliste.",
+      "flyerUrl": "https://static.wixstatic.com/media/a86b9d_ddbc71bced094897b03b8371e70cabdf~mv2.jpg/v1/fill/w_1080,h_1080,al_c,q_85/julien%20Jhin.jpg"
     }
   ]
 }
