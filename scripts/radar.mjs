@@ -163,14 +163,16 @@ async function main() {
   input.events.push(...verifiees.filter(e => !utilisees.has(e.id)));
   // Les rapprochements éditoriaux corrigent les entrées d’origine sans changer leurs identifiants.
   const pacaFile = 'data/radar-paca-weekend-verifie.json';
+  const nationalFile = 'data/radar-national-lancement.json';
   const { corrections: pacaCorrections } = JSON.parse(await readFile(pacaFile, 'utf8'));
+  const { corrections: nationalCorrections } = JSON.parse(await readFile(nationalFile, 'utf8'));
   const recordKey = ({ src, id, date, url }) => JSON.stringify([src, id, date, safeUrl(url).replace(/\/$/, '')]);
-  const pacaChanges = new Map(pacaCorrections.map(e => [recordKey(e), e.changes]));
+  const editorialChanges = new Map([...pacaCorrections, ...nationalCorrections].map(e => [recordKey(e), e.changes]));
   input.events = input.events.map(e => {
-    const changes = pacaChanges.get(recordKey(e));
+    const changes = editorialChanges.get(recordKey(e));
     return changes ? { ...e, ...changes } : e;
   });
-  input.events.push(...await lire(pacaFile, input));
+  input.events.push(...await lire(pacaFile, input), ...await lire(nationalFile, input));
   const sources = input.sources;
   if (!Array.isArray(sources) || !Array.isArray(input.events)) throw new Error('Format radar invalide');
   const ids = new Set();
