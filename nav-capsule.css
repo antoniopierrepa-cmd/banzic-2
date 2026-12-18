@@ -75,3 +75,8 @@ nav.tabs .tab.tab-profil { display: none !important; }
 .sheet { padding-top: calc(66px + env(safe-area-inset-top, 0px)); padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 .fav-retour { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; padding: 8px 14px 8px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.06); color: #F4F1EA; font: 600 14px/1 'DM Sans', sans-serif; }
 .fav-retour svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 18/12/2026 : notifications (likes, réponses à mes commentaires) = pastille orange avec le nombre, sous le rond du profil */
+#barre-haut .bh-profil { overflow: visible !important; }
+#barre-haut .bh-repere { top: auto !important; bottom: -9px !important; right: 50% !important; transform: translateX(50%); width: auto !important; min-width: 18px; height: 18px !important; padding: 0 5px; border-radius: 9px !important; background: #FF8A3D !important; color: #1A0E04; font: 800 11px/18px 'DM Sans', sans-serif; text-align: center; box-shadow: 0 0 0 2px #1c1310 !important; z-index: 2; }
+#barre-haut .bh-repere[hidden] { display: none !important; }

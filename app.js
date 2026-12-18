@@ -2442,7 +2442,7 @@
     const envoyerInteraction = async (djNom, type, texte, extra) => { const cle = sansAccent(String(djNom || '')).trim().slice(0, 40); if (cle.length < 2) return; extra = extra || {};
       if (MON_DJ && sansAccent(MON_DJ.nom) === cle && ['like', 'unlike', 'abonne', 'desabonne'].includes(type)) return; // pas de bang ni d'abonnement à soi-même (08/12/2026 : un DJ peut répondre sur sa fiche)
       const x = AUTH.session(), tok = x ? await AUTH.jeton() : null; if (!x || !tok) return;
-      fetch(C.url + '/rest/v1/interactions', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ dj_cle: cle, dj_nom: String(djNom).slice(0, 40), type,
+      fetch(C.url + '/rest/v1/interactions', { method: 'POST', headers: { apikey: C.cle, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ dj_cle: cle, dj_nom: String(extra.nom || djNom).slice(0, 40), type, ...(extra.expire ? { expire_le: new Date(extra.expire).toISOString() } : {}),
         par: ((state.profil && state.profil.pseudo) || '').slice(0, 30) || null, texte: texte ? String(texte).slice(0, 280) : null, appareil: x.id, com_id: extra.comId ? String(extra.comId).slice(0, 60) : null, en_dj: !!extra.enDj }) }).then(() => rafraichirFiche(djNom)).catch(() => rafraichirFiche(djNom)); };
     // Les chiffres d'un DJ d'après la base : Bangers (un par téléphone), abonnés (dernier choix de chaque téléphone), commentaires
     // Sécurité (07/12/2026) : la base ne montre plus l'identifiant des téléphones, seulement une empreinte propre à chaque fiche (« qui »)
@@ -3603,6 +3603,7 @@
       ${f.djs && f.djs.length ? `<div class="fx-lineup">${f.djs.map((n) => `<button type="button" class="fx-dj" data-dj-pro="${esc(n)}"><span class="sf-av">${avatarDj(n)}</span><b>${esc(n)}${(f.djBanzic || []).some((d) => sansAccent(d) === sansAccent(n)) ? '<small>Annoncé par le DJ</small>' : ''}</b><span aria-hidden="true">›</span></button>`).join('')}</div>` : '<p class="fx-gris">Line-up non communiqué pour l’instant.</p>'}
       ${tags.length ? `<div class="fx-label fx-or">Catégories &amp; tags</div><div class="fx-tags">${tags.map((t, k) => `<span class="fx-tag${k ? '' : ' fx-tag-type'}">${k ? '<i></i>' : ''}${esc(t)}</span>`).join('')}</div>` : ''}
       ${l.nom ? `<div class="fx-label fx-or">Organisateur</div><div class="fx-orga"><span class="fx-orga-logo">${f.logo ? `<img src="${esc(f.logo)}" alt="">` : monogramme(l.nom)}</span><button type="button" class="fx-orga-nom"${f.lieuCle ? ` data-linked-venue="${esc(f.lieuCle)}"` : ''}><b>${esc(l.nom)}</b><small>${esc(l.ville || l.adresse || 'Lieu')}${f.officiel ? ' · Club officiel' : ''}</small></button>${cleLieu ? `<button type="button" class="fx-suivre${suitLieu ? ' on' : ''}" data-fx-suivre="${esc(cleLieu)}">${suitLieu ? 'Suivi' : 'Suivre'}</button>` : ''}</div>` : ''}
+      ${blocComsSoiree(cle, f, finChrono)}
       ${f.source ? `<p class="aide sf-source">Source : ${esc(f.source)}</p>` : ''}
       <div class="sf-photo" data-sf-photo="1" hidden></div></div>`;
     scr.querySelectorAll('[data-fx-partage]').forEach((b) => b.addEventListener('click', () => { const t = f.titre + ' — sur Banzic', u = location.origin + location.pathname; if (navigator.share) navigator.share({ title: t, url: u }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(t + ' ' + u); toast('Lien copié'); } }));
@@ -3872,7 +3873,9 @@
       // Badge Bangers : sur une soirée annoncée en cours, ou dès qu'un Banger a bangué ici (plus de « 0 Banger » clignotant sur toutes les discothèques)
       // 09/12/2026 : le compteur BANGERS sur toutes les lignes du Check-in (soirées, discothèques, clubs), même à 0/3
       const montrerBang = !!o.fiche;
-      const statutBang = montrerBang ? `<span class="bz-ck-bang ${nbSoiree < SEUIL_BANGERS ? 'bz-ck-bang-attente' : 'bz-ck-bang-valide'}">${nbSoiree < SEUIL_BANGERS ? `${nbSoiree}/${SEUIL_BANGERS} BANGERS · À CONFIRMER` : `${nbSoiree} BANGERS · VALIDÉ`}</span>` : '';
+      // 18/12/2026 : tant que la soirée n'a pas commencé, le compteur « à confirmer » ne clignote pas
+      const pasCommencee = Number.isFinite(o.t) && o.t > Date.now();
+      const statutBang = montrerBang ? `<span class="bz-ck-bang ${nbSoiree < SEUIL_BANGERS ? 'bz-ck-bang-attente' + (pasCommencee ? ' bz-ck-bang-avant' : '') : 'bz-ck-bang-valide'}">${nbSoiree < SEUIL_BANGERS ? `${nbSoiree}/${SEUIL_BANGERS} BANGERS · À CONFIRMER` : `${nbSoiree} BANGERS · VALIDÉ`}</span>` : '';
       // Banger stories validées dans ce lieu (dernières 24 h) : un badge à toucher, qui ouvre l'encart des stories
       const nbSt = storiesPres(o.gp), statutStory = nbSt ? `<span class="bz-ck-story" role="button" tabindex="0" data-ck-stories="${esc(o.gp.lat + ',' + o.gp.lng)}" data-titre="${esc(o.nom)}" data-fiche="${esc(o.fiche || '')}" aria-label="Voir les ${nbSt} Banger stories de ${esc(o.nom)}"><i aria-hidden="true">▶</i>${nbSt} BANGER STOR${nbSt > 1 ? 'IES' : 'Y'} · VALIDÉE${nbSt > 1 ? 'S' : ''}</span>` : '';
       // Check-in : plus de pin animé à gauche (bandeau plus fin) ; on le garde dans le bandeau défilant de l'accueil
@@ -6522,7 +6525,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     else if (p && p.base) BDD.envoyerInteraction(djNom, 'reponse', texte, { comId: p.id, enDj: !!enDj });
   });
   document.addEventListener('click', (e) => {
-    if (!state.djOuvert) return;
+    if (!state.djOuvert || e.target.closest('[data-sf-coms]')) return;
     if (e.target.closest('.com-connexion [data-tab]')) { fermerDj(); return; }
     const k = sansAccent(state.djOuvert);
     const lk = e.target.closest('[data-com-like]');
@@ -6535,6 +6538,67 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     if (rp) { state.repondreA = state.repondreA === rp.dataset.comRep ? null : rp.dataset.comRep; renderDj(); setTimeout(() => { const t = document.querySelector(`[data-com-parent="${rp.dataset.comRep}"] textarea`); if (t) t.focus(); }, 0); return; }
     const sg = e.target.closest('[data-com-signal]');
     if (sg) { const c = trouverCom(k, sg.dataset.comSignal); if (c) c.masque = true; renderDj(); toast('Merci, la modération va vérifier ce message'); }
+  });
+
+  // ---------- 18/12/2026 : commentaires de soirée. Ouverts dès que la soirée est dans l'Agenda, réservés aux Bangers avec un compte ;
+  // à la fin de la soirée (heure de fin, sinon 8 h le lendemain) ils sont effacés de la base (tâche toutes les 15 min) et ne s'affichent plus.
+  const COMS_SOIREE = {}; // messages publiés à l'instant, en attendant la relecture depuis la base (jamais gardés sur le téléphone)
+  const cleComSoiree = (cle, f) => { const id = String((f && f.id) || cle || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (id.length <= 33) return 'soiree:' + id;
+    let h1 = 5381, h2 = 52711; for (let i = 0; i < id.length; i++) { const c = id.charCodeAt(i); h1 = (h1 * 33 ^ c) >>> 0; h2 = (h2 * 31 + c) >>> 0; }
+    return 'soiree:' + id.slice(0, 18) + '-' + h1.toString(36) + h2.toString(36).slice(0, 7); }; // id long : début + empreinte, une clé par soirée et par date
+  const finComSoiree = (f, finMs) => { if (Number.isFinite(finMs)) return finMs;
+    if (f && f.date) { const d = new Date((f.dateFin || f.date) + 'T08:00:00'); d.setDate(d.getDate() + 1); return d.getTime(); }
+    return Date.now() + 24 * 3600000; };
+  function blocComsSoiree(cle, f, finMs) {
+    if (!f || f.club) return '';
+    const k = cleComSoiree(cle, f), fin = finComSoiree(f, finMs); if (fin <= Date.now()) return '';
+    if (!STATS_DJ[k] && !blocComsSoiree.charge[k]) { blocComsSoiree.charge[k] = 1; BDD.chargerStatsDj(k).then(() => majComsSoiree(k)); }
+    return `<div class="fx-coms" data-sf-coms="${esc(k)}" data-titre="${esc(String(f.titre || '').slice(0, 40))}" data-fin="${fin}">${htmlComsSoiree(k)}</div>`;
+  }
+  blocComsSoiree.charge = {};
+  function htmlComsSoiree(k) {
+    const base = comsBase(k), mesTextes = new Set(base.flatMap((c) => [c].concat(c.reponses || [])).filter((c) => c.mien).map((c) => c.texte));
+    const locaux = (COMS_SOIREE[k] || []).filter((c) => !mesTextes.has(c.texte));
+    const cs = locaux.concat(base).filter((c) => !c.masque).sort((a, b) => b.t - a.t);
+    const n = cs.reduce((a, c) => a + 1 + (c.reponses || []).filter((r) => !r.masque).length, 0);
+    const marquer = (h) => h.replace(/<form class="form-com"/g, '<form class="form-com" data-com-soiree="1"').replace('Ton commentaire sur ce DJ, un set, une soirée…', 'Ton commentaire sur la soirée, un DJ, l’ambiance…');
+    return marquer(`<div class="fx-label fx-or">Commentaires de la soirée</div>
+      <p class="aide fx-coms-aide">${n ? n + ' message' + (n > 1 ? 's' : '') + ' · ' : ''}Ils disparaissent avec la soirée, à sa fin.</p>
+      ${formCom(k, null).replace('Crée ton profil pour commenter et échanger avec les DJ.', 'Crée ton profil Banger pour commenter la soirée.')}
+      <div class="coms">${cs.map((c) => ligneCom(k, c, false) + (c.reponses || []).filter((r) => !r.masque).map((r) => ligneCom(k, r, true)).join('')).join('')}</div>`);
+  }
+  function majComsSoiree(k) { const el = document.querySelector(`#screen-soiree [data-sf-coms="${CSS.escape(k)}"]`); if (el) el.innerHTML = htmlComsSoiree(k); }
+  const rechargerComsSoiree = (k) => setTimeout(() => BDD.chargerStatsDj(k).then(() => majComsSoiree(k)), 800);
+  document.addEventListener('submit', (e) => {
+    if (!e.target.matches('.form-com[data-com-soiree]')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const bloc = e.target.closest('[data-sf-coms]'); if (!bloc) return;
+    const f = new FormData(e.target), texte = String(f.get('texte') || '').trim(); if (texte.length < 2) return;
+    if (!AUTH.session()) { toast(invitCompte('commenter')); setTab('profil'); return; }
+    const k = bloc.dataset.sfComs, parent = e.target.dataset.comParent, p = parent ? trouverCom(k, parent) : null;
+    const extra = { nom: bloc.dataset.titre || 'une soirée', expire: +bloc.dataset.fin };
+    const c = { id: 'm' + Date.now(), auteur: state.profil.pseudo, dj: false, texte, t: Date.now(), likes: 0, mien: true, reponses: [] };
+    if (p) { delete c.reponses; p.reponses = (p.reponses || []).concat([c]); } else COMS_SOIREE[k] = (COMS_SOIREE[k] || []).concat([c]);
+    state.repondreA = null; majComsSoiree(k); toast(parent ? 'Réponse publiée' : 'Commentaire publié');
+    if (!parent) BDD.envoyerInteraction(k, 'commentaire', texte, extra);
+    else if (p && p.base) BDD.envoyerInteraction(k, 'reponse', texte, { ...extra, comId: p.id });
+    rechargerComsSoiree(k);
+  }, true);
+  document.addEventListener('click', (e) => {
+    const bloc = e.target.closest('[data-sf-coms]'); if (!bloc) return;
+    const k = bloc.dataset.sfComs, extra = { nom: bloc.dataset.titre || 'une soirée', expire: +bloc.dataset.fin };
+    if (e.target.closest('.com-connexion [data-tab]')) { const r = document.querySelector('#screen-soiree [data-soiree-fermer]'); if (r) r.click(); return; }
+    const lk = e.target.closest('[data-com-like]');
+    if (lk) { const id = lk.dataset.comLike, c = trouverCom(k, id); if (!c) return;
+      if (!c.base) { toast('Ton message arrive dans la base : tu pourras l’aimer dans un instant'); return; }
+      if (!AUTH.session()) { toast(invitCompte('aimer un commentaire')); setTab('profil'); return; }
+      const avant = state.comLikes[id] != null ? state.comLikes[id] : !!c.moiLike; state.comLikes[id] = !avant; majComsSoiree(k);
+      BDD.envoyerInteraction(k, avant ? 'unlike_com' : 'like_com', null, { ...extra, comId: id }); return; }
+    const rp = e.target.closest('[data-com-rep]');
+    if (rp) { state.repondreA = state.repondreA === rp.dataset.comRep ? null : rp.dataset.comRep; majComsSoiree(k); setTimeout(() => { const t = bloc.querySelector(`[data-com-parent="${rp.dataset.comRep}"] textarea`); if (t) t.focus(); }, 0); return; }
+    const sg = e.target.closest('[data-com-signal]');
+    if (sg) { const c = trouverCom(k, sg.dataset.comSignal); if (c) c.masque = true; majComsSoiree(k); toast('Merci, la modération va vérifier ce message'); }
   });
 
   // ---------- Langue : choix au démarrage (écran de compte) et à tout moment dans le profil
@@ -7693,7 +7757,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
   window.__notifsCom = (rows) => {
     const vuT = store.get('notifsVuesT', 0);
     NOTIFS_COM = rows.map((r) => { const t = new Date(r.cree_le).getTime(), qui = esc(r.par || 'Un Banger') + (r.en_dj ? ' <span class="badge b-dj">DJ</span>' : '');
-      return { t, nouveau: t > vuT, ico: r.type === 'reponse' ? '💬' : '♥', dj: r.dj_nom, coms: true,
+      const soiree = String(r.dj_cle || '').startsWith('soiree:') ? r.dj_cle : null; // 18/12/2026 : commentaire de soirée → ouvre la fiche soirée
+      return { t, nouveau: t > vuT, ico: r.type === 'reponse' ? '💬' : '♥', dj: soiree ? null : r.dj_nom, soiree, coms: true,
         txt: r.type === 'reponse' ? `<b>${qui}</b> a répondu à ton commentaire sur <b>${esc(r.dj_nom)}</b> : « ${esc(String(r.texte || '').slice(0, 90))} »` : `<b>${qui}</b> aime ton commentaire sur <b>${esc(r.dj_nom)}</b>` }; });
     majCloche();
   };
@@ -7726,6 +7791,8 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
     const p = $('#ent-panneau');
     const n = e.target.closest('[data-notif]');
     if (n) { const x = toutesNotifs()[+n.dataset.notif]; p.hidden = true; if (!x) return;
+      if (x.soiree) { const cle = Object.keys(CK_FICHES).find((c) => cleComSoiree(c, CK_FICHES[c]) === x.soiree);
+        if (cle) { ouvrirFicheSoiree(cle); setTimeout(() => { const t = document.querySelector('#screen-soiree [data-sf-coms]'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); } else { setTab('agenda'); toast('Ouvre la soirée dans l’Agenda pour voir les commentaires'); } return; }
       if (x.dj) { ouvrirDj(x.dj); if (x.coms) setTimeout(() => { const t = document.querySelector('.coms'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); } else if (x.agenda) setTab('agenda'); else if (x.dest) { state.vueAcc = 'liste'; choisirDestMonde(x.dest); setTab('live'); } return; }
     const m = e.target.closest('[data-msg-de]');
     if (m) { p.hidden = true; ouvrirDj(m.dataset.msgDe); return; }

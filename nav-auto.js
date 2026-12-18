@@ -61,7 +61,7 @@
       ouvrirProfil(null); });
     // Pastilles et initiale reprises de l'appli (compteur du profil, pseudo)
     const maj = () => { try { const p = JSON.parse(localStorage.getItem('setly.profil') || 'null'); const i = document.getElementById('bh-initiale'); if (i && p && p.pseudo) i.textContent = p.pseudo.trim()[0].toUpperCase(); } catch (er) { /* */ }
-      const nb = document.getElementById('nb-profil'), r = document.getElementById('bh-repere'); if (r) r.hidden = !(nb && /[1-9]/.test(nb.textContent || ''));
+      const nb = document.getElementById('nb-profil'), r = document.getElementById('bh-repere'); if (r) { const n = nb ? parseInt(nb.textContent, 10) || 0 : 0; r.hidden = !n; r.textContent = n ? (n > 9 ? '9+' : String(n)) : ''; } // 18/12/2026 : le nombre de notifications, sous le rond du profil
       const c = document.querySelector('#accueil .cd-ban-compte'), bl = document.getElementById('bh-nb-live'); if (bl) { const n = c ? parseInt(c.textContent, 10) || 0 : 0; bl.textContent = n ? String(n) : ''; }
       const ms = document.querySelector('#accueil .fs-messoirees .fs-tete p'), bs = document.getElementById('bh-nb-soirees'); if (bs) { const m = ms ? parseInt(ms.textContent, 10) || 0 : 0; bs.textContent = m ? String(m) : ''; } };
     maj(); setInterval(maj, 3000);
