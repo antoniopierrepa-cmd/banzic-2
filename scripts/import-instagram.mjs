@@ -9,6 +9,7 @@ import { datesSoiree, heuresSoiree, nomSoiree } from './instagram-dates.mjs';
 
 const TOKEN = process.env.BRIGHTDATA_TOKEN, DATASET = 'gd_lk5ns7kz21pck8jpis', API = 'https://api.brightdata.com/datasets/v3';
 const JOURS = +(process.env.IG_JOURS || 3), PAR_COMPTE = +(process.env.IG_POSTS || 6);
+const kmEntre = (a, b, c, d) => { const r = (x) => x * Math.PI / 180; return 2 * 6371 * Math.asin(Math.sqrt(Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2)); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const mmjjaaaa = (d) => `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}-${d.getUTCFullYear()}`;
 const existe = (f) => access(f).then(() => true, () => false);
@@ -69,7 +70,10 @@ async function main() {
     if (p.error || !p.shortcode) continue; lus++;
     const c = parCompte[String(p.user_posted || '').toLowerCase()]; if (!c) continue;
     // Lieu de la soirée : la géolocalisation du post si elle existe, sinon le lieu du compte (club, bar) ; un organisateur sans géolocalisation est écarté
-    const geo = lieuDuPost(p), lieuSoiree = geo && (c.type === 'orga' || c.position === 'ville') ? { lieu: geo.nom || c.lieu, lat: geo.lat, lng: geo.lng } : c.type === 'orga' ? null : { lieu: c.lieu, lat: c.lat, lng: c.lng };
+    // 18/12/2026 : une géolocalisation à plus de 80 km de la ville d'un club (« Mirepoix » pour Le Casti à Martigues) est ignorée
+    const geo0 = lieuDuPost(p), loin = geo0 && c.type !== 'orga' && c.lat != null && kmEntre(geo0.lat, geo0.lng, c.lat, c.lng) > 80, geo = loin ? null : geo0;
+    const parGeo = !!(geo && (c.type === 'orga' || c.position === 'ville'));
+    const lieuSoiree = parGeo ? { lieu: geo.nom || c.lieu, lat: geo.lat, lng: geo.lng } : c.type === 'orga' ? null : { lieu: c.lieu, lat: c.lat, lng: c.lng };
     if (!lieuSoiree) { sansLieu++; continue; }
     const texte = p.description || p.post_content?.map?.((x) => x.text).join('\n') || '';
     if (/jeu[\s-]*concours|giveaway|à gagner|tentez de remporter/i.test(texte)) continue; // un jeu concours n'est pas une soirée
@@ -79,14 +83,14 @@ async function main() {
     let flyer = ''; try { flyer = await garderFlyer(image, p.shortcode); } catch (e) { console.warn('flyer non gardé', p.shortcode, e.message); }
     if (!flyer) { sansFlyer++; continue; }
     let dep = c.dep || '';
-    if (geo && (c.type === 'orga' || !dep)) dep = await departementFR(lieuSoiree.lat, lieuSoiree.lng);
+    if (parGeo && (c.type === 'orga' || !dep || kmEntre(lieuSoiree.lat, lieuSoiree.lng, c.lat ?? lieuSoiree.lat, c.lng ?? lieuSoiree.lng) > 30)) dep = await departementFR(lieuSoiree.lat, lieuSoiree.lng);
     if (!dep) { sansLieu++; continue; } // hors de France ou position inconnue
     const { debut, fin } = heuresSoiree(texte), nom = nomSoiree(texte, c.lieu), url = p.url || `https://www.instagram.com/p/${p.shortcode}/`;
     for (const date of dates) {
       // Même soirée postée par plusieurs comptes : une seule fiche (même lieu, même date)
       const id = `instagram-${lieuSoiree.lieu}-${date}`.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-');
       if (ids.has(id)) continue; ids.add(id); ajoutees++;
-      events.push({ id, src: 'instagram', country: 'FR', dep, nom, date, heure: debut, lieu: lieuSoiree.lieu, ville: c.ville || (geo && geo.ville) || '', lat: lieuSoiree.lat, lng: lieuSoiree.lng, type: 'club',
+      events.push({ id, src: 'instagram', country: 'FR', dep, nom, date, heure: debut, ...(debut && debut < '06:00' ? { debutLendemain: true } : {}), lieu: lieuSoiree.lieu, ville: (parGeo && c.lat != null && kmEntre(lieuSoiree.lat, lieuSoiree.lng, c.lat, c.lng) > 30 ? (geo.ville || '') : c.ville) || (geo && geo.ville) || '', lat: lieuSoiree.lat, lng: lieuSoiree.lng, type: 'club',
         lineup: [], djSet: true, genres: c.genres || 'Généraliste', scheduleNote: fin ? 'Fin annoncée ' + fin : '', prix: '', url, ticketUrl: '', flyerUrl: 'https://banzic-2.vercel.app/' + flyer, verifiedAt: checked,
         evidence: `Post Instagram de @${c.compte} : flyer, date et lieu annoncés par le compte.`, sourceName: 'Instagram', sourceUpdatedAt: p.date_posted || '', sourceLicense: '', sourceRecordUrl: url });
     }

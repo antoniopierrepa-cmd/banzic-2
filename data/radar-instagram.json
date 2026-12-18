@@ -117,7 +117,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-15T13:00:52.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg-FkUfjWZm"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg-FkUfjWZm",
+   "debutLendemain": true
   },
   {
    "id": "instagram-danceteria-2026-12-17",
@@ -295,10 +296,10 @@
    "nom": "Les 18 et , Le Casti prend le large !",
    "date": "2026-12-18",
    "heure": "",
-   "lieu": "Mirepoix, Midi-Pyrenees, France",
+   "lieu": "Le Casti",
    "ville": "Martigues",
-   "lat": 43.08913,
-   "lng": 1.87589,
+   "lat": 43.4053,
+   "lng": 5.0476,
    "type": "club",
    "lineup": [],
    "djSet": true,
@@ -509,7 +510,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-07T18:35:33.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/DgqFeYrIa7p"
+   "sourceRecordUrl": "https://www.instagram.com/p/DgqFeYrIa7p",
+   "debutLendemain": true
   },
   {
    "id": "instagram-honey-club-2026-12-18",
@@ -537,7 +539,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T18:46:34.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5jZVJI7mG"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5jZVJI7mG",
+   "debutLendemain": true
   },
   {
    "id": "instagram-toulon-provence-alpes-co-te-d-azur-france-2026-12-18",
@@ -565,7 +568,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-15T21:50:58.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg_CELKsC0M"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg_CELKsC0M",
+   "debutLendemain": true
   },
   {
    "id": "instagram-le-boho-2026-12-18",
@@ -593,7 +597,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-15T13:00:52.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg-FkUfjWZm"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg-FkUfjWZm",
+   "debutLendemain": true
   },
   {
    "id": "instagram-cherry-s-club-discothe-que-2026-12-18",
@@ -621,7 +626,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-16T13:20:08.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/DhAsPGRIXaZ"
+   "sourceRecordUrl": "https://www.instagram.com/p/DhAsPGRIXaZ",
+   "debutLendemain": true
   },
   {
    "id": "instagram-orle-ans-france-2026-12-18",
@@ -649,7 +655,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T15:34:01.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NfF3tsMj"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NfF3tsMj",
+   "debutLendemain": true
   },
   {
    "id": "instagram-cholet-49300-2026-12-18",
@@ -677,7 +684,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-15T17:21:29.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg-jXzGNkjG"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg-jXzGNkjG",
+   "debutLendemain": true
   },
   {
    "id": "instagram-danceteria-2026-12-18",
@@ -711,12 +719,12 @@
    "id": "instagram-nice-france-2026-12-18",
    "src": "instagram",
    "country": "FR",
-   "dep": "16",
+   "dep": "06",
    "nom": "DERNIÈRE CHANCE : ON REMET DES PLACES POUR LA ROLLER DISCO !",
    "date": "2026-12-18",
    "heure": "18:00",
    "lieu": "Nice, France",
-   "ville": "Angoulême",
+   "ville": "Nice",
    "lat": 43.7034,
    "lng": 7.2663,
    "type": "club",
@@ -767,12 +775,12 @@
    "id": "instagram-nissa-la-bella-2026-12-18",
    "src": "instagram",
    "country": "FR",
-   "dep": "16",
+   "dep": "06",
    "nom": "ET SI ON ARRIVAIT À LA ROLLER DISCO… SUR ROULETTES ?",
    "date": "2026-12-18",
    "heure": "19:00",
    "lieu": "Nissa La Bella",
-   "ville": "Angoulême",
+   "ville": "Nice",
    "lat": 43.7081952,
    "lng": 7.2631384314286,
    "type": "club",
@@ -1191,10 +1199,10 @@
    "nom": "Les 18 et , Le Casti prend le large !",
    "date": "2026-12-19",
    "heure": "",
-   "lieu": "Mirepoix, Midi-Pyrenees, France",
+   "lieu": "Le Casti",
    "ville": "Martigues",
-   "lat": 43.08913,
-   "lng": 1.87589,
+   "lat": 43.4053,
+   "lng": 5.0476,
    "type": "club",
    "lineup": [],
    "djSet": true,
@@ -1349,7 +1357,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T15:31:56.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NOkKC0tR"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NOkKC0tR",
+   "debutLendemain": true
   },
   {
    "id": "instagram-honey-club-2026-12-19",
@@ -1377,7 +1386,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T18:48:14.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5jsXtAkTc"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5jsXtAkTc",
+   "debutLendemain": true
   },
   {
    "id": "instagram-naho-club-2026-12-19",
@@ -1405,7 +1415,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-15T17:31:59.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg-khnvEVHK"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg-khnvEVHK",
+   "debutLendemain": true
   },
   {
    "id": "instagram-cherry-s-club-discothe-que-2026-12-19",
@@ -1433,7 +1444,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-16T13:23:34.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/DhAs0luIwLw"
+   "sourceRecordUrl": "https://www.instagram.com/p/DhAs0luIwLw",
+   "debutLendemain": true
   },
   {
    "id": "instagram-orle-ans-france-2026-12-19",
@@ -1461,7 +1473,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T15:35:57.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NtbXNDQ_"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5NtbXNDQ_",
+   "debutLendemain": true
   },
   {
    "id": "instagram-danceteria-2026-12-19",
@@ -2077,7 +2090,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T11:15:46.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A",
+   "debutLendemain": true
   },
   {
    "id": "instagram-me-ribel-coeur-des-3-valle-es-2026-12-20",
@@ -2441,7 +2455,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T11:15:46.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A",
+   "debutLendemain": true
   },
   {
    "id": "instagram-yonko-bar-2026-12-25",
@@ -2693,7 +2708,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T11:15:46.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A",
+   "debutLendemain": true
   },
   {
    "id": "instagram-me-ribel-coeur-des-3-valle-es-2026-12-28",
@@ -2749,7 +2765,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T11:15:46.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg7Uvrvll0A",
+   "debutLendemain": true
   },
   {
    "id": "instagram-six-fours-les-plages-2026-12-30",
@@ -2927,10 +2944,10 @@
    "nom": "Le , on termine l'année en beauté, et surtout en bouche !",
    "date": "2026-12-31",
    "heure": "",
-   "lieu": "Mirepoix",
+   "lieu": "Le Casti",
    "ville": "Martigues",
-   "lat": 43.0897,
-   "lng": 1.8744,
+   "lat": 43.4053,
+   "lng": 5.0476,
    "type": "club",
    "lineup": [],
    "djSet": true,
@@ -3141,7 +3158,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-17T14:06:10.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/DhDWntUobVr"
+   "sourceRecordUrl": "https://www.instagram.com/p/DhDWntUobVr",
+   "debutLendemain": true
   },
   {
    "id": "instagram-auberge-de-la-madone-2026-12-31",
@@ -3869,7 +3887,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T16:09:48.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg72ZPDDUxI"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg72ZPDDUxI",
+   "debutLendemain": true
   },
   {
    "id": "instagram-marseille-france-2027-01-09",
@@ -3903,12 +3922,12 @@
    "id": "instagram-frigo-16-2027-01-14",
    "src": "instagram",
    "country": "FR",
-   "dep": "16",
+   "dep": "06",
    "nom": "On adore les grosses basses au Frigo 16… mais on aime encore plus t…",
    "date": "2027-01-14",
    "heure": "",
    "lieu": "FRIGO 16",
-   "ville": "Angoulême",
+   "ville": "Nice",
    "lat": 43.71728,
    "lng": 7.28411,
    "type": "club",
@@ -3953,7 +3972,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-13T16:05:57.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg5Q_BWtcws"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg5Q_BWtcws",
+   "debutLendemain": true
   },
   {
    "id": "instagram-le-fait-social-2027-01-15",
@@ -4037,7 +4057,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-02T16:06:00.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dgc8K4et33o"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dgc8K4et33o",
+   "debutLendemain": true
   },
   {
    "id": "instagram-la-montagne-2027-01-16",
@@ -4429,7 +4450,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-17T20:10:31.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/DhEANMQxkiG"
+   "sourceRecordUrl": "https://www.instagram.com/p/DhEANMQxkiG",
+   "debutLendemain": true
   },
   {
    "id": "instagram-dieze-club-montpellier-2027-02-12",
@@ -4457,7 +4479,8 @@
    "sourceName": "Instagram",
    "sourceUpdatedAt": "2026-12-14T17:00:04.000Z",
    "sourceLicense": "",
-   "sourceRecordUrl": "https://www.instagram.com/p/Dg73Luahz9P"
+   "sourceRecordUrl": "https://www.instagram.com/p/Dg73Luahz9P",
+   "debutLendemain": true
   },
   {
    "id": "instagram-die-ze-warehouse-2027-02-12",
@@ -4827,12 +4850,12 @@
    "id": "instagram-nice-france-2027-04-10",
    "src": "instagram",
    "country": "FR",
-   "dep": "16",
+   "dep": "06",
    "nom": "ALERTE KICKAGE INTENSIF AU FRIGO 16 !",
    "date": "2027-04-10",
    "heure": "20:00",
    "lieu": "Nice, France",
-   "ville": "Angoulême",
+   "ville": "Nice",
    "lat": 43.7034,
    "lng": 7.2663,
    "type": "club",
