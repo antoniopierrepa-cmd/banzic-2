@@ -4080,3 +4080,18 @@ body.ct-ouvert { overflow: hidden; }
 .ct-bouton-admin { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 14px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(255,138,61,.5); background: rgba(255,138,61,.12); color: #F4F1EA; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .ct-bouton-admin .ct-nb { min-width: 22px; height: 22px; border-radius: 11px; background: #FF8A3D; color: #1A0E04; font-size: 12px; line-height: 22px; text-align: center; padding: 0 6px; }
 .ct-bouton-admin .ct-nb:empty { display: none; }
+/* 18/12/2026 : page « Bugs et avis » */
+.ct-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.ct-carte input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-carte span { display: block; padding: 14px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); cursor: pointer; height: 100%; box-sizing: border-box; }
+.ct-carte b { display: block; font-size: 15px; margin-bottom: 3px; } .ct-carte small { color: #9AA1B5; font-size: 12px; }
+.ct-carte input:checked + span { border-color: #FF8A3D; background: rgba(255,138,61,.14); box-shadow: 0 0 0 1px #FF8A3D; }
+.ct-etoiles { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; margin: 0 0 14px; }
+.ct-etoiles input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-etoiles span { font-size: 30px; color: rgba(255,255,255,.22); cursor: pointer; line-height: 1; }
+.ct-etoiles label:has(input:checked) span, .ct-etoiles label:has(input:checked) ~ label span { color: #F2C53A; }
+.ct-t-bug { background: #5a1420; color: #FF8C9B; } .ct-t-avis { background: #4a3a0a; color: #F2C53A; }
+.ct-btn-avis { margin-top: 8px; }
+.ct-intro { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; }
+.ct-intro p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: #DDE1EC; } .ct-intro p:last-child { margin-bottom: 0; }
+.ct-intro b { color: #fff; font-size: 14.5px; }
