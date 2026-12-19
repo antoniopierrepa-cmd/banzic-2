@@ -3251,7 +3251,10 @@
   // Chaque ligne garde le bandeau tel quel ; au-dessus, la bande aéroport : heure, porte (le lieu), statut.
   // Rayon réglable par une barre de 5 à 100 km (100 km par défaut), gardé sur le téléphone
   const CK_RAYONS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100];
-  state.ckRayon = CK_RAYONS.includes(store.get('ckRayon', 100)) ? store.get('ckRayon', 100) : 100;
+  // 19/12/2026 (demande de Pierre) : après 100 km, un dernier cran « Toute la France » dans le Check-in, qui vaut aussi pour la carte
+  const CK_FRANCE = 1e4, CK_CRANS = [...CK_RAYONS, CK_FRANCE];
+  const ckRayonTxt = (r) => r >= CK_FRANCE ? 'Toute la France' : r + ' km';
+  state.ckRayon = CK_CRANS.includes(store.get('ckRayon', 100)) ? store.get('ckRayon', 100) : 100;
   store.set('ckRayon', state.ckRayon); // une ancienne préférence (500 ou 1 000 km) est corrigée une fois pour toutes
   // La barre de progression avance toute seule : le Check-in se redessine chaque minute quand il est affiché
   setInterval(() => { if (state.tab === 'checkin' && !document.hidden) { try { renderCheckin(); } catch (e) { /* */ } } }, 60000);
@@ -3764,12 +3767,28 @@
     if (window.BzStory) window.BzStory.voir({ lat, lng, titre: b.dataset.titre, fiche: b.dataset.fiche });
   }, true);
   document.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('[data-ck-stories]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } }, true);
+  // « Toute la France » : le pays du lieu quand on le connaît, sinon la France métropolitaine et la Corse sur la carte
+  function enFranceCk(l, la, lo) {
+    const pays = l && (l.country || (/^[A-Z]{2}$/.test(l.dep || '') ? l.dep : ''));
+    if (pays) return pays === 'FR';
+    return Number.isFinite(+la) && Number.isFinite(+lo) && +la >= 41.3 && +la <= 51.2 && +lo >= -5.3 && +lo <= 9.7;
+  }
+  // Ce que le Check-in charge : un cercle autour de moi, ou toutes les zones de France
+  function critereRadarCheckin(c, dates) {
+    return state.ckRayon >= CK_FRANCE ? { country: 'FR', dates } : radarAutour(c, Math.min(100, state.ckRayon || 100), dates);
+  }
+  function reglerRayonCheckin(rayon) {
+    if (rayon >= CK_FRANCE) { state.ckRayon = CK_FRANCE; store.set('ckRayon', CK_FRANCE); return; }
+    partagerRayonCheckin(rayon);
+  }
   function renderCheckin(lignesSeules, zoneCarte = false, compteursSeuls = false) {
     const box = $('#screen-checkin'); if (!box && !lignesSeules) return;
-    // Check-in : toujours autour de la vraie position GPS du Banger, 100 km maximum (03/12/2026).
+    // Check-in : toujours autour de la vraie position GPS du Banger, 100 km maximum (03/12/2026), ou toute la France (19/12/2026).
     // Une ville cherchée ou une destination (Miami, Ibiza…) ne déplace pas le Check-in.
     const gps = state.maPos ? [state.maPos.lat, state.maPos.lng] : null;
-    const r = Math.min(100, state.ckRayon || 100), c = gps || centreGeographique(), now = Date.now();
+    const france = state.ckRayon >= CK_FRANCE;
+    const r = france ? CK_FRANCE : Math.min(100, state.ckRayon || 100), c = gps || centreGeographique(), now = Date.now();
+    const dansRayonCk = (d, l, la, lo) => france ? enFranceCk(l, la, lo) : d <= r;
     // Position fraîche à chaque ouverture du Check-in (plus de 2 min : on redemande au téléphone)
     if (gps && !zoneCarte && !lignesSeules && !compteursSeuls && state.tab === 'checkin' && now - (state.maPos.t || 0) > 120000 && now - (renderCheckin.relance || 0) > 60000) { renderCheckin.relance = now; localiser(false); }
     if (!gps && !zoneCarte) {
@@ -3788,7 +3807,7 @@
     const dateVeille = (date) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() - 1); return iso(d); };
     const veilleCk = dateVeille(auj), veilleCarte = dateVeille(aujCarte);
     if (state.tab === 'checkin' && !lignesSeules && !zoneCarte && !compteursSeuls) {
-      actualiserRadar(radarAutour(c, r, [veilleCk, ...jours]), 'checkin');
+      actualiserRadar(critereRadarCheckin(c, [veilleCk, ...jours]), 'checkin');
     }
     const nomJour = (date) => date === dem ? 'Demain' : date === apres ? 'Après-demain' : 'Aujourd’hui';
     const titreJour = (date) => date === dem ? 'Départs de demain' : date === apres ? 'Départs d’après-demain' : 'Départs d’aujourd’hui';
@@ -3802,7 +3821,7 @@
     // L'Agenda et le Check-in se nourrissent aussi des dates annoncées par les DJ BANZIC avec un lieu connu.
     const annoncees = zoneCarte ? SUD.soirees : SUD.soirees.concat(liensDjs().extra);
     annoncesCheckin(annoncees, SUD.lieux, now, zoneCarte).forEach((x) => {
-      const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : !(d <= r)) return;
+      const l = SUD.lieux[x.lieu], d = km(l.lat, l.lng); if (zoneCarte ? !dansZoneCarte(l.lat, l.lng) : !dansRayonCk(d, l, l.lat, l.lng)) return;
       const { debut: deb, fin } = horairesCheckin(x), avant = x.heure && deb ? (deb - now) / 60000 : null, dj = String(x.djs || '').split(/,| b2b | & /i)[0].trim();
       const sx = statutSoiree(x, now);
       if (sx.finie) return;
@@ -3818,7 +3837,7 @@
     // Discothèques ouvertes ce soir (toutes, automatiquement) : vrais horaires Google Maps quand on les a, sinon 23 h 30 - 8 h estimés.
     // Une discothèque qui a déjà une soirée annoncée ce soir n'apparaît pas deux fois ; fermée ce soir d'après Google : pas affichée.
     if (!lignesSeules && !zoneCarte) (window.DISCOTHEQUES || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
-      const d = km(la, lo); if (d > r) return;
+      const d = km(la, lo); if (!dansRayonCk(d, null, la, lo)) return;
       if (SUD.soirees.some((ev) => (ev.date === aujCarte || ev.date === veilleCarte) && SUD.lieux[ev.lieu] && distKm([la, lo], [SUD.lieux[ev.lieu].lat, SUD.lieux[ev.lieu].lng]) < 0.15 && soireeCheckinVisible(ev, now, false))) return;
       const cle = { nom, adresse: ville || '', lat: la, lng: lo }, gid = G_IDS[cleLieuG(cle)];
       let choix = null;
@@ -3839,7 +3858,7 @@
     });
     // Clubs libertins (OpenStreetMap, amenity=swingerclub) : réservés aux plus de 18 ans ; horaires OpenStreetMap, sinon 22 h → 8 h estimés
     if (!lignesSeules && !zoneCarte) (window.CLUBS_LIBERTINS || []).forEach(([id, nom, la, lo, ville, site, oh]) => {
-      const d = km(la, lo); if (d > r) return;
+      const d = km(la, lo); if (!dansRayonCk(d, null, la, lo)) return;
       if (SUD.soirees.some((ev) => (ev.date === aujCarte || ev.date === veilleCarte) && SUD.lieux[ev.lieu] && distKm([la, lo], [SUD.lieux[ev.lieu].lat, SUD.lieux[ev.lieu].lng]) < 0.15 && soireeCheckinVisible(ev, now, false))) return;
       let choix = null;
       for (const date of [veilleCarte, aujCarte]) {
@@ -3860,7 +3879,7 @@
     // jusqu'à 8 h du matin, avec leur compteur 1/3 → validé à 3. Pas de doublon avec une soirée annoncée ou une discothèque déjà listée.
     if (!lignesSeules && !zoneCarte) { let spots = []; try { spots = SPOTS; } catch (e) { /* pas encore chargés */ }
       spots.filter((s) => !s.demo && s.lat != null && jourSortie(s.maj || s.t) === jourSortie(now) && (spotPublic(s) || s.mien || spotProche(s))).forEach((s) => {
-        const d = km(s.lat, s.lng); if (d > r) return;
+        const d = km(s.lat, s.lng); if (!dansRayonCk(d, null, s.lat, s.lng)) return;
         // Règle du 11/12/2026 : 3 h sans nouveau bang → la soirée est fermée. Validée (3 Bangers) avec des stories : elle reste « Fermée » jusqu'à 8 h ; sinon elle part.
         const fermee = !spotActif(s); if (fermee && !(spotPublic(s) && storiesPres({ lat: s.lat, lng: s.lng }) > 0)) return;
         if (L.some((o) => (o.signale || o.annonceAgenda) && o.gp && o.gp.lat != null && distKm([s.lat, s.lng], [+o.gp.lat, +o.gp.lng]) < 0.15)) return;
@@ -3900,7 +3919,7 @@
       return `<div ${o.fiche ? `data-ck-fiche="${o.fiche}" ` : ''}class="ck-ligne ck-${o.st[1]}${tourne ? ' ck-tourne' : ''}${prog ? ' ck-prog' : ''}${prog >= 100 ? ' ck-fini' : ''}${ferme ? ' ck-ferme' : ''}${o.photo ? ' a-photo' : ''}" style="--prog:${prog}%;--ph:${Math.round(42 - prog * 0.42)}">${prog ? `<i class="ck-barre" aria-hidden="true"></i><span class="ck-pct" title="Avancement du set">${prog >= 100 ? 'Terminé' : ferme ? 'En cours de fermeture' : prog + ' %'}</span>` : ''}${o.photo ? `<img class="fil-photo" src="${o.photo}" alt="Photo de la soirée">` : ''}
         <div class="ck-bande"><span class="ck-h">${flap(o.heure, 5)}</span><span class="ck-porte"><small>Porte</small>${esc(o.porte)}</span><span class="ck-st ck-st-${o.st[1]}"><i></i>${esc(o.st[0])}</span></div>
         <button class="fil-item k-${o.k}${v ? ' a-vis' : ''}" ${o.attr}>${v}<span class="fil-l1">${o.pub ? logoLive() : ''}<em class="fil-tag ${o.k}">${o.tag}</em>${o.festif ? `<span class="ck-festif">${esc(o.festif)}</span>` : ''}${o.adulte ? '<span class="bz-ck-18" aria-label="Club libertin, réservé aux plus de 18 ans" style="display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;background:#b91c1c;color:#fff;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 5px #0005">CLUB LIBERTIN · 18+</span>' : ''}<b>${esc(o.nom)}</b>${!lignesSeules && o.ville ? `<span class="ck-ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(String(o.ville).replace(/ arrondissement$/i, ""))}</span>` : ''}${statutBang}${statutStoryV}${o.l1 ? `<span class="fil-t">${o.l1}</span>` : ''}</span><span class="fil-l2">${o.l2.filter((x) => x && x[0]).map((x) => `<span${x[1] ? ` class="${x[1]}"` : ''}>${x[0]}</span>`).join('')}</span>${!lignesSeules && (o.img || o.gp) ? `<span class="ck-vignette${o.img ? ' ok' : ' ck-gp'}" data-gp="${esc(JSON.stringify(o.gp || {}))}" aria-hidden="true">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const z=this.parentNode;this.remove();z.classList.remove('ok');z.classList.add('ck-gp');window.__photosCheckin&&window.__photosCheckin()">` : ''}</span>` : ''}</button>${puces}</div>`; };
-    const i = CK_RAYONS.indexOf(r);
+    const i = CK_CRANS.indexOf(r);
     if (lignesSeules) return (zoneCarte ? L : lignesAgendaCheckin(L, jours)).map(rangee);
     const filtrees = L.filter(o => passeFamilles(o.ev, 'ck'));
     const visibles = zoneCarte ? filtrees : lignesAgendaCheckin(filtrees, jours);
@@ -3918,7 +3937,7 @@
       state.ckTodayCount = state.ckTodayRows.length;
       state.ckTotalCount = visibles.length;
       const counter = document.getElementById('nav-checkin-count');
-      if (counter) { counter.textContent = state.ckTotalCount; counter.closest('button').setAttribute('aria-label', 'Check-in : ' + state.ckTotalCount + ' départs aujourd’hui, demain et après-demain à ' + r + ' km'); }
+      if (counter) { counter.textContent = state.ckTotalCount; counter.closest('button').setAttribute('aria-label', 'Check-in : ' + state.ckTotalCount + ' départs aujourd’hui, demain et après-demain' + (france ? ' dans toute la France' : ' à ' + r + ' km')); }
       majCompteurCarte();
     }
     if (compteursSeuls) return;
@@ -3927,11 +3946,11 @@
     const barreFiltres = touchesFamilles('ck');
     const ckSel = selectionMusicale.ck, nbFiltres = ckSel.familles.size + (ckSel.club ? 1 : 0), filtresOuverts = !!state.ckFiltresOuverts;
     box.innerHTML = `<div class="ck-entete"><div class="ck-tete"><div><h2>Check-in</h2></div><span class="ck-horloge">${flap(hm(now), 5)}</span></div>
-      <div class="ck-ligne-outils"><small class="ck-sous">📍 <span id="ck-adresse">${esc(adresseGps(c[0], c[1]) || villeProche(c[0], c[1]) || 'Ta position')}</span> · ${r} km · ${visibles.length} départ${visibles.length === 1 ? '' : 's'} <button type="button" class="ck-relocaliser" data-ck-gps="1" aria-label="Actualiser ma position">↻</button></small>
+      <div class="ck-ligne-outils"><small class="ck-sous">📍 <span id="ck-adresse">${esc(adresseGps(c[0], c[1]) || villeProche(c[0], c[1]) || 'Ta position')}</span> · ${ckRayonTxt(r)} · ${visibles.length} départ${visibles.length === 1 ? '' : 's'} <button type="button" class="ck-relocaliser" data-ck-gps="1" aria-label="Actualiser ma position">↻</button></small>
         <span class="ck-outils"><button type="button" class="ck-btn-filtres${nbFiltres ? ' actif' : ''}" data-ck-panneau="filtres" aria-controls="ck-pan-filtres" aria-expanded="${filtresOuverts}">Filtres${nbFiltres ? ' · ' + nbFiltres : ''}</button></span></div>
-      <div class="ck-panneau" id="ck-pan-filtres"${filtresOuverts ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${r} km</b></div>
-        <input type="range" id="fader-ck" min="0" max="${CK_RAYONS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_RAYONS.length - 1) * 100}%" aria-label="Distance autour de toi : ${r} km">
-        <div class="ckr-bornes"><span>5 km · au plus près</span><span>100 km · au plus loin</span></div></div>${barreFiltres}</div></div>
+      <div class="ck-panneau" id="ck-pan-filtres"${filtresOuverts ? '' : ' hidden'}><div class="ck-rayon"><div class="ckr-tete"><span>Distance</span><b id="ckr-val">${ckRayonTxt(r)}</b></div>
+        <input type="range" id="fader-ck" min="0" max="${CK_CRANS.length - 1}" step="1" value="${Math.max(0, i)}" style="--pct:${Math.max(0, i) / (CK_CRANS.length - 1) * 100}%" aria-label="Distance autour de toi : ${ckRayonTxt(r)}">
+        <div class="ckr-bornes"><span>5 km · au plus près</span><span>Toute la France</span></div></div>${barreFiltres}</div></div>
       ${AUTH.session() ? '' : `<button type="button" class="ck-invite" data-ck-inscription="bandeau"><span class="ck-invite-ico" aria-hidden="true">🔒</span><span><b>Inscris-toi pour voir quel DJ joue</b><small>et les stories des Bangers en direct. Gratuit, en un toucher avec Google ou ton e-mail.</small></span></button>`}
       <div class="ck-legende"><span class="ck-st ck-st-or"><i></i>Embarquement</span><span>moins de 2 h</span><span class="ck-st ck-st-rouge"><i></i>Dernier appel</span><span>moins de 15 min</span></div>
       ${jours.map((date) => {
@@ -3939,7 +3958,7 @@
         const compteur = `${lignes.length} départ${lignes.length === 1 ? '' : 's'}`;
         const dateLongue = new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
         const infos = `<span class="cjb-info"><b>${dateLongue}</b><small>${compteur}</small></span>`;
-        const liste = lignes.length ? `<div class="ck-liste">${lignes.map(rangee).join('')}</div>` : `<p class="empty">Aucune soirée répertoriée à moins de ${r} km pour cette journée.</p>`;
+        const liste = lignes.length ? `<div class="ck-liste">${lignes.map(rangee).join('')}</div>` : `<p class="empty">Aucune soirée répertoriée ${france ? 'en France' : `à moins de ${r} km`} pour cette journée.</p>`;
         if (date === auj) return `<section class="ck-jour ${clJour(date)}"><h3 class="ck-jour-bandeau"><span class="cjb-nom">${titreJour(date)}</span>${infos}</h3>${liste}</section>`;
         return `<details class="ck-jour ${clJour(date)}" data-ck-jour="${date}"${joursOuverts.has(date) ? ' open' : ''}>
           <summary class="ck-jour-bandeau"><span class="cjb-apercu"><span class="cjb-nom">${titreJour(date)}</span><span class="cjb-resume">${resumeDepartsCheckin(lignes)}</span></span>${infos}<span class="cjb-chevron" aria-hidden="true"></span></summary>
@@ -3982,9 +4001,9 @@
     bouton.setAttribute('aria-expanded', String(state.ckFiltresOuverts));
     $('#ck-pan-filtres').hidden = !state.ckFiltresOuverts;
   });
-  const reglerCk = (j) => { partagerRayonCheckin(CK_RAYONS[Math.max(0, Math.min(CK_RAYONS.length - 1, j))]); renderCheckin(); };
+  const reglerCk = (j) => { reglerRayonCheckin(CK_CRANS[Math.max(0, Math.min(CK_CRANS.length - 1, j))]); renderCheckin(); };
   document.addEventListener('change', (e) => { if (e.target.id === 'fader-ck') reglerCk(+e.target.value); });
-  document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; partagerRayonCheckin(CK_RAYONS[j]); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_RAYONS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = CK_RAYONS[j] + ' km'; } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'fader-ck') { const j = +e.target.value; reglerRayonCheckin(CK_CRANS[j]); renderCheckin(true); e.target.style.setProperty('--pct', j / (CK_CRANS.length - 1) * 100 + '%'); document.querySelectorAll('[data-ck-rayon]').forEach((s, k) => s.classList.toggle('on', k === j)); const v = document.getElementById('ckr-val'); if (v) v.textContent = ckRayonTxt(CK_CRANS[j]); } });
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-ck-rayon]'); if (g) reglerCk(+g.dataset.ckRayon); });
 
   // Photos des saisons fournies le 02/12/2026 (Miami ajoutée ensuite)
@@ -4593,7 +4612,7 @@
   const ancienRayonAgenda = [10, 20, 30, 50, 100, FRANCE_KM][store.get('rayonIdx', null)];
   const rayonAgendaSauve = store.get('rayonAgendaKm', ancienRayonAgenda || state.ckRayon);
   state.rayonIdx = RAYONS.includes(rayonAgendaSauve) ? RAYONS.indexOf(rayonAgendaSauve) : RAYONS.indexOf(state.ckRayon);
-  if (CK_RAYONS.includes(RAYONS[state.rayonIdx])) partagerRayonCheckin(RAYONS[state.rayonIdx]);
+  if (state.ckRayon < FRANCE_KM && CK_RAYONS.includes(RAYONS[state.rayonIdx])) partagerRayonCheckin(RAYONS[state.rayonIdx]);
   function partagerRayonCheckin(rayon) {
     if (!CK_RAYONS.includes(rayon)) return;
     state.ckRayon = rayon;
@@ -7025,7 +7044,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       // Le compteur doit être le même que dans le Check-in : on charge les mêmes soirées (3 jours, même rayon) puis on recompte
       const clePos = state.maPos ? Math.round(state.maPos.lat * 10) + ',' + Math.round(state.maPos.lng * 10) : '';
       if (clePos && compterAccueil.charge !== clePos) { compterAccueil.charge = clePos; const now = Date.now();
-        chargerRadar(radarAutour(state.maPos ? [state.maPos.lat, state.maPos.lng] : centreGeographique(), state.ckRayon || 100, [iso(new Date(now - 86400000)), ...datesAfficheesCheckin(now)])).then((ch) => { if (ch && state.tab === 'live') compterAccueil(); }).catch(() => {}); }
+        chargerRadar(critereRadarCheckin(state.maPos ? [state.maPos.lat, state.maPos.lng] : centreGeographique(), [iso(new Date(now - 86400000)), ...datesAfficheesCheckin(now)])).then((ch) => { if (ch && state.tab === 'live') compterAccueil(); }).catch(() => {}); }
       const counter = $('#nav-checkin-count'), n = state.ckTotalCount || 0;
       if (counter) {
         counter.setAttribute('font-size', n > 99 ? '6' : '8');
@@ -7995,7 +8014,7 @@ ${x.djs ? (() => { const d = x.djs.toUpperCase().replace(/[^\p{L}\p{N}' &+,.-]/g
       if (state.carteMonde) map.setView([18, 0], 1, { animate: false });
       else if (fitCount) {
         const now = Date.now();
-        chargerRadar(radarAutour(centreGeographique(), state.ckRayon || 100,
+        chargerRadar(critereRadarCheckin(centreGeographique(),
           [iso(new Date(now - 86400000)), iso(new Date(now))])).catch(() => {}).then(() => {
           if (state.tab !== 'map' || state.carteMonde) return;
           renderCheckin(false, false, true);
